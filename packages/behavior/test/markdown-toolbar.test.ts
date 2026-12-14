@@ -123,6 +123,24 @@ describe('markdownEdit: delimiters that render', () => {
     expect(edit('«`a`b`»', 'code')).toBe('`` «`a`b`» ``');
   });
 
+  it('unwraps inline code whose longer backtick runs could not close it', () => {
+    expect(edit('`«a``b»`', 'code')).toBe('«a``b»');
+    expect(edit('«`a``b`»', 'code')).toBe('«a``b»');
+  });
+
+  it('sizes fences for very long selections without overflowing the stack', () => {
+    const long = 'a`'.repeat(150000);
+    expect(() => markdownEdit(long, 0, long.length, 'code')).not.toThrow();
+    expect(markdownEdit(long, 0, long.length, 'code').text.startsWith('``')).toBe(true);
+  });
+
+  it('leaves a paragraph between two blocks as it is, instead of merging them', () => {
+    const between = '```\na\n```\n«paragraph»\n```\nb\n```';
+    expect(edit(between, 'code')).toBe('```\na\n```\n`«paragraph»`\n```\nb\n```');
+    expect(edit('```\na\n```\n```\n«b»\n```', 'code')).toBe('```\na\n```\n«b»');
+    expect(edit('```\n«a\n```\nb»\n```', 'code')).not.toBe('«a\n```\nb»');
+  });
+
   it('fences a block past the fences it holds', () => {
     expect(edit('«```\nx\n```\nmore»', 'code')).toBe('````\n«```\nx\n```\nmore»\n````');
   });

@@ -239,4 +239,31 @@ describe('the Markdown toolbar in Alpine', () => {
     expect(await page.$eval('#split-source', (el) => el.scrollTop)).toBe(before);
     await page.close();
   });
+
+  it('keeps the source where it is when an edit leaves the preview nothing to scroll', async () => {
+    const { page } = await open(markup('', 'split'));
+    const long = Array.from({ length: 80 }, (_, i) => `Line ${i + 1}\n`).join('\n');
+    await page.fill('#split-source', long);
+    await settle(page);
+    await page.$eval('#split-source', (el) => {
+      el.scrollTop = (el.scrollHeight - el.clientHeight) / 2;
+    });
+    await settle(page);
+    const before = await page.$eval('#split-source', (el) => el.scrollTop);
+    expect(before).toBeGreaterThan(0);
+
+    // Blank lines keep the source tall but render to almost nothing.
+    await page.$eval('#split-source', (el) => {
+      const textarea = el as HTMLTextAreaElement;
+      const top = textarea.scrollTop;
+      textarea.value = `x${'\n'.repeat(200)}`;
+      textarea.scrollTop = top;
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await settle(page);
+    await settle(page);
+    expect(await page.$eval('#preview', (el) => el.scrollHeight <= el.clientHeight)).toBe(true);
+    expect(await page.$eval('#split-source', (el) => el.scrollTop)).toBe(before);
+    await page.close();
+  });
 });

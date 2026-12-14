@@ -263,9 +263,29 @@ function runOf(char: string, text: string, index: number, step: 1 | -1): number 
   return count;
 }
 
-/** The longest run of backticks in `text`. */
+/** The longest run of backticks in `text`, counted in one pass, however long the text. */
 function longestBackticks(text: string): number {
-  return Math.max(0, ...(text.match(/`+/g) ?? []).map((run) => run.length));
+  let longest = 0;
+  let run = 0;
+  for (const char of text) {
+    run = char === '`' ? run + 1 : 0;
+    if (run > longest) longest = run;
+  }
+  return longest;
+}
+
+/** Whether `text` holds a run of exactly `size` backticks, which would close a span that size. */
+function hasBacktickRun(text: string, size: number): boolean {
+  let run = 0;
+  for (const char of text) {
+    if (char === '`') {
+      run++;
+    } else {
+      if (run === size) return true;
+      run = 0;
+    }
+  }
+  return run === size;
 }
 
 const WORD = /[\p{L}\p{N}_]/u;
@@ -507,12 +527,12 @@ function trimSelection(selected: string): { lead: string; inner: string; trail: 
  */
 function codeSpanEdit(value: string, start: number, end: number): MarkdownEdit {
   const selected = value.slice(start, end);
-  const longest = longestBackticks(selected);
   // The fence sits just outside the selection, maybe past a space of padding.
   const pads = value[start - 1] === ' ' && value[end] === ' ' ? [1, 0] : [0];
   for (const pad of pads) {
     const size = runOf('`', value, start - pad, -1);
-    if (size > longest && size === runOf('`', value, end + pad, 1)) {
+    // Only a run of the same length closes a span, so longer runs inside don't count.
+    if (size > 0 && size === runOf('`', value, end + pad, 1) && !hasBacktickRun(selected, size)) {
       const from = start - pad - size;
       return {
         from,
@@ -527,7 +547,7 @@ function codeSpanEdit(value: string, start: number, end: number): MarkdownEdit {
   const size = runOf('`', selected, 0, 1);
   if (size > 0 && size < selected.length && runOf('`', selected, selected.length, -1) === size) {
     let text = selected.slice(size, selected.length - size);
-    if (longestBackticks(text) < size) {
+    if (!hasBacktickRun(text, size)) {
       if (/^ .*\S.* $/s.test(text)) text = text.slice(1, -1);
       return {
         from: start,
@@ -552,16 +572,37 @@ function codeSpanEdit(value: string, start: number, end: number): MarkdownEdit {
   };
 }
 
-/** The fence lines just around `start`…`end`, the body a fenced block leaves selected, or `null`. */
+const FENCE_OPEN = /^ {0,3}(`{3,}(?=[^`]*$)|~{3,})/;
+
+/** Whether `line` closes a block opened with `fence`. */
+function closesFence(line: string, fence: string): boolean {
+  const close = /^ {0,3}(`{3,}|~{3,})[ \t]*$/.exec(line);
+  return !!close && close[1]![0] === fence[0] && close[1]!.length >= fence.length;
+}
+
+/**
+ * The fenced block whose body is exactly `start`…`end`, unfenced and left
+ * selected, or `null`. The fence lines must really open and close that
+ * block: a closing fence above and an opening one below don't count.
+ */
 function fenceAround(value: string, start: number, end: number): MarkdownEdit | null {
   if (start === end || value[start - 1] !== '\n' || value[end] !== '\n') return null;
   const openStart = start >= 2 ? value.lastIndexOf('\n', start - 2) + 1 : 0;
   const open = /^(`{3,})[^`\n]*$/.exec(value.slice(openStart, start - 1));
   const newline = value.indexOf('\n', end + 1);
   const closeEnd = newline === -1 ? value.length : newline;
-  const close = /^(`{3,})[ \t]*$/.exec(value.slice(end + 1, closeEnd));
-  if (!open || !close || close[1]!.length < open[1]!.length) return null;
+  if (!open || !closesFence(value.slice(end + 1, closeEnd), open[1]!)) return null;
+  // Outside any block before the opening line…
+  let inside: string | null = null;
+  for (const line of value.slice(0, openStart).split('\n')) {
+    if (inside === null) inside = FENCE_OPEN.exec(line)?.[1] ?? null;
+    else if (closesFence(line, inside)) inside = null;
+  }
+  // …and the block doesn't close before the selection ends.
   const text = value.slice(start, end);
+  if (inside !== null || text.split('\n').some((line) => closesFence(line, open[1]!))) {
+    return null;
+  }
   return {
     from: openStart,
     to: closeEnd,
@@ -813,6 +854,12 @@ export function linkMarkdownScroll(source: Element, preview: Element): MarkdownS
     if (to.scrollTop !== before) expected.set(to, to.scrollTop);
   };
   const follow = (from: Element, to: Element) => () => {
+    // A pane with nothing to scroll has no position to share: its scroll is
+    // the layout clamping it, as when an edit shortens the preview.
+    if (from.scrollHeight <= from.clientHeight) {
+      expected.delete(from);
+      return;
+    }
     const echo = expected.get(from);
     if (echo !== undefined) {
       expected.delete(from);
