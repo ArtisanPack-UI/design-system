@@ -748,6 +748,16 @@
 @keyframes ap-dot { 0%, 80%, 100% { opacity: .25; transform: scale(.8); } 40% { opacity: 1; transform: scale(1); } }
 .apui-loading { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: var(--apui-text-muted); }
 .apui-loading-overlay { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 12px; background: var(--apui-surface-glass); border-radius: inherit; font-size: 13px; color: var(--apui-text-muted); z-index: 2; }
+.apui-save-status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; color: var(--apui-text-muted); white-space: nowrap; }
+.apui-save-status [data-part="icon"] { display: inline-flex; color: var(--apui-_tone, currentColor); }
+.apui-save-status [data-part="icon"] svg { width: 16px; height: 16px; }
+.apui-save-status[data-size="sm"] { gap: 4px; font-size: 12px; line-height: 16px; }
+.apui-save-status[data-size="sm"] [data-part="icon"] svg { width: 14px; height: 14px; }
+.apui-save-status[data-state="saved"] { --apui-_tone: var(--apui-color-success-text); }
+.apui-save-status[data-state="offline"] { color: var(--apui-color-warning-text); }
+.apui-save-status[data-state="error"], .apui-save-status[data-state="conflict"] { color: var(--apui-color-error-text); }
+.apui-save-status[data-state="saving"] [data-part="icon"] svg { animation: ap-spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .apui-save-status[data-state="saving"] [data-part="icon"] svg { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .apui-spinner { animation-duration: 2.4s; } .apui-dots span { animation: none; opacity: .6; } [data-scope="spotlight"][data-part="caret"], [data-scope="code-editor"][data-part="caret"], [data-scope="streamable-content"][data-part="caret"] { animation: none; } }
 .apui-progress { --apui-_v: 0%; display: grid; gap: 6px; min-width: 0; }
 [data-scope="progress"][data-part="head"] { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 18px; }

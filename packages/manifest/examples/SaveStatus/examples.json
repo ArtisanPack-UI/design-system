@@ -1,0 +1,17 @@
+[
+  {
+    "id": "states",
+    "title": "Every state",
+    "description": "Each state has its own icon and text, so color never carries it alone: offline is the warning color, error and conflict the error color. With savedAt, saved reads how long ago, and keeps it current."
+  },
+  {
+    "id": "header",
+    "title": "Autosaving notes in a page header",
+    "description": "The editor saves as you type and the status sits beside the title. A screen reader hears \"Saved\" once, not after every save, and hears again when a save fails or the connection drops."
+  },
+  {
+    "id": "offline",
+    "title": "Offline, with changes waiting",
+    "description": "While the connection is down, show how many changes are waiting; the count isn't announced as it grows. sm fits a status bar."
+  }
+]

@@ -61,6 +61,7 @@ Decisions that shape the design system. To change one, add a new entry that supe
 | [D-055](#d-055-themepreview-is-a-blade-card-picker) | ThemePreview is a Blade card picker | #65 | 2026-11-12 |
 | [D-056](#d-056-upgrade-rules-are-generated-and-every-stack-applies-the-same-ones) | Upgrade rules are generated, and every stack applies the same ones | #67 to #70 | 2026-11-12 |
 | [D-058](#d-058-markdowns-toolbar-runs-on-one-engine-in-behavior-and-its-shortcuts-belong-to-the-instance) | Markdown's toolbar runs on one engine in `behavior`, and its shortcuts belong to the instance | #157 | 2026-12-14 |
+| [D-059](#d-059-savestatus-announces-what-changed-not-every-save) | SaveStatus announces what changed, not every save | #156 | 2026-12-14 |
 
 ## D-001: No separate brand
 
@@ -822,3 +823,15 @@ The package tests repeat these in Chromium with Alpine's morph plugin, plus RTL 
 - **Split mode.** The source sets the row's height, and the preview fills it and scrolls, so the two can scroll together. They are synced by proportion, both ways, with the echo suppressed.
 
 **Why.** Every product that takes Markdown (notes, CMS fields, issue descriptions, comments) needs the same toolbar, and a shared engine keeps the edits and keys identical across stacks. Apps already bind page-wide keys, so the editor can't assume any key is free; making each shortcut the instance's to change is the only safe default.
+
+## D-059: SaveStatus announces what changed, not every save
+
+**Decision.**
+
+- **One component for every autosaving surface (#156).** SaveStatus shows `idle`, `saving`, `saved` (with how long ago, through `Intl.RelativeTimeFormat`: minutes, hours under a day, then calendar days, weeks, months and years, kept current every 30 seconds), `offline` (with the number of changes waiting, in the locale's plural form through `Intl.PluralRules`), `error` and `conflict`. Each state has its own icon and text, so color never carries it alone: offline is the warning color, error and conflict the error color, and saved tints only its check. `message` replaces the text of the last four, such as why a save failed.
+- **The visible text isn't the live region.** A separate, visually hidden `role=status` part (the announcer) says what changed, so the clock ticking over and "Saving…" flickering on every keystroke are never read out.
+- **What's announced.** `idle` and `saving` never are, and `idle` forgets what was said. Other states are announced when their message differs from the last one announced, so "Saved" is said once while someone types, and again after an error, going offline or a conflict. Messages leave out the time and the queued count. Announcements are at least `throttle` apart (2000ms by default); a newer one replaces one still waiting, and a return to `saving` drops it. The region empties after 5 seconds. The state a component renders with isn't announced: it's already on the page.
+- **One engine.** `behavior`'s `widgets/save-status` holds the states, text, icons and the announcer. Livewire renders the state on the root (`data-state`, `data-saved-at`, `data-queued`, `data-message`) and `apuiSaveStatus` reads it back, so a re-render after a save drives the announcements; `set()` writes the same attributes from script, for `saving` while a request runs (Livewire renders once per request) and for an offline queue Livewire can't reach. React and Vue use `useSaveStatus`, which shows the relative time only after mount, so a server render in another locale or a minute earlier hydrates without a mismatch.
+- **Polite, even for errors.** Error and conflict use the same polite region: an autosave failing mustn't cut off what a screen reader is saying while someone types. A blocking failure that needs action now belongs in an Alert.
+
+**Why.** Every autosaving editor (notes, dashboards, RichTextEditor, CodeEditor, Markdown, long forms) needs this indicator, and without a shared one each invents its own words and either stays silent or announces every save. Announcing changes of meaning, throttled, is the least a screen reader user needs to trust that their work is safe without being interrupted.

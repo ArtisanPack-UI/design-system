@@ -96,4 +96,5 @@
 @import './components/clipboard.css';
 @import './components/kbd.css';
 @import './components/markdown.css';
+@import './components/save-status.css';
 @import './utilities.css';
