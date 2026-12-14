@@ -206,4 +206,37 @@ describe('the Markdown toolbar in Alpine', () => {
     expect(await ratio('split-source')).toBeCloseTo(1, 1);
     await page.close();
   });
+
+  it('keeps the source where it is when an edit levels the preview', async () => {
+    const { page } = await open(markup('', 'split'));
+    // A short preview range magnifies any rounding the source would pick up back.
+    await page.$eval('#preview', (el) => {
+      (el as HTMLElement).style.fontSize = '4px';
+    });
+    const lines = (from: number, count: number) =>
+      Array.from({ length: count }, (_, i) => `Line ${from + i}\n`).join('\n');
+    await page.fill('#split-source', lines(1, 80));
+    await settle(page);
+    await page.$eval('#split-source', (el) => {
+      el.scrollTop = 149;
+    });
+    await settle(page);
+    const before = await page.$eval('#split-source', (el) => el.scrollTop);
+
+    await page.$eval(
+      '#split-source',
+      (el, more) => {
+        const textarea = el as HTMLTextAreaElement;
+        const top = textarea.scrollTop;
+        textarea.value += more;
+        textarea.scrollTop = top;
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
+      },
+      lines(81, 40),
+    );
+    await settle(page);
+    await settle(page);
+    expect(await page.$eval('#split-source', (el) => el.scrollTop)).toBe(before);
+    await page.close();
+  });
 });

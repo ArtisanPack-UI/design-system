@@ -256,10 +256,60 @@ export interface MarkdownEditOptions {
   linkUrl?: string;
 }
 
-const INLINE_MARKERS: Readonly<Partial<Record<MarkdownCommand, string>>> = {
-  bold: '**',
-  italic: '_',
-  code: '`',
+/** How many `char`s run from `index` forward (`step` 1), or back from just before it (`step` -1). */
+function runOf(char: string, text: string, index: number, step: 1 | -1): number {
+  let count = 0;
+  for (let i = step === 1 ? index : index - 1; i >= 0 && text[i] === char; i += step) count++;
+  return count;
+}
+
+/** The longest run of backticks in `text`. */
+function longestBackticks(text: string): number {
+  return Math.max(0, ...(text.match(/`+/g) ?? []).map((run) => run.length));
+}
+
+const WORD = /[\p{L}\p{N}_]/u;
+
+/** How bold or italic wraps text, finds its markers, and picks the marker to add. */
+interface InlineWrap {
+  /** The size of the markers just outside `start`…`end`, or 0. */
+  around(value: string, start: number, end: number): number;
+  /** The size of the markers at both ends of `text`, or 0. */
+  inside(text: string): number;
+  /** The marker to add between the characters `before` and `after`. */
+  marker(before: string, after: string): string;
+}
+
+const BOLD: InlineWrap = {
+  around: (value, start, end) =>
+    value.slice(start - 2, start) === '**' && value.slice(end, end + 2) === '**' ? 2 : 0,
+  inside: (text) => (text.length >= 4 && text.startsWith('**') && text.endsWith('**') ? 2 : 0),
+  marker: () => '**',
+};
+
+/**
+ * Italic is `_text_`, except next to a letter or digit: CommonMark doesn't
+ * let `_` open or close inside a word, so `foo*bar*` uses `*`. Either one
+ * comes off again; an odd run of `*` is italic, an even one bold.
+ */
+const ITALIC: InlineWrap = {
+  around(value, start, end) {
+    if (value[start - 1] === '_' && value[end] === '_') return 1;
+    return runOf('*', value, start, -1) % 2 === 1 && runOf('*', value, end, 1) % 2 === 1 ? 1 : 0;
+  },
+  inside(text) {
+    if (text.length < 2) return 0;
+    if (text.startsWith('_') && text.endsWith('_')) return 1;
+    const lead = runOf('*', text, 0, 1);
+    if (lead === text.length) return 0;
+    return lead % 2 === 1 && runOf('*', text, text.length, -1) % 2 === 1 ? 1 : 0;
+  },
+  marker: (before, after) => (WORD.test(before) || WORD.test(after) ? '*' : '_'),
+};
+
+const INLINE_WRAPS: Readonly<Partial<Record<MarkdownCommand, InlineWrap>>> = {
+  bold: BOLD,
+  italic: ITALIC,
 };
 
 /** The line prefixes each family recognizes, so one replaces another. */
@@ -293,7 +343,8 @@ const LINE_RULES: Readonly<Partial<Record<MarkdownCommand, LineRule>>> = {
   },
   bulletList: {
     existing: LIST,
-    has: (line) => /^[ \t]*[-*+][ \t]+(?!\[[ xX]\][ \t])/.test(line),
+    // The lookahead also refuses more whitespace, so `-  [ ] task` can't pass by backtracking.
+    has: (line) => /^[ \t]*[-*+][ \t]+(?![ \t]|\[[ xX]\][ \t])/.test(line),
     prefix: () => '- ',
     indented: true,
   },
@@ -328,7 +379,8 @@ function splitLine(line: string, rule: LineRule): { indent: string; prefix: stri
 
 /** Adds, swaps or removes a line prefix on every line the selection touches. */
 function lineEdit(value: string, start: number, end: number, rule: LineRule): MarkdownEdit {
-  const from = value.lastIndexOf('\n', start - 1) + 1;
+  // lastIndexOf from -1 still looks at index 0, a newline the first line doesn't own.
+  const from = start === 0 ? 0 : value.lastIndexOf('\n', start - 1) + 1;
   // A selection that ends at the start of a line doesn't take that line.
   const last = end > start && value[end - 1] === '\n' ? end - 1 : end;
   const newline = value.indexOf('\n', last);
@@ -372,27 +424,29 @@ function multiLineInlineEdit(
   value: string,
   start: number,
   end: number,
-  marker: string,
+  wrap: InlineWrap,
 ): MarkdownEdit {
-  const size = marker.length;
   const atLineStart = start === 0 || value[start - 1] === '\n';
-  const segments = value
-    .slice(start, end)
-    .split('\n')
-    .map((segment, i) => {
-      const prefix = i > 0 || atLineStart ? (BLOCK_PREFIX.exec(segment)?.[0] ?? '') : '';
-      const rest = segment.slice(prefix.length);
-      const lead = /^\s*/.exec(rest)![0];
-      const trail = rest.length > lead.length ? /\s*$/.exec(rest)![0] : '';
-      return { prefix, lead, trail, inner: rest.slice(lead.length, rest.length - trail.length) };
-    });
-  const filled = segments.filter((segment) => segment.inner !== '');
-  const remove = filled.every(
-    ({ inner }) => inner.length >= size * 2 && inner.startsWith(marker) && inner.endsWith(marker),
-  );
+  const parts = value.slice(start, end).split('\n');
+  const segments = parts.map((segment, i) => {
+    const prefix = i > 0 || atLineStart ? (BLOCK_PREFIX.exec(segment)?.[0] ?? '') : '';
+    const rest = segment.slice(prefix.length);
+    const lead = /^\s*/.exec(rest)![0];
+    const trail = rest.length > lead.length ? /\s*$/.exec(rest)![0] : '';
+    // Only the selection's two ends touch text outside it.
+    const before = i === 0 && prefix === '' && lead === '' ? (value[start - 1] ?? '') : '';
+    const after = i === parts.length - 1 && trail === '' ? (value[end] ?? '') : '';
+    const inner = rest.slice(lead.length, rest.length - trail.length);
+    return { prefix, lead, trail, inner, before, after };
+  });
+  const remove = segments
+    .filter((segment) => segment.inner !== '')
+    .every(({ inner }) => wrap.inside(inner) > 0);
   const text = segments
-    .map(({ prefix, lead, trail, inner }) => {
+    .map(({ prefix, lead, trail, inner, before, after }) => {
       if (inner === '') return `${prefix}${lead}${trail}`;
+      const size = wrap.inside(inner);
+      const marker = wrap.marker(before, after);
       const body = remove ? inner.slice(size, inner.length - size) : `${marker}${inner}${marker}`;
       return `${prefix}${lead}${body}${trail}`;
     })
@@ -400,32 +454,35 @@ function multiLineInlineEdit(
   return { from: start, to: end, text, selectionStart: start, selectionEnd: start + text.length };
 }
 
-/** Wraps the selection in a marker, or unwraps it when it's already wrapped. */
-function inlineEdit(value: string, start: number, end: number, marker: string): MarkdownEdit {
+/** Wraps the selection in bold or italic markers, or unwraps it when it's already wrapped. */
+function inlineEdit(value: string, start: number, end: number, wrap: InlineWrap): MarkdownEdit {
   const selected = value.slice(start, end);
-  const size = marker.length;
-  // The marker sits just outside the selection: **|bold|**.
-  if (value.slice(start - size, start) === marker && value.slice(end, end + size) === marker) {
-    const from = start - size;
+  // The markers sit just outside the selection: **|bold|**.
+  const outside = wrap.around(value, start, end);
+  if (outside > 0) {
+    const from = start - outside;
     return {
       from,
-      to: end + size,
+      to: end + outside,
       text: selected,
       selectionStart: from,
       selectionEnd: from + selected.length,
     };
   }
   // The selection holds the markers: |**bold**|.
-  if (selected.length >= size * 2 && selected.startsWith(marker) && selected.endsWith(marker)) {
-    const text = selected.slice(size, selected.length - size);
+  const inside = wrap.inside(selected);
+  if (inside > 0) {
+    const text = selected.slice(inside, selected.length - inside);
     return { from: start, to: end, text, selectionStart: start, selectionEnd: start + text.length };
   }
   // Whitespace stays outside the markers: `**bold **` wouldn't render.
-  const lead = /^\s*/.exec(selected)![0];
-  const trail = selected.length > lead.length ? /\s*$/.exec(selected)![0] : '';
-  const inner = selected.slice(lead.length, selected.length - trail.length);
+  const { lead, inner, trail } = trimSelection(selected);
+  const marker = wrap.marker(
+    lead ? ' ' : (value[start - 1] ?? ''),
+    trail ? ' ' : (value[end] ?? ''),
+  );
   const text = `${lead}${marker}${inner}${marker}${trail}`;
-  const innerStart = start + lead.length + size;
+  const innerStart = start + lead.length + marker.length;
   return {
     from: start,
     to: end,
@@ -435,20 +492,106 @@ function inlineEdit(value: string, start: number, end: number, marker: string): 
   };
 }
 
-/** Code: inline backticks on one line, a fenced block across lines. */
-function codeEdit(value: string, start: number, end: number): MarkdownEdit {
+/** A selection split into its leading whitespace, its text and its trailing whitespace. */
+function trimSelection(selected: string): { lead: string; inner: string; trail: string } {
+  const lead = /^\s*/.exec(selected)![0];
+  const trail = selected.length > lead.length ? /\s*$/.exec(selected)![0] : '';
+  return { lead, inner: selected.slice(lead.length, selected.length - trail.length), trail };
+}
+
+/**
+ * Inline code. Its fence is one backtick longer than any run inside, with a
+ * space of padding when the code starts or ends with one (`` `` `a` `` ``),
+ * so a backtick in the selection can't close it early. A span around or in
+ * the selection comes off.
+ */
+function codeSpanEdit(value: string, start: number, end: number): MarkdownEdit {
   const selected = value.slice(start, end);
-  if (!selected.includes('\n')) return inlineEdit(value, start, end, '`');
-  const fenced = /^```[^\n]*\n([\s\S]*)\n```$/.exec(selected);
-  if (fenced) {
-    const text = fenced[1]!;
+  const longest = longestBackticks(selected);
+  // The fence sits just outside the selection, maybe past a space of padding.
+  const pads = value[start - 1] === ' ' && value[end] === ' ' ? [1, 0] : [0];
+  for (const pad of pads) {
+    const size = runOf('`', value, start - pad, -1);
+    if (size > longest && size === runOf('`', value, end + pad, 1)) {
+      const from = start - pad - size;
+      return {
+        from,
+        to: end + pad + size,
+        text: selected,
+        selectionStart: from,
+        selectionEnd: from + selected.length,
+      };
+    }
+  }
+  // The selection holds the span: |`code`|.
+  const size = runOf('`', selected, 0, 1);
+  if (size > 0 && size < selected.length && runOf('`', selected, selected.length, -1) === size) {
+    let text = selected.slice(size, selected.length - size);
+    if (longestBackticks(text) < size) {
+      if (/^ .*\S.* $/s.test(text)) text = text.slice(1, -1);
+      return {
+        from: start,
+        to: end,
+        text,
+        selectionStart: start,
+        selectionEnd: start + text.length,
+      };
+    }
+  }
+  const { lead, inner, trail } = trimSelection(selected);
+  const fence = '`'.repeat(longestBackticks(inner) + 1);
+  const pad = inner.startsWith('`') || inner.endsWith('`') ? ' ' : '';
+  const text = `${lead}${fence}${pad}${inner}${pad}${fence}${trail}`;
+  const innerStart = start + lead.length + fence.length + pad.length;
+  return {
+    from: start,
+    to: end,
+    text,
+    selectionStart: innerStart,
+    selectionEnd: innerStart + inner.length,
+  };
+}
+
+/** The fence lines just around `start`…`end`, the body a fenced block leaves selected, or `null`. */
+function fenceAround(value: string, start: number, end: number): MarkdownEdit | null {
+  if (start === end || value[start - 1] !== '\n' || value[end] !== '\n') return null;
+  const openStart = start >= 2 ? value.lastIndexOf('\n', start - 2) + 1 : 0;
+  const open = /^(`{3,})[^`\n]*$/.exec(value.slice(openStart, start - 1));
+  const newline = value.indexOf('\n', end + 1);
+  const closeEnd = newline === -1 ? value.length : newline;
+  const close = /^(`{3,})[ \t]*$/.exec(value.slice(end + 1, closeEnd));
+  if (!open || !close || close[1]!.length < open[1]!.length) return null;
+  const text = value.slice(start, end);
+  return {
+    from: openStart,
+    to: closeEnd,
+    text,
+    selectionStart: openStart,
+    selectionEnd: openStart + text.length,
+  };
+}
+
+/**
+ * Code: inline code on one line, a fenced block across lines. The fence is
+ * longer than any run of backticks in the code. A block comes off whether
+ * the whole of it or only its body is selected.
+ */
+function codeEdit(value: string, start: number, end: number): MarkdownEdit {
+  const around = fenceAround(value, start, end);
+  if (around) return around;
+  const selected = value.slice(start, end);
+  if (!selected.includes('\n')) return codeSpanEdit(value, start, end);
+  const fenced = /^(`{3,})[^`\n]*\n([\s\S]*)\n(`{3,})[ \t]*$/.exec(selected);
+  if (fenced && fenced[3]!.length >= fenced[1]!.length) {
+    const text = fenced[2]!;
     return { from: start, to: end, text, selectionStart: start, selectionEnd: start + text.length };
   }
   const before = start > 0 && value[start - 1] !== '\n' ? '\n' : '';
   const after = end < value.length && value[end] !== '\n' ? '\n' : '';
   const body = selected.replace(/\n$/, '');
-  const text = `${before}\`\`\`\n${body}\n\`\`\`${after}`;
-  const bodyStart = start + before.length + 4;
+  const fence = '`'.repeat(Math.max(3, longestBackticks(body) + 1));
+  const text = `${before}${fence}\n${body}\n${fence}${after}`;
+  const bodyStart = start + before.length + fence.length + 1;
   return {
     from: start,
     to: end,
@@ -506,11 +649,11 @@ export function markdownEdit(
   }
   if (command === 'code') return codeEdit(value, from, to);
   if (command === 'link') return linkEdit(value, from, to, options.linkUrl || 'url');
-  const marker = INLINE_MARKERS[command];
-  if (marker && value.slice(from, to).includes('\n')) {
-    return multiLineInlineEdit(value, from, to, marker);
+  const wrap = INLINE_WRAPS[command];
+  if (wrap && value.slice(from, to).includes('\n')) {
+    return multiLineInlineEdit(value, from, to, wrap);
   }
-  if (marker) return inlineEdit(value, from, to, marker);
+  if (wrap) return inlineEdit(value, from, to, wrap);
   return lineEdit(value, from, to, LINE_RULES[command]!);
 }
 
@@ -649,29 +792,41 @@ export function syncMarkdownScroll(source: Element, target: Element): void {
   target.scrollTop = Math.round(ratio * Math.max(0, target.scrollHeight - target.clientHeight));
 }
 
+/** A running {@link linkMarkdownScroll}: call it to stop. */
+export interface MarkdownScrollLink {
+  (): void;
+  /** Scrolls the preview level with the source, as after an edit, without the source following back. */
+  sync(): void;
+}
+
 /**
  * Scrolls the source and the preview together, both ways, by proportion.
  * The scroll one side causes in the other isn't echoed back. Returns a
- * function that stops it.
+ * function that stops it, whose `sync()` levels the preview with the source
+ * after an edit changes its height.
  */
-export function linkMarkdownScroll(source: Element, preview: Element): () => void {
+export function linkMarkdownScroll(source: Element, preview: Element): MarkdownScrollLink {
   const expected = new Map<Element, number>();
+  const push = (from: Element, to: Element) => {
+    const before = to.scrollTop;
+    syncMarkdownScroll(from, to);
+    if (to.scrollTop !== before) expected.set(to, to.scrollTop);
+  };
   const follow = (from: Element, to: Element) => () => {
     const echo = expected.get(from);
     if (echo !== undefined) {
       expected.delete(from);
       if (Math.abs(from.scrollTop - echo) <= 1) return;
     }
-    const before = to.scrollTop;
-    syncMarkdownScroll(from, to);
-    if (to.scrollTop !== before) expected.set(to, to.scrollTop);
+    push(from, to);
   };
   const fromSource = follow(source, preview);
   const fromPreview = follow(preview, source);
   source.addEventListener('scroll', fromSource, { passive: true });
   preview.addEventListener('scroll', fromPreview, { passive: true });
-  return () => {
+  const stop = () => {
     source.removeEventListener('scroll', fromSource);
     preview.removeEventListener('scroll', fromPreview);
   };
+  return Object.assign(stop, { sync: () => push(source, preview) });
 }

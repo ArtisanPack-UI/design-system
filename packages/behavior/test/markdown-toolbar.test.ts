@@ -98,6 +98,43 @@ describe('markdownEdit: inline commands', () => {
   });
 });
 
+describe('markdownEdit: delimiters that render', () => {
+  it('italicizes part of a word with *, which CommonMark allows inside a word', () => {
+    expect(edit('«foo»bar', 'italic')).toBe('*«foo»*bar');
+    expect(edit('foo«bar»', 'italic')).toBe('foo*«bar»*');
+    expect(edit('re«a»d', 'italic')).toBe('re*«a»*d');
+    expect(edit('«foo\nbar»baz', 'italic')).toBe('«_foo_\n*bar*»baz');
+  });
+
+  it('toggles italic off whichever marker it has, and leaves bold alone', () => {
+    expect(edit('foo*«bar»*', 'italic')).toBe('foo«bar»');
+    expect(edit('«*foo*»bar', 'italic')).toBe('«foo»bar');
+    expect(edit('***«both»***', 'italic')).toBe('**«both»**');
+    expect(edit('**«bold»**', 'italic')).toBe('**_«bold»_**');
+    expect(edit('«*foo*\n_bar_»', 'italic')).toBe('«foo\nbar»');
+  });
+
+  it('fences inline code past the backticks it holds, and unfences it', () => {
+    expect(edit('«a`b»', 'code')).toBe('``«a`b»``');
+    expect(edit('«`a»', 'code')).toBe('`` «`a» ``');
+    expect(edit('«`tick`»', 'code')).toBe('«tick»');
+    expect(edit('`` «`tick`» ``', 'code')).toBe('«`tick`»');
+    expect(edit('«`` `tick` ``»', 'code')).toBe('«`tick`»');
+    expect(edit('«`a`b`»', 'code')).toBe('`` «`a`b`» ``');
+  });
+
+  it('fences a block past the fences it holds', () => {
+    expect(edit('«```\nx\n```\nmore»', 'code')).toBe('````\n«```\nx\n```\nmore»\n````');
+  });
+
+  it('unfences the body a fence leaves selected, so Code toggles', () => {
+    const fenced = edit('Run:«npm ci\nnpm test»', 'code');
+    expect(fenced).toBe('Run:\n```\n«npm ci\nnpm test»\n```');
+    expect(edit(fenced, 'code')).toBe('Run:\n«npm ci\nnpm test»');
+    expect(edit('```js\n«x»\n```', 'code')).toBe('«x»');
+  });
+});
+
 describe('markdownEdit: line commands', () => {
   it('prefixes the line and keeps the caret in its text', () => {
     expect(edit('Viewing| checklist', 'heading2')).toBe('## Viewing| checklist');
@@ -137,6 +174,20 @@ describe('markdownEdit: line commands', () => {
 
   it("leaves a selection's trailing line break out", () => {
     expect(edit('«Confirm\n»Measure', 'quote')).toBe('«> Confirm»\nMeasure');
+  });
+
+  it('starts the first line at 0 even when it is empty', () => {
+    expect(edit('|\nhello', 'heading2')).toBe('## |\nhello');
+    expect(edit('|\nhello', 'bulletList')).toBe('- |\nhello');
+    expect(edit('|\nhello', 'taskList')).toBe('- [ ] |\nhello');
+    expect(edit('|\nhello', 'quote')).toBe('> |\nhello');
+  });
+
+  it('reads a task with extra space before its box as a task, not a bullet', () => {
+    expect(edit('-  [ ] Task|', 'bulletList')).toBe('- Task|');
+    expect(edit('-\t[ ] Task|', 'bulletList')).toBe('- Task|');
+    expect(edit('-  [x] Task|', 'taskList')).toBe('Task|');
+    expect(edit('-  Item|', 'bulletList')).toBe('Item|');
   });
 
   it('keeps list indentation', () => {

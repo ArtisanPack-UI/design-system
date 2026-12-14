@@ -73,7 +73,7 @@ Exported from `@artisanpack-ui/behavior`. Markdown's formatting toolbar runs on 
 | `markdownEditorKeydown(event, textarea, toolbar, options)` | The source Textarea's keydown: runs shortcuts and stops them going further |
 | `markdownToolbarKeydown(event, toolbar, textarea, options)` | The toolbar's keydown: roving focus, Escape back to the text, and shortcuts |
 | `syncMarkdownScroll(source, target)` | Scrolls `target` to the same proportion as `source` |
-| `linkMarkdownScroll(source, preview)` | Scrolls split mode's source and preview together, both ways; returns a function that stops it |
+| `linkMarkdownScroll(source, preview)` | Scrolls split mode's source and preview together, both ways; returns a function that stops it, whose `sync()` levels the preview with the source after an edit |
 
 `options` takes `linkUrl`, the placeholder URL a new link gets (translate it), and for the keydown handlers `shortcuts` (from `resolveMarkdownShortcuts`) and `apple`.
 

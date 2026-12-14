@@ -70,6 +70,7 @@ export {
   type MarkdownEdit,
   type MarkdownEditOptions,
   type MarkdownKeydownOptions,
+  type MarkdownScrollLink,
   type MarkdownShortcutAction,
   type MarkdownShortcuts,
   type MarkdownToolbarItem,

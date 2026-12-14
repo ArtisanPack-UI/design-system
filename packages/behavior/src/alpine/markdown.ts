@@ -23,7 +23,9 @@
  *     <button type="button" data-part="button" data-command="bold"
  *       x-on:pointerdown.prevent x-on:click="run('bold')">…</button>
  *   </div>
- *   <textarea x-model="source" x-on:keydown="editorKeydown($event)"></textarea>
+ *   <div data-scope="markdown" data-part="editor">
+ *     <textarea x-model="source" x-on:keydown="editorKeydown($event)"></textarea>
+ *   </div>
  */
 import { renderMarkdown, type MarkdownMode } from '../data/markdown';
 import {
@@ -32,9 +34,9 @@ import {
   markdownToolbarKeydown,
   resolveMarkdownShortcuts,
   runMarkdownCommand,
-  syncMarkdownScroll,
   type MarkdownCommand,
   type MarkdownKeydownOptions,
+  type MarkdownScrollLink,
   type MarkdownShortcuts,
 } from '../form/markdown-toolbar';
 import { syncRovingTabIndex } from '../form/roving';
@@ -80,7 +82,7 @@ export function markdownComponent(options: MarkdownAlpineOptions = {}) {
     shortcuts: resolveMarkdownShortcuts(options.shortcuts),
     linkUrl: options.linkUrl,
   };
-  let unlink: (() => void) | undefined;
+  let unlink: MarkdownScrollLink | undefined;
   // `$el` is the element a handler runs on; the parts are found from the root.
   let root: HTMLElement | undefined;
   let toolbarRef: HTMLElement | undefined;
@@ -108,12 +110,7 @@ export function markdownComponent(options: MarkdownAlpineOptions = {}) {
       this.$nextTick(link);
       this.$watch('view', () => this.$nextTick(link));
       // The preview grows as the source does: keep it level with the caret's side.
-      this.$watch('source', () =>
-        this.$nextTick(() => {
-          const parts = this.view === 'split' ? this.splitParts() : null;
-          if (parts) syncMarkdownScroll(parts.source, parts.preview);
-        }),
-      );
+      this.$watch('source', () => this.$nextTick(() => unlink?.sync()));
     },
 
     destroy() {
