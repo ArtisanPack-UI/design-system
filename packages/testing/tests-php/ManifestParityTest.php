@@ -49,6 +49,15 @@ it( 'ignores internal names and exempts effects', function (): void {
 		->not->toContain( 'prop leadingIcon: has no effect on the markup' );
 } );
 
+it( 'leaves a callback prop out of the effect check', function (): void {
+	Blade::component( 'artisanpack-probe', BrokenProbe::class );
+	$data            = $this->probe()->toArray();
+	$data['props'][] = [ 'name' => 'rowLabel', 'type' => 'function', 'description' => 'x' ];
+
+	expect( ManifestParity::forBlade( ComponentManifest::fromArray( $data ) ) )
+		->not->toContain( 'prop rowLabel: has no effect on the markup' );
+} );
+
 it( 'reports a missing root and the wrong root element', function (): void {
 	$parity = new ManifestParity( $this->probe() );
 

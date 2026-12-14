@@ -44,6 +44,12 @@ describe('validateManifest', () => {
       );
     });
 
+    it('accepts a callback prop as type function', () => {
+      const m = button();
+      m.props.push({ name: 'formatLabel', type: 'function', description: 'x' });
+      expect(validateManifest(m)).toEqual({ valid: true, errors: [] });
+    });
+
     it('requires at least one a11y requirement', () => {
       const m = button();
       m.a11y.requirements = [];

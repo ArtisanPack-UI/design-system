@@ -114,7 +114,10 @@
       "required": ["name", "type", "description"],
       "properties": {
         "name": { "$ref": "#/$defs/camelName" },
-        "type": { "enum": ["string", "boolean", "number", "enum", "object", "array", "node"] },
+        "type": {
+          "description": "`function` is a callback prop, such as Table's rowLabel: Livewire takes a closure where it supports one.",
+          "enum": ["string", "boolean", "number", "enum", "object", "array", "node", "function"]
+        },
         "values": {
           "type": "array",
           "minItems": 1,

@@ -25,6 +25,12 @@ describe('components/', () => {
     expect(validateManifests(sources).errors).toEqual([]);
   });
 
+  it("lists Table's rowLabel as a React and Vue callback (#141)", () => {
+    const table = JSON.parse(readFileSync(join(root, 'components', 'Table.json'), 'utf8'));
+    const rowLabel = table.props.find((prop: { name: string }) => prop.name === 'rowLabel');
+    expect(rowLabel).toMatchObject({ type: 'function', stacks: ['react', 'vue'] });
+  });
+
   it('keeps generated/manifests.php up to date', () => {
     expect(readFileSync(join(root, OUTPUT), 'utf8')).toBe(buildPhp());
   });

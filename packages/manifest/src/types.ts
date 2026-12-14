@@ -12,7 +12,9 @@ export const STACKS: readonly Stack[] = ['livewire', 'react', 'vue'];
 
 export type ManifestStatus = 'planned' | 'draft' | 'stable' | 'deprecated';
 
-export type PropType = 'string' | 'boolean' | 'number' | 'enum' | 'object' | 'array' | 'node';
+/** `function` is a callback, such as Table's `rowLabel`. */
+export type PropType =
+  'string' | 'boolean' | 'number' | 'enum' | 'object' | 'array' | 'node' | 'function';
 
 /** How a component ships in one stack. */
 export interface StackEntry {

@@ -130,6 +130,10 @@ export function sampleValue(prop: ManifestProp, manifest: ComponentManifest): un
         : { sample: 'apui-parity-sample' };
     case 'array':
       return ['apui-parity-sample'];
+    // A callback's effect depends on other props (Table's rowLabel needs
+    // selectable rows), so the effect check leaves it to the stack's tests.
+    case 'function':
+      return undefined;
     default:
       return 'apui-parity-sample';
   }

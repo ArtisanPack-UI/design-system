@@ -114,6 +114,15 @@ describe('checkParity', () => {
       root: 'apui-parity-sample',
     });
   });
+
+  it('leaves a callback prop out of the effect check', async () => {
+    const m = probe();
+    const rowLabel = { name: 'rowLabel', type: 'function' as const, description: 'x' };
+    expect(sampleValue(rowLabel, m)).toBeUndefined();
+    m.props.push(rowLabel);
+    const problems = await checkReactParity(ReactBroken, m);
+    expect(problems).not.toContain('prop rowLabel: has no effect on the markup');
+  });
 });
 
 describe('review fixes', () => {

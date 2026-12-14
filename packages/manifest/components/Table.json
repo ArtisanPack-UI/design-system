@@ -54,6 +54,13 @@
       "description": "The dot path to each row's unique key, used for selection, expansion and list keys."
     },
     {
+      "name": "rowLabel",
+      "type": "function",
+      "stacks": ["react", "vue"],
+      "description": "Names a row for the {row} placeholder in selectRowLabel and expandLabel: (row) => string, such as row => `order #${row.number}`. When it returns a blank string, or isn't set, the row's first column is used, then its key. Livewire doesn't take it yet; there {row} is always the first column.",
+      "a11y": "Use it when the first column doesn't identify the row, so a row box reads \"Select order #1048\" rather than \"Select 12 Mar\"."
+    },
+    {
       "name": "title",
       "type": "node",
       "description": "The title at the start of the toolbar. It names the table unless label is set.",
@@ -175,7 +182,7 @@
       "name": "selectRowLabel",
       "type": "string",
       "default": "Select {row}",
-      "description": "Each row box's accessible name; {row} is the row's first column. Translate it: Livewire defaults it through __( 'Select {row}' )."
+      "description": "Each row box's accessible name; {row} is the row's name from rowLabel, else its first column. Translate it: Livewire defaults it through __( 'Select {row}' )."
     },
     {
       "name": "sortLabel",
@@ -187,7 +194,7 @@
       "name": "expandLabel",
       "type": "string",
       "default": "Show details for {row}",
-      "description": "Each expand button's accessible name; {row} is the row's first column. aria-expanded announces whether it is open. Translate it: Livewire defaults it through __( 'Show details for {row}' )."
+      "description": "Each expand button's accessible name; {row} is the row's name from rowLabel, else its first column. aria-expanded announces whether it is open. Translate it: Livewire defaults it through __( 'Show details for {row}' )."
     },
     {
       "name": "actionsLabel",

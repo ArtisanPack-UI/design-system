@@ -547,12 +547,15 @@ final class ManifestParity
 		}
 
 		return match ( $prop['type'] ) {
-			'enum'    => array_values( array_filter( $prop['values'] ?? [], static fn ( string $value ): bool => $value !== ( $prop['default'] ?? null ) ) )[0] ?? null,
-			'boolean' => ! ( $prop['default'] ?? false ),
-			'number'  => is_int( $prop['default'] ?? null ) || is_float( $prop['default'] ?? null ) ? $prop['default'] + 1 : 1,
-			'object'  => 'classes' === $prop['name'] ? [ 'root' => 'apui-parity-sample' ] : [ 'sample' => 'apui-parity-sample' ],
-			'array'   => [ 'apui-parity-sample' ],
-			default   => 'apui-parity-sample',
+			'enum'     => array_values( array_filter( $prop['values'] ?? [], static fn ( string $value ): bool => $value !== ( $prop['default'] ?? null ) ) )[0] ?? null,
+			'boolean'  => ! ( $prop['default'] ?? false ),
+			'number'   => is_int( $prop['default'] ?? null ) || is_float( $prop['default'] ?? null ) ? $prop['default'] + 1 : 1,
+			'object'   => 'classes' === $prop['name'] ? [ 'root' => 'apui-parity-sample' ] : [ 'sample' => 'apui-parity-sample' ],
+			'array'    => [ 'apui-parity-sample' ],
+			// A callback's effect depends on other props (Table's rowLabel needs
+			// selectable rows), so the effect check leaves it to the stack's tests.
+			'function' => null,
+			default    => 'apui-parity-sample',
 		};
 	}
 
