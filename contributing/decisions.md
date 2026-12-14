@@ -60,6 +60,7 @@ Decisions that shape the design system. To change one, add a new entry that supe
 | [D-054](#d-054-theme-choice-lives-in-behavior-and-applies-before-first-paint) | Theme choice lives in `behavior` and applies before first paint | #65 | 2026-11-12 |
 | [D-055](#d-055-themepreview-is-a-blade-card-picker) | ThemePreview is a Blade card picker | #65 | 2026-11-12 |
 | [D-056](#d-056-upgrade-rules-are-generated-and-every-stack-applies-the-same-ones) | Upgrade rules are generated, and every stack applies the same ones | #67 to #70 | 2026-11-12 |
+| [D-058](#d-058-markdowns-toolbar-runs-on-one-engine-in-behavior-and-its-shortcuts-belong-to-the-instance) | Markdown's toolbar runs on one engine in `behavior`, and its shortcuts belong to the instance | #157 | 2026-12-14 |
 
 ## D-001: No separate brand
 
@@ -807,3 +808,17 @@ The package tests repeat these in Chromium with Alpine's morph plugin, plus RTL 
 - **Right to left (livewire-drag-and-drop#22).** The arrow keys follow what's on screen: RTL swaps the left and right arrows' meaning, so ArrowRight moves to the container or item on the right. Horizontal hit-testing follows the list's flow (RTL or `row-reverse`). The horizontal indicator uses `border-inline-start` (the overlay sits on the inline-start edge), and its color is `--drag-indicator-color`, else `--apui-color-primary`.
 
 **Why.** The ecommerce React and Vue ports need drag-and-drop for kanban cards and columns, product variants and media, and the promotion rule builder (#140). One engine keeps pointer, keyboard and screen-reader behavior identical across the three stacks, and putting it in `behavior` follows the Alpine/React/Vue adapter pattern the design system's other widgets use (D-015). React and Vue re-render lists themselves and break when nodes move behind their back, so they need the engine to report moves rather than make them.
+
+## D-058: Markdown's toolbar runs on one engine in `behavior`, and its shortcuts belong to the instance
+
+**Decision.**
+
+- **One engine (#157).** `behavior`'s `form/markdown-toolbar` holds the commands, the text edits they make, shortcut parsing and matching, the toolbar's keyboard handling and split mode's scroll sync. Livewire drives it through the `apuiMarkdown` Alpine component; React and Vue call the same functions. Edits go through the browser's `insertText`, so they join the undo history and fire `input` like typing, which every stack's binding already listens to.
+- **Commands.** heading2, heading3, bold, italic, bulletList, orderedList, taskList, quote, code and link, with RichTextEditor's names where they overlap. Line commands change every line the selection touches, replace another heading or list prefix, and come off when every line has theirs. Bold, italic and code wrap or unwrap; code across lines is a fenced block. Link selects a translatable placeholder URL to type over.
+- **Shortcuts are per instance.** `shortcuts` remaps any command, or `focusToolbar`, or turns it off with `false`. They are spelled like Spotlight's (`mod+k`). Every modifier must match exactly, a shortcut matches by physical key when Alt or Shift changes the character, and AltGr never matches. The defaults follow GitHub and Google Docs and skip keys browsers or operating systems keep: ⌘⇧3 to ⌘⇧5, ⌘⇧C, ⌘H and Ctrl+Alt+T.
+- **The editor wins inside its text.** While the source or the toolbar has focus, a handled shortcut stops there, so `mod+k` inserts a link instead of opening Spotlight. An app that wants ⌘K global sets `link` to `false` or another key.
+- **Focusing the toolbar needs no function key.** The default is Alt+Shift+T, not Alt+F10, because iPad keyboards have no function keys. Escape returns to the text.
+- **Touch.** A scoped `toolbar` slot gets the built toolbar and places it, so a consumer can dock it above the on-screen keyboard. Buttons cancel `pointerdown`, so a tap doesn't move focus or close the keyboard.
+- **Split mode.** The source sets the row's height, and the preview fills it and scrolls, so the two can scroll together. They are synced by proportion, both ways, with the echo suppressed.
+
+**Why.** Every product that takes Markdown (notes, CMS fields, issue descriptions, comments) needs the same toolbar, and a shared engine keeps the edits and keys identical across stacks. Apps already bind page-wide keys, so the editor can't assume any key is free; making each shortcut the instance's to change is the only safe default.

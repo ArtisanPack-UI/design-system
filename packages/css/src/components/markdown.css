@@ -14,6 +14,12 @@
  * is a card-like region with the same prose, and the split part sets the
  * two side by side. Code blocks here are plain `pre`/`code` in prose tokens:
  * the Code component (`.apui-code`) is separate. Code stays LTR (D-004).
+ *
+ * The toolbar (#157) is one row of ghost, neutral, small, icon-only buttons
+ * (`data-command`) split by dividers, as RichTextEditor's. In split mode the
+ * row takes its height from the source, and the preview fills it and
+ * scrolls, so the two scroll together; stacked on narrow screens, the
+ * preview grows with its content again.
  * See design/components/Markdown.
  */
 @layer apui.components {
@@ -303,12 +309,95 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
-    align-items: start;
+    align-items: stretch;
+  }
+
+  /* The preview adds no height to the row: it fills what the source sets, and scrolls. */
+  [data-scope='markdown'][data-part='split'] > [data-scope='markdown'][data-part='preview'] {
+    block-size: 0;
+    min-block-size: 100%;
+    overflow-y: auto;
   }
 
   @media (max-width: 640px) {
     [data-scope='markdown'][data-part='split'] {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    [data-scope='markdown'][data-part='split'] > [data-scope='markdown'][data-part='preview'] {
+      block-size: auto;
+      min-block-size: 0;
+      overflow-y: visible;
+    }
+  }
+
+  /* The formatting toolbar (#157). */
+  [data-scope='markdown'][data-part='toolbar'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border: var(--apui-border-width) solid var(--apui-border-muted);
+    border-radius: var(--apui-radius-md);
+    background: var(--apui-surface-default);
+  }
+
+  [data-scope='markdown'][data-part='button'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: var(--apui-control-height-sm);
+    block-size: var(--apui-control-height-sm);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--apui-button-radius);
+    background: transparent;
+    color: var(--apui-text-default);
+    cursor: pointer;
+    transition: background-color var(--apui-motion-duration-fast) var(--apui-motion-ease-standard);
+  }
+
+  [data-scope='markdown'][data-part='button']:hover {
+    background: var(--apui-state-hover);
+  }
+
+  [data-scope='markdown'][data-part='button']:active {
+    background: var(--apui-state-pressed);
+  }
+
+  [data-scope='markdown'][data-part='button']:disabled {
+    background: transparent;
+    color: var(--apui-text-disabled);
+    cursor: not-allowed;
+  }
+
+  [data-scope='markdown'][data-part='button']:focus-visible {
+    outline: var(--apui-focus-ring-width) solid transparent;
+    box-shadow:
+      0 0 0 var(--apui-focus-ring-offset) var(--apui-focus-ring-offset-color),
+      0 0 0 calc(var(--apui-focus-ring-offset) + var(--apui-focus-ring-width))
+        var(--apui-focus-ring-color);
+  }
+
+  [data-scope='markdown'][data-part='button'] > svg {
+    inline-size: var(--apui-icon-size-sm);
+    block-size: var(--apui-icon-size-sm);
+  }
+
+  [data-scope='markdown'][data-part='divider'] {
+    align-self: center;
+    inline-size: var(--apui-border-width);
+    min-block-size: 20px;
+    margin-inline: 4px;
+    background: var(--apui-border-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-scope='markdown'][data-part='button'] {
+      transition: none;
     }
   }
 
@@ -318,6 +407,14 @@
     }
 
     [data-scope='markdown'][data-part='task'] input[type='checkbox']:checked::before {
+      background: CanvasText;
+    }
+
+    [data-scope='markdown'][data-part='toolbar'] {
+      border-color: CanvasText;
+    }
+
+    [data-scope='markdown'][data-part='divider'] {
       background: CanvasText;
     }
   }

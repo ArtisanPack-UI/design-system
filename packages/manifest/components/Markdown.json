@@ -49,6 +49,16 @@
       "description": "Escape raw HTML in the source. false keeps an allowlist of formatting tags (kbd, sup, details, …) with safe attributes and escapes every other tag: script-capable markup never renders. Unsafe link and image URLs are dropped either way."
     },
     {
+      "name": "toolbar",
+      "type": "array",
+      "description": "The formatting toolbar over the source in write and split modes. Leave it unset for the default (heading2, heading3 | bold, italic | bulletList, orderedList, taskList | quote, code, link), pass false to hide it, or a list of those commands and | dividers to choose the buttons and their order. It is one tab stop with arrow keys inside, and each button's tooltip shows its shortcut."
+    },
+    {
+      "name": "shortcuts",
+      "type": "object",
+      "description": "Changes the toolbar's keyboard shortcuts, by command (heading2 … link) and focusToolbar, so the editor never takes keys the app uses globally. Spell one as modifiers and a key joined with +: mod is ⌘ on Apple platforms and Ctrl elsewhere; ctrl, meta, alt and shift are also accepted. false (or an empty string) turns one off. The defaults are mod+alt+2, mod+alt+3, mod+b, mod+i, mod+shift+8, mod+shift+7, mod+shift+9, mod+shift+., mod+e and mod+k, and alt+shift+t to focus the toolbar. In the source, mod+k inserts a link instead of reaching a page-wide ⌘K (Spotlight): set link to false or another key to keep ⌘K global."
+    },
+    {
       "name": "tabsLabel",
       "type": "string",
       "default": "Markdown mode",
@@ -85,6 +95,78 @@
       "description": "Names the preview region in write and split modes. Translate it: Livewire defaults it through __( 'Rendered preview' )."
     },
     {
+      "name": "toolbarLabel",
+      "type": "string",
+      "default": "Formatting",
+      "description": "Names the toolbar. Translate it: Livewire defaults it through __( 'Formatting' )."
+    },
+    {
+      "name": "heading2Label",
+      "type": "string",
+      "default": "Heading 2",
+      "description": "The Heading 2 button's accessible name and tooltip. Translate it: Livewire defaults it through __( 'Heading 2' )."
+    },
+    {
+      "name": "heading3Label",
+      "type": "string",
+      "default": "Heading 3",
+      "description": "The Heading 3 button's accessible name and tooltip. Translate it: Livewire defaults it through __( 'Heading 3' )."
+    },
+    {
+      "name": "boldLabel",
+      "type": "string",
+      "default": "Bold",
+      "description": "The Bold button's accessible name and tooltip. Translate it: Livewire defaults it through __( 'Bold' )."
+    },
+    {
+      "name": "italicLabel",
+      "type": "string",
+      "default": "Italic",
+      "description": "The Italic button's accessible name and tooltip. Translate it: Livewire defaults it through __( 'Italic' )."
+    },
+    {
+      "name": "bulletListLabel",
+      "type": "string",
+      "default": "Bulleted list",
+      "description": "The Bulleted list button's accessible name and tooltip. Translate it: Livewire defaults it through __( 'Bulleted list' )."
+    },
+    {
+      "name": "orderedListLabel",
+      "type": "string",
+      "default": "Numbered list",
+      "description": "The Numbered list button's accessible name and tooltip. Translate it: Livewire defaults it through __( 'Numbered list' )."
+    },
+    {
+      "name": "taskListLabel",
+      "type": "string",
+      "default": "Checklist",
+      "description": "The Checklist button's accessible name and tooltip. Translate it: Livewire defaults it through __( 'Checklist' )."
+    },
+    {
+      "name": "quoteLabel",
+      "type": "string",
+      "default": "Quote",
+      "description": "The Quote button's accessible name and tooltip. Translate it: Livewire defaults it through __( 'Quote' )."
+    },
+    {
+      "name": "codeLabel",
+      "type": "string",
+      "default": "Code",
+      "description": "The Code button's accessible name and tooltip. Translate it: Livewire defaults it through __( 'Code' )."
+    },
+    {
+      "name": "linkLabel",
+      "type": "string",
+      "default": "Link",
+      "description": "The Link button's accessible name and tooltip. Translate it: Livewire defaults it through __( 'Link' )."
+    },
+    {
+      "name": "linkUrlLabel",
+      "type": "string",
+      "default": "url",
+      "description": "The placeholder URL a new link gets, selected so typing replaces it. Translate it: Livewire defaults it through __( 'url' )."
+    },
+    {
       "name": "classes",
       "type": "object",
       "description": "Extra classes per part, such as { preview: '…', editor: '…' }."
@@ -102,6 +184,21 @@
       "description": "Holds the source Textarea, in the mono font."
     },
     {
+      "name": "toolbar",
+      "element": "div",
+      "description": "role=toolbar named by toolbarLabel, with aria-controls on the source Textarea, in write and split modes. One tab stop: roving focus moves between its buttons."
+    },
+    {
+      "name": "button",
+      "element": "button",
+      "description": "A formatting button: icon-only, named by its label, with aria-keyshortcuts and a Tooltip showing the label and shortcut. data-command names it. It doesn't take focus on pointerdown, so the source keeps its selection and an on-screen keyboard stays up."
+    },
+    {
+      "name": "divider",
+      "element": "span",
+      "description": "A vertical separator between button groups."
+    },
+    {
       "name": "preview",
       "element": "div",
       "description": "The rendered Markdown in write and split modes: an .apui-prose region named by outputLabel, on a card surface."
@@ -109,7 +206,7 @@
     {
       "name": "split",
       "element": "div",
-      "description": "The Split tab's two columns: the editor beside the preview, stacked on narrow screens."
+      "description": "The Split tab's two columns: the editor beside the preview, its direct children, stacked on narrow screens. The source sets the row's height and the preview scrolls inside it; the two scroll together, both ways."
     },
     {
       "name": "task",
@@ -117,7 +214,14 @@
       "description": "A task-list item: a disabled checkbox and the item's first line in a label."
     }
   ],
-  "slots": [],
+  "slots": [
+    {
+      "name": "toolbar",
+      "description": "Where the toolbar renders, given the built toolbar: a touch layout can dock it above the on-screen keyboard (a fixed or sticky wrapper, or a portal). Without it, the toolbar sits over the source. Blade @scope('toolbar', $toolbar), Vue #toolbar, React renderToolbar.",
+      "scoped": true,
+      "parameters": ["toolbar"]
+    }
+  ],
   "events": [
     {
       "name": "source-change",
@@ -134,7 +238,23 @@
       },
       {
         "keys": "Tab",
-        "action": "From the selected tab into its panel: the Textarea, or the preview's links."
+        "action": "From the selected tab into the toolbar, then the Textarea, or the preview's links."
+      },
+      {
+        "keys": "ArrowRight, ArrowLeft, Home, End",
+        "action": "In the toolbar: move between buttons, following the text direction. The toolbar is one tab stop."
+      },
+      {
+        "keys": "Escape",
+        "action": "In the toolbar: return to the Textarea, its selection kept."
+      },
+      {
+        "keys": "Alt+Shift+T",
+        "action": "In the Textarea: move to the toolbar. Needs no function key, so it works on iPad keyboards. Remappable through shortcuts."
+      },
+      {
+        "keys": "⌘/Ctrl+B, ⌘/Ctrl+I, ⌘/Ctrl+E, ⌘/Ctrl+K, ⌘/Ctrl+Alt+2, ⌘/Ctrl+Alt+3, ⌘/Ctrl+Shift+7, ⌘/Ctrl+Shift+8, ⌘/Ctrl+Shift+9, ⌘/Ctrl+Shift+.",
+        "action": "In the Textarea or the toolbar: bold, italic, code, link, heading 2, heading 3, numbered list, bulleted list, checklist and quote. Each can be remapped or turned off per instance; a handled key goes no further."
       }
     ],
     "requirements": [
@@ -142,16 +262,20 @@
       "Task-list checkboxes are real, disabled checkboxes, named by their item's text through a label.",
       "Raw HTML is escaped, or with sanitize=false filtered to formatting tags; event handlers, styles and unsafe URLs never render.",
       "The mode tabs are design-system Tabs named by tabsLabel; the Textarea is named by editorLabel and the preview region by outputLabel.",
+      "The toolbar is role=toolbar named by toolbarLabel; each button is named by its label and lists its shortcut in aria-keyshortcuts (Meta and Control forms for mod) and its Tooltip. A button whose shortcut is off has neither.",
+      "Toolbar edits go through the browser's text insertion, so they join the undo history and fire input like typing; the Textarea keeps focus, with the caret or selection where the edit leaves it.",
+      "Default shortcuts avoid keys browsers and operating systems reserve (⌘⇧3 to ⌘⇧5, ⌘⇧C, ⌘H, Ctrl+Alt+T) and never fire on AltGr, so AltGr keeps typing its characters.",
       "Prose text keeps 4.5:1 on every surface; links are underlined, not marked by color alone.",
       "Line length is capped (--apui-measure) for readability; the text reflows at 320px.",
       "Code blocks stay LTR in RTL pages; everything else mirrors."
     ],
-    "wcag": ["1.3.1", "1.4.1", "1.4.3", "1.4.10", "2.1.1", "4.1.2"]
+    "wcag": ["1.3.1", "1.4.1", "1.4.3", "1.4.10", "1.4.11", "2.1.1", "2.1.4", "2.4.7", "4.1.2"]
   },
   "tokens": [
     "--apui-border-default",
     "--apui-border-muted",
     "--apui-border-width",
+    "--apui-button-radius",
     "--apui-card-padding",
     "--apui-card-radius",
     "--apui-checkbox-radius",
@@ -161,6 +285,7 @@
     "--apui-color-primary-text",
     "--apui-color-warning-soft",
     "--apui-color-warning-soft-foreground",
+    "--apui-control-height-sm",
     "--apui-focus-ring-color",
     "--apui-focus-ring-offset",
     "--apui-focus-ring-offset-color",
@@ -168,14 +293,20 @@
     "--apui-font-family-mono",
     "--apui-font-family-sans",
     "--apui-font-weight-semibold",
+    "--apui-icon-size-sm",
     "--apui-kbd-radius",
     "--apui-measure",
+    "--apui-motion-duration-fast",
+    "--apui-motion-ease-standard",
     "--apui-radius-md",
     "--apui-radius-xs",
+    "--apui-state-hover",
+    "--apui-state-pressed",
     "--apui-surface-default",
     "--apui-surface-sunken",
     "--apui-table-head-weight",
     "--apui-text-default",
+    "--apui-text-disabled",
     "--apui-text-muted",
     "--apui-type-body-md-font-size",
     "--apui-type-body-sm-font-size",

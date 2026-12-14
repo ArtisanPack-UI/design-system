@@ -1935,7 +1935,7 @@ return [
 				],
 				'hintClass'  => [
 					'kind' => 'manual',
-					'note' => 'Markdown has no `hint` part. Style it with `class`, or a `classes` key: `root`, `editor`, `preview`, `split`, `task`.',
+					'note' => 'Markdown has no `hint` part. Style it with `class`, or a `classes` key: `root`, `editor`, `toolbar`, `button`, `divider`, `preview`, `split`, `task`.',
 				],
 				'disk'       => [
 					'kind' => 'manual',
@@ -1951,7 +1951,7 @@ return [
 				],
 				'errorClass' => [
 					'kind' => 'manual',
-					'note' => 'Markdown has no `error` part. Style it with `class`, or a `classes` key: `root`, `editor`, `preview`, `split`, `task`.',
+					'note' => 'Markdown has no `error` part. Style it with `class`, or a `classes` key: `root`, `editor`, `toolbar`, `button`, `divider`, `preview`, `split`, `task`.',
 				],
 				'omitError'  => [
 					'kind' => 'manual',
