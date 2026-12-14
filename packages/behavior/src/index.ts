@@ -384,6 +384,7 @@ export {
   outlineSlug,
   outlineTree,
   outlineVisible,
+  watchOutlineTarget,
   type OutlineHeadingOptions,
   type OutlineItem,
   type OutlineJumpOptions,
@@ -394,5 +395,6 @@ export {
   type OutlineSpy,
   type OutlineSpyOptions,
   type OutlineView,
+  type OutlineWatchOptions,
 } from './widgets/outline';
 export * from './widgets/drag-and-drop';

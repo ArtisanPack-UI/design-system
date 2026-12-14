@@ -26,7 +26,6 @@ import {
 
 import {
   createOutlineSpy,
-  OUTLINE_WATCHED_ATTRIBUTES,
   outlineFromHeadings,
   outlineHandlesClick,
   outlineIds,
@@ -35,6 +34,7 @@ import {
   outlineLevels,
   outlineSame,
   outlineTree,
+  watchOutlineTarget,
   type OutlineItem,
   type OutlineNode,
   type OutlineSpy,
@@ -95,53 +95,38 @@ export function useOutline(options: UseOutlineOptions = {}): UseOutlineResult {
   );
   const [found, setFound] = useState<OutlineItem[]>([]);
   const [current, setCurrent] = useState<string | null>(null);
+  const [container, setContainer] = useState<Element | null>(null);
   const spy = useRef<OutlineSpy | null>(null);
   const offsetRef = useRef(offset);
-  offsetRef.current = offset;
 
-  // From the target's headings, after mount and whenever its content changes.
+  // A ref keeps its identity when React swaps the element it points at, so
+  // the element is read again after every commit.
   const usesTarget = passed === null;
   useEffect(() => {
-    if (!usesTarget) return undefined;
-    const container = resolve(target);
+    const next = usesTarget ? resolve(target) : null;
+    setContainer((previous) => (previous === next ? previous : next));
+  });
+
+  // From the target's headings, after mount and whenever its content changes.
+  useEffect(() => {
     if (!container) {
-      setFound([]);
+      setFound((previous) => (previous.length === 0 ? previous : []));
       return undefined;
     }
     const collect = () => {
       const next = outlineFromHeadings(container, { minLevel: min, maxLevel: max, idPrefix });
       setFound((previous) => (outlineSame(previous, next) ? previous : next));
+      // The same ids can be new elements (a re-render, a new target): measure those.
+      spy.current?.refresh();
     };
     collect();
-    if (typeof MutationObserver === 'undefined') return undefined;
-    let frame: number | undefined;
-    const observer = new MutationObserver(() => {
-      if (frame !== undefined) return;
-      frame = requestAnimationFrame(() => {
-        frame = undefined;
-        collect();
-        // The same ids can be new elements after a re-render: measure those.
-        spy.current?.refresh();
-      });
-    });
-    observer.observe(container, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: [...OUTLINE_WATCHED_ATTRIBUTES],
-    });
-    return () => {
-      observer.disconnect();
-      if (frame !== undefined) cancelAnimationFrame(frame);
-    };
-  }, [usesTarget, target, min, max, idPrefix]);
+    return watchOutlineTarget(container, { onChange: collect });
+  }, [container, min, max, idPrefix]);
 
   const tree = useMemo(() => outlineTree(passed ?? found), [passed, found]);
   const ids = useMemo(() => outlineIds(tree), [tree]);
   const idsKey = ids.join('\n');
   const idsRef = useRef(ids);
-  idsRef.current = ids;
 
   useEffect(() => {
     if (spy.current) return undefined;
@@ -158,8 +143,12 @@ export function useOutline(options: UseOutlineOptions = {}): UseOutlineResult {
     };
   }, []);
 
+  // The spy and jumps read these refs, so they change only once a render commits.
   useEffect(() => {
+    offsetRef.current = offset;
+    idsRef.current = ids;
     spy.current?.refresh();
+    // ids follows idsKey: a new array with the same ids needs no refresh.
   }, [idsKey, offset]);
 
   const jump = useCallback((id: string) => {

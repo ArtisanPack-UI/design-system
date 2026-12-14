@@ -38,7 +38,6 @@
 import {
   createOutlineSpy,
   OUTLINE_SCOPE,
-  OUTLINE_WATCHED_ATTRIBUTES,
   outlineFromHeadings,
   outlineHandlesClick,
   outlineJump,
@@ -48,6 +47,7 @@ import {
   outlineMarkCurrent,
   outlineSame,
   outlineTree,
+  watchOutlineTarget,
   type OutlineItem,
   type OutlineLayout,
   type OutlineSpy,
@@ -93,7 +93,7 @@ function find(doc: Document, selector: string | undefined): Element | null {
 /** The `apuiOutline` component: `open`, `current` and `empty` for the view to bind. */
 export function outlineComponent(options: OutlineAlpineOptions = {}) {
   let spy: OutlineSpy | undefined;
-  let observer: MutationObserver | undefined;
+  let unwatch: (() => void) | undefined;
   let frame: number | undefined;
   let root: HTMLElement | undefined;
   let layout: OutlineLayout = 'panel';
@@ -149,35 +149,37 @@ export function outlineComponent(options: OutlineAlpineOptions = {}) {
         },
       });
 
+      const rebuild = () => {
+        collect();
+        spy?.refresh();
+        if (root) outlineMarkCurrent(root, spy?.current ?? null);
+      };
+      if (container) {
+        // The document changed (a Markdown preview re-rendered), a heading
+        // was shown, hidden or re-pointed, or an ancestor revealed it.
+        unwatch = watchOutlineTarget(container, { onChange: rebuild, ignore: root });
+        return;
+      }
       if (typeof MutationObserver === 'undefined' || !view) return;
-      // The document changed (a Markdown preview re-rendered) or, with
-      // server-rendered items, a morph replaced the list: list it again.
-      observer = new MutationObserver((records) => {
-        if (container && records.every((record) => root?.contains(record.target))) return;
+      // With server-rendered items, a morph replaced the list: follow it.
+      const observer = new MutationObserver(() => {
         if (frame !== undefined) return;
         frame = view.requestAnimationFrame(() => {
           frame = undefined;
-          collect();
-          spy?.refresh();
-          if (root) outlineMarkCurrent(root, spy?.current ?? null);
+          rebuild();
         });
       });
-      observer.observe(container ?? content, {
-        childList: true,
-        subtree: true,
-        characterData: Boolean(container),
-        // Showing or hiding a section (a tab, x-show, <details>) changes what's listed.
-        ...(container
-          ? { attributes: true, attributeFilter: [...OUTLINE_WATCHED_ATTRIBUTES] }
-          : {}),
-      });
+      observer.observe(content, { childList: true, subtree: true });
+      unwatch = () => {
+        observer.disconnect();
+        if (frame !== undefined) view.cancelAnimationFrame(frame);
+        frame = undefined;
+      };
     },
 
     destroy() {
-      observer?.disconnect();
-      observer = undefined;
-      if (frame !== undefined) root?.ownerDocument.defaultView?.cancelAnimationFrame(frame);
-      frame = undefined;
+      unwatch?.();
+      unwatch = undefined;
       spy?.destroy();
       spy = undefined;
     },

@@ -344,6 +344,10 @@
 [data-scope="outline"][data-part="content"] > [data-part="list"] { border-inline-start: 1px solid var(--apui-border-muted); }
 [data-scope="outline"][data-part="link"] { display: block; margin-inline-start: -1px; padding-block: 4px; padding-inline: 12px 4px; border-inline-start: 2px solid transparent; color: var(--apui-text-muted); text-decoration: none; }
 [data-scope="outline"][data-part="list"] [data-part="list"] [data-part="link"] { padding-inline-start: 24px; }
+[data-scope="outline"][data-part="list"] [data-part="list"] [data-part="list"] [data-part="link"] { padding-inline-start: 36px; }
+[data-scope="outline"][data-part="list"] [data-part="list"] [data-part="list"] [data-part="list"] [data-part="link"] { padding-inline-start: 48px; }
+[data-scope="outline"][data-part="list"] [data-part="list"] [data-part="list"] [data-part="list"] [data-part="list"] [data-part="link"] { padding-inline-start: 60px; }
+[data-scope="outline"][data-part="list"] [data-part="list"] [data-part="list"] [data-part="list"] [data-part="list"] [data-part="list"] [data-part="link"] { padding-inline-start: 72px; }
 [data-scope="outline"][data-part="link"]:hover, [data-scope="outline"][data-part="link"].is-hover { color: var(--apui-text-default); }
 [data-scope="outline"][data-part="link"][aria-current="location"] { border-inline-start-color: var(--apui-color-primary); color: var(--apui-color-primary-text); font-weight: 500; }
 .apui-outline[data-layout="collapsible"] { gap: 0; border: 1px solid var(--apui-border-muted); border-radius: var(--apui-radius-md); background: var(--apui-surface-default); }

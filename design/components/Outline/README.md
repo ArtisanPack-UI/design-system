@@ -17,6 +17,7 @@ Root `.apui-outline` (a `nav`). Each part carries `data-part`, scoped by `data-s
 | `layout` | 'panel' \| 'collapsible' | panel |
 | `open` | boolean — Collapsible only | false |
 | `offset` | px — Space kept clear above a heading (a sticky header) | 0 |
+| `idPrefix` | string — Put before the ids given to a target's headings, such as `user-content-` for content people write | '' |
 | `title` | string | On this page |
 | `hideTitle` | boolean — Panel only | false |
 

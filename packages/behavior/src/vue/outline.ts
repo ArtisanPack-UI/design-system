@@ -30,7 +30,6 @@ import {
 
 import {
   createOutlineSpy,
-  OUTLINE_WATCHED_ATTRIBUTES,
   outlineFromHeadings,
   outlineHandlesClick,
   outlineIds,
@@ -39,6 +38,7 @@ import {
   outlineLevels,
   outlineSame,
   outlineTree,
+  watchOutlineTarget,
   type OutlineItem,
   type OutlineNode,
   type OutlineSpy,
@@ -101,17 +101,14 @@ export function useOutline(options: MaybeRefOrGetter<UseOutlineOptions> = {}): U
   const offset = () => toValue(options).offset;
 
   let spy: OutlineSpy | undefined;
-  let observer: MutationObserver | undefined;
-  let frame: number | undefined;
+  let unwatch: (() => void) | undefined;
 
   const unobserve = () => {
-    observer?.disconnect();
-    observer = undefined;
-    if (frame !== undefined) cancelAnimationFrame(frame);
-    frame = undefined;
+    unwatch?.();
+    unwatch = undefined;
   };
 
-  /** Lists the target's headings and watches its content; nothing while `items` are passed. */
+  /** Lists the target's headings and watches it; nothing while `items` are passed. */
   const observe = () => {
     unobserve();
     const container = passed.value === null ? resolve(toValue(options).target) : null;
@@ -125,25 +122,11 @@ export function useOutline(options: MaybeRefOrGetter<UseOutlineOptions> = {}): U
         idPrefix: toValue(options).idPrefix,
       });
       if (!outlineSame(found.value, next)) found.value = next;
+      // The same ids can be new elements (a re-render, a new target): measure those.
+      spy?.refresh();
     };
     collect();
-    if (typeof MutationObserver === 'undefined') return;
-    observer = new MutationObserver(() => {
-      if (frame !== undefined) return;
-      frame = requestAnimationFrame(() => {
-        frame = undefined;
-        collect();
-        // The same ids can be new elements after a re-render: measure those.
-        spy?.refresh();
-      });
-    });
-    observer.observe(container, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: [...OUTLINE_WATCHED_ATTRIBUTES],
-    });
+    unwatch = watchOutlineTarget(container, { onChange: collect });
   };
 
   // The DOM, the scroll and the timers only exist in the browser: start on mount.

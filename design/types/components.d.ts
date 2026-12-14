@@ -305,6 +305,8 @@ export interface OutlineProps {
   defaultOpen?: boolean;
   /** Default: 0. Space kept clear above a heading, in px. */
   offset?: number;
+  /** Put before every id given to a target's headings, such as user-content-. */
+  idPrefix?: string;
   /** Default: On this page. */
   title?: string;
   /** Default: false. */

@@ -5,7 +5,7 @@
  * React and Vue hooks. Scrolling, jumps and the Alpine component run in
  * Chromium (outline-alpine.test.ts).
  */
-import { act, createElement, StrictMode } from 'react';
+import { act, createElement, StrictMode, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { createApp, createSSRApp, defineComponent, h, nextTick, ref } from 'vue';
@@ -176,6 +176,23 @@ describe('headings', () => {
     lookups.mockRestore();
   });
 
+  it("puts the author's inline scroll margin back when the offset goes", () => {
+    document.body.innerHTML = `<h2 id="setup" style="scroll-margin-block-start: 128px !important">Setup</h2>`;
+    const heading = document.getElementById('setup')!;
+    outlineJump('setup', { offset: 64 });
+    expect(heading.style.getPropertyValue('scroll-margin-block-start')).toBe('64px');
+    outlineJump('setup', { offset: 32 });
+    outlineJump('setup', { offset: 0 });
+    expect(heading.style.getPropertyValue('scroll-margin-block-start')).toBe('128px');
+    expect(heading.style.getPropertyPriority('scroll-margin-block-start')).toBe('important');
+
+    document.body.innerHTML = `<h2 id="plain">Plain</h2>`;
+    const plain = document.getElementById('plain')!;
+    outlineJump('plain', { offset: 64 });
+    outlineJump('plain', { offset: 0 });
+    expect(plain.style.getPropertyValue('scroll-margin-block-start')).toBe('');
+  });
+
   it('jumps only to headings', () => {
     document.body.innerHTML = `<h2 id="setup">Setup</h2><form id="login"></form><div id="aria" role="heading" aria-level="2">A</div>`;
     expect(outlineIsHeading(document.getElementById('setup')!)).toBe(true);
@@ -312,6 +329,31 @@ describe('useOutline', () => {
     await act(frame);
     expect(outlineIds(seen.at(-1)!.tree)).toEqual(['one', 'two', 'three']);
     expect(seen.at(-1)!.jump('missing')).toBe(false);
+    await act(() => root.unmount());
+  });
+
+  it('React: follows the element a ref points at when React swaps it', async () => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    const seen: string[][] = [];
+    const Page = ({ which }: { which: 'none' | 'a' | 'b' }) => {
+      const article = useRef<HTMLElement>(null);
+      seen.push(outlineIds(useReactOutline({ target: article }).tree));
+      if (which === 'none') return null;
+      return createElement(
+        'article',
+        { key: which, ref: article },
+        createElement('h2', null, which === 'a' ? 'First' : 'Second'),
+      );
+    };
+    const el = document.createElement('div');
+    document.body.append(el);
+    const root = createRoot(el);
+    await act(() => root.render(createElement(Page, { which: 'none' })));
+    expect(seen.at(-1)).toEqual([]);
+    await act(() => root.render(createElement(Page, { which: 'a' })));
+    expect(seen.at(-1)).toEqual(['first']);
+    await act(() => root.render(createElement(Page, { which: 'b' })));
+    expect(seen.at(-1)).toEqual(['second']);
     await act(() => root.unmount());
   });
 

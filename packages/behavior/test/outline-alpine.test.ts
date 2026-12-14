@@ -338,4 +338,45 @@ describe('apuiOutline (Alpine)', () => {
     expect(errors).toEqual([]);
     await page.close();
   });
+
+  it('lists a target once an ancestor reveals it, and follows ids and visibility the page changes', async () => {
+    const { page, errors } = await open(
+      `<div id="tab" hidden>${article()}</div>` + collapsible('#doc'),
+    );
+    expect(await page.$eval('#toc', (el) => (el as HTMLElement).hidden)).toBe(true);
+    await page.evaluate(() => document.getElementById('tab')!.removeAttribute('hidden'));
+    await settle(page);
+    await settle(page);
+    expect(await page.$$eval('#toc-content a', (links) => links.length)).toBe(4);
+
+    await page.evaluate(() => {
+      document.getElementById('usage')!.id = 'how-to-use';
+      document.querySelector<HTMLElement>('#doc h3')!.style.visibility = 'hidden';
+    });
+    await settle(page);
+    await settle(page);
+    expect(
+      await page.$$eval('#toc-content a', (links) => links.map((a) => a.getAttribute('href'))),
+    ).toEqual(['#getting-started', '#how-to-use', '#last-words']);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('reads the scroll margins again when a media query changes them', async () => {
+    const { page, errors } = await open(
+      `<style>@media (min-width: 1000px) { #doc :is(h2, h3) { scroll-margin-top: 200px } }</style>` +
+        article(true) +
+        panel(),
+    );
+    await page.setViewportSize({ width: 800, height: 600 });
+    await settle(page);
+    await scrollToHeading(page, 'usage', 100);
+    expect(await current(page)).toEqual(['#install=location']);
+    await page.setViewportSize({ width: 1100, height: 600 });
+    await scrollToHeading(page, 'usage', 100);
+    await settle(page);
+    expect(await current(page)).toEqual(['#usage=location']);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
 });

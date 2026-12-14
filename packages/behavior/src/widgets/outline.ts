@@ -210,20 +210,28 @@ export function outlineHeadings(
 }
 
 /**
- * Whether a heading is rendered: not inside `display: none` (a closed
- * `<details>`, an inactive tab panel, `x-show`), where the browser can tell.
+ * Whether a heading is shown: not inside `display: none` (a closed
+ * `<details>`, an inactive tab panel, `x-show`) and not `visibility:
+ * hidden`, where the browser can tell.
  */
 export function outlineVisible(heading: Element): boolean {
-  const check = (heading as Element & { checkVisibility?: () => boolean }).checkVisibility;
-  return typeof check === 'function' ? check.call(heading) : true;
+  const check = (
+    heading as Element & {
+      checkVisibility?: (options?: { visibilityProperty?: boolean }) => boolean;
+    }
+  ).checkVisibility;
+  return typeof check === 'function' ? check.call(heading, { visibilityProperty: true }) : true;
 }
 
 /**
- * Which attribute changes can show, hide or drop a heading, so the adapters
- * rebuild the list when one changes. `id` and `tabindex`, which Outline
- * writes itself, aren't among them.
+ * Which attribute changes can show, hide, drop or re-point a heading, so the
+ * adapters rebuild the list when one changes. `id` is among them for ids the
+ * page changes; the ids Outline gives stay put, so the rebuild they cause
+ * finds nothing new. `tabindex` and `style` writes from a jump only cause a
+ * rebuild that finds nothing new.
  */
 export const OUTLINE_WATCHED_ATTRIBUTES: readonly string[] = [
+  'id',
   'hidden',
   'style',
   'class',
@@ -231,6 +239,51 @@ export const OUTLINE_WATCHED_ATTRIBUTES: readonly string[] = [
   'data-outline-ignore',
   'data-outline-label',
 ];
+
+/** Options for {@link watchOutlineTarget}. */
+export interface OutlineWatchOptions {
+  /** Called at most once a frame after a change that can change the list. */
+  onChange: () => void;
+  /** Changes inside this element (the Outline itself, when it sits in the target) are ignored. */
+  ignore?: Node | null;
+}
+
+/**
+ * Watches a target for changes that can change its outline: its content
+ * (a Markdown preview re-rendering), its headings' ids and visibility, and
+ * the visibility of its ancestors, so a target inside a closed tab or
+ * `<details>` is listed once it's revealed. Returns a function that stops.
+ */
+export function watchOutlineTarget(container: Element, options: OutlineWatchOptions): () => void {
+  const view = container.ownerDocument.defaultView;
+  if (typeof MutationObserver === 'undefined' || !view) return () => undefined;
+  let frame: number | undefined;
+  const attributeFilter = [...OUTLINE_WATCHED_ATTRIBUTES];
+  const observer = new MutationObserver((records) => {
+    const ignore = options.ignore;
+    if (ignore && records.every((record) => ignore.contains(record.target))) return;
+    if (frame !== undefined) return;
+    frame = view.requestAnimationFrame(() => {
+      frame = undefined;
+      options.onChange();
+    });
+  });
+  observer.observe(container, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter,
+  });
+  for (let node = container.parentElement; node; node = node.parentElement) {
+    observer.observe(node, { attributes: true, attributeFilter });
+  }
+  return () => {
+    observer.disconnect();
+    if (frame !== undefined) view.cancelAnimationFrame(frame);
+    frame = undefined;
+  };
+}
 
 /**
  * The entries for a container's headings. A heading without an id gets one
@@ -355,8 +408,9 @@ export function outlineIsHeading(element: Element): boolean {
   return /^H[1-6]$/.test(element.tagName) || element.getAttribute('role') === 'heading';
 }
 
-/** Headings whose scroll margin a jump set, so it can be taken back off. */
-const margined = new WeakSet<HTMLElement>();
+/** The inline scroll margin a heading had before a jump set one, so it can be put back. */
+const margined = new WeakMap<HTMLElement, { value: string; priority: string }>();
+const SCROLL_MARGIN = 'scroll-margin-block-start';
 
 /** Options for {@link outlineJump}. */
 export interface OutlineJumpOptions {
@@ -381,11 +435,21 @@ export function outlineJump(id: string, options: OutlineJumpOptions = {}): boole
   const view = doc.defaultView ?? undefined;
   const offset = Math.max(0, Number(options.offset) || 0);
   if (offset > 0) {
-    heading.style.scrollMarginBlockStart = `${offset}px`;
-    margined.add(heading);
-  } else if (margined.delete(heading)) {
-    // Back to the heading's own scroll-margin-top once there's no offset.
-    heading.style.scrollMarginBlockStart = '';
+    if (!margined.has(heading)) {
+      margined.set(heading, {
+        value: heading.style.getPropertyValue(SCROLL_MARGIN),
+        priority: heading.style.getPropertyPriority(SCROLL_MARGIN),
+      });
+    }
+    heading.style.setProperty(SCROLL_MARGIN, `${offset}px`);
+  } else {
+    // Back to the heading's own scroll margin once there's no offset.
+    const original = margined.get(heading);
+    if (original) {
+      margined.delete(heading);
+      if (original.value === '') heading.style.removeProperty(SCROLL_MARGIN);
+      else heading.style.setProperty(SCROLL_MARGIN, original.value, original.priority);
+    }
   }
   heading.scrollIntoView?.({
     block: 'start',
@@ -458,14 +522,18 @@ export function createOutlineSpy(options: OutlineSpyOptions): OutlineSpy {
   };
 
   /** The headings for the ids, and each one's own scroll-margin-top. */
+  const readMargins = () => {
+    margins = headings.map(
+      (heading) => parseFloat(view?.getComputedStyle(heading).scrollMarginBlockStart ?? '') || 0,
+    );
+  };
+
   const resolve = () => {
     headings = options
       .ids()
       .map((id) => doc.getElementById(id))
       .filter((heading): heading is HTMLElement => heading !== null);
-    margins = headings.map(
-      (heading) => parseFloat(view?.getComputedStyle(heading).scrollMarginBlockStart ?? '') || 0,
-    );
+    readMargins();
   };
 
   const measure = () => {
@@ -486,7 +554,7 @@ export function createOutlineSpy(options: OutlineSpyOptions): OutlineSpy {
     const shown: number[] = [];
     const tops: number[] = [];
     headings.forEach((heading, index) => {
-      if (heading.getClientRects().length === 0) return;
+      if (heading.getClientRects().length === 0 || !outlineVisible(heading)) return;
       // A heading's own scroll-margin-top moves its line down, as a jump to it does.
       const below = Math.max(0, margins[index]! - offset);
       shown.push(index);
@@ -499,6 +567,12 @@ export function createOutlineSpy(options: OutlineSpyOptions): OutlineSpy {
   const schedule = () => {
     if (frame !== undefined || !view) return;
     frame = view.requestAnimationFrame(measure);
+  };
+
+  // A media query can change a heading's scroll margin.
+  const onResize = () => {
+    readMargins();
+    schedule();
   };
 
   const settle = () => {
@@ -529,7 +603,7 @@ export function createOutlineSpy(options: OutlineSpyOptions): OutlineSpy {
   };
 
   doc?.addEventListener('scroll', onScroll, { capture: true, passive: true });
-  view?.addEventListener('resize', schedule, { passive: true });
+  view?.addEventListener('resize', onResize, { passive: true });
   refresh();
 
   return {
@@ -547,7 +621,7 @@ export function createOutlineSpy(options: OutlineSpyOptions): OutlineSpy {
       if (frame !== undefined) view?.cancelAnimationFrame(frame);
       clearTimeout(settleTimer);
       doc?.removeEventListener('scroll', onScroll, { capture: true });
-      view?.removeEventListener('resize', schedule);
+      view?.removeEventListener('resize', onResize);
     },
   };
 }
