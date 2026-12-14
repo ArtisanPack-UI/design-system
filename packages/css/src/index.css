@@ -98,4 +98,5 @@
 @import './components/markdown.css';
 @import './components/save-status.css';
 @import './components/outline.css';
+@import './components/filter-chip.css';
 @import './utilities.css';

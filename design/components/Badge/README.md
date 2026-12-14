@@ -32,4 +32,4 @@ Livewire, React and Vue packages expose the same props; each maps to a `data-*` 
 
 ## Don’t
 
-- Don’t make badges clickable; use a Button or filter chip.
+- Don’t make badges clickable; use a Button, or a [FilterChip](../FilterChip/README.md) for a filter.

@@ -472,6 +472,26 @@
 [data-scope="chip"][data-part="remove"] .apui-icon { width: 12px; height: 12px; }
 .apui-chip[data-selectable] { padding-inline: 12px; height: var(--apui-control-height-sm); background: transparent; color: var(--apui-text-default); box-shadow: inset 0 0 0 1px var(--apui-border-default); cursor: pointer; }
 .apui-chip[data-selectable][aria-pressed="true"] { background: var(--apui-selected-bg); color: var(--apui-color-primary-soft-foreground); box-shadow: inset 0 0 0 1px var(--apui-selected-border); }
+.apui-filter-chip { --apui-_h: var(--apui-control-height-md); --apui-_px: 12px; --apui-_ic: 16px; --apui-_bg: transparent; --apui-_fg: var(--apui-text-default); --apui-_muted: var(--apui-text-muted); --apui-_edge: var(--apui-border-default); display: inline-flex; align-items: stretch; box-sizing: border-box; height: var(--apui-_h); min-height: clamp(0px, (var(--apui-density, 1) - 1) * 220px, 44px); max-width: 100%; border: var(--apui-border-width) solid var(--apui-_edge); border-radius: var(--apui-chip-radius); background: var(--apui-_bg); color: var(--apui-_fg); font-size: 13px; line-height: 20px; white-space: nowrap; }
+.apui-filter-chip[data-size="sm"] { --apui-_h: var(--apui-control-height-sm); --apui-_px: 10px; --apui-_ic: 14px; font-size: 12px; line-height: 16px; }
+[data-surface^="glass"] .apui-filter-chip:not([data-active], [data-disabled]) { --apui-_bg: var(--apui-surface-default); }
+.apui-filter-chip:not([data-active], [data-disabled]):has(> [data-part="trigger"][aria-expanded="true"]) { --apui-_edge: var(--apui-border-strong); }
+.apui-filter-chip[data-active] { --apui-_bg: var(--apui-color-primary-soft); --apui-_fg: var(--apui-color-primary-soft-foreground); --apui-_muted: var(--apui-color-primary-soft-foreground); --apui-_edge: var(--apui-color-primary-border); }
+.apui-filter-chip[data-disabled] { --apui-_bg: var(--apui-surface-sunken); --apui-_fg: var(--apui-text-disabled); --apui-_muted: var(--apui-text-disabled); --apui-_edge: var(--apui-border-muted); }
+[data-scope="filter-chip"]:is([data-part="trigger"], [data-part="clear"]) { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; margin: 0; border: 0; border-radius: 9999px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+[data-scope="filter-chip"][data-part="trigger"] { flex: 1 1 auto; gap: 6px; min-width: 0; padding-inline: var(--apui-_px); }
+[data-scope="filter-chip"][data-part="trigger"]:has(+ [data-part="clear"]) { padding-inline-end: 4px; }
+[data-scope="filter-chip"][data-part="clear"] { aspect-ratio: 1; padding: 0; color: var(--apui-_muted); }
+[data-scope="filter-chip"]:is([data-part="trigger"], [data-part="clear"]):is(:hover, .is-hover, [aria-expanded="true"]) { background-image: linear-gradient(var(--apui-state-hover), var(--apui-state-hover)); }
+.apui-filter-chip[data-disabled] [data-scope="filter-chip"]:is([data-part="trigger"], [data-part="clear"]) { background-image: none; cursor: not-allowed; }
+[data-scope="filter-chip"]:is([data-part="trigger"], [data-part="clear"]):is(:focus-visible, .is-focus) { z-index: 1; outline: 2px solid transparent; box-shadow: 0 0 0 var(--apui-focus-ring-offset) var(--apui-focus-ring-offset-color), 0 0 0 calc(var(--apui-focus-ring-offset) + var(--apui-focus-ring-width)) var(--apui-focus-ring-color); }
+[data-scope="filter-chip"]:is([data-part="icon"], [data-part="indicator"]) { display: inline-flex; flex: none; color: var(--apui-_muted); }
+[data-scope="filter-chip"] svg { width: var(--apui-_ic); height: var(--apui-_ic); }
+[data-scope="filter-chip"][data-part="trigger"][aria-expanded="true"] > [data-part="indicator"] { rotate: 180deg; }
+[data-scope="filter-chip"][data-part="label"] { flex: none; font-weight: 500; }
+[data-scope="filter-chip"][data-part="separator"] { flex: none; margin-inline-start: -6px; font-weight: 500; }
+[data-scope="filter-chip"][data-part="value"] { min-width: 0; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; }
+[data-scope="filter-chip"][data-part="more"] { flex: none; color: var(--apui-_muted); }
 
 /* ---------- SelectGroup: attached controls ---------- */
 .apui-input-group { display: flex; min-width: 0; }
@@ -976,9 +996,9 @@
    @layer apui.tokens; here they stay unlayered because the preview's generated tokens.css
    is unlayered too. */
 /* Density: remaps five tokens, nothing else */
-[data-density="compact"] { --apui-panel-padding: var(--apui-panel-padding-compact); --apui-panel-gap: var(--apui-panel-gap-compact); --apui-row-height: var(--apui-row-height-compact); --apui-cell-padding-x: var(--apui-cell-padding-x-compact); --apui-field-gap: var(--apui-field-gap-compact); --apui-card-padding: var(--apui-panel-padding-compact); }
-[data-density="default"] { --apui-panel-padding: 20px; --apui-panel-gap: 12px; --apui-row-height: 40px; --apui-cell-padding-x: 12px; --apui-field-gap: 16px; --apui-card-padding: 20px; }
-[data-density="comfortable"] { --apui-panel-padding: var(--apui-panel-padding-comfortable); --apui-panel-gap: var(--apui-panel-gap-comfortable); --apui-row-height: var(--apui-row-height-comfortable); --apui-cell-padding-x: var(--apui-cell-padding-x-comfortable); --apui-field-gap: var(--apui-field-gap-comfortable); --apui-card-padding: var(--apui-panel-padding-comfortable); }
+[data-density="compact"] { --apui-density: 0.8; --apui-panel-padding: var(--apui-panel-padding-compact); --apui-panel-gap: var(--apui-panel-gap-compact); --apui-row-height: var(--apui-row-height-compact); --apui-cell-padding-x: var(--apui-cell-padding-x-compact); --apui-field-gap: var(--apui-field-gap-compact); --apui-card-padding: var(--apui-panel-padding-compact); }
+[data-density="default"] { --apui-density: 1; --apui-panel-padding: 20px; --apui-panel-gap: 12px; --apui-row-height: 40px; --apui-cell-padding-x: 12px; --apui-field-gap: 16px; --apui-card-padding: 20px; }
+[data-density="comfortable"] { --apui-density: 1.2; --apui-panel-padding: var(--apui-panel-padding-comfortable); --apui-panel-gap: var(--apui-panel-gap-comfortable); --apui-row-height: var(--apui-row-height-comfortable); --apui-cell-padding-x: var(--apui-cell-padding-x-comfortable); --apui-field-gap: var(--apui-field-gap-comfortable); --apui-card-padding: var(--apui-panel-padding-comfortable); }
 
 /* ---------- Presets (token values only) ---------- */
 [data-preset="ledger"] {

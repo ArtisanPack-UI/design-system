@@ -63,6 +63,7 @@ Decisions that shape the design system. To change one, add a new entry that supe
 | [D-058](#d-058-markdowns-toolbar-runs-on-one-engine-in-behavior-and-its-shortcuts-belong-to-the-instance) | Markdown's toolbar runs on one engine in `behavior`, and its shortcuts belong to the instance | #157 | 2026-12-14 |
 | [D-059](#d-059-savestatus-announces-what-changed-not-every-save) | SaveStatus announces what changed, not every save | #156 | 2026-12-14 |
 | [D-060](#d-060-outline-reads-headings-in-the-browser-and-marks-the-section-being-read) | Outline reads headings in the browser and marks the section being read | #155 | 2026-12-14 |
+| [D-061](#d-061-filterchip-owns-a-popover-panel-and-grows-to-44px-in-comfortable-density) | FilterChip owns a Popover panel and grows to 44px in comfortable density | #154 | 2026-12-14 |
 
 ## D-001: No separate brand
 
@@ -850,3 +851,16 @@ The package tests repeat these in Chromium with Alpine's morph plugin, plus RTL 
 - **One engine.** `behavior`'s `widgets/outline` holds the rules; `apuiOutline` drives the server-rendered list or builds one from `target`, and React and Vue use `useOutline`. Server-rendered links bind `isCurrent($el)`, never an id written into an Alpine expression, since ids can come from content.
 
 **Why.** Long notes, help pages, CMS articles and the docs site all need the same outline, and its two hard parts (which section is current, and a jump that respects reduced motion and focus) are easy to get subtly wrong per app. Reading headings in the browser serves Markdown in every stack without changing what its renderers write.
+
+## D-061: FilterChip owns a Popover panel and grows to 44px in comfortable density
+
+**Decision.**
+
+- **The chip owns its panel (#154).** FilterChip runs on Popover's machine: its trigger is the popover's trigger (`aria-haspopup="dialog"`, `aria-expanded`, `aria-controls`) and its default slot is a Popover panel, labelled by the chip's label. The control that sets the filter goes inside: CheckboxGroup for several values, RadioGroup for one, Combobox for a long list, a DatePicker for a range. A chip doesn't drive a Select or a Combobox's own listbox: those are fields with their own triggers and labels, and a second trigger for them would mean two controls for one value.
+- **Its own scope on the trigger.** The trigger and the chip's other parts carry `data-scope="filter-chip"`, so Popover's trigger styles don't apply; the panel keeps Popover's scope and stylesheet.
+- **The value is text the chip is given.** `value` is a list (or one string) of what to show. The first `maxValues` (2) are spelled out after the label and its separator ("Label: Bug, Docs"; the separator is its own part, so the panel the label names is just "Label") and the rest counted: "+2" for the eye (`aria-hidden`), "and 2 more" for the ear, so the trigger's name reads naturally. The chip is active whenever there's a value; `active` overrides that both ways. Every string (separator, join, more, clear) is in `labels`.
+- **Clear is a sibling, not a child.** An active, `clearable` chip shows a clear button in the pill's end cap, beside the trigger (a button can't hold a button), named "Clear {label} filter". It dispatches a bubbling `clear` with the chip's label as detail (Livewire binds it with `wire:clear` or `x-on:clear`) or calls `onClear` (React, Vue); the page empties the filter, and focus moves to the trigger, since the button that had it goes. The chevron stays in the trigger either way, so the chip always shows it opens something.
+- **Sizes and density.** md is 36px (`--apui-control-height-md`, the height of a search Input beside it) and sm 28px. Comfortable density grows either to at least 44px, a literal rather than `--apui-control-height-lg` (which presets such as Ledger shrink to 38px), read from the inherited `--apui-density` so a compact region inside a comfortable one stays compact. This is the one place density changes a control's size, because filter bars are where touch layouts need it and the issue asks for it; density still never shrinks a control.
+- **Glass.** Inside any `data-surface="glass…"` container a resting chip takes the opaque `--apui-surface-default` fill, so its text and edge hold 4.5:1 and 3:1 over any picture; measured on today's glass, `--apui-border-default` alone drops to 2.2:1 over a white or black backdrop. An active chip's soft fill is already opaque.
+
+**Why.** Issue boards, the admin-scale Table and saved views in the commerce admin all need the same compact filter control, and the Badge guidance already pointed people to a filter chip that didn't exist. Owning a Popover keeps the trigger, panel, focus and Escape behavior identical in every stack, and a chip that takes its value as text works with any control in the panel.

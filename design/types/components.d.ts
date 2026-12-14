@@ -678,6 +678,37 @@ export interface PopoverProps {
   classes?: Partial<Record<string, string>>;
 }
 
+export interface FilterChipProps {
+  /** The filter's name, such as Label. */
+  label: string;
+  /** What it's set to: up to maxValues are spelled out, the rest counted. */
+  value?: string | string[];
+  /** Overrides "active when there's a value". */
+  active?: boolean;
+  /** Default: 2. */
+  maxValues?: number;
+  /** Default: true. */
+  clearable?: boolean;
+  /** Default: false. */
+  open?: boolean;
+  /** Default: false. React only. */
+  defaultOpen?: boolean;
+  /** Default: bottom. */
+  placement?: 'top' | 'bottom' | 'start' | 'end';
+  /** Default: true. */
+  portal?: boolean;
+  icon?: string;
+  /** Default: md. */
+  size?: 'sm' | 'md';
+  /** Default: false. */
+  disabled?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  onClear?: () => void;
+  /** separator, join, more, moreAccessible, clear. */
+  labels?: Partial<Record<string, string>>;
+  classes?: Partial<Record<string, string>>;
+}
+
 export interface TooltipProps {
   content?: string;
   /** Default: top. */
