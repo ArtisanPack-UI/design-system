@@ -25,7 +25,7 @@
 
 /* Focus: 2px ring outside a 2px gap, follows the control's radius */
 .apui-focus-ring:focus-visible, .apui-button:focus-visible, .apui-input:focus-within, [data-scope="choice"][data-part="box"]:has(input:focus-visible), .apui-toggle:has(input:focus-visible),
-[data-scope="tabs"][data-part="trigger"]:focus-visible, .apui-pagination-item:focus-visible, [data-scope="dropdown-menu"][data-part="item"]:focus-visible, [data-scope="date-picker"][data-part="day"]:focus-visible, [data-scope="nav"][data-part="item"]:focus-visible, .apui-breadcrumbs a:focus-visible, [data-scope="accordion"][data-part="trigger"]:focus-visible, [data-scope="collapse"][data-part="trigger"]:focus-visible, [data-scope="chip"][data-part="remove"]:focus-visible, [data-scope="dots-nav"][data-part="dot"]:focus-visible, [data-scope="menubar"][data-part="item"]:focus-visible,
+[data-scope="tabs"][data-part="trigger"]:focus-visible, .apui-pagination-item:focus-visible, [data-scope="dropdown-menu"][data-part="item"]:focus-visible, [data-scope="date-picker"][data-part="day"]:focus-visible, [data-scope="nav"][data-part="item"]:focus-visible, .apui-breadcrumbs a:focus-visible, [data-scope="outline"][data-part="link"]:focus-visible, [data-scope="outline"][data-part="trigger"]:focus-visible, [data-scope="accordion"][data-part="trigger"]:focus-visible, [data-scope="collapse"][data-part="trigger"]:focus-visible, [data-scope="chip"][data-part="remove"]:focus-visible, [data-scope="dots-nav"][data-part="dot"]:focus-visible, [data-scope="menubar"][data-part="item"]:focus-visible,
 .is-focus {
   outline: 2px solid transparent;
   box-shadow: 0 0 0 var(--apui-focus-ring-offset) var(--apui-focus-ring-offset-color), 0 0 0 calc(var(--apui-focus-ring-offset) + var(--apui-focus-ring-width)) var(--apui-focus-ring-color);
@@ -338,6 +338,25 @@
 .apui-breadcrumbs a { color: var(--apui-text-muted); text-decoration: none; border-radius: var(--apui-radius-xs); }
 .apui-breadcrumbs a:hover, .apui-breadcrumbs a.is-hover { color: var(--apui-text-default); text-decoration: underline; text-underline-offset: 3px; }
 .apui-breadcrumbs [aria-current="page"] { color: var(--apui-text-default); font-weight: 500; }
+.apui-outline { display: grid; gap: 8px; min-width: 0; font-size: 13px; line-height: 20px; color: var(--apui-text-muted); }
+[data-scope="outline"][data-part="title"] { margin: 0; font-weight: 600; color: var(--apui-text-default); }
+[data-scope="outline"][data-part="list"] { margin: 0; padding: 0; list-style: none; }
+[data-scope="outline"][data-part="content"] > [data-part="list"] { border-inline-start: 1px solid var(--apui-border-muted); }
+[data-scope="outline"][data-part="link"] { display: block; margin-inline-start: -1px; padding-block: 4px; padding-inline: 12px 4px; border-inline-start: 2px solid transparent; color: var(--apui-text-muted); text-decoration: none; }
+[data-scope="outline"][data-part="list"] [data-part="list"] [data-part="link"] { padding-inline-start: 24px; }
+[data-scope="outline"][data-part="list"] [data-part="list"] [data-part="list"] [data-part="link"] { padding-inline-start: 36px; }
+[data-scope="outline"][data-part="list"] [data-part="list"] [data-part="list"] [data-part="list"] [data-part="link"] { padding-inline-start: 48px; }
+[data-scope="outline"][data-part="list"] [data-part="list"] [data-part="list"] [data-part="list"] [data-part="list"] [data-part="link"] { padding-inline-start: 60px; }
+[data-scope="outline"][data-part="list"] [data-part="list"] [data-part="list"] [data-part="list"] [data-part="list"] [data-part="list"] [data-part="link"] { padding-inline-start: 72px; }
+[data-scope="outline"][data-part="link"]:hover, [data-scope="outline"][data-part="link"].is-hover { color: var(--apui-text-default); }
+[data-scope="outline"][data-part="link"][aria-current="location"] { border-inline-start-color: var(--apui-color-primary); color: var(--apui-color-primary-text); font-weight: 500; }
+.apui-outline[data-layout="collapsible"] { gap: 0; border: 1px solid var(--apui-border-muted); border-radius: var(--apui-radius-md); background: var(--apui-surface-default); }
+[data-scope="outline"][data-part="trigger"] { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 32px; padding: 8px 12px; border: 0; border-radius: inherit; background: none; color: var(--apui-text-default); font: inherit; text-align: start; cursor: pointer; }
+[data-scope="outline"][data-part="trigger"]:hover, [data-scope="outline"][data-part="trigger"].is-hover { background: var(--apui-state-hover); }
+[data-scope="outline"][data-part="icon"] { display: inline-flex; color: var(--apui-text-muted); transition: rotate .15s; }
+[data-scope="outline"][data-part="icon"] svg { width: 14px; height: 14px; }
+[data-scope="outline"][data-part="trigger"][aria-expanded="true"] [data-part="icon"] { rotate: 180deg; }
+.apui-outline[data-layout="collapsible"] [data-part="content"] { padding: 4px 12px 12px; }
 [data-scope="breadcrumbs"][data-part="sep"] { color: var(--apui-text-subtle); display: inline-flex; }
 [data-scope="breadcrumbs"][data-part="sep"] .apui-icon { width: 14px; height: 14px; }
 
@@ -616,7 +635,7 @@
 .apui-prose img, .apui-prose svg.apui-media { display: block; width: 100%; border-radius: var(--apui-radius-md); }
 .apui-prose .apui-task { list-style: none; margin-inline-start: -22px; display: flex; gap: 8px; align-items: flex-start; }
 .apui-code { border: var(--apui-border-width) solid var(--apui-border-muted); border-radius: var(--apui-radius-md); background: var(--apui-surface-sunken); overflow: hidden; color: var(--apui-text-default); }
-[data-scope="code"][data-part="header"] { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; padding-inline: 12px 4px; border-block-end: var(--apui-border-width) solid var(--apui-border-muted); background: var(--apui-surface-default); font-size: 12px; line-height: 16px; color: var(--apui-text-muted); }
+[data-scope="code"][data-part="header"] { display: flex; align-items: center; gap: 8px; padding-block: 4px; padding-inline: 12px 4px; border-block-end: var(--apui-border-width) solid var(--apui-border-muted); background: var(--apui-surface-default); font-size: 12px; line-height: 16px; color: var(--apui-text-muted); }
 [data-scope="code"][data-part="file"] { font-family: var(--apui-font-family-mono); color: var(--apui-text-default); margin-inline-end: auto; }
 [data-scope="code"][data-part="pre"] { margin: 0; padding: 12px 0; overflow-x: auto; font-family: var(--apui-font-family-mono); font-size: 13px; line-height: 20px; tab-size: 2; direction: ltr; text-align: left; }
 [data-scope="code"][data-part="line"] { display: block; padding-inline: 16px; white-space: pre; }

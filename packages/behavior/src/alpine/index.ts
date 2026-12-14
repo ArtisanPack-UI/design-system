@@ -79,6 +79,7 @@ import { themeToggleComponent } from './theme';
 import { clipboardComponent, kbdComponent } from './clipboard';
 import { markdownComponent } from './markdown';
 import { saveStatusComponent } from './save-status';
+import { outlineComponent } from './outline';
 import { directionOf, type PositionOptions, zagPositioning } from '../positioning';
 
 type Alpine = AlpineGlobal.Alpine;
@@ -1045,6 +1046,7 @@ export default function apuiBehavior(Alpine: Alpine): void {
   Alpine.data('apuiKbd', kbdComponent as never);
   Alpine.data('apuiMarkdown', markdownComponent as never);
   Alpine.data('apuiSaveStatus', saveStatusComponent as never);
+  Alpine.data('apuiOutline', outlineComponent as never);
 
   Alpine.directive(
     'apui',

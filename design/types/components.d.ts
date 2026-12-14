@@ -289,6 +289,32 @@ export interface BreadcrumbsProps {
   classes?: Partial<Record<string, string>>;
 }
 
+export interface OutlineProps {
+  items?: Array<{ id: string; label: string; level?: number }>;
+  /** The container whose headings to list: a selector, ref or element. */
+  target?: string | Element | { current: Element | null } | null;
+  /** Default: 2. */
+  minLevel?: number;
+  /** Default: 3. */
+  maxLevel?: number;
+  /** Default: panel. */
+  layout?: 'panel' | 'collapsible';
+  /** Default: false. */
+  open?: boolean;
+  /** Default: false. */
+  defaultOpen?: boolean;
+  /** Default: 0. Space kept clear above a heading, in px. */
+  offset?: number;
+  /** Put before every id given to a target's headings, such as user-content-. */
+  idPrefix?: string;
+  /** Default: On this page. */
+  title?: string;
+  /** Default: false. */
+  hideTitle?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  classes?: Partial<Record<string, string>>;
+}
+
 export interface NavbarProps {
   /** Default: bar. */
   layout?: 'bar' | 'island';

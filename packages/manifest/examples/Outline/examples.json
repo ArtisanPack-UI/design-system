@@ -1,0 +1,17 @@
+[
+  {
+    "id": "sidebar",
+    "title": "Beside a long help page",
+    "description": "The outline reads the article's h2 and h3 headings and sits in a sticky sidebar. offset matches the sticky header's height, so a section is current once its heading clears the header, and a jump lands below it. The article's HTML must already be sanitized, and idPrefix keeps the ids made from its headings apart from the app's."
+  },
+  {
+    "id": "markdown",
+    "title": "Outlining a Markdown note",
+    "description": "Point target at a wrapper around the Markdown component: its rendered headings get ids from their text, and the outline follows edits. On narrow screens the collapsible layout sits above the note and closes after a jump."
+  },
+  {
+    "id": "items",
+    "title": "From a list",
+    "description": "When the server already knows the headings, such as a CMS article that stores them, pass items. The list then renders on the server, and the headings in the page need those ids."
+  }
+]

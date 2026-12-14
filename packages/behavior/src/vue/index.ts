@@ -539,6 +539,16 @@ export {
   type SaveStatusState,
   type SaveStatusTime,
 } from '../widgets/save-status';
+export { useOutline, type UseOutlineOptions, type UseOutlineResult } from './outline';
+export {
+  OUTLINE_LABELS,
+  OUTLINE_LAYOUTS,
+  outlineIdsFor,
+  outlineLayout,
+  type OutlineLabels,
+  type OutlineLayout,
+  type OutlineNode,
+} from '../widgets/outline';
 export {
   dragContextAttrs,
   dragItemAttrs,
