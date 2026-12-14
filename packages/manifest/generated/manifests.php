@@ -8925,6 +8925,202 @@ Bring **photo ID** and proof of income.
 			'states' => [],
 		],
 	],
+	'Outline'           => [
+		'name'        => 'Outline',
+		'description' => 'An "On this page" outline for a long document: links to its sections, built from the headings of a container (or a list passed in) and nested by level, with the section being read marked as the reader scrolls. A side panel, or a panel that collapses behind its title for narrow widths.',
+		'status'      => 'draft',
+		'issue'       => 155,
+		'rootClass'   => 'apui-outline',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'outline',
+				'capabilities' => [ 'With items, the server renders the nested list; the apuiOutline Alpine component follows the scroll and turns clicks into jumps. Each link binds x-bind:aria-current="isCurrent($el) ? \'location\' : null": pass the link, never its id written into the expression (ids can come from content people write), and write the x-data options with @js(...)', 'With target (a CSS selector), apuiOutline builds the list in the browser from that container\'s headings and builds it again when they change, such as a Markdown preview re-rendering. The server renders the content part empty with wire:ignore, and the root hidden until there is something to list', 'Opening and closing dispatch open-change; wire:model binds open' ],
+			],
+			'react'    => [
+				'name'         => 'Outline',
+				'capabilities' => [ 'Built on useOutline from @artisanpack-ui/behavior/react', 'target takes a ref, an element or a selector. A list from items renders on the server; one from target renders after mount', 'Controlled open with onOpenChange, or defaultOpen' ],
+			],
+			'vue'      => [
+				'name'         => 'Outline',
+				'capabilities' => [ 'Built on useOutline from @artisanpack-ui/behavior/vue', 'target takes an element (a template ref\'s value) or a selector. A list from items renders on the server; one from target renders after mount', 'v-model:open, or defaultOpen' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'items',
+				'type'        => 'array',
+				'description' => 'The entries as data, in reading order: { id, label, level }. id is the heading\'s id (a leading # is dropped), level 1 to 6 (minLevel when left out). Entries outside minLevel and maxLevel, without an id or label, or repeating an id are dropped. Wins over target.',
+			],
+			[
+				'name'        => 'target',
+				'type'        => 'string',
+				'description' => 'The container whose headings to list: a CSS selector (a ref or element in React, an element in Vue). Headings inside an Outline, hidden ones and ones marked data-outline-ignore are skipped; data-outline-label replaces a heading\'s text. A heading without an id gets one from its text ("Getting started" is getting-started, then getting-started-2), unique in the document; ids already there are kept. The list is built again when the content changes. Point it at the Markdown component\'s preview to outline rendered Markdown.',
+			],
+			[
+				'name'        => 'minLevel',
+				'type'        => 'number',
+				'default'     => 2,
+				'description' => 'The shallowest heading level listed. 2 leaves out the page\'s h1 title.',
+			],
+			[
+				'name'        => 'maxLevel',
+				'type'        => 'number',
+				'default'     => 3,
+				'description' => 'The deepest heading level listed. Deeper levels nest under the shallower ones; a skipped level (an h4 straight under an h2) nests under the nearest shallower heading.',
+			],
+			[
+				'name'        => 'layout',
+				'type'        => 'enum',
+				'values'      => [ 'panel', 'collapsible' ],
+				'default'     => 'panel',
+				'description' => 'panel: a title over the list, for a sidebar beside the document. collapsible: a bordered panel whose title is a button that shows and hides the list, for narrow widths above the document; a jump closes it. Emitted as data-layout.',
+			],
+			[
+				'name'        => 'open',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Whether a collapsible outline shows its list. Emitted as data-state (open, closed). A panel always shows it.',
+			],
+			[
+				'name'        => 'defaultOpen',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Whether a collapsible outline starts open when open isn\'t controlled.',
+				'stacks'      => [ 'react', 'vue' ],
+			],
+			[
+				'name'        => 'offset',
+				'type'        => 'number',
+				'default'     => 0,
+				'description' => 'Space kept clear above a heading, in px, such as a sticky header\'s height: a section is current once its heading passes this line, and a jump lands its heading here. Leave it at 0 to use the headings\' own scroll-margin-top for jumps.',
+			],
+			[
+				'name'        => 'idPrefix',
+				'type'        => 'string',
+				'default'     => '',
+				'description' => 'Put before every id Outline gives a target\'s headings: user-content- makes "Config" user-content-config. Use it when people write the content, so a heading\'s text can\'t take an id the app uses or shadow a global such as window.config. Ids headings already have are kept.',
+			],
+			[
+				'name'        => 'title',
+				'type'        => 'string',
+				'default'     => 'On this page',
+				'description' => 'The visible title, which also names the navigation landmark. Translate it: Livewire defaults it through __( \'On this page\' ).',
+				'a11y'        => 'Names the nav landmark (aria-labelledby), so it\'s distinct from the site\'s main navigation.',
+			],
+			[
+				'name'        => 'hideTitle',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Keeps a panel\'s title for screen readers only, where the page shows its own heading above the outline. The collapsible layout always shows it: it\'s the button\'s text.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { link: \'…\', title: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'nav',
+				'description' => 'The navigation landmark, with data-layout and, when collapsible, data-state. Hidden while there\'s nothing to list.',
+			],
+			[
+				'name'        => 'title',
+				'element'     => 'p',
+				'description' => 'The title that names the landmark: a paragraph in a panel (.apui-sr-only with hideTitle), a span inside the trigger when collapsible.',
+			],
+			[
+				'name'        => 'trigger',
+				'element'     => 'button',
+				'description' => 'The collapsible layout\'s button, holding the title and the icon, with aria-expanded and aria-controls pointing at the content.',
+			],
+			[
+				'name'        => 'icon',
+				'element'     => 'span',
+				'description' => 'The trigger\'s chevron-down, turned while open. Hidden from assistive technology; it stops turning under reduced motion.',
+			],
+			[
+				'name'        => 'content',
+				'element'     => 'div',
+				'description' => 'The region holding the list; hidden while a collapsible outline is closed.',
+			],
+			[
+				'name'        => 'list',
+				'element'     => 'ul',
+				'description' => 'The entries of one level. The top list draws the rail the current section\'s indicator sits on; nested lists sit inside their parent\'s item.',
+			],
+			[
+				'name'        => 'item',
+				'element'     => 'li',
+				'description' => 'One entry, with data-level (the heading\'s level): its link, then the list of the entries under it.',
+			],
+			[
+				'name'        => 'link',
+				'element'     => 'a',
+				'description' => 'Links to a heading (href="#id"). The section being read has aria-current="location": the primary text color, a medium weight and an indicator on the rail.',
+			],
+		],
+		'events'      => [
+			[
+				'name'        => 'open-change',
+				'description' => 'A collapsible outline opened or closed from its trigger, or closed after a jump. Setting open doesn\'t fire it.',
+				'payload'     => 'boolean',
+			],
+		],
+		'a11y'        => [
+			'role'         => 'navigation',
+			'element'      => 'nav',
+			'keyboard'     => [
+				[
+					'keys'   => 'Tab',
+					'action' => 'Moves through the trigger (when collapsible) and the links, in reading order.',
+				],
+				[
+					'keys'   => 'Enter',
+					'action' => 'On a link, scrolls to its section, puts the section\'s id in the URL and moves focus to the heading, so the next Tab continues from there.',
+				],
+				[
+					'keys'   => 'Enter / Space',
+					'action' => 'On the trigger, shows or hides the list.',
+				],
+			],
+			'requirements' => [ 'A nav landmark named by its title (aria-labelledby), holding nested lists that mirror the heading levels.', 'The link to the section being read has aria-current="location". It\'s marked by an indicator, a medium weight and color together, never color alone, and isn\'t a live region: scrolling announces nothing.', 'A section is current once its heading passes the reading line (offset px below the top of whatever scrolls it, the window or a pane), or, at the end of the document, the last heading in view.', 'A jump only goes to a heading (h1 to h6, or role=heading); a link to anything else keeps the browser\'s behavior. It scrolls smoothly, or instantly under prefers-reduced-motion, then moves focus to the heading (giving it tabindex=-1 when it can\'t take focus) and records its id in the URL, so Back returns. Modified clicks (new tab, new window) keep the browser\'s meaning.', 'The collapsible layout\'s trigger is a button with aria-expanded and aria-controls; the hidden list leaves the tab order. Its chevron stops turning under reduced motion.', 'Links keep 4.5:1 (--apui-text-muted, --apui-color-primary-text) and the indicator 3:1 (--apui-color-primary) on every surface in every theme; links and the trigger show a visible focus ring.', 'The rail and indicator sit on the start edge and mirror in RTL.' ],
+			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.4', '2.4.7', '4.1.2' ],
+		],
+		'tokens'      => [ '--apui-text-muted', '--apui-text-default', '--apui-color-primary', '--apui-color-primary-text', '--apui-border-muted', '--apui-border-width', '--apui-selected-indicator-width', '--apui-surface-default', '--apui-state-hover', '--apui-radius-md', '--apui-control-height-sm', '--apui-icon-size-sm', '--apui-font-family-sans', '--apui-font-weight-medium', '--apui-font-weight-semibold', '--apui-type-body-sm-font-size', '--apui-type-body-sm-line-height', '--apui-motion-duration-fast', '--apui-motion-ease-standard', '--apui-focus-ring-width', '--apui-focus-ring-offset', '--apui-focus-ring-color', '--apui-focus-ring-offset-color' ],
+		'fixture'     => [
+			'props' => [
+				'items' => [
+					[
+						'id'    => 'getting-started',
+						'label' => 'Getting started',
+						'level' => 2,
+					],
+					[
+						'id'    => 'install',
+						'label' => 'Install',
+						'level' => 3,
+					],
+					[
+						'id'    => 'configure',
+						'label' => 'Configure',
+						'level' => 3,
+					],
+					[
+						'id'    => 'usage',
+						'label' => 'Usage',
+						'level' => 2,
+					],
+					[
+						'id'    => 'troubleshooting',
+						'label' => 'Troubleshooting',
+						'level' => 2,
+					],
+				],
+			],
+		],
+	],
 	'PageHeader'        => [
 		'name'        => 'PageHeader',
 		'description' => 'The title block at the top of a page: breadcrumbs, then the title with its media, description and meta beside the actions, then tabs. Replaces Livewire\'s header.',

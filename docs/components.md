@@ -115,6 +115,7 @@ Names follow each stack's conventions: `leadingIcon` in React and Vue is `leadin
 | [Steps](components/steps) | Shows progress through a sequence: an ordered list of steps, each complete, current, upcoming or in error. |
 | [Pagination](components/pagination) | Moves between the pages of a long list: previous and next, the first and last pages, the pages around the current one, and an optional summary. |
 | [Breadcrumbs](components/breadcrumbs) | Shows where the current page sits in the hierarchy: a trail of links ending in the current page. |
+| [Outline](components/outline) | An "On this page" outline for a long document: links to its sections, nested by heading level, with the section being read marked as the reader scrolls. A side panel, or collapsible for narrow widths. |
 
 ## Disclosure
 

@@ -461,6 +461,21 @@ export {
   type SaveStatusTime,
 } from '../widgets/save-status';
 export {
+  useOutline,
+  type UseOutlineOptions,
+  type UseOutlineResult,
+  type OutlineTarget,
+} from './outline';
+export {
+  OUTLINE_LABELS,
+  OUTLINE_LAYOUTS,
+  outlineIdsFor,
+  outlineLayout,
+  type OutlineLabels,
+  type OutlineLayout,
+  type OutlineNode,
+} from '../widgets/outline';
+export {
   useDragContext,
   useDragItem,
   useDragItems,

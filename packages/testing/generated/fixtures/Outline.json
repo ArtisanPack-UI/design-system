@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "component": "Outline",
+  "rootClass": "apui-outline",
+  "stacks": [
+    "livewire",
+    "react",
+    "vue"
+  ],
+  "names": {
+    "livewire": "outline",
+    "react": "Outline",
+    "vue": "Outline"
+  },
+  "cases": [
+    {
+      "id": "state=default",
+      "props": {
+        "items": [
+          {
+            "id": "getting-started",
+            "label": "Getting started",
+            "level": 2
+          },
+          {
+            "id": "install",
+            "label": "Install",
+            "level": 3
+          },
+          {
+            "id": "configure",
+            "label": "Configure",
+            "level": 3
+          },
+          {
+            "id": "usage",
+            "label": "Usage",
+            "level": 2
+          },
+          {
+            "id": "troubleshooting",
+            "label": "Troubleshooting",
+            "level": 2
+          }
+        ]
+      },
+      "state": "default",
+      "content": null
+    },
+    {
+      "id": "state=open",
+      "props": {
+        "items": [
+          {
+            "id": "getting-started",
+            "label": "Getting started",
+            "level": 2
+          },
+          {
+            "id": "install",
+            "label": "Install",
+            "level": 3
+          },
+          {
+            "id": "configure",
+            "label": "Configure",
+            "level": 3
+          },
+          {
+            "id": "usage",
+            "label": "Usage",
+            "level": 2
+          },
+          {
+            "id": "troubleshooting",
+            "label": "Troubleshooting",
+            "level": 2
+          }
+        ],
+        "open": true
+      },
+      "state": "open",
+      "content": null
+    }
+  ],
+  "sheets": [
+    {
+      "id": "light",
+      "theme": "light",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "dark",
+      "theme": "dark",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "high-contrast",
+      "theme": "high-contrast",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "rtl",
+      "theme": "light",
+      "density": "default",
+      "dir": "rtl"
+    }
+  ]
+}

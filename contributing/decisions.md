@@ -62,6 +62,7 @@ Decisions that shape the design system. To change one, add a new entry that supe
 | [D-056](#d-056-upgrade-rules-are-generated-and-every-stack-applies-the-same-ones) | Upgrade rules are generated, and every stack applies the same ones | #67 to #70 | 2026-11-12 |
 | [D-058](#d-058-markdowns-toolbar-runs-on-one-engine-in-behavior-and-its-shortcuts-belong-to-the-instance) | Markdown's toolbar runs on one engine in `behavior`, and its shortcuts belong to the instance | #157 | 2026-12-14 |
 | [D-059](#d-059-savestatus-announces-what-changed-not-every-save) | SaveStatus announces what changed, not every save | #156 | 2026-12-14 |
+| [D-060](#d-060-outline-reads-headings-in-the-browser-and-marks-the-section-being-read) | Outline reads headings in the browser and marks the section being read | #155 | 2026-12-14 |
 
 ## D-001: No separate brand
 
@@ -835,3 +836,17 @@ The package tests repeat these in Chromium with Alpine's morph plugin, plus RTL 
 - **Polite, even for errors.** Error and conflict use the same polite region: an autosave failing mustn't cut off what a screen reader is saying while someone types. A blocking failure that needs action now belongs in an Alert.
 
 **Why.** Every autosaving editor (notes, dashboards, RichTextEditor, CodeEditor, Markdown, long forms) needs this indicator, and without a shared one each invents its own words and either stays silent or announces every save. Announcing changes of meaning, throttled, is the least a screen reader user needs to trust that their work is safe without being interrupted.
+
+## D-060: Outline reads headings in the browser and marks the section being read
+
+**Decision.**
+
+- **Two sources (#155).** Outline takes `items` (`{ id, label, level }`), which the server renders, or a `target` container whose `h1` to `h6` it reads in the browser, between `minLevel` (2) and `maxLevel` (3). The browser is the only place every stack sees the same headings: Livewire's Markdown renders through commonmark, React's and Vue's through `renderMarkdown`, and an app's own article HTML through neither. A target list is built again when the container's content changes, so it follows a Markdown preview as it's edited.
+- **Headings get ids, the renderer doesn't change.** A heading without an id gets one from its text (`outlineSlug`: letters and digits in any script, Latin, Greek and Cyrillic accents dropped, made unique in the document); ids already there are kept, and a repeated one is listed once. Because the text is written by people, `idPrefix` (such as `user-content-`) keeps those ids apart from the app's own and from globals like `window.config`; use it for user content. Markdown's output stays byte for byte what commonmark writes, so the shared vectors and the PHP renderer don't change. `data-outline-ignore` and `data-outline-label` let an author drop or rename an entry.
+- **Nested lists.** Entries nest by level in `ul`s; a skipped level nests under the nearest shallower heading. Links hang from one rail and nested levels indent the link, not the rail, so the indicator always lands in the same place.
+- **The current section.** It's the last rendered heading at or above the reading line (`offset` px below the top of whatever scrolls the headings: the window or a pane such as Markdown's split preview, or the heading's own `scroll-margin-top` when that's larger), or the last heading in view once the end is reached, so a short final section can still be current. It's `aria-current="location"`, shown by an indicator, weight and color together. It's not announced: a reader who wants it moves through the links.
+- **Jumps.** A plain click on a link to a heading (only `h1` to `h6` or `role=heading`, so an id from data can't steer focus elsewhere) scrolls to it, smoothly, or instantly under `prefers-reduced-motion`, then pushes the id onto the history (Back returns) and moves focus to the heading (`tabindex="-1"` if needed), so keyboard and screen reader users continue from the section. The clicked section stays current until the jump's scrolling settles and the reader scrolls again. Modified clicks keep the browser's meaning.
+- **Layouts.** `panel` for a sidebar; `collapsible` for narrow widths: the title becomes a disclosure button (`open`, `open-change`) and a jump closes it. Choosing between them by breakpoint is the page's job, as with Navbar and Drawer.
+- **One engine.** `behavior`'s `widgets/outline` holds the rules; `apuiOutline` drives the server-rendered list or builds one from `target`, and React and Vue use `useOutline`. Server-rendered links bind `isCurrent($el)`, never an id written into an Alpine expression, since ids can come from content.
+
+**Why.** Long notes, help pages, CMS articles and the docs site all need the same outline, and its two hard parts (which section is current, and a jump that respects reduced motion and focus) are easy to get subtly wrong per app. Reading headings in the browser serves Markdown in every stack without changing what its renderers write.

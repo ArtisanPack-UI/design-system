@@ -1,0 +1,30 @@
+<!-- @dsCard group="Navigation" height=520 subtitle="On this page: nested by level, current section marked" -->
+<!doctype html>
+<html>
+<head>
+<link rel="stylesheet" href="../../tokens/tokens.css">
+<link rel="stylesheet" href="../../css/components.css">
+<script>document.documentElement.dataset.theme=new URLSearchParams(location.search).get("theme")||document.documentElement.dataset.theme||"light"</script>
+
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:var(--apui-surface-page)}
+[hidden]{display:none!important}
+.demo{padding:24px;display:grid;gap:28px}
+.demo-sec{display:grid;gap:12px}
+.demo-h{margin:0;font-size:11px;line-height:16px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--apui-text-muted)}
+.demo-row{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.demo-doc{flex:1 1 360px;display:grid;gap:8px;padding:16px;border:1px solid var(--apui-border-muted);border-radius:var(--apui-radius-lg);background:var(--apui-surface-default);color:var(--apui-text-default);font-size:14px;line-height:22px}
+.demo-doc h2,.demo-doc h3{margin:0;font-weight:600}
+.demo-doc h2{font-size:18px;line-height:26px}
+.demo-doc h3{font-size:15px;line-height:22px}
+.demo-doc p{margin:0;color:var(--apui-text-muted)}
+.demo-side{flex:0 0 220px}
+.demo-narrow{flex:0 0 280px;display:grid;gap:12px}
+</style>
+</head>
+<body class="ap">
+<div class="demo"><section class="demo-sec"><h3 class="demo-h">Panel beside a document (Install is being read)</h3><div class="demo-row"><div class="demo-doc"><h2>Getting started</h2><p>Add the package and publish its assets.</p><h3>Install</h3><p>Run the installer from your project root, then rebuild the front end so the new styles load.</p><h3>Configure</h3><p>…</p></div><div class="demo-side"><nav class="apui-outline" data-scope="outline" data-part="root" data-layout="panel" aria-labelledby="p-title"><p id="p-title" data-scope="outline" data-part="title">On this page</p><div data-scope="outline" data-part="content"><ul data-scope="outline" data-part="list"><li data-scope="outline" data-part="item"><a data-scope="outline" data-part="link" href="#start">Getting started</a><ul data-scope="outline" data-part="list"><li data-scope="outline" data-part="item"><a data-scope="outline" data-part="link" href="#install" aria-current="location">Install</a></li><li data-scope="outline" data-part="item"><a data-scope="outline" data-part="link" href="#configure" class="is-hover">Configure</a></li></ul></li><li data-scope="outline" data-part="item"><a data-scope="outline" data-part="link" href="#usage">Usage</a></li><li data-scope="outline" data-part="item"><a data-scope="outline" data-part="link" href="#trouble">Troubleshooting</a></li></ul></div></nav></div></div></section><section class="demo-sec"><h3 class="demo-h">Collapsible, for narrow widths: closed and open</h3><div class="demo-row"><div class="demo-narrow"><nav class="apui-outline" data-scope="outline" data-part="root" data-layout="collapsible" data-state="closed" aria-labelledby="c-closed"><button type="button" data-scope="outline" data-part="trigger" aria-expanded="false"><span id="c-closed" data-scope="outline" data-part="title">On this page</span><span data-scope="outline" data-part="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></span></button><div data-scope="outline" data-part="content" hidden><ul data-scope="outline" data-part="list"><li data-scope="outline" data-part="item"><a data-scope="outline" data-part="link" href="#start">Getting started</a><ul data-scope="outline" data-part="list"><li data-scope="outline" data-part="item"><a data-scope="outline" data-part="link" href="#install">Install</a></li><li data-scope="outline" data-part="item"><a data-scope="outline" data-part="link" href="#configure" class="is-hover">Configure</a></li></ul></li><li data-scope="outline" data-part="item"><a data-scope="outline" data-part="link" href="#usage" aria-current="location">Usage</a></li><li data-scope="outline" data-part="item"><a data-scope="outline" data-part="link" href="#trouble">Troubleshooting</a></li></ul></div></nav></div><div class="demo-narrow"><nav class="apui-outline" data-scope="outline" data-part="root" data-layout="collapsible" data-state="open" aria-labelledby="c-open"><button type="button" data-scope="outline" data-part="trigger" aria-expanded="true"><span id="c-open" data-scope="outline" data-part="title">On this page</span><span data-scope="outline" data-part="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></span></button><div data-scope="outline" data-part="content"><ul data-scope="outline" data-part="list"><li data-scope="outline" data-part="item"><a data-scope="outline" data-part="link" href="#start">Getting started</a><ul data-scope="outline" data-part="list"><li data-scope="outline" data-part="item"><a data-scope="outline" data-part="link" href="#install">Install</a></li><li data-scope="outline" data-part="item"><a data-scope="outline" data-part="link" href="#configure" class="is-hover">Configure</a></li></ul></li><li data-scope="outline" data-part="item"><a data-scope="outline" data-part="link" href="#usage" aria-current="location">Usage</a></li><li data-scope="outline" data-part="item"><a data-scope="outline" data-part="link" href="#trouble">Troubleshooting</a></li></ul></div></nav></div></div></section></div>
+</body>
+</html>
