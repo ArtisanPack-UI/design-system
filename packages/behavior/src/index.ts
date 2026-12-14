@@ -417,3 +417,4 @@ export {
   type FilterChipValue,
 } from './widgets/filter-chip';
 export * from './widgets/drag-and-drop';
+export * from './widgets/dashboard-grid';

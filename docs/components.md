@@ -132,6 +132,8 @@ Names follow each stack's conventions: `leadingIcon` in React and Vue is `leadin
 | [AppShell](components/app-shell) | The application frame: a sidebar and a main column (an optional top bar, then the content) as islands separated by a gutter. |
 | [PageHeader](components/page-header) | The title block at the top of a page: breadcrumbs, then the title with its description and meta beside the actions, then tabs. |
 | [Card](components/card) | The default container: a surface with an edge, plus optional media, header, body and footer parts. |
+| [DashboardGrid](components/dashboard-grid) | A dashboard people arrange: widgets on a grid, moved and resized with the mouse, touch or the keyboard and snapping to named sizes, with one layout stored for the widest grid. |
+| [DashboardWidget](components/dashboard-widget) | A widget's frame on a DashboardGrid: a header with its title and actions, a body, a footer, loading, empty and error states, and the edit tools. |
 | [Grid](components/grid) | A layout primitive: its children in equal columns, with the gap from the space scale. |
 | [Stack](components/stack) | A layout primitive: its children in a column or a row, with the gap from the space scale, alignment and optional wrapping. |
 

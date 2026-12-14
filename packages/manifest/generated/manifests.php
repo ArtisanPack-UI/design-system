@@ -4023,6 +4023,390 @@ return [
 			'states' => [ 'hover', 'focus-visible', 'disabled', 'invalid', 'loading' ],
 		],
 	],
+	'DashboardGrid'     => [
+		'name'        => 'DashboardGrid',
+		'description' => 'A user-arranged dashboard: DashboardWidgets on a grid of columns and rows, moved and resized by the user with the mouse, touch or the keyboard, snapping to named sizes. The layout is stored once, for the widest grid; narrower grids show the widgets in reading order. Controlled: the layout comes in, and every change goes out for the app to save.',
+		'status'      => 'draft',
+		'issue'       => 153,
+		'rootClass'   => 'apui-dashboard-grid',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'dashboard-grid',
+				'capabilities' => [ 'Runs on the apuiDashboardGrid Alpine component; wire:model binds layout both ways through $wire.entangle(), so a move, resize or removal updates the Livewire property and a new value from the server is shown', 'Takes the DashboardWidgets in its slot, rendered in reading order with their wide cells so the page is laid out before the script runs (the component moves any out of order into place when it starts); layout-change and remove are bubbling DOM events (wire:remove, x-on:layout-change)' ],
+			],
+			'react'    => [
+				'name'         => 'DashboardGrid',
+				'capabilities' => [ 'Built on useDashboardGrid from @artisanpack-ui/behavior/react; renders its DashboardWidget children in reading order by widgetId, and shows the layout passed back from onLayoutChange', 'DashboardWidgets read editing, the sizes and the strings from the grid through context' ],
+			],
+			'vue'      => [
+				'name'         => 'DashboardGrid',
+				'capabilities' => [ 'Built on useDashboardGrid from @artisanpack-ui/behavior/vue; renders its DashboardWidget children in reading order by widgetId, and v-model:layout binds the layout (it emits update:layout with layout-change)', 'DashboardWidgets read editing, the sizes and the strings from the grid through provide/inject' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'layout',
+				'type'        => 'array',
+				'required'    => true,
+				'description' => 'Where each widget sits in the widest grid: { id, x, y, w, h, size }, in cells, zero-based, x from the inline start. Store it as it comes from layout-change; narrower grids are worked out from it. Overlaps are pushed down and spans kept inside the grid.',
+			],
+			[
+				'name'        => 'editing',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Edit mode: shows each widget\'s grip, size chip, remove button and resize handle, and makes the widgets\' content inert so a drag never clicks a chart.',
+				'a11y'        => 'Outside edit mode the edit tools aren\'t rendered, so they\'re never in the tab order.',
+			],
+			[
+				'name'        => 'columns',
+				'type'        => 'number',
+				'default'     => 12,
+				'description' => 'The widest grid\'s columns, which the stored layout uses. Set --apui-dashboard-columns to the same number; narrower containers use --apui-dashboard-columns-md (6, under 64rem) and --apui-dashboard-columns-sm (1, under 36rem).',
+			],
+			[
+				'name'        => 'sizes',
+				'type'        => 'array',
+				'default'     => [
+					[
+						'name'  => 's',
+						'w'     => 3,
+						'h'     => 2,
+						'label' => 'Small',
+					],
+					[
+						'name'  => 'm',
+						'w'     => 4,
+						'h'     => 4,
+						'label' => 'Medium',
+					],
+					[
+						'name'  => 'l',
+						'w'     => 6,
+						'h'     => 4,
+						'label' => 'Large',
+					],
+					[
+						'name'  => 'xl',
+						'w'     => 12,
+						'h'     => 4,
+						'label' => 'Extra large',
+					],
+				],
+				'description' => 'The named sizes widgets snap to, smallest first: { name, w, h, label }. Each widget lists the ones it supports in its sizes; Shift and the arrow keys step through them, and the resize handle snaps to the nearest. Translate the labels.',
+			],
+			[
+				'name'        => 'label',
+				'type'        => 'string',
+				'default'     => 'Dashboard',
+				'description' => 'The grid\'s accessible name (it\'s a list of widgets). Translate it: Livewire defaults it through __( \'Dashboard\' ).',
+				'a11y'        => 'Name it after the page\'s dashboard, such as "Store overview", when there\'s more than one.',
+			],
+			[
+				'name'        => 'labels',
+				'type'        => 'object',
+				'description' => 'Replacement strings, translated: grip ("Move {name}"), remove ("Remove {name}"), instructions, grabbed, grabbedOrder, moved, movedOrder, resized, limit, dropped, droppedOrder, cancelled and removed. {name} is the widget\'s title, {row} and {column} its cell, {position} of {count} its place in a narrow grid, and {size}, {columns} by {rows} its size.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { grid: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The container: its width picks the column count (a CSS container query), and it carries data-editing and data-moving.',
+			],
+			[
+				'name'        => 'grid',
+				'element'     => 'div',
+				'description' => 'The CSS grid, a list (role=list) named by label. Its children are the widgets, in reading order, then the preview.',
+			],
+			[
+				'name'        => 'preview',
+				'element'     => 'div',
+				'description' => 'Where a dragged widget will land: a dashed outline on the target cells, hidden (and aria-hidden) unless a pointer drag is under way.',
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'default',
+				'description' => 'The DashboardWidgets, one per item in layout, matched by widgetId. They show in reading order (by row, then column), so the tab order follows the screen: React and Vue sort them, and in Livewire render them sorted by the layout (the component moves any out of order when it starts).',
+			],
+		],
+		'events'      => [
+			[
+				'name'        => 'layout-change',
+				'description' => 'A widget was dropped, resized or removed: the new layout, for the app to store, and what changed. Nothing is reported while a widget is held. In Livewire it\'s a bubbling DOM event, and wire:model updates the property.',
+				'payload'     => '{ layout, change: { type: \'move\' | \'resize\' | \'remove\', id, method: \'pointer\' | \'keyboard\' } }',
+			],
+			[
+				'name'        => 'remove',
+				'description' => 'A widget\'s remove button or the Delete key: drop it from the app\'s widgets. layout-change follows without it.',
+				'payload'     => 'string',
+			],
+		],
+		'a11y'        => [
+			'role'         => 'list',
+			'element'      => 'div',
+			'keyboard'     => [
+				[
+					'keys'   => 'Space, Enter',
+					'action' => 'On a widget\'s grip in edit mode, picks it up; again, drops it and reports the layout. Focus stays on the grip.',
+				],
+				[
+					'keys'   => 'ArrowLeft, ArrowRight, ArrowUp, ArrowDown',
+					'action' => 'While a widget is held, moves it one cell in the widest grid (pushing what it lands on down), or one place in the reading order in a narrower grid. ArrowLeft and ArrowRight follow the text direction.',
+				],
+				[
+					'keys'   => 'Shift+Arrow keys',
+					'action' => 'While a widget is held, steps to the next larger (Right in LTR, Down) or smaller (Left in LTR, Up) of the sizes it supports.',
+				],
+				[
+					'keys'   => 'Escape',
+					'action' => 'Cancels the move and puts the widget back.',
+				],
+				[
+					'keys'   => 'Delete, Backspace',
+					'action' => 'On a grip in edit mode, removes the widget; focus moves to the next widget\'s grip.',
+				],
+			],
+			'requirements' => [ 'The grid is a list named by label, and each widget a listitem named by its title. Widgets render in reading order, so the tab order follows the screen in every grid width.', 'Every move works without dragging: the grip is a button named "Move {title}", described by the instructions, with aria-pressed while held.', 'Each step is announced through the shared polite live region (the drag-and-drop engine\'s): pick-up, each cell or place, each size, the edge, the drop, a cancel and a removal.', 'ArrowLeft and ArrowRight follow the text direction: in RTL, ArrowRight moves toward the start (D-004). Columns count from the inline start.', 'While editing, the widgets\' content is inert, so a drag never activates it and the tab order is only the edit tools.', 'On touch a long-press picks a widget up, so a swipe still scrolls; the page auto-scrolls near its edges during a drag.', 'The grip, remove button and resize handle are at least 24px (WCAG 2.5.8), and 44px in comfortable density.', 'With reduced motion the held widget doesn\'t lift or follow the pointer, and pushed widgets don\'t glide.', 'A held widget is marked by its edge and its pressed grip, not by color alone; in forced colors both are Highlight.' ],
+			'wcag'         => [ '1.3.1', '1.3.2', '1.4.1', '1.4.11', '2.1.1', '2.4.3', '2.4.7', '2.5.1', '2.5.7', '2.5.8', '4.1.2', '4.1.3' ],
+		],
+		'tokens'      => [ '--apui-dashboard-columns', '--apui-dashboard-columns-md', '--apui-dashboard-columns-sm', '--apui-dashboard-row', '--apui-dashboard-gap', '--apui-panel-gap', '--apui-density', '--apui-card-radius', '--apui-color-primary-border', '--apui-selected-bg', '--apui-focus-ring-width', '--apui-focus-ring-color', '--apui-focus-ring-offset' ],
+		'fixture'     => [
+			'content' => 'Widgets',
+			'props'   => [
+				'layout' => [
+					[
+						'id'   => 'revenue',
+						'x'    => 0,
+						'y'    => 0,
+						'w'    => 12,
+						'h'    => 2,
+						'size' => 'xl',
+					],
+				],
+				'label'  => 'Store overview',
+			],
+		],
+	],
+	'DashboardWidget'   => [
+		'name'        => 'DashboardWidget',
+		'description' => 'A widget\'s frame on a DashboardGrid: a card with a header (title, description and actions), a body and a footer, a loading, empty or error state, and in edit mode a grip, a size chip, a remove button and a resize handle.',
+		'status'      => 'draft',
+		'issue'       => 153,
+		'rootClass'   => 'apui-dashboard-widget',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'dashboard-widget',
+				'capabilities' => [ 'Reads editing, the sizes and the strings from the enclosing dashboard-grid through @aware; actions, footer, emptyState and errorState are also named slots' ],
+			],
+			'react'    => [
+				'name'         => 'DashboardWidget',
+				'capabilities' => [ 'Reads editing, the sizes and the strings from the enclosing DashboardGrid\'s context' ],
+			],
+			'vue'      => [
+				'name'         => 'DashboardWidget',
+				'capabilities' => [ 'Reads editing, the sizes and the strings from the enclosing DashboardGrid through inject; #actions, #footer, #empty-state and #error-state slots' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'widgetId',
+				'type'        => 'string',
+				'required'    => true,
+				'description' => 'The widget\'s id in the grid\'s layout, rendered as data-widget-id.',
+			],
+			[
+				'name'        => 'title',
+				'type'        => 'string',
+				'required'    => true,
+				'description' => 'The widget\'s name. It names the widget, its grip ("Move Revenue") and its remove button, and the announcements use it.',
+			],
+			[
+				'name'        => 'description',
+				'type'        => 'string',
+				'description' => 'A line under the title, such as "This month".',
+			],
+			[
+				'name'        => 'sizes',
+				'type'        => 'array',
+				'description' => 'The names of the grid\'s sizes this widget supports, such as [\'s\', \'m\']. Unset, it supports them all.',
+			],
+			[
+				'name'        => 'editing',
+				'type'        => 'boolean',
+				'description' => 'Shows the edit tools. Inside a DashboardGrid it follows the grid\'s editing; set it only for a widget rendered on its own.',
+			],
+			[
+				'name'        => 'removable',
+				'type'        => 'boolean',
+				'default'     => true,
+				'description' => 'In edit mode, shows the remove button and lets Delete remove it. Turn it off for a widget the dashboard always has.',
+			],
+			[
+				'name'        => 'loading',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Shows the loading state in the body and sets aria-busy on the root.',
+			],
+			[
+				'name'        => 'empty',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Shows the empty state in the body: emptyState, or emptyText.',
+			],
+			[
+				'name'        => 'emptyText',
+				'type'        => 'string',
+				'default'     => 'Nothing to show yet.',
+				'description' => 'The empty state\'s text. Translate it: Livewire defaults it through __( \'Nothing to show yet.\' ).',
+			],
+			[
+				'name'        => 'error',
+				'type'        => 'string',
+				'description' => 'Shows the error state in the body with this message, such as "Couldn\'t load revenue." errorState replaces the message.',
+			],
+			[
+				'name'        => 'actions',
+				'type'        => 'node',
+				'description' => 'Content at the end of the header, such as a DropdownMenu of the widget\'s actions. It stays usable in edit mode.',
+			],
+			[
+				'name'        => 'footer',
+				'type'        => 'node',
+				'description' => 'Content in the footer, such as "Updated 2 minutes ago" or a link to the full report.',
+			],
+			[
+				'name'        => 'emptyState',
+				'type'        => 'node',
+				'description' => 'The empty state\'s content, such as an EmptyState with a button that adds data. Replaces emptyText.',
+			],
+			[
+				'name'        => 'errorState',
+				'type'        => 'node',
+				'description' => 'The error state\'s content, such as an Alert with a retry button. Replaces the error message.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { body: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The frame (role=listitem), placed on the grid by --apui-_col, --apui-_row, --apui-_w and --apui-_h. It carries data-size, data-sizes and, while it\'s moved, data-grabbed, data-dragging or data-resizing.',
+			],
+			[
+				'name'        => 'header',
+				'element'     => 'div',
+				'description' => 'The top row: grip, titles, size chip, actions and remove. In edit mode it\'s also a drag handle, except over its buttons and actions.',
+			],
+			[
+				'name'        => 'grip',
+				'element'     => 'button',
+				'description' => 'The move handle, in edit mode: named "Move {title}", described by the instructions, aria-pressed while held from the keyboard.',
+			],
+			[
+				'name'        => 'titleGroup',
+				'element'     => 'div',
+				'description' => 'The title and description.',
+			],
+			[
+				'name'        => 'title',
+				'element'     => 'h3',
+				'description' => 'The widget\'s title.',
+			],
+			[
+				'name'        => 'description',
+				'element'     => 'p',
+				'description' => 'The line under the title.',
+			],
+			[
+				'name'        => 'sizeChip',
+				'element'     => 'span',
+				'description' => 'The current size\'s label, such as Medium, in edit mode.',
+			],
+			[
+				'name'        => 'actions',
+				'element'     => 'div',
+				'description' => 'The actions content at the end of the header.',
+			],
+			[
+				'name'        => 'remove',
+				'element'     => 'button',
+				'description' => 'Removes the widget, in edit mode when it\'s removable: named "Remove {title}".',
+			],
+			[
+				'name'        => 'body',
+				'element'     => 'div',
+				'description' => 'The content; inert in edit mode. It scrolls when the content is taller than the widget.',
+			],
+			[
+				'name'        => 'state',
+				'element'     => 'div',
+				'description' => 'Loading, empty or error, in place of the content (data-state).',
+			],
+			[
+				'name'        => 'footer',
+				'element'     => 'div',
+				'description' => 'The footer content.',
+			],
+			[
+				'name'        => 'resize',
+				'element'     => 'span',
+				'description' => 'The resize handle in the end corner, in edit mode. aria-hidden: Shift and the arrow keys resize from the grip.',
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'default',
+				'description' => 'The widget\'s content: a Stat, a Chart, a Table, a list.',
+			],
+			[
+				'name'        => 'actions',
+				'description' => 'Replaces the actions prop.',
+			],
+			[
+				'name'        => 'footer',
+				'description' => 'Replaces the footer prop.',
+			],
+			[
+				'name'        => 'emptyState',
+				'description' => 'Replaces the emptyState prop.',
+			],
+			[
+				'name'        => 'errorState',
+				'description' => 'Replaces the errorState prop.',
+			],
+		],
+		'a11y'        => [
+			'role'         => 'listitem',
+			'element'      => 'div',
+			'requirements' => [ 'The root is a listitem in the grid\'s list, labelled by its title.', 'The grip and the remove button are buttons named after the title; the resize handle is aria-hidden, since Shift and the arrow keys resize from the grip.', 'In edit mode the body is inert, so a drag never clicks the content and the tab order is only the edit tools.', 'Loading sets aria-busy on the root; the empty and error states are text, never color alone, and the error keeps 4.5:1.', 'The grip, remove button and resize handle are at least 24px, and 44px in comfortable density.' ],
+			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '2.5.8', '4.1.2' ],
+		],
+		'tokens'      => [ '--apui-border-default', '--apui-border-muted', '--apui-border-width', '--apui-card-padding', '--apui-card-radius', '--apui-color-error-text', '--apui-color-primary-border', '--apui-color-primary-soft', '--apui-color-primary-soft-foreground', '--apui-density', '--apui-elevation-overlay', '--apui-elevation-raised', '--apui-focus-ring-color', '--apui-focus-ring-offset', '--apui-focus-ring-offset-color', '--apui-focus-ring-width', '--apui-font-family-sans', '--apui-font-weight-medium', '--apui-font-weight-semibold', '--apui-icon-size-md', '--apui-motion-duration-fast', '--apui-motion-ease-standard', '--apui-radius-control', '--apui-radius-full', '--apui-state-hover', '--apui-surface-default', '--apui-surface-sunken', '--apui-text-default', '--apui-text-muted', '--apui-type-body-md-font-size', '--apui-type-body-md-line-height', '--apui-type-body-sm-font-size', '--apui-type-body-sm-line-height', '--apui-type-caption-font-size', '--apui-type-caption-line-height', '--apui-type-heading-sm-font-size', '--apui-type-heading-sm-line-height' ],
+		'fixture'     => [
+			'content' => '$48,200',
+			'props'   => [
+				'widgetId' => 'revenue',
+				'title'    => 'Revenue',
+			],
+			'parts'   => [
+				'editing'     => true,
+				'description' => 'This month',
+				'actions'     => 'Menu',
+				'footer'      => 'Updated 2 minutes ago',
+				'error'       => 'Couldn\'t load revenue.',
+			],
+		],
+	],
 	'DatePicker'        => [
 		'name'        => 'DatePicker',
 		'description' => 'A text field with a calendar popover for a single date or a range, and with time it\'s DateTime: date and time in one field. Typing a date always works; the calendar is an aid. Replaces Livewire\'s datepicker and datetime.',

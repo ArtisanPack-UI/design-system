@@ -1017,3 +1017,356 @@
   --apui-color-primary: var(--apui-color-neutral); --apui-color-primary-hover: var(--apui-color-neutral-hover); --apui-color-primary-foreground: var(--apui-color-neutral-foreground); --apui-color-primary-soft: var(--apui-color-neutral-soft); --apui-color-primary-soft-foreground: var(--apui-color-neutral-soft-foreground); --apui-color-primary-text: var(--apui-color-neutral-text); --apui-color-primary-border: var(--apui-color-neutral-border);
 }
 [data-theme="light"][data-preset="harbor"], [data-theme="light"] [data-preset="harbor"] { --apui-surface-page: #ebf1f7; --apui-surface-default: #ffffff; --apui-border-muted: #00000000; --apui-elevation-raised: 0 1px 2px rgba(16,20,24,.04), 0 2px 8px rgba(16,20,24,.04); }
+/* DashboardGrid (#153): the shipped stylesheet, for the previews. */
+.apui-dashboard-grid {
+  container: apui-dashboard / inline-size;
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+  color: var(--apui-text-default);
+  font-family: var(--apui-font-family-sans);
+}
+
+.apui-dashboard-grid:focus-visible {
+  outline: var(--apui-focus-ring-width) solid var(--apui-focus-ring-color);
+  outline-offset: var(--apui-focus-ring-offset);
+}
+
+.apui-dashboard-grid[data-moving] {
+  user-select: none;
+}
+
+[data-scope='dashboard-grid'][data-part='grid'] {
+  --apui-_cols: var(--apui-dashboard-columns, 12);
+
+  position: relative;
+  display: grid;
+  grid-auto-flow: row;
+  grid-auto-rows: var(--apui-dashboard-row, calc(4rem * var(--apui-density, 1)));
+  grid-template-columns: repeat(var(--apui-_cols), minmax(0, 1fr));
+  gap: var(--apui-dashboard-gap, var(--apui-panel-gap));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container apui-dashboard (width < 64rem) {
+  [data-scope='dashboard-grid'][data-part='grid'] {
+    --apui-_cols: var(--apui-dashboard-columns-md, 6);
+  }
+}
+
+@container apui-dashboard (width < 36rem) {
+  [data-scope='dashboard-grid'][data-part='grid'] {
+    --apui-_cols: var(--apui-dashboard-columns-sm, 1);
+  }
+}
+
+/* Placement: a narrower grid flows the widgets in reading order. */
+[data-scope='dashboard-grid'][data-part='grid'] > .apui-dashboard-widget {
+  grid-column: auto / span min(var(--apui-_w, 1), var(--apui-_cols));
+  grid-row: auto / span var(--apui-_h, 1);
+}
+
+/* The widest grid uses the stored cells. */
+@container apui-dashboard (width >= 64rem) {
+  [data-scope='dashboard-grid'][data-part='grid'] > .apui-dashboard-widget {
+    grid-column: var(--apui-_col, auto) / span var(--apui-_w, 1);
+    grid-row: var(--apui-_row, auto) / span var(--apui-_h, 1);
+  }
+}
+
+/* With the controller running, every grid uses the cells it projects. */
+[data-scope='dashboard-grid'][data-part='grid'][data-placed] > .apui-dashboard-widget,
+[data-scope='dashboard-grid'][data-part='preview'] {
+  grid-column: var(--apui-_col, auto) / span min(var(--apui-_w, 1), var(--apui-_cols));
+  grid-row: var(--apui-_row, auto) / span var(--apui-_h, 1);
+}
+
+/* Where a dragged widget will land. */
+[data-scope='dashboard-grid'][data-part='preview'] {
+  z-index: 0;
+  box-sizing: border-box;
+  border: 2px dashed var(--apui-color-primary-border);
+  border-radius: var(--apui-card-radius);
+  background: var(--apui-selected-bg);
+  pointer-events: none;
+}
+
+/* The widget frame */
+.apui-dashboard-widget {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-block-size: 0;
+  min-inline-size: 0;
+  overflow: hidden;
+  border: var(--apui-border-width) solid var(--apui-border-muted);
+  border-radius: var(--apui-card-radius);
+  background: var(--apui-surface-default);
+  box-shadow: var(--apui-elevation-raised);
+  color: var(--apui-text-default);
+  font-size: var(--apui-type-body-md-font-size);
+  line-height: var(--apui-type-body-md-line-height);
+  transition:
+    border-color var(--apui-motion-duration-fast) var(--apui-motion-ease-standard),
+    box-shadow var(--apui-motion-duration-fast) var(--apui-motion-ease-standard),
+    scale var(--apui-motion-duration-fast) var(--apui-motion-ease-standard);
+}
+
+.apui-dashboard-grid[data-editing] .apui-dashboard-widget {
+  border-color: var(--apui-border-default);
+}
+
+/* Held: a 2px outline off the edge says which widget moves, in every theme. */
+.apui-dashboard-widget[data-grabbed] {
+  z-index: 2;
+  border-color: var(--apui-color-primary-border);
+  outline: 2px solid var(--apui-color-primary-border);
+  outline-offset: 2px;
+  box-shadow: var(--apui-elevation-overlay);
+}
+
+/* Dragged: it lifts and follows the pointer over its target cell. */
+.apui-dashboard-widget[data-dragging] {
+  z-index: 3;
+  translate: var(--apui-_dx, 0) var(--apui-_dy, 0);
+  scale: 1.02;
+  cursor: grabbing;
+  transition: none;
+}
+
+[data-scope='dashboard-widget'][data-part='header'] {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: flex-start;
+  padding: var(--apui-card-padding) var(--apui-card-padding) 0;
+}
+
+.apui-dashboard-grid[data-editing] [data-scope='dashboard-widget'][data-part='header'] {
+  cursor: grab;
+  touch-action: manipulation;
+}
+
+[data-scope='dashboard-widget'][data-part='titleGroup'] {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+[data-scope='dashboard-widget'][data-part='title'] {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--apui-type-heading-sm-font-size);
+  font-weight: var(--apui-font-weight-semibold);
+  line-height: var(--apui-type-heading-sm-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-scope='dashboard-widget'][data-part='description'] {
+  margin: 0;
+  overflow: hidden;
+  color: var(--apui-text-muted);
+  font-size: var(--apui-type-body-sm-font-size);
+  line-height: var(--apui-type-body-sm-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-scope='dashboard-widget'][data-part='actions'] {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+}
+
+/* Edit tools: the grip, the remove button and the resize handle. */
+[data-scope='dashboard-widget']:is([data-part='grip'], [data-part='remove']) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 28px;
+  block-size: 28px;
+
+  /* 44px in comfortable density: --apui-density is 1.2 there. */
+  min-inline-size: clamp(0px, (var(--apui-density, 1) - 1) * 220px, 44px);
+  min-block-size: clamp(0px, (var(--apui-density, 1) - 1) * 220px, 44px);
+  margin: -4px 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--apui-radius-control);
+  background: transparent;
+  color: var(--apui-text-muted);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-scope='dashboard-widget'][data-part='grip'] {
+  cursor: grab;
+  touch-action: none;
+}
+
+[data-scope='dashboard-widget']:is([data-part='grip'], [data-part='remove']):hover {
+  background: var(--apui-state-hover);
+  color: var(--apui-text-default);
+}
+
+[data-scope='dashboard-widget']:is([data-part='grip'], [data-part='remove']):focus-visible {
+  outline: var(--apui-focus-ring-width) solid transparent;
+  box-shadow:
+    0 0 0 var(--apui-focus-ring-offset) var(--apui-focus-ring-offset-color),
+    0 0 0 calc(var(--apui-focus-ring-offset) + var(--apui-focus-ring-width))
+      var(--apui-focus-ring-color);
+}
+
+[data-scope='dashboard-widget'][data-part='grip'][aria-pressed='true'] {
+  background: var(--apui-color-primary-soft);
+  color: var(--apui-color-primary-soft-foreground);
+}
+
+[data-scope='dashboard-widget']:is([data-part='grip'], [data-part='remove']) svg {
+  inline-size: var(--apui-icon-size-md);
+  block-size: var(--apui-icon-size-md);
+}
+
+/* The current size, in edit mode. */
+[data-scope='dashboard-widget'][data-part='sizeChip'] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  block-size: 20px;
+  padding: 0 8px;
+  border: var(--apui-border-width) solid var(--apui-border-muted);
+  border-radius: var(--apui-radius-full);
+  background: var(--apui-surface-sunken);
+  color: var(--apui-text-muted);
+  font-size: var(--apui-type-caption-font-size);
+  font-weight: var(--apui-font-weight-medium);
+  line-height: var(--apui-type-caption-line-height);
+  white-space: nowrap;
+}
+
+.apui-dashboard-widget[data-resizing] [data-scope='dashboard-widget'][data-part='sizeChip'] {
+  border-color: var(--apui-color-primary-border);
+  background: var(--apui-color-primary-soft);
+  color: var(--apui-color-primary-soft-foreground);
+}
+
+[data-scope='dashboard-widget'][data-part='body'] {
+  position: relative;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+  padding: var(--apui-card-padding);
+}
+
+[data-scope='dashboard-widget'][data-part='header']
+  + [data-scope='dashboard-widget'][data-part='body'] {
+  padding-block-start: 12px;
+}
+
+[data-scope='dashboard-widget'][data-part='footer'] {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  padding: 10px var(--apui-card-padding);
+  border-block-start: var(--apui-border-width) solid var(--apui-border-muted);
+  color: var(--apui-text-muted);
+  font-size: var(--apui-type-body-sm-font-size);
+  line-height: var(--apui-type-body-sm-line-height);
+}
+
+/* Loading, empty and error (data-state) fill the body, centred. */
+[data-scope='dashboard-widget'][data-part='state'] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-block-size: 100%;
+  color: var(--apui-text-muted);
+  font-size: var(--apui-type-body-sm-font-size);
+  line-height: var(--apui-type-body-sm-line-height);
+  text-align: center;
+}
+
+[data-scope='dashboard-widget'][data-part='state'][data-state='error'] {
+  color: var(--apui-color-error-text);
+}
+
+.apui-dashboard-widget[data-loading] [data-scope='dashboard-widget'][data-part='body'] {
+  cursor: progress;
+}
+
+/* The resize handle sits in the end corner. */
+[data-scope='dashboard-widget'][data-part='resize'] {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  inline-size: 24px;
+  block-size: 24px;
+  min-inline-size: clamp(0px, (var(--apui-density, 1) - 1) * 220px, 44px);
+  min-block-size: clamp(0px, (var(--apui-density, 1) - 1) * 220px, 44px);
+  color: var(--apui-text-muted);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+/* Two short diagonal strokes in the corner. */
+[data-scope='dashboard-widget'][data-part='resize']::after {
+  position: absolute;
+  inset-block-end: 5px;
+  inset-inline-end: 5px;
+  inline-size: 8px;
+  block-size: 8px;
+  border-block-end: 2px solid currentcolor;
+  border-inline-end: 2px solid currentcolor;
+  border-end-end-radius: 2px;
+  content: '';
+}
+
+[dir='rtl'] [data-scope='dashboard-widget'][data-part='resize'],
+[data-scope='dashboard-widget'][data-part='resize']:dir(rtl) {
+  cursor: nesw-resize;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apui-dashboard-widget,
+  .apui-dashboard-widget[data-dragging] {
+    translate: none;
+    scale: none;
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .apui-dashboard-widget[data-grabbed] {
+    border-color: Highlight;
+    outline: 2px solid Highlight;
+  }
+
+  [data-scope='dashboard-grid'][data-part='preview'] {
+    border-color: Highlight;
+    background: Canvas;
+  }
+
+  [data-scope='dashboard-widget'][data-part='grip'][aria-pressed='true'] {
+    outline: 2px solid Highlight;
+  }
+
+  [data-scope='dashboard-widget'][data-part='resize'] {
+    color: CanvasText;
+  }
+}
