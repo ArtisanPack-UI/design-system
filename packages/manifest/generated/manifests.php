@@ -6274,7 +6274,7 @@ return [
 			[
 				'name'        => 'value',
 				'element'     => 'span',
-				'description' => 'The values spelled out, truncated with an ellipsis when long (the full text stays in the accessible name). Only while active.',
+				'description' => 'The values spelled out, truncated with an ellipsis when long (the full text stays in the accessible name). Only when there are values to display, whether or not the chip is active.',
 			],
 			[
 				'name'        => 'more',

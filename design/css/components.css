@@ -996,9 +996,9 @@
    @layer apui.tokens; here they stay unlayered because the preview's generated tokens.css
    is unlayered too. */
 /* Density: remaps five tokens, nothing else */
-[data-density="compact"] { --apui-panel-padding: var(--apui-panel-padding-compact); --apui-panel-gap: var(--apui-panel-gap-compact); --apui-row-height: var(--apui-row-height-compact); --apui-cell-padding-x: var(--apui-cell-padding-x-compact); --apui-field-gap: var(--apui-field-gap-compact); --apui-card-padding: var(--apui-panel-padding-compact); }
-[data-density="default"] { --apui-panel-padding: 20px; --apui-panel-gap: 12px; --apui-row-height: 40px; --apui-cell-padding-x: 12px; --apui-field-gap: 16px; --apui-card-padding: 20px; }
-[data-density="comfortable"] { --apui-panel-padding: var(--apui-panel-padding-comfortable); --apui-panel-gap: var(--apui-panel-gap-comfortable); --apui-row-height: var(--apui-row-height-comfortable); --apui-cell-padding-x: var(--apui-cell-padding-x-comfortable); --apui-field-gap: var(--apui-field-gap-comfortable); --apui-card-padding: var(--apui-panel-padding-comfortable); }
+[data-density="compact"] { --apui-density: 0.8; --apui-panel-padding: var(--apui-panel-padding-compact); --apui-panel-gap: var(--apui-panel-gap-compact); --apui-row-height: var(--apui-row-height-compact); --apui-cell-padding-x: var(--apui-cell-padding-x-compact); --apui-field-gap: var(--apui-field-gap-compact); --apui-card-padding: var(--apui-panel-padding-compact); }
+[data-density="default"] { --apui-density: 1; --apui-panel-padding: 20px; --apui-panel-gap: 12px; --apui-row-height: 40px; --apui-cell-padding-x: 12px; --apui-field-gap: 16px; --apui-card-padding: 20px; }
+[data-density="comfortable"] { --apui-density: 1.2; --apui-panel-padding: var(--apui-panel-padding-comfortable); --apui-panel-gap: var(--apui-panel-gap-comfortable); --apui-row-height: var(--apui-row-height-comfortable); --apui-cell-padding-x: var(--apui-cell-padding-x-comfortable); --apui-field-gap: var(--apui-field-gap-comfortable); --apui-card-padding: var(--apui-panel-padding-comfortable); }
 
 /* ---------- Presets (token values only) ---------- */
 [data-preset="ledger"] {
