@@ -632,8 +632,8 @@ Every 2.x attribute and slot that changed. "Automatic" says whether `artisanpack
 | `progress-indicator-class` | Removed, with no replacement. | By hand |
 | `with-anchor` | Removed. | Yes |
 | `size` | `level` sets the heading. | By hand |
-| `icon` | Put the icon in the `media` slot, before the title: `<x-slot:media><x-artisanpack-avatar icon="…" shape="square" /></x-slot:media>` for an icon tile. | By hand |
-| `icon-classes` | Style the icon's tile with `classes['media']`, or style the element you put in the `media` slot. | By hand |
+| `icon` | Removed, with no replacement. | By hand |
+| `icon-classes` | PageHeader has no `icon` part. Style it with `class`, or a `classes` key: `root`, `breadcrumbs`, `row`, `meta`, `title`, `description`, `actions`, `tabs`. | By hand |
 | `middle` | Not part of PageHeader: move the content into the `actions` or `meta` slot. | By hand |
 | `<x-slot:subtitle>` | Now `<x-slot:description>`. | Yes |
 

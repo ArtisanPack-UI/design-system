@@ -256,6 +256,9 @@ describe('PageHeader', () => {
     expect(
       Math.abs(avatar.y + avatar.height / 2 - (title.y + title.height / 2)),
     ).toBeLessThanOrEqual(1);
+    const actions = await rect(page, '#actions');
+    expect(actions.x + actions.width).toBe(1024);
+    expect(actions.y + actions.height).toBe(desc.y + desc.height);
     await page.close();
   });
 
@@ -302,6 +305,30 @@ describe('PageHeader', () => {
     const logo = await rect(page, '#logo');
     expect(logo.height).toBe(36);
     expect(logo.width).toBe(72);
+    await page.close();
+  });
+
+  it('shrinks a wide logo to leave the title room at 320px', async () => {
+    const page = await open(
+      `
+      <div class="apui-page-header">
+        <div data-scope="page-header" data-part="row">
+          <div id="lead">
+            <div data-scope="page-header" data-part="media"><img id="logo" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='100'/%3E"></div>
+            <h1 id="title" data-scope="page-header" data-part="title">Apexify</h1>
+          </div>
+        </div>
+      </div>`,
+      'data-theme="light"',
+      320,
+    );
+    const lead = await rect(page, '#lead');
+    const logo = await rect(page, '#logo');
+    const title = await rect(page, '#title');
+    expect(logo.width).toBeLessThanOrEqual(lead.width * 0.4 + 0.5);
+    expect(logo.width / logo.height).toBeCloseTo(10, 0);
+    expect(title.x).toBeGreaterThanOrEqual(logo.x + logo.width);
+    expect(title.x + title.width).toBeLessThanOrEqual(320);
     await page.close();
   });
 });
