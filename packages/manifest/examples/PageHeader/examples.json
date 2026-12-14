@@ -8,5 +8,10 @@
     "id": "meta",
     "title": "With status meta",
     "description": "A badge and an edited time above the title."
+  },
+  {
+    "id": "media",
+    "title": "With media for an entity page",
+    "description": "An avatar before the title on a customer's page, with the status and the customer's start date in meta above. The avatar has no name, so it's decorative: the title already says who it is. Use a square Avatar or a logo for a company or product, and an Avatar with an icon for a project or order."
   }
 ]

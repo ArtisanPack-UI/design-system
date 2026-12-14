@@ -1828,6 +1828,14 @@
         "kind": "manual",
         "note": "Not part of PageHeader: move the content into the `actions` or `meta` slot.",
         "evidence": "resources/views/components/page-header.blade.php:5,8 (only \"the deprecated `header` alias adds its 2.x `middle` slot\"); docs/components/header.md:7; manifest PageHeader.json"
+      },
+      {
+        "stack": "livewire",
+        "component": "header",
+        "from": "iconClasses",
+        "kind": "manual",
+        "note": "PageHeader has no `icon` part. Style it with `class`, or a `classes` key: `root`, `breadcrumbs`, `row`, `meta`, `title`, `description`, `actions`, `tabs`.",
+        "evidence": "livewire-ui-components 3.0 PageHeader renders no media part yet; drop this rule and point `icon` to the `media` slot in the release that ships it (#158)"
       }
     ],
     "Heading": [
