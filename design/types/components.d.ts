@@ -511,6 +511,23 @@ export interface KbdProps {
   classes?: Partial<Record<string, string>>;
 }
 
+export interface SaveStatusProps {
+  /** Default: idle. */
+  status?: 'idle' | 'saving' | 'saved' | 'offline' | 'error' | 'conflict';
+  /** When the last save finished. */
+  savedAt?: string | number | Date;
+  /** Default: 0. Changes waiting while offline. */
+  queued?: number;
+  message?: string;
+  /** Default: md. */
+  size?: 'sm' | 'md';
+  locale?: string;
+  /** Default: 2000. Minimum ms between announcements. */
+  throttle?: number;
+  labels?: Partial<Record<string, string>>;
+  classes?: Partial<Record<string, string>>;
+}
+
 export interface ClipboardProps {
   value?: string;
   /** Default: 2000. */

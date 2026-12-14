@@ -84,6 +84,7 @@ Names follow each stack's conventions: `leadingIcon` in React and Vue is `leadin
 |---|---|
 | [Alert](components/alert) | An inline message about the state of a page or section: what happened and what to do next. |
 | [Toast](components/toast) | A brief, non-blocking message about something that just happened. |
+| [SaveStatus](components/save-status) | Shows whether autosaved work is saved: saving, saved with how long ago, offline with changes waiting, error and conflict, each as an icon and text. Screen readers hear when the meaning changes, not every save. |
 | [Loading](components/loading) | Shows that work is in progress: a spinner or three dots, inline with a label or as an overlay over the region that is loading. |
 | [Progress](components/progress) | Linear progress: determinate, indeterminate or segmented into steps, with an optional label and value above the track. |
 | [ProgressRadial](components/progress-radial) | Circular progress with the value in the center, built from Progress: for a single headline percentage. |

@@ -528,6 +528,17 @@ export {
   type ClipboardLabels,
   type ClipboardStatus,
 } from '../widgets/clipboard';
+export { useSaveStatus, type UseSaveStatusOptions, type UseSaveStatusResult } from './save-status';
+export {
+  SAVE_STATUS_ICONS,
+  SAVE_STATUS_LABELS,
+  SAVE_STATUS_STATES,
+  saveStatusLabel,
+  saveStatusMessage,
+  type SaveStatusLabels,
+  type SaveStatusState,
+  type SaveStatusTime,
+} from '../widgets/save-status';
 export {
   dragContextAttrs,
   dragItemAttrs,

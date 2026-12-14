@@ -11160,6 +11160,133 @@ Bring **photo ID** and proof of income.
 			'states' => [ 'disabled', 'invalid', 'readonly' ],
 		],
 	],
+	'SaveStatus'        => [
+		'name'        => 'SaveStatus',
+		'description' => 'An autosave indicator for a page header, toolbar or status bar: saving, saved (with how long ago), offline with changes waiting, error and conflict, each as an icon and text. A visually hidden live region announces changes of meaning, not every save, so a screen reader hears "Saved" once while someone types.',
+		'status'      => 'draft',
+		'issue'       => 156,
+		'rootClass'   => 'apui-save-status',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'save-status',
+				'capabilities' => [ 'The server renders the text and icon for the state, and the state as data-state, data-saved-at, data-queued and data-message on the root; the apuiSaveStatus Alpine component keeps the relative time current and announces when a re-render changes them', 'Script on the page can call set( state, { savedAt, queued, message } ) on the Alpine component, for saves that never reach the server, such as an offline queue', 'A Livewire request renders once, so saving never arrives from the server on its own: the page calls set( \'saving\' ) while the request runs, and the re-render replaces it' ],
+			],
+			'react'    => [
+				'name'         => 'SaveStatus',
+				'capabilities' => [ 'Built on useSaveStatus from @artisanpack-ui/behavior/react', 'The first render (and the server\'s) shows saved without the time; the relative time shows after mount' ],
+			],
+			'vue'      => [
+				'name'         => 'SaveStatus',
+				'capabilities' => [ 'Built on useSaveStatus from @artisanpack-ui/behavior/vue', 'The first render (and the server\'s) shows saved without the time; the relative time shows after mount' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'status',
+				'type'        => 'enum',
+				'values'      => [ 'idle', 'saving', 'saved', 'offline', 'error', 'conflict' ],
+				'default'     => 'idle',
+				'description' => 'The save\'s state. idle: nothing changed since the page loaded. saving: a save is in flight. saved: the last change is saved. offline: changes are waiting for the connection (warning color). error: the last save failed. conflict: someone else changed it, so this copy can\'t be saved over theirs. Emitted as data-state.',
+				'a11y'        => 'Changes of meaning are announced politely; idle and saving never are.',
+			],
+			[
+				'name'        => 'savedAt',
+				'type'        => 'string',
+				'description' => 'When the last save finished: an ISO 8601 string or epoch milliseconds (a Date in React and Vue, a Carbon instance in Livewire). saved then reads "Saved 2 minutes ago" in the locale (minutes, hours under a day, then calendar days, weeks, months and years), kept current every 30 seconds. React and Vue show it after mount, so a server render hydrates without a mismatch. Emitted as data-saved-at.',
+			],
+			[
+				'name'        => 'queued',
+				'type'        => 'number',
+				'default'     => 0,
+				'description' => 'How many changes are waiting while offline: "Offline · 3 changes waiting". Emitted as data-queued.',
+			],
+			[
+				'name'        => 'message',
+				'type'        => 'string',
+				'description' => 'Replaces the text of saved, offline, error or conflict, such as why a save failed. It\'s announced in place of the state\'s text. Emitted as data-message.',
+			],
+			[
+				'name'        => 'size',
+				'type'        => 'enum',
+				'values'      => [ 'sm', 'md' ],
+				'default'     => 'md',
+				'description' => 'md beside page titles and in toolbars, sm in status bars and other dense rows. Emitted as data-size.',
+			],
+			[
+				'name'        => 'locale',
+				'type'        => 'string',
+				'description' => 'BCP 47 locale for the relative time. Livewire defaults to the app locale, React and Vue to the browser\'s.',
+			],
+			[
+				'name'        => 'throttle',
+				'type'        => 'number',
+				'default'     => 2000,
+				'description' => 'The minimum time between two announcements, in ms. A newer one replaces one still waiting, and a return to saving drops it.',
+				'a11y'        => 'Keeps flapping states (offline, back, offline) from flooding the live region.',
+			],
+			[
+				'name'        => 'labels',
+				'type'        => 'object',
+				'default'     => [
+					'idle'      => 'All changes saved',
+					'saving'    => 'Saving…',
+					'saved'     => 'Saved',
+					'savedAt'   => 'Saved {time}',
+					'justNow'   => 'just now',
+					'offline'   => 'Offline',
+					'queuedOne' => 'Offline · {count} change waiting',
+					'queued'    => 'Offline · {count} changes waiting',
+					'error'     => 'Couldn\'t save',
+					'conflict'  => 'Changed elsewhere',
+				],
+				'description' => 'Built-in text, by state: {time} is the relative time (or justNow under 45 seconds) and {count} the changes waiting, formatted for the locale. The count picks its form by Intl.PluralRules: queuedOne and queued, plus queuedZero, queuedTwo, queuedFew and queuedMany for languages that need them (each falls back to queued). Keys you leave out keep their defaults; Livewire translates them through __().',
+				'a11y'        => 'saved and offline are also what\'s announced, without the time or the count.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { icon: \'…\', label: \'…\' }.',
+			],
+		],
+		'sizes'       => [ 'sm', 'md' ],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'span',
+				'description' => 'The indicator, with data-state and data-size. Not itself a live region.',
+			],
+			[
+				'name'        => 'icon',
+				'element'     => 'span',
+				'description' => 'The state\'s icon: cloud-check, loader-circle (spinning while saving), check, cloud-off, circle-alert or triangle-alert. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'label',
+				'element'     => 'span',
+				'description' => 'The state\'s text, truncated with an ellipsis when squeezed.',
+			],
+			[
+				'name'        => 'announcer',
+				'element'     => 'span',
+				'description' => 'The live region (role=status), visually hidden with .apui-sr-only. Holds an announcement for 5 seconds, then empties.',
+			],
+		],
+		'slots'       => [],
+		'events'      => [],
+		'a11y'        => [
+			'element'      => 'span',
+			'requirements' => [ 'Every state has its own icon and text; color only reinforces it (offline warning, error and conflict error, the saved check success).', 'The announcer is a separate, visually hidden role=status region. The visible text isn\'t live, so the time ticking over isn\'t read out.', 'idle and saving are never announced. Other states are announced when their message differs from the last one announced, so "Saved" is said once while someone types, and again once an error, offline or conflict announcement has gone out.', 'Announcements leave out the relative time and the queued count, are at least throttle ms apart, and the region empties after 5 seconds.', 'The state a component renders with is not announced: it\'s already on the page.', 'The saving icon stops spinning under reduced motion.', 'Text keeps 4.5:1 on every surface in every theme: the muted, warning and error text tokens.' ],
+			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '2.2.2', '4.1.3' ],
+		],
+		'tokens'      => [ '--apui-text-muted', '--apui-color-success-text', '--apui-color-warning-text', '--apui-color-error-text', '--apui-icon-size-sm', '--apui-icon-size-md', '--apui-font-family-sans', '--apui-type-body-sm-font-size', '--apui-type-caption-font-size' ],
+		'fixture'     => [
+			'props'  => [
+				'status'   => 'saved',
+				'throttle' => 0,
+			],
+			'states' => [],
+		],
+	],
 	'Select'            => [
 		'name'        => 'Select',
 		'description' => 'Chooses one value from a short list with the native select element. It shares the Input field anatomy; searchable and rich options are the Combobox family (#54).',
