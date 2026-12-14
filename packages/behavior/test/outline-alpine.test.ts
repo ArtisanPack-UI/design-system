@@ -327,7 +327,9 @@ describe('apuiOutline (Alpine)', () => {
         onChange: (id) => w.seen.push(id),
       });
       const doc = document.getElementById('doc')!;
-      doc.innerHTML = doc.innerHTML;
+      // A re-render: new heading elements under the same ids.
+      const markup = doc.innerHTML;
+      doc.innerHTML = markup;
     });
     await scrollToHeading(page, 'install', -50);
     expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen.at(-1))).toBe(
