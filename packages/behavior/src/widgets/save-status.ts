@@ -16,8 +16,9 @@
  *   save after it is announced again.
  * - Every other state is announced when its message differs from the last
  *   one announced. So "Saved" is said once, not after every autosave, and
- *   is said again after an error, going offline or a conflict. The message
- *   leaves out the time and the queued count, which change on their own.
+ *   is said again once an error, offline or conflict announcement has gone
+ *   out. The message leaves out the time and the queued count, which change
+ *   on their own.
  * - Announcements are at least `throttle` ms apart (default 2000). A newer
  *   one replaces one still waiting, and going back to `saving` drops it, so
  *   a quick saving → saved → saving cycle says nothing new.
@@ -180,19 +181,23 @@ function fill(text: string, values: Record<string, string | number>): string {
   );
 }
 
-/** A time as epoch ms, or `null` when it isn't one. */
+/** The furthest a `Date` reaches from the epoch, in ms. */
+const MAX_TIME = 8.64e15;
+
+/** A time a `Date` can hold, else `null`. */
+function inDateRange(time: number): number | null {
+  return Number.isFinite(time) && Math.abs(time) <= MAX_TIME ? time : null;
+}
+
+/** A time as epoch ms, or `null` when it isn't one (outside a `Date`'s range included). */
 export function saveStatusTimestamp(value: SaveStatusTime): number | null {
   if (value === null || value === undefined || value === '') return null;
-  if (value instanceof Date) {
-    const time = value.getTime();
-    return Number.isFinite(time) ? time : null;
-  }
-  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  if (value instanceof Date) return inDateRange(value.getTime());
+  if (typeof value === 'number') return inDateRange(value);
   const text = String(value).trim();
   // A bare number in an attribute is epoch milliseconds.
-  if (/^\d+$/.test(text)) return Number(text);
-  const time = Date.parse(text);
-  return Number.isFinite(time) ? time : null;
+  if (/^\d+$/.test(text)) return inDateRange(Number(text));
+  return inDateRange(Date.parse(text));
 }
 
 /** The number of changes waiting, as a whole, non-negative number. */
@@ -338,9 +343,11 @@ export function createSaveStatusAnnouncer(
   let message = '';
   /** The last message announced, until `idle` forgets it. */
   let last = '';
-  /** When the last announcement went out, or -Infinity. */
+  /** When the last announcement reached the region, or -Infinity. */
   let lastAt = Number.NEGATIVE_INFINITY;
   let pending: string | null = null;
+  /** A message waiting to go back into a region that had to be emptied first. */
+  let repeating: string | null = null;
   let sendTimer: ReturnType<typeof setTimeout> | undefined;
   let clearTimer: ReturnType<typeof setTimeout> | undefined;
   let repeatTimer: ReturnType<typeof setTimeout> | undefined;
@@ -361,14 +368,19 @@ export function createSaveStatusAnnouncer(
     sendTimer = stop(sendTimer);
     pending = null;
   };
+  const dropRepeat = () => {
+    repeatTimer = stop(repeatTimer);
+    repeating = null;
+  };
 
   const send = (text: string) => {
     drop();
+    dropRepeat();
     clearTimer = stop(clearTimer);
-    repeatTimer = stop(repeatTimer);
-    last = text;
-    lastAt = clock();
     const show = () => {
+      // The throttle runs from when the region changes, not when it was scheduled.
+      last = text;
+      lastAt = clock();
       set(text);
       const after = clearAfter();
       if (after > 0) {
@@ -382,8 +394,10 @@ export function createSaveStatusAnnouncer(
       // The region still holds this text (idle forgot it, the region didn't):
       // empty it first, or a screen reader hears no change.
       set('');
+      repeating = text;
       repeatTimer = setTimeout(() => {
         repeatTimer = undefined;
+        repeating = null;
         show();
       }, 100);
     } else {
@@ -399,13 +413,21 @@ export function createSaveStatusAnnouncer(
       const status = saveStatusState(state);
       if (status === 'idle') {
         drop();
+        dropRepeat();
         last = '';
         return;
       }
       if (status === 'saving' || text === '') {
         drop();
+        dropRepeat();
         return;
       }
+      // The same message is already on its way back into the region.
+      if (text === repeating) {
+        drop();
+        return;
+      }
+      dropRepeat();
       if (text === last) {
         // Back to what was last said: a waiting announcement is now old news.
         drop();
@@ -426,14 +448,15 @@ export function createSaveStatusAnnouncer(
     },
     assume(state, text) {
       drop();
+      dropRepeat();
       const status = saveStatusState(state);
       if (status === 'idle') last = '';
       else if (status !== 'saving' && text !== '') last = text;
     },
     destroy() {
       drop();
+      dropRepeat();
       clearTimer = stop(clearTimer);
-      repeatTimer = stop(repeatTimer);
     },
   };
 }

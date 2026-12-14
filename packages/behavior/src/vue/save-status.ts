@@ -6,8 +6,8 @@
  *
  *   const save = useSaveStatus(() => ({ status: props.status, savedAt: props.savedAt }));
  *   <span class="apui-save-status" :data-state="save.status.value">
- *     <span data-part="label">{{ save.label.value }}</span>
- *     <span class="apui-sr-only" role="status">{{ save.announcement.value }}</span>
+ *     <span data-scope="save-status" data-part="label">{{ save.label.value }}</span>
+ *     <span class="apui-sr-only" data-scope="save-status" data-part="announcer" role="status">{{ save.announcement.value }}</span>
  *   </span>
  *
  * The state the component mounts with isn't announced: it's already on the page.

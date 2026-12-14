@@ -25,8 +25,8 @@ Root `.apui-save-status`. Each part carries `data-part`, scoped by `data-scope`,
 |---|---|---|---|
 | idle | cloud-check | All changes saved | muted |
 | saving | loader-circle, spinning | Saving… | muted |
-| saved | check | Saved · Saved 2 minutes ago | muted, success check |
-| offline | cloud-off | Offline · Offline · 3 changes waiting | warning |
+| saved | check | Saved, or Saved 2 minutes ago with `savedAt` | muted, success check |
+| offline | cloud-off | Offline, or Offline · 3 changes waiting with `queued` | warning |
 | error | circle-alert | Couldn't save | error |
 | conflict | triangle-alert | Changed elsewhere | error |
 
@@ -34,7 +34,7 @@ Root `.apui-save-status`. Each part carries `data-part`, scoped by `data-scope`,
 
 - Every state has its own icon and text, so color never carries it alone.
 - A visually hidden `role=status` region (the announcer part) announces changes politely. The visible text isn't live, so the relative time ticking over isn't read out.
-- idle and saving are never announced. Other states are announced when their message differs from the last one, so "Saved" is said once while someone types, and again after an error, going offline or a conflict. The time and the queued count are left out of announcements.
+- idle and saving are never announced. Other states are announced when their message differs from the last one, so "Saved" is said once while someone types, and again once an error, offline or conflict announcement has gone out. The time and the queued count are left out of announcements.
 - Announcements are at least `throttle` apart and the region empties after 5 seconds. The state the page loads with isn't announced.
 - The saving icon stops spinning under reduced motion.
 

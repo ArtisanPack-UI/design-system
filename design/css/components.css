@@ -756,7 +756,8 @@
 .apui-save-status[data-state="saved"] { --apui-_tone: var(--apui-color-success-text); }
 .apui-save-status[data-state="offline"] { color: var(--apui-color-warning-text); }
 .apui-save-status[data-state="error"], .apui-save-status[data-state="conflict"] { color: var(--apui-color-error-text); }
-.apui-save-status[data-state="saving"] [data-part="icon"] svg { animation: ap-spin 1s linear infinite; }
+.apui-save-status[data-state="saving"] [data-part="icon"] svg { animation: apui-save-status-spin 1s linear infinite; }
+@keyframes apui-save-status-spin { to { rotate: 1turn; } }
 @media (prefers-reduced-motion: reduce) { .apui-save-status[data-state="saving"] [data-part="icon"] svg { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .apui-spinner { animation-duration: 2.4s; } .apui-dots span { animation: none; opacity: .6; } [data-scope="spotlight"][data-part="caret"], [data-scope="code-editor"][data-part="caret"], [data-scope="streamable-content"][data-part="caret"] { animation: none; } }
 .apui-progress { --apui-_v: 0%; display: grid; gap: 6px; min-width: 0; }

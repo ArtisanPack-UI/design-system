@@ -2,6 +2,7 @@
 import { SaveStatus } from '@artisanpack-ui/vue';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 
+// pending is the app's queue: it drains after reconnecting, and only then is the work saved.
 defineProps<{ pending: number; savedAt?: Date }>();
 
 const online = ref(true);
@@ -21,7 +22,7 @@ onBeforeUnmount(() => {
 <template>
   <SaveStatus
     size="sm"
-    :status="online ? 'saved' : 'offline'"
+    :status="!online ? 'offline' : pending > 0 ? 'saving' : 'saved'"
     :saved-at="savedAt"
     :queued="pending"
   />

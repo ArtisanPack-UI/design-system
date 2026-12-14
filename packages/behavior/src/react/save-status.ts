@@ -5,9 +5,9 @@
  *
  *   const save = useSaveStatus({ status, savedAt, queued });
  *   <span className="apui-save-status" data-state={save.status}>
- *     <span data-part="icon" dangerouslySetInnerHTML={{ __html: iconSvg(save.icon) }} />
- *     <span data-part="label">{save.label}</span>
- *     <span className="apui-sr-only" role="status">{save.announcement}</span>
+ *     <span data-scope="save-status" data-part="icon" dangerouslySetInnerHTML={{ __html: iconSvg(save.icon) }} />
+ *     <span data-scope="save-status" data-part="label">{save.label}</span>
+ *     <span className="apui-sr-only" data-scope="save-status" data-part="announcer" role="status">{save.announcement}</span>
  *   </span>
  *
  * The state the component mounts with isn't announced: it's already on the page.

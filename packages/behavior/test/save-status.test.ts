@@ -73,9 +73,10 @@ describe('states, text and icons', () => {
       saveStatusLabel('saved', { savedAt: new Date(ago(3 * 3600)), now: NOW, locale: 'en' }),
     ).toBe('Saved 3 hours ago');
     expect(
+      // Local wall-clock times, so the calendar day holds in any time zone.
       saveStatusLabel('saved', {
-        savedAt: new Date(ago(26 * 3600)).toISOString(),
-        now: NOW,
+        savedAt: new Date(2026, 11, 13, 10).toISOString(),
+        now: new Date(2026, 11, 14, 12).getTime(),
         locale: 'en',
       }),
     ).toBe('Saved yesterday');
@@ -110,7 +111,19 @@ describe('time and number helpers', () => {
     expect(saveStatusTimestamp(String(NOW))).toBe(NOW);
     expect(saveStatusTimestamp('2026-12-14T12:00:00Z')).toBe(NOW);
     expect(saveStatusTimestamp(new Date(NOW))).toBe(NOW);
-    for (const bad of [null, undefined, '', 'soon', Number.NaN, new Date('nope')]) {
+    expect(saveStatusTimestamp(-8.64e15)).toBe(-8.64e15);
+    expect(saveStatusTimestamp(8.64e15)).toBe(8.64e15);
+    for (const bad of [
+      null,
+      undefined,
+      '',
+      'soon',
+      Number.NaN,
+      new Date('nope'),
+      -8.64e15 - 1,
+      1e20,
+      '100000000000000000000',
+    ]) {
       expect(saveStatusTimestamp(bad)).toBeNull();
     }
   });
@@ -564,5 +577,76 @@ describe('review fixes', () => {
     expect(api!.label.value).toBe('Saved just now');
     expect(vi.getTimerCount()).toBe(1);
     app.unmount();
+  });
+});
+
+describe('CodeRabbit fixes', () => {
+  const setup = (throttle = 2000) => {
+    vi.useFakeTimers();
+    vi.setSystemTime(NOW);
+    const said: string[] = [];
+    const announcer = createSaveStatusAnnouncer({
+      throttle,
+      clearAfter: 0,
+      onMessage: (text) => said.push(text),
+    });
+    return { said, announcer };
+  };
+
+  it('cancels a repeat that is waiting when saving starts', () => {
+    const { said, announcer } = setup();
+    announcer.update('error', "Couldn't save");
+    vi.advanceTimersByTime(2000);
+    announcer.update('idle', '');
+    announcer.update('error', "Couldn't save");
+    expect(said).toEqual(["Couldn't save", '']);
+    vi.advanceTimersByTime(50);
+    announcer.update('saving', '');
+    vi.advanceTimersByTime(1000);
+    expect(said).toEqual(["Couldn't save", '']);
+    // Nothing was said, so the same error after the save is news again.
+    vi.advanceTimersByTime(2000);
+    announcer.update('error', "Couldn't save");
+    expect(said).toEqual(["Couldn't save", '', "Couldn't save"]);
+    announcer.destroy();
+  });
+
+  it('keeps a waiting repeat when the same message arrives again', () => {
+    const { said, announcer } = setup();
+    announcer.update('saved', 'Saved');
+    vi.advanceTimersByTime(3000);
+    announcer.update('idle', '');
+    announcer.update('saved', 'Saved');
+    announcer.update('saved', 'Saved');
+    vi.advanceTimersByTime(100);
+    expect(said).toEqual(['Saved', '', 'Saved']);
+    announcer.destroy();
+  });
+
+  it('measures the throttle from when a repeat reaches the region', () => {
+    const { said, announcer } = setup();
+    announcer.update('saved', 'Saved');
+    vi.advanceTimersByTime(3000);
+    announcer.update('idle', '');
+    announcer.update('saved', 'Saved');
+    vi.advanceTimersByTime(100); // "Saved" is back at t=3100.
+    vi.advanceTimersByTime(100);
+    announcer.update('error', "Couldn't save");
+    vi.advanceTimersByTime(1899);
+    expect(said.at(-1)).toBe('Saved');
+    vi.advanceTimersByTime(1);
+    expect(said.at(-1)).toBe("Couldn't save");
+    announcer.destroy();
+  });
+
+  it('apuiSaveStatus set() ignores a time outside the Date range', async () => {
+    const { saveStatusComponent } = await import('../src/alpine/save-status');
+    const root = document.createElement('span');
+    const component = Object.assign(saveStatusComponent(), { $root: root });
+    component.init();
+    expect(() => component.set('saved', { savedAt: 1e20 })).not.toThrow();
+    expect(root.getAttribute('data-state')).toBe('saved');
+    expect(root.hasAttribute('data-saved-at')).toBe(false);
+    component.destroy();
   });
 });
