@@ -741,7 +741,7 @@ return [
 		'events'      => [],
 		'a11y'        => [
 			'element'      => 'span',
-			'requirements' => [ 'Not interactive: a badge is never a button or a link. Use a Button or a filter chip for that.', 'The label is always present; the dot and the icon are aria-hidden.', 'Soft and solid badges keep 4.5:1 text on their fill in every theme; outline and ghost on the surface.', 'In high contrast, soft badges gain an edge in the tone\'s border color.', 'In forced colors the badge keeps an edge and the dot uses CanvasText.' ],
+			'requirements' => [ 'Not interactive: a badge is never a button or a link. Use a Button for that, or a FilterChip for a filter people can open or clear.', 'The label is always present; the dot and the icon are aria-hidden.', 'Soft and solid badges keep 4.5:1 text on their fill in every theme; outline and ghost on the surface.', 'In high contrast, soft badges gain an edge in the tone\'s border color.', 'In forced colors the badge keeps an edge and the dot uses CanvasText.' ],
 			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11' ],
 		],
 		'tokens'      => [ '--apui-badge-radius', '--apui-color-neutral-soft', '--apui-color-neutral-soft-foreground', '--apui-color-neutral', '--apui-color-neutral-foreground', '--apui-color-neutral-border', '--apui-color-neutral-text', '--apui-type-caption-font-size', '--apui-type-body-sm-font-size', '--apui-font-weight-medium', '--apui-text-default', '--apui-radius-full' ],
@@ -6129,6 +6129,216 @@ return [
 				'error'    => 'Add at least one photo.',
 			],
 			'states' => [ 'hover', 'focus-visible', 'disabled', 'invalid' ],
+		],
+	],
+	'FilterChip'        => [
+		'name'        => 'FilterChip',
+		'description' => 'A compact pill in a filter bar over a table, board or list: it names a filter, shows its value ("Label: Bug, Docs +2") and whether it\'s applied, and opens a Popover panel holding the filter\'s control, such as a CheckboxGroup, a RadioGroup or a Combobox. An applied filter gets a clear button beside the trigger.',
+		'status'      => 'draft',
+		'issue'       => 154,
+		'rootClass'   => 'apui-filter-chip',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'filter-chip',
+				'capabilities' => [ 'Runs on the apuiFilterChip Alpine component: Popover\'s machine with the chip\'s trigger, so wire:model binds open both ways through $wire.entangle()', 'The server formats the value summary; the clear button dispatches a bubbling clear event (detail: { label }), so wire:clear or x-on:clear on the chip empties the filter, and focus stays on the trigger through the re-render' ],
+			],
+			'react'    => [
+				'name'         => 'FilterChip',
+				'capabilities' => [ 'Built on useFilterChip from @artisanpack-ui/behavior/react', 'useFilterChip takes disabled and size and writes them to the parts' ],
+			],
+			'vue'      => [
+				'name'         => 'FilterChip',
+				'capabilities' => [ 'Built on useFilterChip from @artisanpack-ui/behavior/vue', 'useFilterChip takes disabled and size and writes them to the parts' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'label',
+				'type'        => 'string',
+				'required'    => true,
+				'description' => 'The filter\'s name, such as Label or Milestone. Always shown; it names the trigger (with the value) and the panel.',
+				'a11y'        => 'The panel is labelled by it, and the clear button is named after it.',
+			],
+			[
+				'name'        => 'value',
+				'type'        => 'array',
+				'description' => 'The filter\'s current value, as the text to show: a list, or one string. Up to maxValues are spelled out after the label ("Label: Bug, Docs") and the rest counted ("+2"). The chip is active whenever there is one.',
+				'a11y'        => 'The count is hidden from assistive technology and read as "and 2 more" instead.',
+			],
+			[
+				'name'        => 'active',
+				'type'        => 'boolean',
+				'description' => 'Overrides whether the filter reads as applied, which otherwise follows value: true for a filter without a value to show ("Has milestone"), false to show a value without the applied look. Emitted as data-active on the root and the trigger.',
+			],
+			[
+				'name'        => 'maxValues',
+				'type'        => 'number',
+				'default'     => 2,
+				'description' => 'How many values are spelled out before the rest are counted.',
+			],
+			[
+				'name'        => 'clearable',
+				'type'        => 'boolean',
+				'default'     => true,
+				'description' => 'Shows the clear button while the filter is active. Turn it off for a filter that always has a value, such as a sort order.',
+			],
+			[
+				'name'        => 'open',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Whether the panel is open. Livewire binds it with wire:model, Vue with v-model:open.',
+			],
+			[
+				'name'        => 'defaultOpen',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'The initial state of an uncontrolled chip.',
+				'stacks'      => [ 'react' ],
+			],
+			[
+				'name'        => 'placement',
+				'type'        => 'enum',
+				'values'      => [ 'top', 'bottom', 'start', 'end' ],
+				'default'     => 'bottom',
+				'description' => 'The chip\'s side the panel sits on, as Popover\'s. start and end follow the reading direction.',
+			],
+			[
+				'name'        => 'portal',
+				'type'        => 'boolean',
+				'default'     => true,
+				'description' => 'Renders the panel at the end of the body, as Popover\'s.',
+			],
+			[
+				'name'        => 'icon',
+				'type'        => 'string',
+				'description' => 'A leading icon by name, such as tag or milestone. Decorative.',
+			],
+			[
+				'name'        => 'size',
+				'type'        => 'enum',
+				'values'      => [ 'sm', 'md' ],
+				'default'     => 'md',
+				'description' => 'md (36px) lines up with a search Input in a filter bar; sm (28px) suits dense toolbars. Comfortable density grows either to at least 44px, whatever the preset\'s control heights. Emitted as data-size.',
+			],
+			[
+				'name'        => 'disabled',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Disables the trigger and the clear button. Emitted as data-disabled on the root, which keeps the sunken disabled look on any surface, glass included.',
+			],
+			[
+				'name'        => 'labels',
+				'type'        => 'object',
+				'default'     => [
+					'separator'      => ':',
+					'join'           => ', ',
+					'more'           => '+{count}',
+					'moreAccessible' => 'and {count} more',
+					'clear'          => 'Clear {label} filter',
+				],
+				'description' => 'Built-in text: separator follows the label when there\'s a value, join goes between values, {count} is the values not spelled out and {label} the filter\'s name. Keys you leave out keep their defaults; Livewire translates them through __().',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { trigger: \'…\', value: \'…\' }.',
+			],
+		],
+		'sizes'       => [ 'sm', 'md' ],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The pill: the trigger and, when active, the clear button. Carries data-active, data-size and data-disabled.',
+			],
+			[
+				'name'        => 'trigger',
+				'element'     => 'button',
+				'description' => 'Opens the panel: Popover\'s trigger, in the chip\'s scope, with aria-haspopup=dialog, aria-expanded and aria-controls.',
+			],
+			[
+				'name'        => 'icon',
+				'element'     => 'span',
+				'description' => 'The leading icon. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'label',
+				'element'     => 'span',
+				'description' => 'The filter\'s name. Its id labels the panel.',
+			],
+			[
+				'name'        => 'separator',
+				'element'     => 'span',
+				'description' => 'The separator after the label while there\'s a value ("Label: Bug"), outside the label so the panel\'s name is just the label.',
+			],
+			[
+				'name'        => 'value',
+				'element'     => 'span',
+				'description' => 'The values spelled out, truncated with an ellipsis when long (the full text stays in the accessible name). Only while active.',
+			],
+			[
+				'name'        => 'more',
+				'element'     => 'span',
+				'description' => 'The count of values not spelled out ("+2", aria-hidden), followed by a visually hidden "and 2 more".',
+			],
+			[
+				'name'        => 'indicator',
+				'element'     => 'span',
+				'description' => 'The chevron, turned while the panel is open. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'clear',
+				'element'     => 'button',
+				'description' => 'Clears the filter. A sibling of the trigger, never inside it, named "Clear Label filter". Only while active and clearable.',
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'default',
+				'description' => 'The panel\'s content: the control that sets the filter. It renders in a Popover panel (Popover\'s parts and scope), labelled by the chip\'s label.',
+			],
+		],
+		'events'      => [
+			[
+				'name'        => 'open-change',
+				'description' => 'The panel opened or closed itself: the trigger, Escape or an outside click.',
+				'payload'     => 'boolean',
+			],
+			[
+				'name'        => 'clear',
+				'description' => 'The clear button was pressed: empty the filter. Focus moves to the trigger. In Livewire it\'s a bubbling DOM event whose detail is { label }.',
+			],
+		],
+		'a11y'        => [
+			'element'      => 'div',
+			'keyboard'     => [
+				[
+					'keys'   => 'Enter, Space',
+					'action' => 'On the trigger, opens or closes the panel; focus moves to its first control. On the clear button, clears the filter and moves focus to the trigger.',
+				],
+				[
+					'keys'   => 'Tab, Shift+Tab',
+					'action' => 'Move from the trigger to the clear button and on; inside the open panel, between its controls, closing it past the last one.',
+				],
+				[
+					'keys'   => 'Escape',
+					'action' => 'Closes the panel and returns focus to the trigger.',
+				],
+			],
+			'requirements' => [ 'The trigger is a button with aria-haspopup=dialog, aria-expanded and aria-controls; its name is its text, the label and the value ("Label: Bug, Docs and 1 more").', 'Active isn\'t carried by color alone: an active chip shows its value, and its tint, edge and clear button reinforce it.', 'The clear button is a separate button beside the trigger, named after the filter ("Clear Label filter"). After clearing, focus moves to the trigger.', 'The panel is Popover\'s non-modal role=dialog, labelled by the chip\'s label unless it has a title.', 'The trigger and the clear button are at least 24px (WCAG 2.5.8), and the chip is at least 44px in comfortable density.', 'Text keeps 4.5:1 and the edge 3:1 against the chip\'s fill in every theme. On glass a resting chip has an opaque fill, so neither depends on the picture behind.', 'The visible focus ring follows each button\'s shape; in forced colors an active chip\'s edge is Highlight.' ],
+			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.7', '2.5.8', '4.1.2' ],
+		],
+		'tokens'      => [ '--apui-chip-radius', '--apui-control-height-sm', '--apui-control-height-md', '--apui-density', '--apui-border-default', '--apui-border-strong', '--apui-text-default', '--apui-text-muted', '--apui-color-primary-soft', '--apui-color-primary-soft-foreground', '--apui-color-primary-border', '--apui-surface-default', '--apui-surface-sunken', '--apui-text-disabled', '--apui-state-hover', '--apui-icon-size-sm', '--apui-icon-size-md', '--apui-state-pressed', '--apui-border-muted', '--apui-border-width', '--apui-type-body-sm-font-size', '--apui-type-body-sm-line-height', '--apui-type-caption-font-size', '--apui-type-caption-line-height', '--apui-font-family-sans', '--apui-font-weight-medium', '--apui-radius-full', '--apui-motion-duration-fast', '--apui-motion-ease-standard', '--apui-focus-ring-width', '--apui-focus-ring-offset', '--apui-focus-ring-offset-color', '--apui-focus-ring-color' ],
+		'fixture'     => [
+			'content' => 'Bug',
+			'props'   => [
+				'label'  => 'Label',
+				'value'  => [ 'Bug', 'Docs', 'Feature' ],
+				'portal' => false,
+			],
+			'parts'   => [
+				'icon' => 'tag',
+			],
 		],
 	],
 	'Form'              => [

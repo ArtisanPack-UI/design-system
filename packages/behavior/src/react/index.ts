@@ -475,6 +475,18 @@ export {
   type OutlineLayout,
   type OutlineNode,
 } from '../widgets/outline';
+export { useFilterChip, type FilterChipApi, type UseFilterChipOptions } from './filter-chip';
+export {
+  FILTER_CHIP_LABELS,
+  FILTER_CHIP_MAX_VALUES,
+  filterChipClearLabel,
+  filterChipSummary,
+  type FilterChipLabels,
+  type FilterChipOptions,
+  type FilterChipParts,
+  type FilterChipSummary,
+  type FilterChipValue,
+} from '../widgets/filter-chip';
 export {
   useDragContext,
   useDragItem,

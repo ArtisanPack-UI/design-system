@@ -36,6 +36,7 @@ Names follow each stack's conventions: `leadingIcon` in React and Vue is `leadin
 | [Textarea](components/textarea) | Multi-line text entry. |
 | [Select](components/select) | Chooses one value from a short list with the native select element. |
 | [Combobox](components/combobox) | A text input that filters a listbox: pick one match, or several shown as removable chips, and optionally create a value that isn't listed. |
+| [FilterChip](components/filter-chip) | A compact pill in a filter bar over a table, board or list: it names a filter, shows its value and whether it's applied, opens a panel holding the filter's control, and has a clear button once it's applied. |
 | [Checkbox](components/checkbox) | Turns one option on or off, or selects items in a list or table. |
 | [CheckboxGroup](components/checkbox-group) | A labeled set of related checkboxes in a fieldset, with a shared hint and error, an optional select-all box, columns and a cards layout. |
 | [RadioGroup](components/radio-group) | Chooses exactly one option from a small set, with native radios in a fieldset. |
@@ -67,7 +68,7 @@ Names follow each stack's conventions: `leadingIcon` in React and Vue is `leadin
 
 | Component | Description |
 |---|---|
-| [Badge](components/badge) | A small, non-interactive label for a status, category or count. |
+| [Badge](components/badge) | A small, non-interactive label for a status, category or count. For a filter people can open or clear, use a [FilterChip](components/filter-chip). |
 | [Avatar](components/avatar) | A person or organization as an image, initials or an icon. |
 | [Stat](components/stat) | A single headline number with its label, its change and the context for it. |
 | [KpiCard](components/kpi-card) | A headline metric in a Card: a Stat's label, value and change, with a sparkline of its trend beside the value and, when there is one, progress toward a target. |

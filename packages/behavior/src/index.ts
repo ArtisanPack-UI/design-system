@@ -397,4 +397,23 @@ export {
   type OutlineView,
   type OutlineWatchOptions,
 } from './widgets/outline';
+export {
+  FILTER_CHIP_LABELS,
+  FILTER_CHIP_MAX_VALUES,
+  FILTER_CHIP_SCOPE,
+  filterChipClearLabel,
+  filterChipFormat,
+  filterChipLabels,
+  filterChipParts,
+  filterChipRestoreFocus,
+  filterChipSummary,
+  filterChipTrigger,
+  filterChipValues,
+  type FilterChipLabels,
+  type FilterChipOptions,
+  type FilterChipParts,
+  type FilterChipSummary,
+  type FilterChipSummaryOptions,
+  type FilterChipValue,
+} from './widgets/filter-chip';
 export * from './widgets/drag-and-drop';

@@ -80,6 +80,7 @@ import { clipboardComponent, kbdComponent } from './clipboard';
 import { markdownComponent } from './markdown';
 import { saveStatusComponent } from './save-status';
 import { outlineComponent } from './outline';
+import { filterChipComponent } from './filter-chip';
 import { directionOf, type PositionOptions, zagPositioning } from '../positioning';
 
 type Alpine = AlpineGlobal.Alpine;
@@ -1047,6 +1048,7 @@ export default function apuiBehavior(Alpine: Alpine): void {
   Alpine.data('apuiMarkdown', markdownComponent as never);
   Alpine.data('apuiSaveStatus', saveStatusComponent as never);
   Alpine.data('apuiOutline', outlineComponent as never);
+  Alpine.data('apuiFilterChip', filterChipComponent as never);
 
   Alpine.directive(
     'apui',
