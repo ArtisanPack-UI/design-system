@@ -47,6 +47,20 @@ export const MARKDOWN_LABELS = {
   editor: 'Markdown source',
   /** Names the rendered preview region in write and split modes. */
   output: 'Rendered preview',
+  /** Names the formatting toolbar (#157). */
+  toolbar: 'Formatting',
+  heading2: 'Heading 2',
+  heading3: 'Heading 3',
+  bold: 'Bold',
+  italic: 'Italic',
+  bulletList: 'Bulleted list',
+  orderedList: 'Numbered list',
+  taskList: 'Checklist',
+  quote: 'Quote',
+  code: 'Code',
+  link: 'Link',
+  /** The placeholder URL a new link gets, selected so typing replaces it. */
+  linkUrl: 'url',
 } as const;
 
 /**

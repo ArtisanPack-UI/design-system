@@ -47,6 +47,34 @@ export {
   type RichTextTranslations,
 } from './rich-text';
 export { definedLabels } from './labels';
+export {
+  applyMarkdownEdit,
+  applyMarkdownEditToText,
+  focusMarkdownToolbar,
+  linkMarkdownScroll,
+  MARKDOWN_TOOLBAR,
+  MARKDOWN_TOOLBAR_COMMANDS,
+  MARKDOWN_TOOLBAR_SHORTCUTS,
+  markdownEdit,
+  markdownEditorKeydown,
+  markdownShortcutAction,
+  markdownShortcutAria,
+  markdownShortcutKeys,
+  markdownToolbarKeydown,
+  matchesMarkdownShortcut,
+  resolveMarkdownShortcuts,
+  resolveMarkdownToolbar,
+  runMarkdownCommand,
+  syncMarkdownScroll,
+  type MarkdownCommand,
+  type MarkdownEdit,
+  type MarkdownEditOptions,
+  type MarkdownKeydownOptions,
+  type MarkdownScrollLink,
+  type MarkdownShortcutAction,
+  type MarkdownShortcuts,
+  type MarkdownToolbarItem,
+} from './markdown-toolbar';
 export { rovingItems, rovingKeydown, syncRovingTabIndex } from './roving';
 export {
   initialSignatureMode,

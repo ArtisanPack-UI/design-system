@@ -785,11 +785,11 @@ Every 2.x attribute and slot that changed. "Automatic" says whether `artisanpack
 |---|---|---|
 | `label` | Now `editor-label`. | Yes |
 | `hint` | Removed, with no replacement. | By hand |
-| `hint-class` | Markdown has no `hint` part. Style it with `class`, or a `classes` key: `root`, `editor`, `preview`, `split`, `task`. | By hand |
+| `hint-class` | Markdown has no `hint` part. Style it with `class`, or a `classes` key: `root`, `editor`, `toolbar`, `button`, `divider`, `preview`, `split`, `task`. | By hand |
 | `disk` | Markdown image uploads are removed. | By hand |
 | `folder` | Removed, with no replacement. | By hand |
 | `config` | EasyMDE is removed; use `mode="write"` or `mode="split"` for the editor. | By hand |
-| `error-class` | Markdown has no `error` part. Style it with `class`, or a `classes` key: `root`, `editor`, `preview`, `split`, `task`. | By hand |
+| `error-class` | Markdown has no `error` part. Style it with `class`, or a `classes` key: `root`, `editor`, `toolbar`, `button`, `divider`, `preview`, `split`, `task`. | By hand |
 | `omit-error` | Not in the 3.0 API (planned as `hideError`). Remove it, or check the component's docs for what replaces it. | By hand |
 
 ### `<x-artisanpack-menu>`
