@@ -6,7 +6,14 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { ComponentManifest, ManifestEvent, ManifestProp, Stack, StackEntry } from './types';
+import type {
+  ComponentManifest,
+  ManifestEvent,
+  ManifestProp,
+  Stack,
+  StackEntry,
+  ValidateOptions,
+} from './types';
 import { validateManifests } from './validate';
 
 /** The manifests shipped with this package. Works from `src/` and from `dist/`. */
@@ -25,32 +32,42 @@ function read(file: string): unknown {
   }
 }
 
-function check(sources: { data: unknown; file: string }[]): void {
-  const result = validateManifests(sources);
+function check(sources: { data: unknown; file: string }[], options: ValidateOptions): void {
+  const result = validateManifests(sources, options);
   if (!result.valid) {
     const lines = result.errors.map((error) => `  - ${error.path}: ${error.message}`);
     throw new ManifestLoadError(`Invalid component manifest:\n${lines.join('\n')}`);
   }
 }
 
-/** Loads and validates every manifest in `dir`, sorted by name. */
-export function loadManifests(dir: string = componentsDir): ComponentManifest[] {
+/**
+ * Loads and validates every manifest in `dir`, sorted by name. Pass
+ * `{ external: true }` for a satellite package's own manifests (#144).
+ */
+export function loadManifests(
+  dir: string = componentsDir,
+  options: ValidateOptions = {},
+): ComponentManifest[] {
   const files = readdirSync(dir)
     .filter((name) => name.endsWith('.json'))
     .sort();
   const sources = files.map((name) => ({ data: read(join(dir, name)), file: name }));
-  check(sources);
+  check(sources, options);
   return sources.map((source) => source.data as ComponentManifest);
 }
 
 /** Loads and validates one manifest by component name, such as `Button`. */
-export function loadManifest(name: string, dir: string = componentsDir): ComponentManifest {
+export function loadManifest(
+  name: string,
+  dir: string = componentsDir,
+  options: ValidateOptions = {},
+): ComponentManifest {
   const file = `${name}.json`;
   if (!readdirSync(dir).includes(file)) {
     throw new ManifestLoadError(`No manifest for "${name}" in ${dir}`);
   }
   const data = read(join(dir, file));
-  check([{ data, file }]);
+  check([{ data, file }], options);
   return data as ComponentManifest;
 }
 

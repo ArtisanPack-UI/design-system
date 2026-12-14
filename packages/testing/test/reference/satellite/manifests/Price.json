@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../../../manifest/schema/component.schema.json",
+  "name": "Price",
+  "description": "A test-only satellite component, like the storefront's ec-price, that proves the gates run outside the design system (#144). Not a real component.",
+  "status": "draft",
+  "rootClass": "ec-price",
+  "stacks": {
+    "livewire": { "name": "price" },
+    "react": { "name": "Price" },
+    "vue": false
+  },
+  "props": [
+    {
+      "name": "amount",
+      "type": "string",
+      "required": true,
+      "description": "The formatted amount."
+    },
+    {
+      "name": "withTax",
+      "type": "boolean",
+      "default": false,
+      "description": "Adds the tax note: the satellite's own prop name."
+    }
+  ],
+  "parts": [
+    { "name": "root", "element": "span", "description": "The price." },
+    { "name": "amount", "element": "span", "description": "The amount." },
+    { "name": "tax", "element": "span", "description": "The tax note." }
+  ],
+  "a11y": {
+    "element": "span",
+    "requirements": ["The amount is text, read in order with the tax note."],
+    "wcag": ["1.3.1", "1.4.3"]
+  },
+  "tokens": ["--ec-price-gap", "--apui-text-default"],
+  "fixture": {
+    "props": { "amount": "$24.00" },
+    "parts": { "withTax": true }
+  }
+}

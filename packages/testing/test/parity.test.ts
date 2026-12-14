@@ -2,7 +2,8 @@ import expectations from './reference/parity-expectations.json';
 import { checkParity, normalizeMarkup, ParityError, sampleValue } from '../src/parity';
 import { checkReactParity, expectReactParity } from '../src/react';
 import { checkVueParity, declaredVueApi, expectVueParity } from '../src/vue';
-import { manifestsDir, probe } from './helpers';
+import { manifestsDir, probe, reference } from './helpers';
+import { Price } from './reference/satellite/react/Price';
 import { BrokenProbe as ReactBroken, Probe as ReactProbe } from './reference/react/Probe';
 import { BrokenProbe as VueBroken, Probe as VueProbe } from './reference/vue/Probe';
 
@@ -198,5 +199,14 @@ describe('normalizeMarkup', () => {
       normalizeMarkup('<b class="x" aria-controls="v-3" id="v-9">a b</b>'),
     );
     expect(normalizeMarkup('<b class="x"></b>')).not.toBe(normalizeMarkup('<b class="y"></b>'));
+  });
+});
+
+describe('a satellite component (#144)', () => {
+  const manifests = `${reference}/satellite/manifests`;
+
+  it('checks an external manifest by name with the external option', async () => {
+    expect(await checkReactParity(Price, 'Price', { manifests, external: true })).toEqual([]);
+    expect(() => checkReactParity(Price, 'Price', { manifests })).toThrow('/rootClass');
   });
 });

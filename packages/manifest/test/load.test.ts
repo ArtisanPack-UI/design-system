@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -92,5 +92,21 @@ describe('eventName', () => {
     expect(eventName('checked-change', 'react', menu)).toBe('onCheckedChange');
     expect(eventName('open-change', 'vue', menu)).toBe('update:open');
     expect(eventName('open-change', 'vue', toast)).toBe('open-change');
+  });
+});
+
+describe('external manifests (#144)', () => {
+  it('loads a satellite directory with the external option', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'apui-external-'));
+    const m = JSON.parse(readFileSync(join(componentsDir, 'Button.json'), 'utf8'));
+    Object.assign(m, {
+      name: 'Price',
+      rootClass: 'ec-price',
+      stacks: { livewire: { name: 'price' }, react: { name: 'Price' }, vue: false },
+    });
+    writeFileSync(join(dir, 'Price.json'), JSON.stringify(m));
+    expect(() => loadManifest('Price', dir)).toThrow(ManifestLoadError);
+    expect(loadManifest('Price', dir, { external: true }).rootClass).toBe('ec-price');
+    expect(loadManifests(dir, { external: true }).map((x) => x.name)).toEqual(['Price']);
   });
 });

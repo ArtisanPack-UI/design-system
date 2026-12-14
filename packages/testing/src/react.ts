@@ -18,10 +18,12 @@ import { checkParity, ParityError, type ParityOptions } from './parity';
 export interface ReactParityOptions extends ParityOptions {
   /** A manifests directory other than the package's. */
   manifests?: string;
+  /** Validate the manifest as a satellite package's own component (#144). */
+  external?: boolean;
 }
 
-const resolve = (manifest: ComponentManifest | string, dir?: string) =>
-  typeof manifest === 'string' ? loadManifest(manifest, dir) : manifest;
+const resolve = (manifest: ComponentManifest | string, dir?: string, external?: boolean) =>
+  typeof manifest === 'string' ? loadManifest(manifest, dir, { external }) : manifest;
 
 /** The problems with a React component, empty when it matches (or doesn't ship in React). */
 export function checkReactParity(
@@ -30,7 +32,7 @@ export function checkReactParity(
   manifest: ComponentManifest | string,
   options: ReactParityOptions = {},
 ): Promise<string[]> {
-  const resolved = resolve(manifest, options.manifests);
+  const resolved = resolve(manifest, options.manifests, options.external);
   return checkParity(
     resolved,
     'react',
@@ -46,7 +48,7 @@ export async function expectReactParity(
   manifest: ComponentManifest | string,
   options: ReactParityOptions = {},
 ): Promise<void> {
-  const resolved = resolve(manifest, options.manifests);
+  const resolved = resolve(manifest, options.manifests, options.external);
   const problems = await checkReactParity(component, resolved, options);
   if (problems.length) throw new ParityError(resolved.name, 'react', problems);
 }

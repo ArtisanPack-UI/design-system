@@ -30,6 +30,14 @@ use RuntimeException;
  * } )->group( 'gates' );
  * ```
  *
+ * A satellite package renders its own components (#144) with its own tag:
+ * a prefix for all of them, or a tag per component.
+ *
+ * ```php
+ * $host = new BladeFixtureHost( __DIR__ . '/../build/gates/fixtures', prefix: 'x-ecommerce-storefront::' );
+ * $host->write( [ 'Price' ], __DIR__ . '/../build/gates/livewire' ); // <x-ecommerce-storefront::price>
+ * ```
+ *
  * @package    ArtisanPack_UI
  * @subpackage DesignSystem
  *
@@ -38,15 +46,45 @@ use RuntimeException;
 final class BladeFixtureHost
 {
 	/**
-	 * Creates the host.
+	 * The tag prefix for design-system components.
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param  string|null $fixtures The fixtures directory. Defaults to this package's generated/fixtures.
+	 * @var string
 	 */
-	public function __construct( private ?string $fixtures = null )
-	{
+	public const PREFIX = 'x-artisanpack-';
+
+	/**
+	 * Creates the host.
+	 *
+	 * @since 1.0.0
+	 * @since 1.1.0 Added `$prefix` and `$tags`.
+	 *
+	 * @param  string|null           $fixtures The fixtures directory. Defaults to this package's generated/fixtures.
+	 * @param  string                $prefix   Put before the manifest's Livewire name to make the tag, such as `x-ecommerce-storefront::`.
+	 * @param  array<string, string> $tags     Full tags by component name, such as `[ 'Price' => 'x-ecommerce-storefront::price' ]`, over the prefix.
+	 */
+	public function __construct(
+		private ?string $fixtures = null,
+		private readonly string $prefix = self::PREFIX,
+		private readonly array $tags = [],
+	) {
 		$this->fixtures ??= dirname( __DIR__ ) . '/generated/fixtures';
+	}
+
+	/**
+	 * The Blade tag a component renders with.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param  string $component The component name, such as `Price`.
+	 * @param  string $name      The manifest's Livewire name, such as `price`.
+	 *
+	 * @return string The tag, such as `x-artisanpack-price`.
+	 */
+	public function tag( string $component, string $name ): string
+	{
+		return $this->tags[ $component ] ?? $this->prefix . $name;
 	}
 
 	/**
@@ -100,7 +138,7 @@ final class BladeFixtureHost
 				'<div data-apui-case="%s" data-apui-state="%s">%s</div>',
 				e( $case['id'] ),
 				e( $case['state'] ),
-				self::renderComponent( $name, $case['props'], $case['content'] ),
+				self::renderComponent( $name, $case['props'], $case['content'], $this->tag( $component, $name ) ),
 			);
 		}
 
@@ -146,24 +184,33 @@ final class BladeFixtureHost
 	}
 
 	/**
-	 * Renders `x-artisanpack-<name>` with manifest-named props and slot text.
+	 * Renders `x-artisanpack-<name>`, or the given tag, with manifest-named
+	 * props and slot text.
 	 *
 	 * Values reach the component as view data, never as template source, so
 	 * `&` isn't double-encoded and `{{ }}` in a value stays text, as it does
 	 * in React and Vue.
 	 *
 	 * @since 1.0.0
+	 * @since 1.1.0 Added `$tag`.
 	 *
 	 * @param  string               $name    The Blade name without `x-artisanpack-`, such as `button`.
 	 * @param  array<string, mixed> $props   Props by manifest name.
 	 * @param  string|null          $content Default slot text.
+	 * @param  string|null          $tag     The full tag, such as `x-ecommerce-storefront::price`. Defaults to `x-artisanpack-<name>`.
+	 *
+	 * @throws InvalidArgumentException When the tag isn't a Blade component tag.
 	 *
 	 * @return string The HTML.
 	 */
-	public static function renderComponent( string $name, array $props, ?string $content ): string
+	public static function renderComponent( string $name, array $props, ?string $content, ?string $tag = null ): string
 	{
+		$tag ??= self::PREFIX . $name;
+		if ( 1 !== preg_match( '/^x-[A-Za-z0-9_.:-]+$/', $tag ) ) {
+			throw new InvalidArgumentException( sprintf( '"%s" is not a Blade component tag (x-…).', $tag ) );
+		}
+
 		[ $attributes, $data ] = self::attributes( $props );
-		$tag                   = 'x-artisanpack-' . $name;
 		$data['__apuiContent'] = $content;
 		$template              = null === $content
 			? sprintf( '<%s%s />', $tag, $attributes )

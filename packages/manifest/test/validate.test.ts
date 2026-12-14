@@ -202,3 +202,73 @@ describe('validateManifests', () => {
     expect(result.errors[0]!.path).toBe('Button.json/sizes/0');
   });
 });
+
+describe('external manifests (#144)', () => {
+  /** A satellite's price: its own prefix, no Vue yet, and its own prop names. */
+  const price = (): ComponentManifest => {
+    const m = button();
+    m.name = 'Price';
+    m.rootClass = 'ec-price';
+    m.external = true;
+    m.stacks = { livewire: { name: 'price' }, react: { name: 'Price' }, vue: false };
+    m.props.push({ name: 'withTax', type: 'boolean', default: false, description: 'x' });
+    m.tokens = ['--ec-price-gap', '--apui-text-default'];
+    return m;
+  };
+
+  it('validates an ec- root class, Livewire and React only, and its own prop names', () => {
+    expect(validateManifest(price())).toEqual({ valid: true, errors: [] });
+  });
+
+  it('applies the design-system rules without the flag', () => {
+    const m = price();
+    delete m.external;
+    expect(messages(m)).toEqual(
+      expect.arrayContaining([expect.stringMatching(/^\/rootClass: must match pattern/)]),
+    );
+    expect(messages({ ...m, rootClass: 'apui-price', tokens: ['--ec-price-gap'] })).toEqual([
+      expect.stringMatching(/^\/tokens\/0: must match pattern/),
+    ]);
+    expect(messages({ ...m, rootClass: 'apui-price', tokens: [] })).toEqual(
+      expect.arrayContaining([
+        '/stacks: must ship in livewire, react and vue (D-003)',
+        expect.stringMatching(/^\/props\/\d+\/name: boolean "withTax"/),
+      ]),
+    );
+    expect(messages({ ...m, rootClass: 'apui-pricing', tokens: [] })).toContain(
+      '/rootClass: must be "apui-price" for Price (D-002)',
+    );
+  });
+
+  it('can be set for every manifest by the caller, as a satellite config does', () => {
+    const m = price();
+    delete m.external;
+    expect(validateManifest(m, { external: true })).toEqual({ valid: true, errors: [] });
+    expect(validateManifests([{ data: m, file: 'Price.json' }], { external: true }).valid).toBe(
+      true,
+    );
+  });
+
+  it('keeps the schema and the props, parts, states and a11y checks', () => {
+    const m = price();
+    m.parts = m.parts.filter((part) => part.name !== 'root');
+    m.props[0]!.default = 'nope';
+    m.a11y.wcag = ['2.4.9'];
+    m.fixture = { states: ['glowing'] };
+    expect(messages(m)).toEqual(
+      expect.arrayContaining([
+        '/parts: must include the "root" part',
+        expect.stringMatching(/^\/props\/0\/default/),
+        expect.stringMatching(/^\/a11y\/wcag\/0/),
+        expect.stringMatching(/^\/fixture\/states\/0/),
+      ]),
+    );
+    expect(validateManifest({ ...price(), rootClass: 'Price' }).valid).toBe(false);
+  });
+
+  it('must still ship somewhere', () => {
+    const m = price();
+    m.stacks = { livewire: false, react: false, vue: false };
+    expect(messages(m)).toContain('/stacks: must ship in at least one stack');
+  });
+});

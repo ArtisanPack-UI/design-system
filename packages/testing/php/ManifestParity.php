@@ -180,8 +180,10 @@ final class ManifestParity
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param  ComponentManifest                                                                    $manifest The manifest.
-	 * @param  array{ignoreEffects?: list<string>, ignoreDeclared?: list<string>, declared?: false} $options  Exemptions; `declared: false` skips the declared check for an anonymous component.
+	 * @since 1.1.0 Added the `tag` option.
+	 *
+	 * @param  ComponentManifest                                                                                  $manifest The manifest.
+	 * @param  array{ignoreEffects?: list<string>, ignoreDeclared?: list<string>, declared?: false, tag?: string} $options  Exemptions; `declared: false` skips the declared check for an anonymous component; `tag` renders a satellite's own component, such as `x-ecommerce-storefront::price` (#144).
 	 *
 	 * @return list<string> The problems, empty when the component is in parity or doesn't ship in Livewire.
 	 */
@@ -192,7 +194,8 @@ final class ManifestParity
 		}
 
 		$name   = $manifest->stacks['livewire']['name'];
-		$class  = Blade::getClassComponentAliases()[ 'artisanpack-' . $name ] ?? null;
+		$tag    = $options['tag'] ?? BladeFixtureHost::PREFIX . $name;
+		$class  = Blade::getClassComponentAliases()[ substr( $tag, 2 ) ] ?? null;
 		$parity = new self( $manifest );
 
 		$declared = [];
@@ -203,12 +206,12 @@ final class ManifestParity
 				'events' => self::dispatchedEvents( self::sources( $class ) ),
 			];
 		} elseif ( false !== ( $options['declared'] ?? true ) ) {
-			$missing[] = sprintf( 'declared: no class component is registered for <x-artisanpack-%s>, so its props and events can\'t be checked', $name );
+			$missing[] = sprintf( 'declared: no class component is registered for <%s>, so its props and events can\'t be checked', $tag );
 		}
 
 		return array_merge(
 			$parity->check(
-				static fn ( array $props, ?string $content ): string => BladeFixtureHost::renderComponent( $name, $props, $content ),
+				static fn ( array $props, ?string $content ): string => BladeFixtureHost::renderComponent( $name, $props, $content, $tag ),
 				[ 'declared' => $declared ] + $options,
 			),
 			$missing,

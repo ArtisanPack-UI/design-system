@@ -134,6 +134,20 @@ it( 'reports a component with no registered class, unless told it is anonymous',
 		->and( ManifestParity::forBlade( $manifest, [ 'declared' => false ] ) )->toBe( [] );
 } );
 
+it( 'checks a satellite component under its own tag (#144)', function (): void {
+	Blade::anonymousComponentPath( __DIR__ . '/Reference/satellite', 'ecommerce-storefront' );
+	$data     = json_decode( (string) file_get_contents( TestCase::REFERENCE . '/satellite/manifests/Price.json' ), true );
+	$manifest = ComponentManifest::fromArray( $data );
+	$tag      = 'x-ecommerce-storefront::price';
+
+	expect( ManifestParity::forBlade( $manifest, [ 'tag' => $tag, 'declared' => false ] ) )->toBe( [] )
+		->and( ManifestParity::forBlade( $manifest, [ 'tag' => $tag ] ) )->toBe( [
+			'declared: no class component is registered for <x-ecommerce-storefront::price>, so its props and events can\'t be checked',
+		] )
+		->and( $manifest->bladeTag( 'x-ecommerce-storefront::' ) )->toBe( $tag )
+		->and( $manifest->bladeTag() )->toBe( 'x-artisanpack-price' );
+} );
+
 it( 'credits the events a behavior widget dispatches to the view that mounts it (D-019)', function (): void {
 	expect( ManifestParity::dispatchedEvents( [ '<div x-data="apuiDropdownMenu( { open: false } )"></div>' ] ) )
 		->toBe( [ 'open-change', 'select', 'checked-change' ] )

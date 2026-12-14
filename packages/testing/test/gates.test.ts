@@ -185,6 +185,73 @@ registerReactHost({});`,
   });
 });
 
+describe('a satellite package (#144)', () => {
+  const satellite = join(reference, 'satellite');
+  const cli = (args: string[]) =>
+    execFileSync('node', [join(__dirname, '../bin/apui-gates.mjs'), ...args], {
+      encoding: 'utf8',
+    });
+
+  it('rejects its manifests unless they are external', async () => {
+    const out = tmp();
+    const report = await runGates({
+      components: ['Price'],
+      manifests: join(satellite, 'manifests'),
+      css: [],
+      stacks: { react: { host: join(satellite, 'react/host.tsx') } },
+      baselines: join(out, 'baselines'),
+      out,
+    });
+    expect(report.ok).toBe(false);
+    expect(report.problems.join('\n')).toContain('/rootClass');
+  });
+
+  it.skipIf(!hasBlade)(
+    'runs apui-gates check on an ec- component in Livewire and React, rendered with its own Blade tag',
+    () => {
+      const out = tmp();
+      const fixtures = join(out, 'fixtures');
+      const manifests = join(satellite, 'manifests');
+      cli(['fixtures', 'Price', '--manifests', manifests, '--out', fixtures, '--external']);
+      const html = join(out, 'html');
+      execFileSync('php', [join(reference, 'render-satellite.php'), fixtures, html]);
+      expect(readFileSync(join(html, 'Price', 'light.html'), 'utf8')).toContain('class="ec-price"');
+
+      const file = join(out, 'apui-gates.config.json');
+      writeFileSync(
+        file,
+        JSON.stringify({
+          components: ['Price'],
+          manifests,
+          external: true,
+          css: [css[0], join(satellite, 'price.css')],
+          stacks: {
+            livewire: { html },
+            react: { host: join(satellite, 'react/host.tsx') },
+          },
+          baselines: join(out, 'baselines'),
+          out: join(out, 'gates'),
+        }),
+      );
+      cli(['check', '--config', file, '--update']);
+      // Exits non-zero, and so throws, on any failure.
+      cli(['check', '--config', file]);
+
+      const report = JSON.parse(readFileSync(join(out, 'gates', 'report.json'), 'utf8'));
+      expect(report.ok).toBe(true);
+      expect([...new Set(report.sheets.map((s: { stack: string }) => s.stack))]).toEqual([
+        'livewire',
+        'react',
+      ]);
+      expect(report.cross.length).toBeGreaterThan(0);
+      expect(
+        report.cross.every((c: { stacks: string[] }) => c.stacks.join() === 'livewire,react'),
+      ).toBe(true);
+    },
+    120_000,
+  );
+});
+
 describe('forced states', () => {
   it('change the pixels, so a broken forceStates cannot pass unnoticed', async () => {
     const browser = await chromium.launch({ args: [...RENDER_ARGS] });

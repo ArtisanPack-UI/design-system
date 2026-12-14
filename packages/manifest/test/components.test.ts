@@ -31,6 +31,13 @@ describe('components/', () => {
     expect(rowLabel).toMatchObject({ type: 'function', stacks: ['react', 'vue'] });
   });
 
+  it('marks none of its own manifests external (#144)', () => {
+    const external = files.filter(
+      (file) => JSON.parse(readFileSync(join(root, 'components', file), 'utf8')).external,
+    );
+    expect(external).toEqual([]);
+  });
+
   it('keeps generated/manifests.php up to date', () => {
     expect(readFileSync(join(root, OUTPUT), 'utf8')).toBe(buildPhp());
   });

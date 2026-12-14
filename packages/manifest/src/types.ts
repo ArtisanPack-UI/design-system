@@ -77,6 +77,8 @@ export interface ComponentManifest {
   description: string;
   status: ManifestStatus;
   issue?: number;
+  /** A component outside the design system (#144): see `ValidateOptions.external`. */
+  external?: boolean;
   rootClass: string;
   stacks: Record<Stack, StackEntry | false>;
   props: ManifestProp[];
@@ -107,6 +109,17 @@ export interface ManifestFixture {
 export interface ManifestError {
   path: string;
   message: string;
+}
+
+/** How a manifest is validated. */
+export interface ValidateOptions {
+  /**
+   * Treat every manifest as external (#144), as a manifest's own `external`
+   * does: any root class and token prefix, any non-empty set of stacks, and
+   * the package's own prop names. The schema and the props, parts, states,
+   * a11y and fixture checks still apply.
+   */
+  external?: boolean;
 }
 
 export interface ValidationResult {

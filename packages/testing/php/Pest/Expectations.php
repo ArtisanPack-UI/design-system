@@ -53,7 +53,7 @@ final class Expectations
 			/**
 			 * Asserts that `x-artisanpack-*` matches the named component's manifest.
 			 *
-			 * @param  array{ignoreEffects?: list<string>, ignoreDeclared?: list<string>} $options Exemptions.
+			 * @param  array{ignoreEffects?: list<string>, ignoreDeclared?: list<string>, declared?: false, tag?: string} $options Exemptions, and `tag` for a satellite's own component (#144).
 			 */
 			function ( array $options = [] ) use ( $manifests ) {
 				$manifest = $this->value instanceof ComponentManifest

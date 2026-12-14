@@ -1,0 +1,12 @@
+/* Test-only styles for the reference satellite Price: its own prefix, on the design-system tokens. */
+.ec-price {
+  --ec-price-gap: var(--apui-space-2);
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--ec-price-gap);
+  font-size: 16px;
+  color: var(--apui-text-default);
+}
+.ec-price [data-part='tax'] {
+  font-size: 14px;
+}
