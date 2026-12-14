@@ -8807,21 +8807,21 @@ Bring **photo ID** and proof of income.
 	],
 	'PageHeader'        => [
 		'name'        => 'PageHeader',
-		'description' => 'The title block at the top of a page: breadcrumbs, then the title with its description and meta beside the actions, then tabs. Replaces Livewire\'s header.',
+		'description' => 'The title block at the top of a page: breadcrumbs, then the title with its media, description and meta beside the actions, then tabs. Replaces Livewire\'s header.',
 		'status'      => 'draft',
 		'issue'       => 58,
 		'rootClass'   => 'apui-page-header',
 		'stacks'      => [
 			'livewire' => [
 				'name'         => 'page-header',
-				'capabilities' => [ 'Slots: breadcrumbs, meta, actions and tabs; title and description also take slots' ],
+				'capabilities' => [ 'Slots: breadcrumbs, meta, media, actions and tabs; title and description also take slots' ],
 			],
 			'react'    => [
 				'name' => 'PageHeader',
 			],
 			'vue'      => [
 				'name'         => 'PageHeader',
-				'capabilities' => [ 'Slots: title, description, breadcrumbs, meta, actions and tabs' ],
+				'capabilities' => [ 'Slots: title, description, breadcrumbs, meta, media, actions and tabs' ],
 			],
 		],
 		'props'       => [
@@ -8853,6 +8853,12 @@ Bring **photo ID** and proof of income.
 				'description' => 'Status above the title, such as a badge and an edited time.',
 			],
 			[
+				'name'        => 'media',
+				'type'        => 'node',
+				'description' => 'A mark before the title for a page about one thing: an Avatar for a person, a square Avatar or logo for a company or product, or an icon tile. Sized to the title; pair it with meta for the thing\'s status, owner and dates.',
+				'a11y'        => 'Decorative when it repeats the title: an Avatar without name or alt, or an image with alt="". Name it only when it adds information the title doesn\'t give.',
+			],
+			[
 				'name'        => 'actions',
 				'type'        => 'node',
 				'description' => 'Buttons at the inline end of the title row, the primary one last. Keep to three; overflow into a DropdownMenu.',
@@ -8882,12 +8888,17 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'row',
 				'element'     => 'div',
-				'description' => 'The title block and the actions, side by side; the actions wrap under the title when there\'s no room.',
+				'description' => 'The title block (meta, media, title and description) and the actions, side by side; the actions wrap under the title when there\'s no room.',
 			],
 			[
 				'name'        => 'meta',
 				'element'     => 'div',
 				'description' => 'Status above the title.',
+			],
+			[
+				'name'        => 'media',
+				'element'     => 'div',
+				'description' => 'Holds the media before the title, on the title\'s line; the meta, title and description line up after it. Comes between the meta and the title in the markup.',
 			],
 			[
 				'name'        => 'title',
@@ -8928,6 +8939,10 @@ Bring **photo ID** and proof of income.
 				'description' => 'Status above the title.',
 			],
 			[
+				'name'        => 'media',
+				'description' => 'The avatar, logo or icon tile before the title.',
+			],
+			[
 				'name'        => 'actions',
 				'description' => 'The buttons.',
 			],
@@ -8938,10 +8953,10 @@ Bring **photo ID** and proof of income.
 		],
 		'a11y'        => [
 			'element'      => 'div',
-			'requirements' => [ 'The title is the page\'s h1 unless level says otherwise; keep one h1 per page.', 'The description is plain text after the heading, so it\'s read in order.', 'Actions keep the order they\'re read in: the primary action last, at the inline end.', 'The row wraps rather than overflowing at 320px (reflow).' ],
-			'wcag'         => [ '1.3.1', '1.3.2', '1.4.3', '1.4.10', '2.4.6' ],
+			'requirements' => [ 'The title is the page\'s h1 unless level says otherwise; keep one h1 per page.', 'The media never replaces the title: the title stays the heading, and the media is decorative (no name, aria-hidden or alt="") unless it carries information the title doesn\'t.', 'The description is plain text after the heading, so it\'s read in order.', 'Actions keep the order they\'re read in: the primary action last, at the inline end.', 'The row wraps rather than overflowing at 320px (reflow).' ],
+			'wcag'         => [ '1.1.1', '1.3.1', '1.3.2', '1.4.3', '1.4.10', '2.4.6' ],
 		],
-		'tokens'      => [ '--apui-type-heading-xl-font-family', '--apui-type-heading-xl-font-size', '--apui-type-heading-xl-line-height', '--apui-type-heading-xl-font-weight', '--apui-type-heading-xl-letter-spacing', '--apui-type-body-md-font-size', '--apui-type-body-md-line-height', '--apui-text-default', '--apui-text-muted', '--apui-measure', '--apui-space-2', '--apui-space-4' ],
+		'tokens'      => [ '--apui-type-heading-xl-font-family', '--apui-type-heading-xl-font-size', '--apui-type-heading-xl-line-height', '--apui-type-heading-xl-font-weight', '--apui-type-heading-xl-letter-spacing', '--apui-type-body-md-font-size', '--apui-type-body-md-line-height', '--apui-text-default', '--apui-text-muted', '--apui-measure', '--apui-space-2', '--apui-space-3', '--apui-space-4', '--apui-control-height-md' ],
 		'fixture'     => [
 			'props' => [
 				'title'       => 'Dashboard',

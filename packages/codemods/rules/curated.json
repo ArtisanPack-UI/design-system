@@ -1828,6 +1828,22 @@
         "kind": "manual",
         "note": "Not part of PageHeader: move the content into the `actions` or `meta` slot.",
         "evidence": "resources/views/components/page-header.blade.php:5,8 (only \"the deprecated `header` alias adds its 2.x `middle` slot\"); docs/components/header.md:7; manifest PageHeader.json"
+      },
+      {
+        "stack": "livewire",
+        "component": "header",
+        "from": "icon",
+        "kind": "manual",
+        "note": "Put the icon in the `media` slot, before the title: `<x-slot:media><x-artisanpack-avatar icon=\"…\" shape=\"square\" /></x-slot:media>` for an icon tile.",
+        "evidence": "manifest PageHeader.json (media part and slot, #158)"
+      },
+      {
+        "stack": "livewire",
+        "component": "header",
+        "from": "iconClasses",
+        "kind": "manual",
+        "note": "Style the icon's tile with `classes['media']`, or style the element you put in the `media` slot.",
+        "evidence": "manifest PageHeader.json (media part, #158)"
       }
     ],
     "Heading": [

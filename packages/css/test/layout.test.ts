@@ -224,6 +224,86 @@ describe('PageHeader', () => {
     expect(actions.x).toBeGreaterThan(title.x + title.width);
     await page.close();
   });
+
+  const withMedia = (meta: string, dir = 'ltr', width = 1024) =>
+    open(
+      `
+      <div class="apui-page-header">
+        <div data-scope="page-header" data-part="row">
+          <div id="lead">
+            ${meta}
+            <div id="media" data-scope="page-header" data-part="media"><span id="avatar" style="display:block;inline-size:36px;block-size:36px"></span></div>
+            <h1 id="title" data-scope="page-header" data-part="title">Olivia Rhye</h1>
+            <p id="desc" data-scope="page-header" data-part="description">Customer since March 2024.</p>
+          </div>
+          <div id="actions" data-scope="page-header" data-part="actions"><button>Edit</button></div>
+        </div>
+      </div>`,
+      `data-theme="light" dir="${dir}"`,
+      width,
+    );
+
+  it('puts the media before the title, on its row, with the description under the title', async () => {
+    const page = await withMedia('');
+    const media = await rect(page, '#media');
+    const title = await rect(page, '#title');
+    const desc = await rect(page, '#desc');
+    expect(media.x + media.width + 12).toBe(title.x);
+    expect(desc.x).toBe(title.x);
+    expect(desc.y).toBeGreaterThanOrEqual(title.y + title.height);
+    expect(media.y).toBe(title.y);
+    const avatar = await rect(page, '#avatar');
+    expect(
+      Math.abs(avatar.y + avatar.height / 2 - (title.y + title.height / 2)),
+    ).toBeLessThanOrEqual(1);
+    await page.close();
+  });
+
+  it('keeps the meta row over the title, not over the media', async () => {
+    const page = await withMedia(
+      '<div id="meta" data-scope="page-header" data-part="meta">Active</div>',
+    );
+    const meta = await rect(page, '#meta');
+    const media = await rect(page, '#media');
+    const title = await rect(page, '#title');
+    expect(meta.x).toBe(title.x);
+    expect(meta.y + meta.height).toBeLessThanOrEqual(title.y);
+    expect(media.y).toBe(title.y);
+    await page.close();
+  });
+
+  it('mirrors the media to the inline start in RTL', async () => {
+    const page = await withMedia('', 'rtl');
+    const media = await rect(page, '#media');
+    const title = await rect(page, '#title');
+    expect(media.x).toBeGreaterThan(title.x + title.width);
+    await page.close();
+  });
+
+  it('keeps the media beside the title at 320px', async () => {
+    const page = await withMedia('', 'ltr', 320);
+    const media = await rect(page, '#media');
+    const title = await rect(page, '#title');
+    expect(media.y).toBe(title.y);
+    expect(title.x + title.width).toBeLessThanOrEqual(320);
+    await page.close();
+  });
+
+  it('caps a bare image in the media at an md control high', async () => {
+    const page = await open(`
+      <div class="apui-page-header">
+        <div data-scope="page-header" data-part="row">
+          <div>
+            <div data-scope="page-header" data-part="media"><img id="logo" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='100'/%3E"></div>
+            <h1 data-scope="page-header" data-part="title">Apexify</h1>
+          </div>
+        </div>
+      </div>`);
+    const logo = await rect(page, '#logo');
+    expect(logo.height).toBe(36);
+    expect(logo.width).toBe(72);
+    await page.close();
+  });
 });
 
 describe('Divider', () => {
