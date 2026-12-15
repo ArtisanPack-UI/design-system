@@ -75,6 +75,7 @@
     --apui-selected-bg: var(--apui-color-primary-soft);
     --apui-selected-border: var(--apui-color-primary-border);
     --apui-chart-grid: var(--apui-border-muted);
+    --apui-chart-pattern: var(--apui-surface-default);
     --apui-color-primary: var(--apui-color-neutral);
     --apui-color-primary-hover: var(--apui-color-neutral-hover);
     --apui-color-primary-foreground: var(--apui-color-neutral-foreground);
@@ -96,6 +97,7 @@
     --apui-selected-bg: var(--apui-color-primary-soft);
     --apui-selected-border: var(--apui-color-primary-border);
     --apui-chart-grid: var(--apui-border-muted);
+    --apui-chart-pattern: var(--apui-surface-default);
     --apui-color-primary: var(--apui-color-neutral);
     --apui-color-primary-hover: var(--apui-color-neutral-hover);
     --apui-color-primary-foreground: var(--apui-color-neutral-foreground);
@@ -117,6 +119,7 @@
     --apui-selected-bg: var(--apui-color-primary-soft);
     --apui-selected-border: var(--apui-color-primary-border);
     --apui-chart-grid: var(--apui-border-muted);
+    --apui-chart-pattern: var(--apui-surface-default);
     --apui-color-primary: var(--apui-color-neutral);
     --apui-color-primary-hover: var(--apui-color-neutral-hover);
     --apui-color-primary-foreground: var(--apui-color-neutral-foreground);

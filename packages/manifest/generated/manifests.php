@@ -2001,9 +2001,49 @@ return [
 				'description' => 'The usual range per category, { low: number[], high: number[] }, shaded behind the series and counted on the axis.',
 			],
 			[
+				'name'        => 'patterns',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Fills series 2 to 6 of bars, areas and donut slices, and their legend keys, with a pattern over their color in the palette order (diagonal, dots, horizontal, diagonal, vertical), so no series is told apart by color alone (D-069). Series 1 stays solid; lines aren\'t filled.',
+				'fixture'     => [
+					'type'   => 'donut',
+					'labels' => [ 'Desktop', 'Mobile', 'Tablet' ],
+					'series' => [ 13257, 10006, 1352 ],
+				],
+			],
+			[
+				'name'        => 'directLabels',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Labels each line or area series at its last point with its name and value, moved apart so they never overlap, and each vertical bar with its value. Replaces the one labeled value.',
+			],
+			[
+				'name'        => 'dimension',
+				'type'        => 'string',
+				'description' => 'What the categories are, such as "Browser" (D-069). Set, bars, donut slices and horizontal rows are buttons that fire mark-select (click to filter), named with selectHint, with one tab stop the arrow keys, Home and End move. Line and area charts plot time and ignore it; the Other row never filters. Emitted as data-dimension on the root.',
+			],
+			[
+				'name'        => 'selected',
+				'type'        => 'array',
+				'description' => 'The categories already filtered on: a string names a label, a number an index. Their marks are aria-pressed="true", and the first takes the tab stop.',
+				'fixture'     => [
+					'dimension' => 'Browser',
+				],
+			],
+			[
+				'name'        => 'threshold',
+				'type'        => 'object',
+				'description' => 'Vertical bars: { at, label, below, above } (D-070). A line at the start of category at, labelled in a row above the plot. When above is given, bars from the line on are series 2 (patterned with patterns); below and above name the two sides in the legend and end the bars\' names, such as "Counted as bot".',
+			],
+			[
+				'name'        => 'band',
+				'type'        => 'object',
+				'description' => 'Vertical bars: { start, end, label }. Outlines the categories from start to end in --apui-color-warning-border and names them in the legend, such as "Borderline 60–69".',
+			],
+			[
 				'name'        => 'strings',
 				'type'        => 'object',
-				'description' => 'Replacement strings for translation, by name: change, new, missing, other, position, annotation, annotations, annotationsColumn, anomaly, anomalyRange, unusual, fewer, more. Placeholders such as {count} and {title} are filled in. (labels holds the categories, so Chart\'s strings are here.)',
+				'description' => 'Replacement strings for translation, by name: change, new, missing, other, position, annotation, annotations, annotationsColumn, anomaly, anomalyRange, unusual, fewer, more, selectHint. Placeholders such as {count} and {title} are filled in. (labels holds the categories, so Chart\'s strings are here.)',
 				'fixture'     => [
 					'type'        => 'bar',
 					'orientation' => 'horizontal',
@@ -2236,6 +2276,111 @@ return [
 				],
 			],
 			[
+				'name'        => 'pattern',
+				'element'     => 'pattern',
+				'description' => 'A series pattern in the plot\'s defs, with data-pattern 2–6 and an id the stack makes unique per chart. Its ink is --apui-chart-pattern over bars and slices, the series color over areas.',
+				'fixture'     => [
+					'patterns' => true,
+					'type'     => 'donut',
+					'labels'   => [ 'Desktop', 'Mobile', 'Tablet' ],
+					'series'   => [ 13257, 10006, 1352 ],
+				],
+			],
+			[
+				'name'        => 'patternFill',
+				'element'     => 'path',
+				'description' => 'The pattern over a mark or area: the same path filled from its pattern, transparent to the pointer so the mark keeps hover, focus and clicks. Hidden from assistive technology.',
+				'fixture'     => [
+					'patterns' => true,
+					'type'     => 'donut',
+					'labels'   => [ 'Desktop', 'Mobile', 'Tablet' ],
+					'series'   => [ 13257, 10006, 1352 ],
+				],
+			],
+			[
+				'name'        => 'directLabel',
+				'element'     => 'text',
+				'description' => 'A direct label: a series\' name and last value, or a bar\'s value. Haloed in the surface. Hidden from assistive technology: the marks carry the values.',
+				'fixture'     => [
+					'directLabels' => true,
+				],
+			],
+			[
+				'name'        => 'threshold',
+				'element'     => 'line',
+				'description' => 'The threshold line at the start of its category. Hidden from assistive technology: the bars\' names say which side they\'re on.',
+				'fixture'     => [
+					'type'      => 'bar',
+					'labels'    => [ '0–9', '10–19', '20–29', '30–39', '40–49', '50–59', '60–69', '70–79', '80–89', '90–99' ],
+					'series'    => [
+						[
+							'name' => 'Sessions',
+							'data' => [ 14200, 4100, 2300, 1500, 1100, 900, 412, 1310, 2900, 5660 ],
+						],
+					],
+					'threshold' => [
+						'at'    => '70–79',
+						'label' => 'Threshold 70',
+						'below' => 'Counted as human',
+						'above' => 'Counted as bot',
+					],
+					'band'      => [
+						'start' => '60–69',
+						'label' => 'Borderline 60–69',
+					],
+				],
+			],
+			[
+				'name'        => 'thresholdLabel',
+				'element'     => 'text',
+				'description' => 'The threshold\'s label, after the line in the reading direction (its other side in RTL), in the row above the plot. Hidden from assistive technology.',
+				'fixture'     => [
+					'type'      => 'bar',
+					'labels'    => [ '0–9', '10–19', '20–29', '30–39', '40–49', '50–59', '60–69', '70–79', '80–89', '90–99' ],
+					'series'    => [
+						[
+							'name' => 'Sessions',
+							'data' => [ 14200, 4100, 2300, 1500, 1100, 900, 412, 1310, 2900, 5660 ],
+						],
+					],
+					'threshold' => [
+						'at'    => '70–79',
+						'label' => 'Threshold 70',
+						'below' => 'Counted as human',
+						'above' => 'Counted as bot',
+					],
+					'band'      => [
+						'start' => '60–69',
+						'label' => 'Borderline 60–69',
+					],
+				],
+			],
+			[
+				'name'        => 'band',
+				'element'     => 'rect',
+				'description' => 'The highlighted band: an outline in --apui-color-warning-border, named in the legend (data-band on its key). Hidden from assistive technology.',
+				'fixture'     => [
+					'type'      => 'bar',
+					'labels'    => [ '0–9', '10–19', '20–29', '30–39', '40–49', '50–59', '60–69', '70–79', '80–89', '90–99' ],
+					'series'    => [
+						[
+							'name' => 'Sessions',
+							'data' => [ 14200, 4100, 2300, 1500, 1100, 900, 412, 1310, 2900, 5660 ],
+						],
+					],
+					'threshold' => [
+						'at'    => '70–79',
+						'label' => 'Threshold 70',
+						'below' => 'Counted as human',
+						'above' => 'Counted as bot',
+					],
+					'band'      => [
+						'start' => '60–69',
+						'label' => 'Borderline 60–69',
+					],
+				],
+			],
+			[
 				'name'        => 'tooltip',
 				'element'     => 'div',
 				'description' => 'The active mark\'s category and values, on the overlay surface. aria-hidden: the mark\'s name says the same. With a comparison the controller fills it with rows (data-part="tooltipRow": a swatch key, the name and data-part="tooltipValue"; data-change on the change row).',
@@ -2263,23 +2408,28 @@ return [
 				'description' => 'An unusual-day marker was clicked or chosen with Enter or Space: open its panel under the chart. A bubbling DOM event from the root in Livewire.',
 				'payload'     => '{ id: string, index: number }',
 			],
+			[
+				'name'        => 'mark-select',
+				'description' => 'A mark of a chart with a dimension was clicked or chosen with Enter or Space: filter the page by its category. The Other row never fires it. A bubbling DOM event from the root in Livewire.',
+				'payload'     => '{ dimension: string, value: string, index: number, series: number }',
+			],
 		],
 		'a11y'        => [
 			'element'      => 'div',
-			'requirements' => [ 'Every chart has a title that names the plot (role=group) and the table, a legend for two or more series, and a table view (tabular).', 'Every mark is focusable, with its category and values as its accessible name; the tooltip opens on hover and on keyboard focus, and Escape closes it.', 'The grid, axis labels, lines, areas and the labeled value are hidden from assistive technology: the marks and the table carry the data.', 'Series colors follow --apui-chart-1…6 in fixed order. Light-mode --apui-chart-2, -4 and -6 sit under 3:1, so values are always reachable as labels, in the tooltip or in the table, never by color alone.', 'The plot stays LTR in every direction; the header and legend mirror.', 'A comparison series is dashed, keyed with a dashed swatch and named in its tooltip rows and table columns, so it is never told apart by color alone.', 'Annotation and unusual-day markers are buttons in the tab order with their meaning in their names; ranges, gaps, the processing band and the usual range are hidden from assistive technology and listed in the table view\'s columns where they carry data.', 'Horizontal bars mirror in RTL: they rank categories rather than plot time.', 'A heatmap has one tab stop; the arrow keys, Home and End move between cells, each named by its row, column and value.' ],
+			'requirements' => [ 'Every chart has a title that names the plot (role=group) and the table, a legend for two or more series, and a table view (tabular).', 'Every mark is focusable, with its category and values as its accessible name; the tooltip opens on hover and on keyboard focus, and Escape closes it.', 'The grid, axis labels, lines, areas and the labeled value are hidden from assistive technology: the marks and the table carry the data.', 'Series colors follow --apui-chart-1…6 in fixed order. Light-mode --apui-chart-2, -4 and -6 sit under 3:1, so values are always reachable as labels, in the tooltip or in the table, never by color alone.', 'The plot stays LTR in every direction; the header and legend mirror.', 'A comparison series is dashed, keyed with a dashed swatch and named in its tooltip rows and table columns, so it is never told apart by color alone.', 'Annotation and unusual-day markers are buttons in the tab order with their meaning in their names; ranges, gaps, the processing band and the usual range are hidden from assistive technology and listed in the table view\'s columns where they carry data.', 'Horizontal bars mirror in RTL: they rank categories rather than plot time.', 'A heatmap has one tab stop; the arrow keys, Home and End move between cells, each named by its row, column and value.', 'With patterns on, series 2 to 6 of bars, areas and slices carry a pattern and their legend keys repeat it, so series never differ by color alone; in forced colors the patterns stay.', 'With a dimension, marks are buttons named by category, value and how to filter (selectHint), with aria-pressed; one mark is in the tab order and the arrow keys, Home and End move it. Line and area charts never filter by a day.', 'A threshold\'s side is in every bar\'s name (below, above), not only its color; the band is an outline named in the legend.' ],
 			'wcag'         => [ '1.1.1', '1.3.1', '1.4.1', '1.4.3', '1.4.11', '1.4.13', '2.1.1', '2.4.7' ],
 			'keyboard'     => [
 				[
 					'keys'   => 'Tab',
-					'action' => 'Moves to each mark (one cell in a heatmap), annotation and unusual-day marker.',
+					'action' => 'Moves to each mark (one cell in a heatmap, one mark in a chart with a dimension), annotation and unusual-day marker.',
 				],
 				[
 					'keys'   => 'Enter, Space',
-					'action' => 'On a marker: fires annotation-select or anomaly-select.',
+					'action' => 'On a marker: fires annotation-select or anomaly-select. On a mark of a chart with a dimension: fires mark-select.',
 				],
 				[
 					'keys'   => 'Arrow keys, Home, End',
-					'action' => 'In a heatmap: moves to the next cell, or the first or last in the row.',
+					'action' => 'In a heatmap: moves to the next cell, or the first or last in the row. In a chart with a dimension: moves to the previous or next mark, or the first or last.',
 				],
 				[
 					'keys'   => 'Escape',
@@ -2287,7 +2437,7 @@ return [
 				],
 			],
 		],
-		'tokens'      => [ '--apui-chart-1', '--apui-chart-2', '--apui-chart-3', '--apui-chart-4', '--apui-chart-5', '--apui-chart-6', '--apui-chart-grid', '--apui-chart-axis', '--apui-surface-overlay', '--apui-elevation-overlay', '--apui-border-strong', '--apui-card-padding', '--apui-text-muted', '--apui-chart-comparison', '--apui-chart-other', '--apui-chart-hatch', '--apui-chart-sequential-1', '--apui-chart-sequential-2', '--apui-chart-sequential-3', '--apui-chart-sequential-4', '--apui-chart-sequential-5', '--apui-color-accent-soft', '--apui-color-warning', '--apui-color-warning-border', '--apui-color-warning-foreground', '--apui-surface-sunken', '--apui-focus-ring-color' ],
+		'tokens'      => [ '--apui-chart-1', '--apui-chart-2', '--apui-chart-3', '--apui-chart-4', '--apui-chart-5', '--apui-chart-6', '--apui-chart-grid', '--apui-chart-axis', '--apui-surface-overlay', '--apui-elevation-overlay', '--apui-border-strong', '--apui-card-padding', '--apui-text-muted', '--apui-chart-comparison', '--apui-chart-other', '--apui-chart-hatch', '--apui-chart-sequential-1', '--apui-chart-sequential-2', '--apui-chart-sequential-3', '--apui-chart-sequential-4', '--apui-chart-sequential-5', '--apui-color-accent-soft', '--apui-color-warning', '--apui-color-warning-border', '--apui-color-warning-foreground', '--apui-surface-sunken', '--apui-focus-ring-color', '--apui-chart-pattern' ],
 		'fixture'     => [
 			'props' => [
 				'type'        => 'bar',
@@ -7460,6 +7610,292 @@ return [
 			],
 		],
 	],
+	'GeoMap'            => [
+		'name'        => 'GeoMap',
+		'description' => 'Where the numbers are (#171): a tile map of countries or regions, each an equal tile coloured in five steps of the sequential ramp, with a Fewer to More scale (G6). It is the picture beside a Table that lists the same values, which stays primary. With a dimension its tiles are buttons that filter the page (D-069); unknown and unavailable states grey the map (G28). Drawn as HTML from geoMapGeometry in every stack, in a Card. The grid never mirrors; the scale and messages do (D-071).',
+		'status'      => 'draft',
+		'issue'       => 171,
+		'rootClass'   => 'apui-geo-map',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'geo-map',
+				'capabilities' => [ 'Rendered on the server with x-data="apuiGeoMap": tile buttons dispatch tile-select, so wire: and x-on: listeners filter the page', 'Names come from PHP\'s Locale::getDisplayRegion in the app\'s locale', 'The actions slot holds header controls, such as Country and Region Tabs' ],
+			],
+			'react'    => [
+				'name'         => 'GeoMap',
+				'capabilities' => [ 'actions takes a node', 'onTileSelect' ],
+			],
+			'vue'      => [
+				'name'         => 'GeoMap',
+				'capabilities' => [ 'The actions slot holds header controls', 'tile-select emit' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'data',
+				'type'        => 'array',
+				'required'    => true,
+				'description' => 'The values: [{ code, value, label }]. code is an ISO 3166-1 alpha-2 country ("US") or an ISO 3166-2 region ("US-CA"); value is the number, and anything that isn\'t a finite number is no value (the empty step, never zero). label overrides the tile\'s name. Codes are upper-cased and UK is read as GB; a code the layout lacks is listed in the table but doesn\'t stretch the scale.',
+			],
+			[
+				'name'        => 'layout',
+				'type'        => 'enum',
+				'values'      => [ 'auto', 'world', 'us', 'rank' ],
+				'default'     => 'auto',
+				'description' => 'Where the tiles go: auto (us for US states, world for countries, else rank), world (every UN member state and common territories), us (the 50 states and DC), or rank (the data largest first in a square-ish grid, for regions without a layout). Ignored when tiles is given.',
+			],
+			[
+				'name'        => 'tiles',
+				'type'        => 'array',
+				'description' => 'The app\'s own layout, for regions that have one: [{ code, row, column, label }], rows and columns from 0. Tiles with a repeated code or cell, or a place that isn\'t a whole non-negative number, are left out.',
+			],
+			[
+				'name'        => 'title',
+				'type'        => 'string',
+				'required'    => true,
+				'description' => 'The map\'s heading, and its accessible name.',
+				'a11y'        => 'Names the map: "{title}, tile map" as an image, or the group of tile buttons.',
+			],
+			[
+				'name'        => 'description',
+				'type'        => 'string',
+				'description' => 'Supporting text under the title, such as "The table is the primary view; the map pictures the same numbers."',
+			],
+			[
+				'name'        => 'actions',
+				'type'        => 'node',
+				'description' => 'Controls at the end of the header, such as Country and Region Tabs.',
+			],
+			[
+				'name'        => 'dimension',
+				'type'        => 'string',
+				'description' => 'The dimension the tiles filter by, such as "Country". Set, tiles with a value are buttons that fire tile-select, named with selectHint, and only one is in the tab order. Emitted as data-dimension.',
+				'a11y'        => 'Each tile button is named by its name and value, then "Press Enter to filter by {dimension}."',
+			],
+			[
+				'name'        => 'selected',
+				'type'        => 'array',
+				'description' => 'Codes already filtered: their tiles are aria-pressed and take the tab stop. A selected code without a value has no button, so it isn\'t shown pressed.',
+				'fixture'     => [
+					'dimension' => 'Country',
+				],
+			],
+			[
+				'name'        => 'state',
+				'type'        => 'enum',
+				'values'      => [ 'ready', 'unknown', 'unavailable' ],
+				'default'     => 'ready',
+				'description' => 'unknown greys the map with "No location data"; unavailable greys it with "Region not available", for sources that only give countries (G28). Emitted as data-state on the root; the scale is left out.',
+			],
+			[
+				'name'        => 'locale',
+				'type'        => 'string',
+				'description' => 'The locale for country names (Intl.DisplayNames). Unset, the app\'s.',
+			],
+			[
+				'name'        => 'tabular',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Shows the data as a table under the map, when no Table sits beside it.',
+			],
+			[
+				'name'        => 'prefix',
+				'type'        => 'string',
+				'description' => 'Printed before every value, such as $.',
+			],
+			[
+				'name'        => 'suffix',
+				'type'        => 'string',
+				'description' => 'Printed after every value.',
+			],
+			[
+				'name'        => 'notation',
+				'type'        => 'enum',
+				'values'      => [ 'standard', 'compact' ],
+				'default'     => 'standard',
+				'description' => 'standard prints values with thousands separators; compact shortens them to k, M and B, as Chart does.',
+			],
+			[
+				'name'        => 'strings',
+				'type'        => 'object',
+				'description' => 'Replacement strings for translation, by name: tile, selectHint, map, fewer, more, unknown, unavailable, missing. Placeholders such as {name}, {value}, {dimension} and {title} are filled in.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { grid: \'…\', tile: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The card: .apui-card.apui-geo-map, with data-state and data-dimension.',
+			],
+			[
+				'name'        => 'header',
+				'element'     => 'div',
+				'description' => 'The heading and the actions.',
+			],
+			[
+				'name'        => 'title',
+				'element'     => 'h3',
+				'description' => 'The map\'s heading.',
+			],
+			[
+				'name'        => 'description',
+				'element'     => 'p',
+				'description' => 'The supporting text.',
+			],
+			[
+				'name'        => 'actions',
+				'element'     => 'div',
+				'description' => 'The header controls.',
+			],
+			[
+				'name'        => 'body',
+				'element'     => 'div',
+				'description' => 'Holds the grid, the message and the tooltip.',
+			],
+			[
+				'name'        => 'grid',
+				'element'     => 'div',
+				'description' => 'The tiles, --apui-_columns wide: role=img named "{title}, tile map", or role=group named by the title when its tiles are buttons. Never mirrors.',
+			],
+			[
+				'name'        => 'tile',
+				'element'     => 'span | button',
+				'description' => 'A country or region at --apui-_row and --apui-_column, with data-code, data-row, data-column and data-step (0 for no value, 1 to 5 on the ramp). A tile with a value shows its code and carries the tooltip; with a dimension it\'s a button with data-index, data-value, aria-pressed and a roving tabindex.',
+			],
+			[
+				'name'        => 'message',
+				'element'     => 'p',
+				'description' => 'The grey map\'s message: No location data, or Region not available.',
+				'fixture'     => [
+					'state' => 'unknown',
+				],
+			],
+			[
+				'name'        => 'tooltip',
+				'element'     => 'div',
+				'description' => 'The hovered or focused tile\'s name and value. Hidden from assistive technology: the tile\'s name says the same.',
+			],
+			[
+				'name'        => 'scale',
+				'element'     => 'div',
+				'description' => 'Fewer, the five steps, More. Mirrors in RTL. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'scaleStep',
+				'element'     => 'span',
+				'description' => 'A step of the scale with data-step, titled by the values it covers.',
+			],
+			[
+				'name'        => 'table',
+				'element'     => 'table',
+				'description' => 'The data table view (tabular), named by the title.',
+				'fixture'     => [
+					'tabular' => true,
+				],
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'actions',
+				'description' => 'Controls at the end of the header, such as Tabs.',
+			],
+		],
+		'events'      => [
+			[
+				'name'        => 'tile-select',
+				'description' => 'A tile was chosen: filter the page by its value (click to filter, G9).',
+				'payload'     => '{ dimension: string, code: string, value: number, index: number }',
+			],
+		],
+		'a11y'        => [
+			'element'      => 'div',
+			'keyboard'     => [
+				[
+					'keys'   => 'Tab',
+					'action' => 'Moves to the one tile in the tab order: the pressed tile, or the first in reading order.',
+				],
+				[
+					'keys'   => 'ArrowLeft, ArrowRight, ArrowUp, ArrowDown',
+					'action' => 'Moves to the nearest tile with a value in that direction on the map.',
+				],
+				[
+					'keys'   => 'Home, End',
+					'action' => 'Moves to the first or last tile with a value, in reading order.',
+				],
+				[
+					'keys'   => 'Enter, Space',
+					'action' => 'Fires tile-select for the focused tile.',
+				],
+				[
+					'keys'   => 'Escape',
+					'action' => 'Hides the tooltip.',
+				],
+			],
+			'requirements' => [ 'The map is the picture beside a Table (or the tabular view) that lists every value: colour and position are never the only way to read one.', 'Without a dimension the grid is one image named "{title}, tile map"; with one, each tile with a value is a button named by its name, value and "Press Enter to filter by {dimension}", and filtered tiles are aria-pressed.', 'Only one tile is in the tab order. The grid doesn\'t mirror in RTL, because a map isn\'t a reading order, so the arrow keys follow the map\'s compass in every text direction; the scale and messages mirror.', 'A tile\'s code is text in its step\'s foreground at 4.5:1 on the fill; the strongest step is 3:1 against the surface, and focus and pressed tiles have a ring.', 'The unknown and unavailable states say so in text, never only by greying.' ],
+			'wcag'         => [ '1.1.1', '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.7', '4.1.2' ],
+		],
+		'tokens'      => [ '--apui-chart-sequential-1', '--apui-chart-sequential-2', '--apui-chart-sequential-3', '--apui-chart-sequential-4', '--apui-chart-sequential-5', '--apui-chart-sequential-1-foreground', '--apui-chart-sequential-2-foreground', '--apui-chart-sequential-3-foreground', '--apui-chart-sequential-4-foreground', '--apui-chart-sequential-5-foreground', '--apui-surface-sunken', '--apui-surface-overlay', '--apui-border-muted', '--apui-card-padding', '--apui-text-default', '--apui-text-muted', '--apui-focus-ring-color' ],
+		'fixture'     => [
+			'props' => [
+				'title'       => 'Visitors by country',
+				'description' => 'The table is the primary view; the map pictures the same numbers.',
+				'data'        => [
+					[
+						'code'  => 'US',
+						'value' => 8240,
+					],
+					[
+						'code'  => 'DE',
+						'value' => 2592,
+					],
+					[
+						'code'  => 'GB',
+						'value' => 1893,
+					],
+					[
+						'code'  => 'CA',
+						'value' => 1509,
+					],
+					[
+						'code'  => 'FR',
+						'value' => 864,
+					],
+				],
+			],
+			'parts' => [
+				'title'       => 'Visitors by country',
+				'description' => 'The table is the primary view; the map pictures the same numbers.',
+				'data'        => [
+					[
+						'code'  => 'US',
+						'value' => 8240,
+					],
+					[
+						'code'  => 'DE',
+						'value' => 2592,
+					],
+					[
+						'code'  => 'GB',
+						'value' => 1893,
+					],
+					[
+						'code'  => 'CA',
+						'value' => 1509,
+					],
+					[
+						'code'  => 'FR',
+						'value' => 864,
+					],
+				],
+				'actions'     => 'Export',
+			],
+		],
+	],
 	'Grid'              => [
 		'name'        => 'Grid',
 		'description' => 'A layout primitive: its children in equal columns, with the gap from the space scale. With minItemWidth the columns drop as the grid narrows, so a dashboard reflows to one column on a phone. No Tailwind needed. Replaces Livewire\'s widget-grid.',
@@ -9032,7 +9468,7 @@ return [
 			[
 				'name'        => 'stat',
 				'type'        => 'object',
-				'description' => 'The metric, with Stat\'s props: { label, value, unit, icon, color, delta, change, trend, description, upLabel, downLabel, flatLabel }. color tints the icon tile and the target bar, and is emitted as data-color on the root.',
+				'description' => 'The metric, with Stat\'s props: { label, value, unit, icon, color, delta, change, trend, sentiment, deltaState, description, live, upLabel, downLabel, flatLabel, positiveLabel, negativeLabel, newLabel, missingLabel }. color tints the icon tile and the target bar, and is emitted as data-color on the root. sentiment, deltaState and live work as in Stat (D-068); live puts the live-value controller on the card\'s root.',
 			],
 			[
 				'name'        => 'sparkline',
@@ -9106,7 +9542,7 @@ return [
 			[
 				'name'        => 'value',
 				'element'     => 'span',
-				'description' => 'The number, in tabular figures.',
+				'description' => 'The number, in tabular figures. data-live when stat.live is set.',
 			],
 			[
 				'name'        => 'unit',
@@ -9121,7 +9557,7 @@ return [
 			[
 				'name'        => 'delta',
 				'element'     => 'span',
-				'description' => 'The change: hidden direction text, an arrow and the change, with data-trend.',
+				'description' => 'The change: hidden direction text (and, with sentiment, hidden sentiment text), an arrow and the change, with data-trend, data-sentiment and data-state.',
 			],
 			[
 				'name'        => 'description',
@@ -9153,10 +9589,10 @@ return [
 		'events'      => [],
 		'a11y'        => [
 			'element'      => 'div',
-			'requirements' => [ 'The sparkline is role=img with a label that states its first and latest values; the target bar is a labeled progressbar with its percentage as text beside it.', 'The change follows Stat: visible text with an arrow and a hidden direction label, never color alone.', 'The icon tile is decorative and hidden from assistive technology.', 'Muted text keeps 4.5:1 on the card; the sparkline and bar keep 3:1.' ],
+			'requirements' => [ 'The sparkline is role=img with a label that states its first and latest values; the target bar is a labeled progressbar with its percentage as text beside it.', 'The change follows Stat: visible text with an arrow and a hidden direction label, never color alone; sentiment sets the color apart from the arrow, with hidden sentiment text. A live value has no live region.', 'The icon tile is decorative and hidden from assistive technology.', 'Muted text keeps 4.5:1 on the card; the sparkline and bar keep 3:1.' ],
 			'wcag'         => [ '1.1.1', '1.3.1', '1.4.1', '1.4.3', '1.4.11' ],
 		],
-		'tokens'      => [ '--apui-card-padding', '--apui-card-radius', '--apui-surface-default', '--apui-border-muted', '--apui-text-muted', '--apui-type-stat-md-font-size', '--apui-type-caption-font-size', '--apui-color-success-text', '--apui-color-error-text', '--apui-chart-1' ],
+		'tokens'      => [ '--apui-card-padding', '--apui-card-radius', '--apui-surface-default', '--apui-border-muted', '--apui-text-muted', '--apui-type-stat-md-font-size', '--apui-type-caption-font-size', '--apui-color-success-text', '--apui-color-error-text', '--apui-chart-1', '--apui-motion-duration-fast' ],
 		'fixture'     => [
 			'props' => [
 				'stat'      => [
@@ -13948,7 +14384,7 @@ Bring **photo ID** and proof of income.
 				'name'        => 'trend',
 				'type'        => 'enum',
 				'values'      => [ 'up', 'down', 'flat' ],
-				'description' => 'The change\'s direction: an up or down arrow in success or error text, or a dash. Emitted as data-trend on delta.',
+				'description' => 'The change\'s direction: an up or down arrow, or a dash. Emitted as data-trend on delta. Without sentiment it also sets the color: success text up, error text down.',
 				'a11y'        => 'The arrow is decorative; upLabel, downLabel or flatLabel is read before the delta, so the direction isn\'t only color or shape.',
 			],
 			[
@@ -14001,6 +14437,63 @@ Bring **photo ID** and proof of income.
 				'description' => 'Hidden text before a flat delta. Translate it: Livewire defaults it through __( \'No change\' ).',
 			],
 			[
+				'name'        => 'sentiment',
+				'type'        => 'enum',
+				'values'      => [ 'positive', 'negative', 'neutral' ],
+				'description' => 'Whether the change is good, bad or neither, apart from its direction (D-068): bounce rate going down is positive. Sets the delta\'s color (success text, error text, muted) and is emitted as data-sentiment on delta. Unset, the color follows trend.',
+				'a11y'        => 'positiveLabel or negativeLabel is read after the direction label, so good and bad are never color alone.',
+			],
+			[
+				'name'        => 'deltaState',
+				'type'        => 'enum',
+				'values'      => [ 'value', 'new', 'missing' ],
+				'default'     => 'value',
+				'description' => 'new: the previous value was 0, shown as a neutral "New" pill with no arrow. missing: nothing to compare, shown as "—" with missingLabel as its hidden text. Emitted as data-state on delta. formatDelta returns the matching state.',
+			],
+			[
+				'name'        => 'newLabel',
+				'type'        => 'string',
+				'default'     => 'New',
+				'description' => 'The pill\'s text when deltaState is new. Translate it: Livewire defaults it through __( \'New\' ).',
+				'fixture'     => [
+					'deltaState' => 'new',
+				],
+			],
+			[
+				'name'        => 'missingLabel',
+				'type'        => 'string',
+				'default'     => 'No data to compare',
+				'description' => 'Hidden text for the dash when deltaState is missing. Translate it: Livewire defaults it through __( \'No data to compare\' ).',
+				'fixture'     => [
+					'deltaState' => 'missing',
+				],
+			],
+			[
+				'name'        => 'positiveLabel',
+				'type'        => 'string',
+				'default'     => 'Better',
+				'description' => 'Hidden text after the direction label when sentiment is positive. Translate it: Livewire defaults it through __( \'Better\' ).',
+				'fixture'     => [
+					'sentiment' => 'positive',
+				],
+			],
+			[
+				'name'        => 'negativeLabel',
+				'type'        => 'string',
+				'default'     => 'Worse',
+				'description' => 'Hidden text after the direction label when sentiment is negative. Translate it: Livewire defaults it through __( \'Worse\' ).',
+				'fixture'     => [
+					'sentiment' => 'negative',
+				],
+			],
+			[
+				'name'        => 'live',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'The value changes in place (G25): it is marked data-live, keeps the width of its widest value so nothing beside it moves, and crossfades a new number in 150 ms, instantly under reduced motion. The root takes the live-value controller (Alpine apuiStat, attachStatLive in React and Vue).',
+				'a11y'        => 'No live region: the page announces meaningful changes once (G15), so a ticking value never chatters.',
+			],
+			[
 				'name'        => 'classes',
 				'type'        => 'object',
 				'description' => 'Extra classes per part, such as { value: \'…\', delta: \'…\' }.',
@@ -14032,7 +14525,7 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'value',
 				'element'     => 'span',
-				'description' => 'The number, in tabular figures.',
+				'description' => 'The number, in tabular figures. data-live when live.',
 			],
 			[
 				'name'        => 'unit',
@@ -14047,7 +14540,7 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'delta',
 				'element'     => 'span',
-				'description' => 'The change: hidden direction text, an arrow and the change, with data-trend.',
+				'description' => 'The change: hidden direction text (and, with sentiment, hidden sentiment text), an arrow and the change, with data-trend, data-sentiment and data-state.',
 			],
 			[
 				'name'        => 'description',
@@ -14064,10 +14557,10 @@ Bring **photo ID** and proof of income.
 		'events'      => [],
 		'a11y'        => [
 			'element'      => 'div',
-			'requirements' => [ 'The change is visible text with an arrow, and a hidden direction label (upLabel, downLabel, flatLabel): color is never the only signal.', 'The value uses tabular figures; the label and description keep 4.5:1 (--apui-text-muted) on the default and emphasis fills.', 'Up and down deltas keep 4.5:1 in success and error text.', 'The icon tile is decorative and hidden from assistive technology.' ],
+			'requirements' => [ 'The change is visible text with an arrow, and a hidden direction label (upLabel, downLabel, flatLabel): color is never the only signal. With sentiment, a hidden positiveLabel or negativeLabel follows it.', 'The value uses tabular figures; the label and description keep 4.5:1 (--apui-text-muted) on the default and emphasis fills.', 'Positive and negative deltas keep 4.5:1 in success and error text; neutral and missing deltas use --apui-text-muted, and the New pill its soft foreground on its soft fill.', 'The icon tile is decorative and hidden from assistive technology.', 'A live value has no live region and crossfades only without prefers-reduced-motion; the old value\'s ghost is hidden from assistive technology.' ],
 			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11' ],
 		],
-		'tokens'      => [ '--apui-card-padding', '--apui-card-radius', '--apui-surface-default', '--apui-border-muted', '--apui-border-width', '--apui-text-default', '--apui-text-muted', '--apui-color-neutral-soft', '--apui-color-neutral-soft-foreground', '--apui-color-success-text', '--apui-color-error-text', '--apui-type-stat-sm-font-size', '--apui-type-stat-md-font-size', '--apui-type-stat-lg-font-size', '--apui-type-body-sm-font-size', '--apui-type-caption-font-size', '--apui-radius-md', '--apui-icon-size-sm', '--apui-icon-size-md' ],
+		'tokens'      => [ '--apui-card-padding', '--apui-card-radius', '--apui-surface-default', '--apui-border-muted', '--apui-border-width', '--apui-text-default', '--apui-text-muted', '--apui-color-neutral-soft', '--apui-color-neutral-soft-foreground', '--apui-color-success-text', '--apui-color-error-text', '--apui-type-stat-sm-font-size', '--apui-type-stat-md-font-size', '--apui-type-stat-lg-font-size', '--apui-type-body-sm-font-size', '--apui-type-caption-font-size', '--apui-radius-md', '--apui-icon-size-sm', '--apui-icon-size-md', '--apui-radius-full', '--apui-motion-duration-fast', '--apui-motion-ease-standard' ],
 		'fixture'     => [
 			'props' => [
 				'label'       => 'Total revenue',

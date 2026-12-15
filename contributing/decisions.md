@@ -935,3 +935,64 @@ The package tests repeat these in Chromium with Alpine's morph plugin, plus RTL 
 
 **Why.** Chart's heatmap and horizontal rows can't render in the same chart as a line plot, and `limit` has no effect on vertical bars. Exempting those parts and props would leave them unchecked; naming the props they need keeps every part and prop in the gates (D-016).
 
+
+## D-067: One number formatter for every report widget
+
+**Decision.**
+
+- **`formatNumber` in `behavior/data` (#172, G11).** One pure function formats a value as a `count`, `percent`, `points`, `duration` or `currency`, through `Intl.NumberFormat` in the given `locale`, so German reads `1,2 Mio.` and `41,3 %` without per-app rules. Livewire UI Components ports it to PHP (`NumberFormatter`, ICU) with the same names and the shared vectors in `behavior/test/fixtures/number-vectors.json`.
+- **Compact where space is tight.** `notation: 'auto'` (the default) is compact from 100,000 up and full below; `compact` and `standard` force one or the other. Compact keeps at most one decimal (`1.2M`, `18.2K`).
+- **A percentage is a ratio.** `0.413` is `41.3%`, as `Intl` and ICU read it. The default is one decimal under 10% and none from 10% up (the table rule); KPIs pass `digits: 1`. A positive value that rounds to zero is `<0.1%`, never `0%`. A rate's change is `points` (`2.6 pp`), never `%`.
+- **Durations are in seconds.** `41s`, `2m 41s`, `1h 04m`, each unit from `Intl`'s narrow unit style.
+- **Never Infinity or NaN.** A missing or non-finite value is the missing mark (`—`).
+- **Deltas (`formatDelta`).** It returns `{ text, trend, sentiment, state }`: the change without a sign (the arrow carries it), `New` when the previous value was 0, `—` when either is missing, and `flat` with `0%` when the change rounds to zero (under 0.05%). `kind: 'points'` takes the difference of two ratios. Sentiment comes from `goodWhen`: `up` (the default), `down`, so bounce rate falling is positive (G12), or `neither`, for counts such as countries that are neither good nor bad.
+- **Small samples (`formatShare`, G40).** From a base of 100 a share is a percentage. Under 100 it is written as a count (`1 of 2`) and `hideChange` is set; under 10 `countsOnly` is set too, so the app shows counts for rates and drops the trend chart. Every widget uses the same thresholds.
+- **Strings.** `New`, `—`, `{value} pp`, `<{value}` and `{part} of {base}` are translatable through `strings` (`NUMBER_STRINGS`).
+
+**Why.** Analytics, forms and ecommerce-analytics each print the same kinds of numbers in tables, tooltips and KPIs. One formatter with one set of rounding, compacting and small-sample rules keeps a KPI and its tooltip identical and stops division by zero from ever reaching the page.
+
+## D-068: Stat's delta has a sentiment, and its value can update live
+
+**Decision.**
+
+- **Direction and sentiment are separate (#173, G12).** `trend` sets the arrow; the new `sentiment` (`positive`, `negative`, `neutral`) sets the colour, emitted as `data-sentiment` on the delta. Unset, the colour follows the trend as before, so existing stats render the same. When `sentiment` is set, a hidden `positiveLabel` (Better) or `negativeLabel` (Worse) follows the direction label, so good and bad are never colour alone.
+- **New and missing.** `deltaState: 'new'` shows a neutral "New" pill (`newLabel`) with no arrow; `'missing'` shows `—` with `missingLabel` (No data to compare) as its hidden text. `formatDelta` (D-067) returns the matching state.
+- **Live values (G25).** `live` marks the value `data-live`. A small controller (`attachStatLive`, Alpine `apuiStat`, an effect in React and Vue) crossfades a changed value over 150 ms, instantly under reduced motion, and never lets the box shrink, so nothing beside it moves. The value has tabular figures and no live region: announcements are the page's job (G15), so a ticking number never chatters.
+- KpiCard's `stat` object takes the same props.
+
+**Why.** "Bounce rate down" is good news, and a Stat that colours by direction shows it as bad. Real-time numbers that reflow their row or announce every tick are unusable with a screen reader; the page announces meaningful changes once.
+
+## D-069: Chart marks can be told apart without colour, and can filter the page
+
+**Decision.**
+
+- **Patterns (#170, G8).** `patterns: true` fills series 2 to 6 with a pattern over their colour, in the palette order: diagonal (135°), dots, horizontal lines, diagonal (45°), vertical lines; series 1 stays solid. It applies to bars, areas and donut slices, and to their legend keys. The ink is `--apui-chart-pattern`. Patterns are opt-in in 1.x so existing charts and the shared vectors don't change; the next major turns them on whenever more than one filled series shows.
+- **Direct labels.** `directLabels: true` labels each line or area series at its last point with its name and value, moved apart so they never overlap, and each vertical bar with its value. Horizontal bars already have them.
+- **Interactive marks (G9).** `dimension` (such as "Browser") makes bars, slices and horizontal rows buttons: a click, Enter or Space dispatches a bubbling `mark-select` with `{ dimension, value, index, series }`, and the name ends with `selectHint` ("Press Enter to filter by {dimension}."). `selected` lists the categories already filtered (a string names a label, a number an index, as `at` does elsewhere): those marks are `aria-pressed="true"`. A mark without a category label is never a filter. Time charts' points are never dimension values, so line and area charts ignore `dimension`, and the Other row is never a filter.
+- **One tab stop.** In an interactive chart only one mark is in the tab order; the arrow keys, Home and End move it, as in the heatmap (D-064). Left and Up go back, Right and Down forward, in the marks' order.
+
+**Why.** Analytics filters the page from any value: a table cell, a bar, a slice or a country. Colour can't be the only way to tell series apart, and twenty bars must not be twenty tab stops.
+
+## D-070: A bar chart can mark a threshold and a band
+
+**Decision.**
+
+- **Threshold (#169, G62).** `threshold: { at, label, below, above }` draws a labelled line at the start of category `at`. When `above` names the far side, every bar from the line on is series 2 (with its pattern when `patterns` is on), so a histogram of scores shows what counts as a bot; unnamed, the bars keep series 1, since nothing would say what the second color means. `below` and `above` name the two sides in the legend and in each bar's name.
+- **Band.** `band: { start, end, label }` outlines the categories from `start` to `end` in `--apui-color-warning-border` and names them in the legend, such as "Borderline 60–69". It is an outline, so it never hides the bars' colours.
+- **RTL.** The plot and its axis stay left to right (D-004). The threshold's label sits after the line in the reading direction, so it moves to the line's other side in RTL, and the legend mirrors.
+- Histogram buckets are ordinary categories (`0–9`, `10–19`, …): the geometry has no binning, so the app's buckets and the table view agree.
+
+**Why.** The bots report asks whether its threshold is in the right place; seeing the distribution with the threshold and the borderline band answers it.
+
+## D-071: GeoMap is a tile map on the sequential ramp, beside its table
+
+**Decision.**
+
+- **Tiles, not outlines (#171, G6).** `GeoMap` draws equal tiles on a grid, each a country (ISO 3166-1 alpha-2) or a region (ISO 3166-2), coloured in five equal steps of `--apui-chart-sequential-1…5` like the heatmap, with a Fewer to More scale. Tiles make small countries as visible as large ones and need no map data or projection. A built-in world layout (`GEO_WORLD_TILES`: the UN members and common territories) and a US states layout (`GEO_US_TILES`) ship in `behavior/data`. `layout` is `auto` (the default: `us` when every code is a US state, `world` for countries, else `rank`), `world`, `us` or `rank` (rank order in a square-ish grid); the app's own region layout is the `tiles` prop, which overrides it, since a manifest prop has one type. Tile codes take `--apui-chart-sequential-N-foreground`, a 4.5:1 pair with each step.
+- **The table stays primary.** GeoMap is the picture beside a Table that lists the same values (and has a `tabular` view of its own). Names come from `Intl.DisplayNames`, in the `locale` given. Values format as Chart's do (`prefix`, `suffix`, `notation`), and its strings are `strings`.
+- **Codes.** Codes are upper-cased and `UK` is read as ISO's `GB`. A code the layout has no tile for is still in the table but doesn't stretch the scale.
+- **Filtering.** With `dimension` set, tiles with a value are buttons firing `tile-select` with `{ dimension, code, value, index }`, `selected` presses them (a selected code without a value has no button, so the page's filter chip is what shows it), and the arrow keys move one tab stop across the grid (D-069). Without it the map is one image with a name.
+- **States (G28).** `state: 'unknown'` greys the whole map with `unknownLabel` (No location data); `'unavailable'` greys it with `unavailableLabel` (Region not available) for sources that only give countries. A tile without a value is the empty step, never zero.
+- **RTL.** A map isn't a reading order, so the tiles never mirror; the scale and the messages do.
+
+**Why.** The audience report needs a location picture that works in light, dark, high contrast and on a phone, is keyboard-filterable, and carries no licensed geometry. A tile map does all of that and keeps the table, where exact values live, primary.

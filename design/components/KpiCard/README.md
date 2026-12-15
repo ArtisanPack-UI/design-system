@@ -12,7 +12,7 @@ Root `.apui-card .apui-kpi-card`. Each part carries `data-part`, scoped by `data
 
 | Prop | Values | Default |
 |---|---|---|
-| `stat` | StatProps | — |
+| `stat` | StatProps, including `sentiment`, `deltaState` and `live` (D-068) | — |
 | `trend` | number[] | — |
 | `target` | {value, label} | — |
 | `period` | string | — |
@@ -20,6 +20,7 @@ Root `.apui-card .apui-kpi-card`. Each part carries `data-part`, scoped by `data
 ## Accessibility
 
 - Sparkline and progress have text equivalents.
+- The delta follows Stat: `sentiment` colors it apart from the arrow, with hidden text; `deltaState` shows New or a dash; a `live` value crossfades in a box that only grows and announces nothing.
 
 ## Do
 

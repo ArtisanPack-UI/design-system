@@ -74,6 +74,8 @@ import { calendarComponent } from './calendar';
 import { carouselComponent, lightboxComponent } from './images';
 import { imageLibraryComponent } from './image-library';
 import { chartComponent } from './chart';
+import { statComponent } from './stat';
+import { geoMapComponent } from './geo-map';
 import { codeEditorComponent, richTextEditorComponent, signatureComponent } from './form';
 import { themeToggleComponent } from './theme';
 import { clipboardComponent, kbdComponent } from './clipboard';
@@ -1044,6 +1046,8 @@ export default function apuiBehavior(Alpine: Alpine): void {
   Alpine.data('apuiCodeEditor', codeEditorComponent as never);
   Alpine.data('apuiThemeToggle', themeToggleComponent as never);
   Alpine.data('apuiChart', chartComponent as never);
+  Alpine.data('apuiStat', statComponent as never);
+  Alpine.data('apuiGeoMap', geoMapComponent as never);
   Alpine.data('apuiClipboard', clipboardComponent as never);
   Alpine.data('apuiKbd', kbdComponent as never);
   Alpine.data('apuiMarkdown', markdownComponent as never);

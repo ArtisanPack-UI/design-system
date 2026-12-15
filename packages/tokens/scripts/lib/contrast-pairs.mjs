@@ -74,6 +74,10 @@ export function contrastPairs() {
   for (const surface of SURFACES) {
     for (const token of CHART_MARKS) list.push([`chart.${token}`, surface, 3]);
   }
+  // Text on each step of the sequential ramp, such as a GeoMap tile's code (D-071).
+  for (let step = 1; step <= 5; step += 1) {
+    list.push([`chart.sequential.${step}-foreground`, `chart.sequential.${step}`, 4.5]);
+  }
   return list;
 }
 

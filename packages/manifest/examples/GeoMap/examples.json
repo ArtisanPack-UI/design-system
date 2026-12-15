@@ -1,0 +1,17 @@
+[
+  {
+    "id": "countries",
+    "title": "Countries, click to filter",
+    "description": "The world tile map beside the table that stays primary. dimension makes each country with a value a button that fires tile-select; selected presses the filtered one, and the arrow keys move one tab stop across the map."
+  },
+  {
+    "id": "regions",
+    "title": "Regions",
+    "description": "ISO 3166-2 codes: US states take the built-in US layout; other regions take the app's tiles, or are laid out largest first with layout=\"rank\"."
+  },
+  {
+    "id": "states",
+    "title": "No location data",
+    "description": "state=\"unknown\" greys the map with No location data; state=\"unavailable\" says Region not available, for sources that only give countries (G28)."
+  }
+]

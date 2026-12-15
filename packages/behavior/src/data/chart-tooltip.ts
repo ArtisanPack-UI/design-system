@@ -28,6 +28,14 @@
  * - In a heatmap (`data-type="heatmap"`) only one cell is in the tab order;
  *   the arrow keys, Home and End move between cells by `data-row` and
  *   `data-index`, and the cell they land on takes the tab stop.
+ *
+ * Interactive marks (#170, D-069): a root with `data-dimension` has one mark
+ * in the tab order. The arrow keys move it, Left and Up back, Right and Down
+ * forward in the marks' order, Home and End to the ends. A mark with
+ * `data-category` is a button: a click, Enter or Space dispatches a bubbling
+ * `mark-select` (`detail: { dimension, value, index, series }`) from the
+ * root, for the app to filter by. Pressed state is the app's: it re-renders
+ * with `selected`.
  */
 
 const MARK = '[data-scope="chart"][data-part="mark"]';
@@ -242,12 +250,13 @@ export function attachChartTooltip(root: HTMLElement): () => void {
   const onOver = (event: Event) => {
     const mark = markOf(event.target);
     if (mark) show(mark);
-    // A heatmap cell focused by a click takes the tab stop too.
-    if (event.type === 'focusin' && mark && root.getAttribute('data-type') === 'heatmap') {
-      const plot = mark.closest('svg');
-      for (const cell of Array.from(plot?.querySelectorAll(MARK) ?? [])) {
-        cell.setAttribute('tabindex', cell === mark ? '0' : '-1');
-      }
+    // A heatmap cell or interactive mark focused by a click takes the tab stop too.
+    if (
+      event.type === 'focusin' &&
+      mark?.matches(MARK) &&
+      (root.getAttribute('data-type') === 'heatmap' || interactiveRoot())
+    ) {
+      takeStop(mark);
     }
   };
   const onOut = (event: Event) => {
@@ -283,7 +292,63 @@ export function attachChartTooltip(root: HTMLElement): () => void {
 
   const onClick = (event: MouseEvent) => {
     const marker = markerOf(event.target);
-    if (marker) select(marker);
+    if (marker) {
+      select(marker);
+      return;
+    }
+    const mark = event.target instanceof Element ? event.target.closest(MARK) : null;
+    if (mark && root.contains(mark)) choose(mark);
+  };
+
+  const interactiveRoot = () => root.hasAttribute('data-dimension');
+
+  /** The marks a mark's arrow keys move between: its own plot's, or its rows'. */
+  const siblingsOf = (mark: Element): Element[] => {
+    const group = mark.closest('svg') ?? mark.closest('[data-scope="chart"][data-part="rows"]');
+    return Array.from((group ?? root).querySelectorAll(MARK));
+  };
+
+  /** Puts the tab stop on `mark` alone. */
+  const takeStop = (mark: Element) => {
+    for (const each of siblingsOf(mark)) each.setAttribute('tabindex', each === mark ? '0' : '-1');
+  };
+
+  /** An interactive chart's arrow keys: the previous or next mark, or the first or last. */
+  const moveMark = (mark: Element, key: string): boolean => {
+    if (!interactiveRoot() || root.getAttribute('data-type') === 'heatmap') return false;
+    const marks = siblingsOf(mark);
+    const at = marks.indexOf(mark);
+    const to: Record<string, number> = {
+      ArrowLeft: at - 1,
+      ArrowUp: at - 1,
+      ArrowRight: at + 1,
+      ArrowDown: at + 1,
+      Home: 0,
+      End: marks.length - 1,
+    };
+    if (!(key in to)) return false;
+    const next = marks[to[key]!];
+    if (!next) return true;
+    takeStop(next);
+    (next as HTMLElement | SVGElement).focus();
+    return true;
+  };
+
+  /** A filtering mark was chosen: tell the app which category. */
+  const choose = (mark: Element) => {
+    const value = mark.getAttribute('data-category');
+    if (value === null || !interactiveRoot()) return;
+    root.dispatchEvent(
+      new CustomEvent('mark-select', {
+        bubbles: true,
+        detail: {
+          dimension: root.getAttribute('data-dimension') ?? '',
+          value,
+          index: Number(mark.getAttribute('data-index') ?? -1),
+          series: Number(mark.getAttribute('data-series') ?? 0),
+        },
+      }),
+    );
   };
 
   /** A heatmap's arrow keys: move the tab stop and focus to the next cell. */
@@ -334,7 +399,19 @@ export function attachChartTooltip(root: HTMLElement): () => void {
       return;
     }
     const mark = event.target instanceof Element ? event.target.closest(MARK) : null;
-    if (mark && !event.altKey && !event.ctrlKey && !event.metaKey && moveCell(mark, event.key)) {
+    if (!mark || !root.contains(mark)) return;
+    if ((event.key === 'Enter' || event.key === ' ') && mark.hasAttribute('data-category')) {
+      event.preventDefault();
+      // A held key or a shortcut isn't a choice: one filter per press.
+      if (!event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey) choose(mark);
+      return;
+    }
+    if (
+      !event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      (moveCell(mark, event.key) || moveMark(mark, event.key))
+    ) {
       event.preventDefault();
     }
   };

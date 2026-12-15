@@ -33,5 +33,15 @@
     "id": "heatmap",
     "title": "Heatmap",
     "description": "type=\"heatmap\" draws a row per series and a column per label on the sequential ramp, with a Fewer to More scale. One cell is in the tab order; the arrow keys move between cells and open their tooltips."
+  },
+  {
+    "id": "histogram",
+    "title": "Histogram with a threshold",
+    "description": "Bars by score bucket with threshold: a labelled line at the start of its bucket, the bars from it on in series 2 and named by their side. band outlines the borderline buckets and names them in the legend. The label follows the reading direction; the axis stays left to right."
+  },
+  {
+    "id": "filter",
+    "title": "Click to filter, with patterns",
+    "description": "dimension makes bars, slices and horizontal rows buttons that fire mark-select, with one tab stop the arrow keys move; selected presses the categories already filtered. patterns fills series 2 on, so no slice is told apart by color alone."
   }
 ]

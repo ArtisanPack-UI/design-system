@@ -180,7 +180,7 @@ Solid accent and warning carry an edge because, in light mode, their fills sit b
 
 `--apui-chart-1` to `--apui-chart-6` are a categorical palette for data series, assigned in order and never cycled. They were checked for colorblind separation between neighbors. Some chart colors sit under 3:1 against the surface in light mode, so every chart ships hover and focus tooltips, direct labels and a table view.
 
-Beside them: `--apui-chart-comparison` draws the previous period, dashed, so it reads as context and never competes with series 1; `--apui-chart-other` is the grey Other bucket, always last; and `--apui-chart-hatch` hatches incomplete data (data gaps, the still-processing tail, a funnel's drop-off). Two ramps color values rather than series. `--apui-chart-sequential-1` to `-5` are one hue from fewest to most, for heatmaps and maps; in dark mode the ramp runs from the surface up to the lightest step, so the most is always the most contrast. `--apui-chart-diverging-1` to `-5` run from orange (fell most) through a surface tone (no change) to blue (grew most), never red to green, and the values still carry a sign. The comparison, Other and hatch colors and the strong end of each ramp reach 3:1 on every surface in every theme, checked with the rest of the pairs.
+Beside them: `--apui-chart-comparison` draws the previous period, dashed, so it reads as context and never competes with series 1; `--apui-chart-other` is the grey Other bucket, always last; and `--apui-chart-hatch` hatches incomplete data (data gaps, the still-processing tail, a funnel's drop-off). Two ramps color values rather than series. `--apui-chart-sequential-1` to `-5` are one hue from fewest to most, for heatmaps and maps; in dark mode the ramp runs from the surface up to the lightest step, so the most is always the most contrast. `--apui-chart-diverging-1` to `-5` run from orange (fell most) through a surface tone (no change) to blue (grew most), never red to green, and the values still carry a sign. The comparison, Other and hatch colors and the strong end of each ramp reach 3:1 on every surface in every theme, checked with the rest of the pairs. `--apui-chart-pattern` is the surface's tone: with `patterns` on, a Chart draws series 2 to 6 of bars and donut slices with stripes or dots in it, so no series is told apart by color alone.
 
 The syntax colors are checked at 4.5:1 on `--apui-surface-sunken`, where code sits.
 
@@ -197,6 +197,7 @@ The syntax colors are checked at 4.5:1 on `--apui-surface-sunken`, where code si
 | `--apui-chart-comparison` | `#636669` | `#9c9fa2` | `#4c5055` |
 | `--apui-chart-other` | `#7e8084` | `#7e8084` | `#636669` |
 | `--apui-chart-hatch` | `#7e8084` | `#7e8084` | `#4c5055` |
+| `--apui-chart-pattern` | `#fafcfe` | `#191d22` | `#ffffff` |
 | `--apui-chart-sequential-1` | `#daecfe` | `#00315a` | `#daecfe` |
 | `--apui-chart-sequential-2` | `#90c6fe` | `#065da0` | `#90c6fe` |
 | `--apui-chart-sequential-3` | `#448dd4` | `#448dd4` | `#448dd4` |

@@ -1,0 +1,1439 @@
+{
+  "description": "formatNumber, formatDelta, formatShare and sampleSize (D-067): args and the expected result. Values that are not finite are written as the string \"Infinity\".",
+  "cases": [
+    {
+      "fn": "formatNumber",
+      "args": [
+        18240,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": "18,240"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        1240000,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": "1.2M"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        482000,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": "482K"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        99999,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": "99,999"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        100000,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": "100K"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        999950,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": "1M"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        18240,
+        {
+          "notation": "compact",
+          "locale": "en"
+        }
+      ],
+      "expected": "18.2K"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        1240000,
+        {
+          "notation": "standard",
+          "locale": "en"
+        }
+      ],
+      "expected": "1,240,000"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        2.456,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": "2.46"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        -1234.5,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": "-1,234.5"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        -0.001,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": "0"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        0,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": "0"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        null,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": "—"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        "Infinity",
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": "—"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        "12",
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": "12"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        0.413,
+        {
+          "style": "percent",
+          "locale": "en"
+        }
+      ],
+      "expected": "41%"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        0.413,
+        {
+          "style": "percent",
+          "digits": 1,
+          "locale": "en"
+        }
+      ],
+      "expected": "41.3%"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        0.047,
+        {
+          "style": "percent",
+          "locale": "en"
+        }
+      ],
+      "expected": "4.7%"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        0.0996,
+        {
+          "style": "percent",
+          "locale": "en"
+        }
+      ],
+      "expected": "10%"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        0.0004,
+        {
+          "style": "percent",
+          "locale": "en"
+        }
+      ],
+      "expected": "<0.1%"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        0.004,
+        {
+          "style": "percent",
+          "digits": 0,
+          "locale": "en"
+        }
+      ],
+      "expected": "<1%"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        0,
+        {
+          "style": "percent",
+          "locale": "en"
+        }
+      ],
+      "expected": "0%"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        -0.0004,
+        {
+          "style": "percent",
+          "locale": "en"
+        }
+      ],
+      "expected": "0%"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        1,
+        {
+          "style": "percent",
+          "locale": "en"
+        }
+      ],
+      "expected": "100%"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        2.6,
+        {
+          "style": "points",
+          "locale": "en"
+        }
+      ],
+      "expected": "2.6 pp"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        -2.64,
+        {
+          "style": "points",
+          "locale": "en"
+        }
+      ],
+      "expected": "-2.6 pp"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        41,
+        {
+          "style": "duration",
+          "locale": "en"
+        }
+      ],
+      "expected": "41s"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        59.6,
+        {
+          "style": "duration",
+          "locale": "en"
+        }
+      ],
+      "expected": "1m 00s"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        161,
+        {
+          "style": "duration",
+          "locale": "en"
+        }
+      ],
+      "expected": "2m 41s"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        3840,
+        {
+          "style": "duration",
+          "locale": "en"
+        }
+      ],
+      "expected": "1h 04m"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        0,
+        {
+          "style": "duration",
+          "locale": "en"
+        }
+      ],
+      "expected": "0s"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        1240.5,
+        {
+          "style": "currency",
+          "locale": "en"
+        }
+      ],
+      "expected": "$1,240.50"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        48200,
+        {
+          "style": "currency",
+          "notation": "compact",
+          "locale": "en"
+        }
+      ],
+      "expected": "$48.2K"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        125000,
+        {
+          "style": "currency",
+          "currency": "EUR",
+          "locale": "en"
+        }
+      ],
+      "expected": "€125K"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        1240.5,
+        {
+          "style": "currency",
+          "currency": "EUR",
+          "digits": 0,
+          "locale": "en"
+        }
+      ],
+      "expected": "€1,241"
+    },
+    {
+      "fn": "formatDelta",
+      "args": [
+        18240,
+        16228,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": {
+        "text": "12.4%",
+        "trend": "up",
+        "sentiment": "positive",
+        "state": "value"
+      }
+    },
+    {
+      "fn": "formatDelta",
+      "args": [
+        16228,
+        18240,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": {
+        "text": "11.0%",
+        "trend": "down",
+        "sentiment": "negative",
+        "state": "value"
+      }
+    },
+    {
+      "fn": "formatDelta",
+      "args": [
+        0.413,
+        0.439,
+        {
+          "kind": "points",
+          "goodWhen": "down",
+          "locale": "en"
+        }
+      ],
+      "expected": {
+        "text": "2.6 pp",
+        "trend": "down",
+        "sentiment": "positive",
+        "state": "value"
+      }
+    },
+    {
+      "fn": "formatDelta",
+      "args": [
+        0.439,
+        0.413,
+        {
+          "kind": "points",
+          "goodWhen": "down",
+          "locale": "en"
+        }
+      ],
+      "expected": {
+        "text": "2.6 pp",
+        "trend": "up",
+        "sentiment": "negative",
+        "state": "value"
+      }
+    },
+    {
+      "fn": "formatDelta",
+      "args": [
+        5,
+        0,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": {
+        "text": "New",
+        "trend": null,
+        "sentiment": "neutral",
+        "state": "new"
+      }
+    },
+    {
+      "fn": "formatDelta",
+      "args": [
+        0,
+        0,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": {
+        "text": "0%",
+        "trend": "flat",
+        "sentiment": "neutral",
+        "state": "value"
+      }
+    },
+    {
+      "fn": "formatDelta",
+      "args": [
+        5,
+        null,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": {
+        "text": "—",
+        "trend": null,
+        "sentiment": "neutral",
+        "state": "missing"
+      }
+    },
+    {
+      "fn": "formatDelta",
+      "args": [
+        null,
+        5,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": {
+        "text": "—",
+        "trend": null,
+        "sentiment": "neutral",
+        "state": "missing"
+      }
+    },
+    {
+      "fn": "formatDelta",
+      "args": [
+        1000,
+        1000.2,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": {
+        "text": "0%",
+        "trend": "flat",
+        "sentiment": "neutral",
+        "state": "value"
+      }
+    },
+    {
+      "fn": "formatDelta",
+      "args": [
+        61,
+        57,
+        {
+          "goodWhen": "neither",
+          "locale": "en"
+        }
+      ],
+      "expected": {
+        "text": "7.0%",
+        "trend": "up",
+        "sentiment": "neutral",
+        "state": "value"
+      }
+    },
+    {
+      "fn": "formatDelta",
+      "args": [
+        0.5,
+        0.5,
+        {
+          "kind": "points",
+          "locale": "en"
+        }
+      ],
+      "expected": {
+        "text": "0 pp",
+        "trend": "flat",
+        "sentiment": "neutral",
+        "state": "value"
+      }
+    },
+    {
+      "fn": "formatShare",
+      "args": [
+        1,
+        2,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": {
+        "text": "1 of 2",
+        "sample": "tiny",
+        "hideChange": true,
+        "countsOnly": true
+      }
+    },
+    {
+      "fn": "formatShare",
+      "args": [
+        3,
+        8,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": {
+        "text": "3 of 8",
+        "sample": "tiny",
+        "hideChange": true,
+        "countsOnly": true
+      }
+    },
+    {
+      "fn": "formatShare",
+      "args": [
+        37,
+        80,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": {
+        "text": "37 of 80",
+        "sample": "small",
+        "hideChange": true,
+        "countsOnly": false
+      }
+    },
+    {
+      "fn": "formatShare",
+      "args": [
+        413,
+        1000,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": {
+        "text": "41%",
+        "sample": "full",
+        "hideChange": false,
+        "countsOnly": false
+      }
+    },
+    {
+      "fn": "formatShare",
+      "args": [
+        0,
+        100,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": {
+        "text": "0%",
+        "sample": "full",
+        "hideChange": false,
+        "countsOnly": false
+      }
+    },
+    {
+      "fn": "formatShare",
+      "args": [
+        5,
+        0,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": {
+        "text": "—",
+        "sample": "tiny",
+        "hideChange": true,
+        "countsOnly": true
+      }
+    },
+    {
+      "fn": "formatShare",
+      "args": [
+        null,
+        50,
+        {
+          "locale": "en"
+        }
+      ],
+      "expected": {
+        "text": "—",
+        "sample": "small",
+        "hideChange": true,
+        "countsOnly": false
+      }
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        18240,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": "18.240"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        1240000,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": "1,2 Mio."
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        482000,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": "482.000"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        99999,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": "99.999"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        100000,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": "100.000"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        999950,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": "999.950"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        18240,
+        {
+          "notation": "compact",
+          "locale": "de"
+        }
+      ],
+      "expected": "18.240"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        1240000,
+        {
+          "notation": "standard",
+          "locale": "de"
+        }
+      ],
+      "expected": "1.240.000"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        2.456,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": "2,46"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        -1234.5,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": "-1.234,5"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        -0.001,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": "0"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        0,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": "0"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        null,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": "—"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        "Infinity",
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": "—"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        "12",
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": "12"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        0.413,
+        {
+          "style": "percent",
+          "locale": "de"
+        }
+      ],
+      "expected": "41 %"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        0.413,
+        {
+          "style": "percent",
+          "digits": 1,
+          "locale": "de"
+        }
+      ],
+      "expected": "41,3 %"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        0.047,
+        {
+          "style": "percent",
+          "locale": "de"
+        }
+      ],
+      "expected": "4,7 %"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        0.0996,
+        {
+          "style": "percent",
+          "locale": "de"
+        }
+      ],
+      "expected": "10 %"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        0.0004,
+        {
+          "style": "percent",
+          "locale": "de"
+        }
+      ],
+      "expected": "<0,1 %"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        0.004,
+        {
+          "style": "percent",
+          "digits": 0,
+          "locale": "de"
+        }
+      ],
+      "expected": "<1 %"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        0,
+        {
+          "style": "percent",
+          "locale": "de"
+        }
+      ],
+      "expected": "0 %"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        -0.0004,
+        {
+          "style": "percent",
+          "locale": "de"
+        }
+      ],
+      "expected": "0 %"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        1,
+        {
+          "style": "percent",
+          "locale": "de"
+        }
+      ],
+      "expected": "100 %"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        2.6,
+        {
+          "style": "points",
+          "locale": "de"
+        }
+      ],
+      "expected": "2,6 pp"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        -2.64,
+        {
+          "style": "points",
+          "locale": "de"
+        }
+      ],
+      "expected": "-2,6 pp"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        41,
+        {
+          "style": "duration",
+          "locale": "de"
+        }
+      ],
+      "expected": "41 Sek."
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        59.6,
+        {
+          "style": "duration",
+          "locale": "de"
+        }
+      ],
+      "expected": "1 Min. 00 Sek."
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        161,
+        {
+          "style": "duration",
+          "locale": "de"
+        }
+      ],
+      "expected": "2 Min. 41 Sek."
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        3840,
+        {
+          "style": "duration",
+          "locale": "de"
+        }
+      ],
+      "expected": "1 Std. 04 Min."
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        0,
+        {
+          "style": "duration",
+          "locale": "de"
+        }
+      ],
+      "expected": "0 Sek."
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        1240.5,
+        {
+          "style": "currency",
+          "locale": "de"
+        }
+      ],
+      "expected": "1.240,50 $"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        48200,
+        {
+          "style": "currency",
+          "notation": "compact",
+          "locale": "de"
+        }
+      ],
+      "expected": "48.200 $"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        125000,
+        {
+          "style": "currency",
+          "currency": "EUR",
+          "locale": "de"
+        }
+      ],
+      "expected": "125.000 €"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        1240.5,
+        {
+          "style": "currency",
+          "currency": "EUR",
+          "digits": 0,
+          "locale": "de"
+        }
+      ],
+      "expected": "1.241 €"
+    },
+    {
+      "fn": "formatDelta",
+      "args": [
+        18240,
+        16228,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": {
+        "text": "12,4 %",
+        "trend": "up",
+        "sentiment": "positive",
+        "state": "value"
+      }
+    },
+    {
+      "fn": "formatDelta",
+      "args": [
+        16228,
+        18240,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": {
+        "text": "11,0 %",
+        "trend": "down",
+        "sentiment": "negative",
+        "state": "value"
+      }
+    },
+    {
+      "fn": "formatDelta",
+      "args": [
+        0.413,
+        0.439,
+        {
+          "kind": "points",
+          "goodWhen": "down",
+          "locale": "de"
+        }
+      ],
+      "expected": {
+        "text": "2,6 pp",
+        "trend": "down",
+        "sentiment": "positive",
+        "state": "value"
+      }
+    },
+    {
+      "fn": "formatDelta",
+      "args": [
+        0.439,
+        0.413,
+        {
+          "kind": "points",
+          "goodWhen": "down",
+          "locale": "de"
+        }
+      ],
+      "expected": {
+        "text": "2,6 pp",
+        "trend": "up",
+        "sentiment": "negative",
+        "state": "value"
+      }
+    },
+    {
+      "fn": "formatDelta",
+      "args": [
+        5,
+        0,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": {
+        "text": "New",
+        "trend": null,
+        "sentiment": "neutral",
+        "state": "new"
+      }
+    },
+    {
+      "fn": "formatDelta",
+      "args": [
+        0,
+        0,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": {
+        "text": "0 %",
+        "trend": "flat",
+        "sentiment": "neutral",
+        "state": "value"
+      }
+    },
+    {
+      "fn": "formatDelta",
+      "args": [
+        5,
+        null,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": {
+        "text": "—",
+        "trend": null,
+        "sentiment": "neutral",
+        "state": "missing"
+      }
+    },
+    {
+      "fn": "formatDelta",
+      "args": [
+        null,
+        5,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": {
+        "text": "—",
+        "trend": null,
+        "sentiment": "neutral",
+        "state": "missing"
+      }
+    },
+    {
+      "fn": "formatDelta",
+      "args": [
+        1000,
+        1000.2,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": {
+        "text": "0 %",
+        "trend": "flat",
+        "sentiment": "neutral",
+        "state": "value"
+      }
+    },
+    {
+      "fn": "formatDelta",
+      "args": [
+        61,
+        57,
+        {
+          "goodWhen": "neither",
+          "locale": "de"
+        }
+      ],
+      "expected": {
+        "text": "7,0 %",
+        "trend": "up",
+        "sentiment": "neutral",
+        "state": "value"
+      }
+    },
+    {
+      "fn": "formatDelta",
+      "args": [
+        0.5,
+        0.5,
+        {
+          "kind": "points",
+          "locale": "de"
+        }
+      ],
+      "expected": {
+        "text": "0 pp",
+        "trend": "flat",
+        "sentiment": "neutral",
+        "state": "value"
+      }
+    },
+    {
+      "fn": "formatShare",
+      "args": [
+        1,
+        2,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": {
+        "text": "1 of 2",
+        "sample": "tiny",
+        "hideChange": true,
+        "countsOnly": true
+      }
+    },
+    {
+      "fn": "formatShare",
+      "args": [
+        3,
+        8,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": {
+        "text": "3 of 8",
+        "sample": "tiny",
+        "hideChange": true,
+        "countsOnly": true
+      }
+    },
+    {
+      "fn": "formatShare",
+      "args": [
+        37,
+        80,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": {
+        "text": "37 of 80",
+        "sample": "small",
+        "hideChange": true,
+        "countsOnly": false
+      }
+    },
+    {
+      "fn": "formatShare",
+      "args": [
+        413,
+        1000,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": {
+        "text": "41 %",
+        "sample": "full",
+        "hideChange": false,
+        "countsOnly": false
+      }
+    },
+    {
+      "fn": "formatShare",
+      "args": [
+        0,
+        100,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": {
+        "text": "0 %",
+        "sample": "full",
+        "hideChange": false,
+        "countsOnly": false
+      }
+    },
+    {
+      "fn": "formatShare",
+      "args": [
+        5,
+        0,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": {
+        "text": "—",
+        "sample": "tiny",
+        "hideChange": true,
+        "countsOnly": true
+      }
+    },
+    {
+      "fn": "formatShare",
+      "args": [
+        null,
+        50,
+        {
+          "locale": "de"
+        }
+      ],
+      "expected": {
+        "text": "—",
+        "sample": "small",
+        "hideChange": true,
+        "countsOnly": false
+      }
+    },
+    {
+      "fn": "sampleSize",
+      "args": [0],
+      "expected": "tiny"
+    },
+    {
+      "fn": "sampleSize",
+      "args": [9],
+      "expected": "tiny"
+    },
+    {
+      "fn": "sampleSize",
+      "args": [10],
+      "expected": "small"
+    },
+    {
+      "fn": "sampleSize",
+      "args": [99],
+      "expected": "small"
+    },
+    {
+      "fn": "sampleSize",
+      "args": [100],
+      "expected": "full"
+    },
+    {
+      "fn": "sampleSize",
+      "args": [null],
+      "expected": "tiny"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        0,
+        {
+          "style": "percent",
+          "digits": 1,
+          "locale": "en"
+        }
+      ],
+      "expected": "0.0%"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        0,
+        {
+          "style": "percent",
+          "digits": 1,
+          "locale": "de"
+        }
+      ],
+      "expected": "0,0 %"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        -0.4,
+        {
+          "style": "currency",
+          "currency": "JPY",
+          "locale": "en"
+        }
+      ],
+      "expected": "¥0"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        -0.4,
+        {
+          "style": "currency",
+          "currency": "JPY",
+          "locale": "de"
+        }
+      ],
+      "expected": "0 ¥"
+    },
+    {
+      "fn": "formatNumber",
+      "args": [
+        1240.5,
+        {
+          "style": "currency",
+          "currency": "JPY",
+          "locale": "en"
+        }
+      ],
+      "expected": "¥1,241"
+    }
+  ]
+}

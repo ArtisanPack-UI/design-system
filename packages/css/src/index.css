@@ -62,6 +62,7 @@
 @import './components/sparkline.css';
 @import './components/chart.css';
 @import './components/funnel-chart.css';
+@import './components/geo-map.css';
 @import './components/timeline.css';
 @import './components/diff.css';
 @import './components/badge.css';

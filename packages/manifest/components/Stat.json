@@ -58,7 +58,7 @@
       "name": "trend",
       "type": "enum",
       "values": ["up", "down", "flat"],
-      "description": "The change's direction: an up or down arrow in success or error text, or a dash. Emitted as data-trend on delta.",
+      "description": "The change's direction: an up or down arrow, or a dash. Emitted as data-trend on delta. Without sentiment it also sets the color: success text up, error text down.",
       "a11y": "The arrow is decorative; upLabel, downLabel or flatLabel is read before the delta, so the direction isn't only color or shape."
     },
     {
@@ -120,6 +120,63 @@
       "description": "Hidden text before a flat delta. Translate it: Livewire defaults it through __( 'No change' )."
     },
     {
+      "name": "sentiment",
+      "type": "enum",
+      "values": ["positive", "negative", "neutral"],
+      "description": "Whether the change is good, bad or neither, apart from its direction (D-068): bounce rate going down is positive. Sets the delta's color (success text, error text, muted) and is emitted as data-sentiment on delta. Unset, the color follows trend.",
+      "a11y": "positiveLabel or negativeLabel is read after the direction label, so good and bad are never color alone."
+    },
+    {
+      "name": "deltaState",
+      "type": "enum",
+      "values": ["value", "new", "missing"],
+      "default": "value",
+      "description": "new: the previous value was 0, shown as a neutral \"New\" pill with no arrow. missing: nothing to compare, shown as \"—\" with missingLabel as its hidden text. Emitted as data-state on delta. formatDelta returns the matching state."
+    },
+    {
+      "name": "newLabel",
+      "type": "string",
+      "default": "New",
+      "description": "The pill's text when deltaState is new. Translate it: Livewire defaults it through __( 'New' ).",
+      "fixture": {
+        "deltaState": "new"
+      }
+    },
+    {
+      "name": "missingLabel",
+      "type": "string",
+      "default": "No data to compare",
+      "description": "Hidden text for the dash when deltaState is missing. Translate it: Livewire defaults it through __( 'No data to compare' ).",
+      "fixture": {
+        "deltaState": "missing"
+      }
+    },
+    {
+      "name": "positiveLabel",
+      "type": "string",
+      "default": "Better",
+      "description": "Hidden text after the direction label when sentiment is positive. Translate it: Livewire defaults it through __( 'Better' ).",
+      "fixture": {
+        "sentiment": "positive"
+      }
+    },
+    {
+      "name": "negativeLabel",
+      "type": "string",
+      "default": "Worse",
+      "description": "Hidden text after the direction label when sentiment is negative. Translate it: Livewire defaults it through __( 'Worse' ).",
+      "fixture": {
+        "sentiment": "negative"
+      }
+    },
+    {
+      "name": "live",
+      "type": "boolean",
+      "default": false,
+      "description": "The value changes in place (G25): it is marked data-live, keeps the width of its widest value so nothing beside it moves, and crossfades a new number in 150 ms, instantly under reduced motion. The root takes the live-value controller (Alpine apuiStat, attachStatLive in React and Vue).",
+      "a11y": "No live region: the page announces meaningful changes once (G15), so a ticking value never chatters."
+    },
+    {
       "name": "classes",
       "type": "object",
       "description": "Extra classes per part, such as { value: '…', delta: '…' }."
@@ -151,7 +208,7 @@
     {
       "name": "value",
       "element": "span",
-      "description": "The number, in tabular figures."
+      "description": "The number, in tabular figures. data-live when live."
     },
     {
       "name": "unit",
@@ -166,7 +223,7 @@
     {
       "name": "delta",
       "element": "span",
-      "description": "The change: hidden direction text, an arrow and the change, with data-trend."
+      "description": "The change: hidden direction text (and, with sentiment, hidden sentiment text), an arrow and the change, with data-trend, data-sentiment and data-state."
     },
     {
       "name": "description",
@@ -184,10 +241,11 @@
   "a11y": {
     "element": "div",
     "requirements": [
-      "The change is visible text with an arrow, and a hidden direction label (upLabel, downLabel, flatLabel): color is never the only signal.",
+      "The change is visible text with an arrow, and a hidden direction label (upLabel, downLabel, flatLabel): color is never the only signal. With sentiment, a hidden positiveLabel or negativeLabel follows it.",
       "The value uses tabular figures; the label and description keep 4.5:1 (--apui-text-muted) on the default and emphasis fills.",
-      "Up and down deltas keep 4.5:1 in success and error text.",
-      "The icon tile is decorative and hidden from assistive technology."
+      "Positive and negative deltas keep 4.5:1 in success and error text; neutral and missing deltas use --apui-text-muted, and the New pill its soft foreground on its soft fill.",
+      "The icon tile is decorative and hidden from assistive technology.",
+      "A live value has no live region and crossfades only without prefers-reduced-motion; the old value's ghost is hidden from assistive technology."
     ],
     "wcag": ["1.3.1", "1.4.1", "1.4.3", "1.4.11"]
   },
@@ -210,7 +268,10 @@
     "--apui-type-caption-font-size",
     "--apui-radius-md",
     "--apui-icon-size-sm",
-    "--apui-icon-size-md"
+    "--apui-icon-size-md",
+    "--apui-radius-full",
+    "--apui-motion-duration-fast",
+    "--apui-motion-ease-standard"
   ],
   "fixture": {
     "props": {
