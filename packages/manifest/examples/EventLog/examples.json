@@ -1,0 +1,12 @@
+[
+  {
+    "id": "realtime",
+    "title": "Realtime event stream",
+    "description": "The page polls; each response's new events go to the log, which shows them at most once a second, newest first, and groups repeats when events come fast. Hovering or focusing the list, or the Pause button, holds new rows behind \"N new events · Show\". Rows carry only the event, its page or name, the country code and the device class."
+  },
+  {
+    "id": "frame",
+    "title": "In a widget frame",
+    "description": "EventLog fills a WidgetFrame's body; the frame gives the title and the scope line. The log never announces: the page's Announcer speaks status changes."
+  }
+]

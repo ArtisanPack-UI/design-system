@@ -1,0 +1,146 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "name": "TruncateMiddle",
+  "description": "Cuts a long path or title in the middle, so its folder and its slug both stay readable, with the whole value in a Tooltip and in the accessible name. Paths are always left to right. The cut follows the column's width.",
+  "status": "draft",
+  "issue": 182,
+  "rootClass": "apui-truncate-middle",
+  "stacks": {
+    "livewire": {
+      "name": "truncate-middle",
+      "capabilities": [
+        "Splits the value with a PHP port of truncateMiddleParts, so the server renders the start and end; the apuiTruncateMiddle Alpine component measures, shows the Tooltip and adds the tab stop, again after a morph"
+      ]
+    },
+    "react": {
+      "name": "TruncateMiddle",
+      "capabilities": [
+        "Splits the value with truncateMiddleParts and measures with useTruncateMiddle from @artisanpack-ui/behavior/react"
+      ]
+    },
+    "vue": {
+      "name": "TruncateMiddle",
+      "capabilities": [
+        "Splits the value with truncateMiddleParts and measures with useTruncateMiddle from @artisanpack-ui/behavior/vue"
+      ]
+    }
+  },
+  "props": [
+    {
+      "name": "value",
+      "type": "string",
+      "required": true,
+      "description": "The whole path or title. It's the accessible name and the Tooltip's text, and it's always rendered as text, never as markup."
+    },
+    {
+      "name": "kind",
+      "type": "enum",
+      "values": ["path", "text"],
+      "default": "path",
+      "description": "path keeps the last segment (with its slash) when it fits in end, and is always left to right and isolated (dir=ltr). text keeps the last words and follows its own direction (dir=auto). Emitted as data-kind."
+    },
+    {
+      "name": "end",
+      "type": "number",
+      "default": 16,
+      "description": "The most characters the end keeps whole; the start gives way first, and only an end longer than the space is cut too."
+    },
+    {
+      "name": "tooltip",
+      "type": "boolean",
+      "default": true,
+      "description": "Shows the whole value in a Tooltip while it's cut. Turn it off where the value already shows in full nearby."
+    },
+    {
+      "name": "placement",
+      "type": "enum",
+      "values": ["top", "bottom"],
+      "default": "top",
+      "description": "The side the Tooltip sits on."
+    },
+    {
+      "name": "delay",
+      "type": "number",
+      "default": 400,
+      "description": "Milliseconds the pointer rests before the Tooltip shows. Keyboard focus shows it at once."
+    },
+    {
+      "name": "classes",
+      "type": "object",
+      "description": "Extra classes per part, such as { start: '…' }."
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "element": "span",
+      "description": "An inline flex box, never wider than its container. Carries data-kind and, once measured, data-truncated. While cut and not inside a link, button or widget cell (a grid cell, option or tab that takes focus), it gets tabindex=0 so the Tooltip can be reached by keyboard."
+    },
+    {
+      "name": "label",
+      "element": "span",
+      "description": "The whole value, visually hidden and left out of a selection: the accessible name, once."
+    },
+    {
+      "name": "start",
+      "element": "span",
+      "description": "The value up to the kept end, cut with an ellipsis when the space runs out. aria-hidden: the label is the name."
+    },
+    {
+      "name": "end",
+      "element": "span",
+      "description": "The kept end (the slug, or the last words). aria-hidden. Empty, and not shown, when the value is short."
+    },
+    {
+      "name": "tooltip",
+      "element": "span",
+      "description": "The whole value in Tooltip's look (.apui-tooltip), shown while the value is cut, on hover after delay and at once on keyboard focus; Escape hides it. aria-hidden and never linked with aria-describedby, so the value isn't read twice. Hidden until shown."
+    }
+  ],
+  "slots": [],
+  "events": [
+    {
+      "name": "truncated-change",
+      "description": "The value started or stopped being cut: on the first measure when it's cut, and whenever the width changes that. A bubbling DOM event whose detail is { truncated }; React and Vue callbacks get the boolean.",
+      "payload": "{ truncated: boolean }"
+    }
+  ],
+  "a11y": {
+    "element": "span",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "While the value is cut and not inside a control, the root is a tab stop and shows the Tooltip. Inside a link, button or widget cell, focusing that control shows it. A container with tabindex=-1, such as main or a dialog, is never taken for the control."
+      },
+      {
+        "keys": "Escape",
+        "action": "Hides the Tooltip."
+      }
+    ],
+    "requirements": [
+      "The whole value is the accessible name exactly once: the visually hidden label carries it, and the visible start and end are aria-hidden (as flex items, a name computed from them would read a space at the cut).",
+      "The Tooltip shows the whole value only while it's cut, on hover and on keyboard focus, stays while the pointer is over it (WCAG 1.4.13) and hides on Escape. It's aria-hidden and never a description.",
+      "A path is left to right and isolated in any page direction; text follows its own direction.",
+      "Values are rendered as text only: paths and titles come from visitors and are never markup.",
+      "Not color alone: the ellipsis marks the cut."
+    ],
+    "wcag": ["1.3.1", "1.4.10", "1.4.13", "2.1.1", "2.4.7", "4.1.2"]
+  },
+  "tokens": [
+    "--apui-surface-inverse",
+    "--apui-text-inverse",
+    "--apui-tooltip-radius",
+    "--apui-z-tooltip",
+    "--apui-radius-xs",
+    "--apui-focus-ring-color",
+    "--apui-focus-ring-width",
+    "--apui-focus-ring-offset",
+    "--apui-focus-ring-offset-color"
+  ],
+  "fixture": {
+    "props": {
+      "value": "/blog/2026/11/how-we-measure-engaged-time-without-cookies"
+    },
+    "states": ["focus-visible"]
+  }
+}

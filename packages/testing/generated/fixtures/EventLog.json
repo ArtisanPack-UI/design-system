@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "component": "EventLog",
+  "rootClass": "apui-event-log",
+  "stacks": [
+    "livewire",
+    "react",
+    "vue"
+  ],
+  "names": {
+    "livewire": "event-log",
+    "react": "EventLog",
+    "vue": "EventLog"
+  },
+  "cases": [
+    {
+      "id": "state=default",
+      "props": {
+        "locale": "en-US",
+        "timeZone": "America/Chicago",
+        "entries": [
+          {
+            "id": "e1",
+            "time": "2026-12-14T19:46:05Z",
+            "type": "pageview",
+            "label": "Page view",
+            "target": "/pricing",
+            "meta": [
+              "US",
+              "Desktop"
+            ],
+            "icon": "eye"
+          },
+          {
+            "id": "e2",
+            "time": "2026-12-14T19:46:03Z",
+            "type": "goal",
+            "label": "Goal completed",
+            "target": "Signup",
+            "meta": [
+              "DE",
+              "Mobile"
+            ],
+            "icon": "circle-check"
+          }
+        ]
+      },
+      "state": "default",
+      "content": null
+    }
+  ],
+  "sheets": [
+    {
+      "id": "light",
+      "theme": "light",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "dark",
+      "theme": "dark",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "high-contrast",
+      "theme": "high-contrast",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "rtl",
+      "theme": "light",
+      "density": "default",
+      "dir": "rtl"
+    }
+  ]
+}

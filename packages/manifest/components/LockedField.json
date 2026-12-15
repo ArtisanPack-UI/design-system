@@ -1,0 +1,188 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "name": "LockedField",
+  "description": "A setting the app's config file fixes, shown where it would be edited: the label, the value read-only with a lock and a \"Set in config\" badge, and why it can't be changed here, naming the file and the config key. It's focusable and read as read-only, never disabled, and never looks editable. The lock is presentation: the server must still refuse a change to a locked setting.",
+  "status": "draft",
+  "issue": 181,
+  "rootClass": "apui-locked-field",
+  "stacks": {
+    "livewire": {
+      "name": "locked-field",
+      "capabilities": [
+        "reason is also a named slot; the default strings go through __( 'Set in config' ) and the two reason sentences",
+        "Builds the reason with the PHP port of lockedFieldReason, escaping each segment"
+      ]
+    },
+    "react": {
+      "name": "LockedField",
+      "capabilities": [
+        "Builds the reason with lockedFieldReason from @artisanpack-ui/behavior, rendering each segment as text or a code element"
+      ]
+    },
+    "vue": {
+      "name": "LockedField",
+      "capabilities": [
+        "#reason slot; builds the reason with lockedFieldReason from @artisanpack-ui/behavior"
+      ]
+    }
+  },
+  "props": [
+    {
+      "name": "label",
+      "type": "node",
+      "required": true,
+      "description": "The setting's name, the control's label, such as \"Tenant resolver\"."
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "required": true,
+      "description": "What the config sets it to, as people read it, such as \"Domain\" or \"13 months\". Shown in the read-only control; a long value ends with an ellipsis and is still read in full."
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "description": "The config key that fixes it, such as analytics.tenancy.resolver. Shown as code, left to right, in the reason. Without it (and without reason) there's no reason line."
+    },
+    {
+      "name": "file",
+      "type": "string",
+      "description": "The file the key lives in, such as config/analytics.php. With it, the reason names the file and the key."
+    },
+    {
+      "name": "reason",
+      "type": "node",
+      "description": "Replaces the built reason, for a setting fixed by something other than a config key. Keep it to one sentence that says what fixes it and that it can't be changed here."
+    },
+    {
+      "name": "badge",
+      "type": "boolean",
+      "default": true,
+      "description": "Shows the badge in the box. Turn it off where the whole group is fixed and says so once."
+    },
+    {
+      "name": "size",
+      "type": "enum",
+      "values": ["sm", "md"],
+      "default": "md",
+      "description": "The box's height, matching Input's sm and md. Emitted as data-size."
+    },
+    {
+      "name": "badgeLabel",
+      "type": "string",
+      "default": "Set in config",
+      "description": "The badge's text. Livewire defaults it through __( 'Set in config' )."
+    },
+    {
+      "name": "reasonLabel",
+      "type": "string",
+      "default": "Fixed by {source}, so it can't be changed here.",
+      "description": "The reason with a key only; {source} is the key, shown as code. Livewire defaults it through __()."
+    },
+    {
+      "name": "reasonWithFileLabel",
+      "type": "string",
+      "default": "Fixed in {file} ({source}), so it can't be changed here.",
+      "description": "The reason with a file; {file} and {source} are shown as code, in the order the translation puts them. Livewire defaults it through __()."
+    },
+    {
+      "name": "classes",
+      "type": "object",
+      "description": "Extra classes per part, such as { box: '…', reason: '…' }."
+    }
+  ],
+  "sizes": ["sm", "md"],
+  "parts": [
+    {
+      "name": "root",
+      "element": "div",
+      "description": "The field: label, box and reason. Carries data-size."
+    },
+    {
+      "name": "label",
+      "element": "label",
+      "description": "The setting's name, for the control."
+    },
+    {
+      "name": "box",
+      "element": "div",
+      "description": "The box on the sunken surface with a muted edge and no hover: the lock, the control and the badge. Its focus ring shows when the control has keyboard focus."
+    },
+    {
+      "name": "icon",
+      "element": "span",
+      "description": "The lock, hidden from screen readers."
+    },
+    {
+      "name": "control",
+      "element": "input",
+      "description": "A native text input, readonly (never disabled), holding the value. It's in the tab order, read as read-only, and described by the badge and the reason. It has no name, so it isn't submitted. Attributes other than class land here."
+    },
+    {
+      "name": "badge",
+      "element": "span",
+      "description": "\"Set in config\", with a code icon hidden from screen readers. Part of the control's description."
+    },
+    {
+      "name": "reason",
+      "element": "p",
+      "description": "Why it can't be changed here, naming the file and key. Part of the control's description."
+    },
+    {
+      "name": "source",
+      "element": "code",
+      "description": "The file or the config key inside the reason: code, dir=ltr and isolated, so it reads the same in RTL."
+    }
+  ],
+  "slots": [
+    {
+      "name": "label",
+      "description": "Rich label content."
+    },
+    {
+      "name": "reason",
+      "description": "Replaces the built reason."
+    }
+  ],
+  "events": [],
+  "a11y": {
+    "element": "div",
+    "requirements": [
+      "The value is a native input with readonly, not disabled, so it's focusable, keeps 4.5:1 and is read as read-only with its label.",
+      "The control is described by the badge and the reason (aria-describedby), so a screen reader hears why it can't be changed and what fixes it.",
+      "The lock and the badge's icon are hidden from screen readers; the badge's text says it in words, so the lock is never the only cue.",
+      "The box never looks editable: the sunken surface, a muted edge, no hover change, a default cursor; it keeps the focus ring on keyboard focus.",
+      "The file and the key are code, dir=ltr and isolated, so they read the same inside an RTL sentence.",
+      "The value, file and key are text: never rendered as HTML.",
+      "The lock is presentation only: the server must still refuse a change to a setting the config fixes."
+    ],
+    "wcag": ["1.3.1", "1.4.1", "1.4.3", "1.4.11", "2.4.7", "3.3.2", "4.1.2"]
+  },
+  "tokens": [
+    "--apui-control-height-sm",
+    "--apui-control-height-md",
+    "--apui-input-radius",
+    "--apui-badge-radius",
+    "--apui-radius-xs",
+    "--apui-border-width",
+    "--apui-border-muted",
+    "--apui-border-default",
+    "--apui-surface-sunken",
+    "--apui-text-default",
+    "--apui-text-muted",
+    "--apui-font-family-mono",
+    "--apui-type-code-sm-font-size",
+    "--apui-focus-ring-color"
+  ],
+  "fixture": {
+    "props": {
+      "label": "Tenant resolver",
+      "value": "Domain",
+      "source": "analytics.tenancy.resolver"
+    },
+    "parts": {
+      "file": "config/analytics.php"
+    },
+    "states": ["focus-visible"]
+  }
+}

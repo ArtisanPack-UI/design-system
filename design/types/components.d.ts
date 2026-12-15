@@ -896,8 +896,14 @@ export interface KpiCardProps {
 
 export interface TimelineProps {
   items?: Array<{icon?, color?, title, time, body?}>;
-  /** Default: icon. */
-  variant?: 'icon' | 'dot';
+  /** Default: icon. sessions renders days (D-080). */
+  variant?: 'icon' | 'dot' | 'sessions';
+  /** With variant sessions: the days, from groupTimelineSessions. */
+  days?: TimelineSessionDay[];
+  /** With variant sessions: each day's heading level, 2 to 6. Default: 3. */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
+  /** With variant sessions. Default: Before sign-in · linked. */
+  linkedLabel?: string;
   classes?: Partial<Record<string, string>>;
 }
 
@@ -1199,5 +1205,177 @@ export interface SummaryCalloutProps {
   /** Default: Writing summary…. */
   writingLabel?: string;
   onOpenChange?: (open: boolean) => void;
+  classes?: Partial<Record<string, string>>;
+}
+
+export interface LiveIndicatorProps {
+  /** Default: live. paused is by the reader (or after idling), hidden because the tab is hidden. */
+  state?: 'live' | 'paused' | 'hidden' | 'updating' | 'error';
+  /** When the data on screen was last updated. */
+  updatedAt?: string | number | Date;
+  /** Seconds until the next try, for error's announcement. */
+  retryIn?: number;
+  /** Default: md. */
+  size?: 'sm' | 'md';
+  locale?: string;
+  /** Default: true. Sends each pause, failure and resume to the page's Announcer. */
+  announce?: boolean;
+  labels?: Partial<Record<string, string>>;
+  classes?: Partial<Record<string, string>>;
+}
+
+export interface EventLogEntry {
+  id: string | number;
+  /** ISO, epoch ms or a Date. */
+  time: string | number | Date;
+  /** The event's kind, such as pageview: the default repeat key and the row's data-type. */
+  type: string;
+  /** What happened, translated: "Page view". */
+  label: string;
+  /** Several of it: "page views", or one per plural category. */
+  pluralLabel?: string | Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>;
+  /** The page or event name. */
+  target?: string;
+  /** Short facts: country code, device class. Never visitor ids, IPs or user agents. */
+  meta?: string[];
+  icon?: string;
+  /** What counts as a repeat. Default: type and target. */
+  key?: string;
+}
+
+export interface EventLogProps {
+  /** Pass the whole latest list; ids already taken in are skipped. */
+  entries?: EventLogEntry[];
+  /** Rows kept. Default: 50. */
+  cap?: number;
+  /** Least ms between inserts. Default: 1000. */
+  interval?: number;
+  /** Events a minute over which repeats group. Default: 60. */
+  groupAbove?: number;
+  /** Ms within which repeats group. Default: 10000. */
+  groupWindow?: number;
+  /** Ms a new row is marked new. Default: 1000. */
+  highlight?: number;
+  /** The user's pause (the Pause button). Default: false. */
+  paused?: boolean;
+  locale?: string;
+  timeZone?: string;
+  /** Every built-in text; counted ones also take Zero/One/Two/Few/Many forms (rateOne, showNewFew, …). */
+  strings?: Partial<Record<string, string>>;
+  onPausedChange?: (paused: boolean) => void;
+  /** Extra classes per part, e.g. { list: "...", item: "..." }. */
+  classes?: Partial<Record<string, string>>;
+}
+
+export interface TimelineSessionDay {
+  key: string;
+  label: string;
+  devices: Array<{
+    key: string;
+    label: string;
+    icon?: string;
+    sessions: Array<{
+      id: string;
+      time: string;
+      datetime: string;
+      badge?: { label: string; icon?: string; color?: string };
+      linked: boolean;
+      meta: Array<{ label?: string; value: string }>;
+      events: Array<{ id: string; time: string; datetime: string; title: string; icon?: string }>;
+    }>;
+  }>;
+}
+
+export interface RestrictedValueProps {
+  /** What is hidden and what would show it. Default: Hidden. You don't have access to this. The default slot replaces it. There's deliberately no prop for the hidden value. */
+  text?: string;
+  /** Default: inline. */
+  variant?: 'inline' | 'notice';
+  classes?: Partial<Record<string, string>>;
+}
+
+export interface LockedFieldProps {
+  label: string;
+  /** The value the config sets, as people read it, such as "Domain". */
+  value: string;
+  /** The config key that fixes it, such as analytics.tenancy.resolver. */
+  source?: string;
+  /** The file the key lives in, such as config/analytics.php. */
+  file?: string;
+  /** Replaces the built reason. */
+  reason?: string;
+  /** Default: true. */
+  badge?: boolean;
+  /** Default: md. */
+  size?: 'sm' | 'md';
+  /** Default: Set in config. */
+  badgeLabel?: string;
+  /** Default: Fixed by {source}, so it can't be changed here. */
+  reasonLabel?: string;
+  /** Default: Fixed in {file} ({source}), so it can't be changed here. */
+  reasonWithFileLabel?: string;
+  classes?: Partial<Record<string, string>>;
+}
+
+export interface TruncateMiddleProps {
+  /** The whole path or title: the accessible name and the Tooltip's text. */
+  value: string;
+  /** path keeps the last segment and is always LTR; text keeps the last words in its own direction. Default: path. */
+  kind?: 'path' | 'text';
+  /** The most characters the end keeps whole. Default: 16. */
+  end?: number;
+  /** Shows the whole value in a Tooltip while it's cut. Default: true. */
+  tooltip?: boolean;
+  /** Default: top. */
+  placement?: 'top' | 'bottom';
+  /** Milliseconds before the Tooltip shows on hover. Default: 400. */
+  delay?: number;
+  /** Extra classes per part, e.g. { start: "..." }. */
+  classes?: Partial<Record<'root' | 'label' | 'start' | 'end' | 'tooltip', string>>;
+}
+
+export interface ConditionProperty {
+  key: string;
+  label: string;
+  /** Default: text. */
+  type?: 'text' | 'url' | 'number' | 'enum' | 'boolean';
+  operators?: string[];
+  operatorLabels?: Record<string, string>;
+  values?: { value: string; label: string }[];
+  group?: string;
+  /** False leaves it out. Default: true. */
+  filterable?: boolean;
+  package?: string;
+}
+
+export interface Condition {
+  id: string;
+  property: string;
+  operator: string;
+  value: string;
+}
+
+export interface ConditionBuilderProps {
+  value?: Condition[];
+  properties: ConditionProperty[];
+  /** Default: 0. */
+  min?: number;
+  max?: number;
+  /** Default: Conditions. */
+  label?: string;
+  hint?: string;
+  error?: string;
+  /** Per-row messages keyed by row id. */
+  errors?: Record<string, { property?: string; operator?: string; value?: string }>;
+  /** Default: sm. */
+  size?: 'sm' | 'md';
+  disabled?: boolean;
+  /** Submits name[0][property], name[0][operator], name[0][value], … */
+  name?: string;
+  /** Announces adds and removals through the page's Announcer. Default: true. */
+  announce?: boolean;
+  /** Replaces the built-in text (CONDITION_STRINGS). */
+  strings?: Record<string, unknown>;
+  /** Extra classes per part, e.g. { row: "..." }. */
   classes?: Partial<Record<string, string>>;
 }

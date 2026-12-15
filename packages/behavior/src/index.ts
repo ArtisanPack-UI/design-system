@@ -377,6 +377,48 @@ export {
   type AnnouncerPoliteness,
 } from './widgets/announcer';
 export {
+  attachLiveIndicator,
+  createLiveIndicatorAnnouncer,
+  LIVE_INDICATOR_LABELS,
+  LIVE_INDICATOR_SCOPE,
+  LIVE_INDICATOR_STATES,
+  liveIndicatorLabel,
+  liveIndicatorRefresh,
+  liveIndicatorRetryIn,
+  liveIndicatorState,
+  liveIndicatorTicks,
+  liveIndicatorTime,
+  liveIndicatorTimestamp,
+  type LiveIndicatorAnnouncer,
+  type LiveIndicatorController,
+  type LiveIndicatorLabels,
+  type LiveIndicatorOptions,
+  type LiveIndicatorState,
+  type LiveIndicatorTextOptions,
+  type LiveIndicatorTime,
+  type LiveIndicatorUpdate,
+} from './widgets/live-indicator';
+export {
+  attachEventLog,
+  EVENT_LOG_PUSH_EVENT,
+  EVENT_LOG_SCOPE,
+  type EventLogController,
+  type EventLogControllerOptions,
+} from './widgets/event-log';
+export {
+  attachTruncateMiddle,
+  TRUNCATE_MIDDLE_SCOPE,
+  TRUNCATED_CHANGE_EVENT,
+  type TruncateMiddleController,
+  type TruncateMiddleControllerOptions,
+} from './widgets/truncate-middle';
+export {
+  attachConditionBuilder,
+  CONDITION_BUILDER_SCOPE,
+  type ConditionBuilderController,
+  type ConditionBuilderControllerOptions,
+} from './widgets/condition-builder';
+export {
   OUTLINE_LABELS,
   OUTLINE_LAYOUTS,
   OUTLINE_MAX_LEVEL,

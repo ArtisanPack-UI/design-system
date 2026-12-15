@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "component": "RestrictedValue",
+  "rootClass": "apui-restricted-value",
+  "stacks": [
+    "livewire",
+    "react",
+    "vue"
+  ],
+  "names": {
+    "livewire": "restricted-value",
+    "react": "RestrictedValue",
+    "vue": "RestrictedValue"
+  },
+  "cases": [
+    {
+      "id": "variant=inline state=default",
+      "props": {
+        "variant": "inline"
+      },
+      "state": "default",
+      "content": "Name and email need the 'View user-level data' ability"
+    },
+    {
+      "id": "variant=notice state=default",
+      "props": {
+        "variant": "notice"
+      },
+      "state": "default",
+      "content": "Name and email need the 'View user-level data' ability"
+    }
+  ],
+  "sheets": [
+    {
+      "id": "light",
+      "theme": "light",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "dark",
+      "theme": "dark",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "high-contrast",
+      "theme": "high-contrast",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "rtl",
+      "theme": "light",
+      "density": "default",
+      "dir": "rtl"
+    }
+  ]
+}

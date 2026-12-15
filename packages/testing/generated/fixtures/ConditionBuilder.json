@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "component": "ConditionBuilder",
+  "rootClass": "apui-condition-builder",
+  "stacks": [
+    "livewire",
+    "react",
+    "vue"
+  ],
+  "names": {
+    "livewire": "condition-builder",
+    "react": "ConditionBuilder",
+    "vue": "ConditionBuilder"
+  },
+  "cases": [
+    {
+      "id": "size=sm state=default",
+      "props": {
+        "value": [
+          {
+            "id": "c1",
+            "property": "plan",
+            "operator": "is",
+            "value": "pro"
+          }
+        ],
+        "properties": [
+          {
+            "key": "plan",
+            "label": "Plan",
+            "type": "enum",
+            "values": [
+              {
+                "value": "pro",
+                "label": "Pro"
+              },
+              {
+                "value": "team",
+                "label": "Team"
+              }
+            ]
+          },
+          {
+            "key": "seats",
+            "label": "Seats",
+            "type": "number"
+          }
+        ],
+        "size": "sm"
+      },
+      "state": "default",
+      "content": null
+    },
+    {
+      "id": "size=sm state=disabled",
+      "props": {
+        "value": [
+          {
+            "id": "c1",
+            "property": "plan",
+            "operator": "is",
+            "value": "pro"
+          }
+        ],
+        "properties": [
+          {
+            "key": "plan",
+            "label": "Plan",
+            "type": "enum",
+            "values": [
+              {
+                "value": "pro",
+                "label": "Pro"
+              },
+              {
+                "value": "team",
+                "label": "Team"
+              }
+            ]
+          },
+          {
+            "key": "seats",
+            "label": "Seats",
+            "type": "number"
+          }
+        ],
+        "size": "sm",
+        "disabled": true
+      },
+      "state": "disabled",
+      "content": null
+    },
+    {
+      "id": "size=md state=default",
+      "props": {
+        "value": [
+          {
+            "id": "c1",
+            "property": "plan",
+            "operator": "is",
+            "value": "pro"
+          }
+        ],
+        "properties": [
+          {
+            "key": "plan",
+            "label": "Plan",
+            "type": "enum",
+            "values": [
+              {
+                "value": "pro",
+                "label": "Pro"
+              },
+              {
+                "value": "team",
+                "label": "Team"
+              }
+            ]
+          },
+          {
+            "key": "seats",
+            "label": "Seats",
+            "type": "number"
+          }
+        ],
+        "size": "md"
+      },
+      "state": "default",
+      "content": null
+    },
+    {
+      "id": "size=md state=disabled",
+      "props": {
+        "value": [
+          {
+            "id": "c1",
+            "property": "plan",
+            "operator": "is",
+            "value": "pro"
+          }
+        ],
+        "properties": [
+          {
+            "key": "plan",
+            "label": "Plan",
+            "type": "enum",
+            "values": [
+              {
+                "value": "pro",
+                "label": "Pro"
+              },
+              {
+                "value": "team",
+                "label": "Team"
+              }
+            ]
+          },
+          {
+            "key": "seats",
+            "label": "Seats",
+            "type": "number"
+          }
+        ],
+        "size": "md",
+        "disabled": true
+      },
+      "state": "disabled",
+      "content": null
+    }
+  ],
+  "sheets": [
+    {
+      "id": "light",
+      "theme": "light",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "dark",
+      "theme": "dark",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "high-contrast",
+      "theme": "high-contrast",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "rtl",
+      "theme": "light",
+      "density": "default",
+      "dir": "rtl"
+    }
+  ]
+}

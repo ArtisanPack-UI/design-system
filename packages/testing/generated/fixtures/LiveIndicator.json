@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "component": "LiveIndicator",
+  "rootClass": "apui-live-indicator",
+  "stacks": [
+    "livewire",
+    "react",
+    "vue"
+  ],
+  "names": {
+    "livewire": "live-indicator",
+    "react": "LiveIndicator",
+    "vue": "LiveIndicator"
+  },
+  "cases": [
+    {
+      "id": "size=sm state=default",
+      "props": {
+        "state": "live",
+        "announce": false,
+        "size": "sm"
+      },
+      "state": "default",
+      "content": null
+    },
+    {
+      "id": "size=md state=default",
+      "props": {
+        "state": "live",
+        "announce": false,
+        "size": "md"
+      },
+      "state": "default",
+      "content": null
+    }
+  ],
+  "sheets": [
+    {
+      "id": "light",
+      "theme": "light",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "dark",
+      "theme": "dark",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "high-contrast",
+      "theme": "high-contrast",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "rtl",
+      "theme": "light",
+      "density": "default",
+      "dir": "rtl"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+<!-- @dsCard group="Feedback" height=520 subtitle="Live, paused, hidden, updating and error, with the age of the data; announced once per change" -->
+<!doctype html>
+<html>
+<head>
+<link rel="stylesheet" href="../../tokens/tokens.css">
+<link rel="stylesheet" href="../../css/components.css">
+<script>document.documentElement.dataset.theme=new URLSearchParams(location.search).get("theme")||document.documentElement.dataset.theme||"light"</script>
+
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:var(--apui-surface-page)}
+.demo{padding:24px;display:grid;gap:28px}
+.demo-sec{display:grid;gap:12px}
+.demo-h{margin:0;font-size:11px;line-height:16px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--apui-text-muted)}
+.demo-row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.demo-col{display:grid;gap:12px;justify-items:start}
+.demo-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border:1px solid var(--apui-border-muted);border-radius:var(--apui-radius-lg);background:var(--apui-surface-default)}
+.demo-head h2{margin:0;font-size:20px;line-height:28px;font-weight:600;color:var(--apui-text-default)}
+.demo-head p{margin:2px 0 0;font-size:14px;line-height:20px;color:var(--apui-text-muted)}
+.demo-actions{display:flex;align-items:center;gap:12px}
+.demo-card{display:grid;gap:8px;padding:16px;min-inline-size:220px;border:1px solid var(--apui-border-muted);border-radius:var(--apui-radius-lg);background:var(--apui-surface-default)}
+.demo-big{font-size:28px;line-height:34px;font-weight:600;color:var(--apui-text-default);font-variant-numeric:tabular-nums}
+.demo-note{margin:0;font-size:12px;line-height:16px;color:var(--apui-text-muted)}
+[dir="rtl"]{font-family:"Noto Sans Arabic",var(--apui-font-family-sans)}
+</style>
+</head>
+<body class="ap">
+<div class="demo">
+<section class="demo-sec"><h3 class="demo-h">States: live pulses; updating is still; paused and hidden are a hollow ring; error is warning with the data's age</h3><div class="demo-row"><div class="demo-col"><span class="apui-live-indicator" data-scope="live-indicator" data-part="root" data-state="live"><span data-scope="live-indicator" data-part="dot" aria-hidden="true"></span><span data-scope="live-indicator" data-part="label">Live · updated 3s ago</span></span><span class="apui-live-indicator" data-scope="live-indicator" data-part="root" data-state="updating"><span data-scope="live-indicator" data-part="dot" aria-hidden="true"></span><span data-scope="live-indicator" data-part="label">Live · updating…</span></span><span class="apui-live-indicator" data-scope="live-indicator" data-part="root" data-state="paused"><span data-scope="live-indicator" data-part="dot" aria-hidden="true"></span><span data-scope="live-indicator" data-part="label">Paused · updated 2m ago</span></span><span class="apui-live-indicator" data-scope="live-indicator" data-part="root" data-state="hidden"><span data-scope="live-indicator" data-part="dot" aria-hidden="true"></span><span data-scope="live-indicator" data-part="label">Live · paused while this tab is hidden</span></span><span class="apui-live-indicator" data-scope="live-indicator" data-part="root" data-state="error"><span data-scope="live-indicator" data-part="dot" aria-hidden="true"></span><span data-scope="live-indicator" data-part="label">Live · last updated 45s ago</span></span></div><div class="demo-col"><span class="apui-live-indicator" data-scope="live-indicator" data-part="root" data-state="live" data-size="sm"><span data-scope="live-indicator" data-part="dot" aria-hidden="true"></span><span data-scope="live-indicator" data-part="label">Live · updated 3s ago</span></span><span class="apui-live-indicator" data-scope="live-indicator" data-part="root" data-state="updating" data-size="sm"><span data-scope="live-indicator" data-part="dot" aria-hidden="true"></span><span data-scope="live-indicator" data-part="label">Live · updating…</span></span><span class="apui-live-indicator" data-scope="live-indicator" data-part="root" data-state="paused" data-size="sm"><span data-scope="live-indicator" data-part="dot" aria-hidden="true"></span><span data-scope="live-indicator" data-part="label">Paused · updated 2m ago</span></span><span class="apui-live-indicator" data-scope="live-indicator" data-part="root" data-state="hidden" data-size="sm"><span data-scope="live-indicator" data-part="dot" aria-hidden="true"></span><span data-scope="live-indicator" data-part="label">Live · paused while this tab is hidden</span></span><span class="apui-live-indicator" data-scope="live-indicator" data-part="root" data-state="error" data-size="sm"><span data-scope="live-indicator" data-part="dot" aria-hidden="true"></span><span data-scope="live-indicator" data-part="label">Live · last updated 45s ago</span></span></div></div></section>
+<section class="demo-sec"><h3 class="demo-h">In a page header, beside Pause updates</h3><div class="demo-head"><div><h2>Realtime</h2><p>Who is on acme.com right now. Updates every 5 seconds.</p></div><div class="demo-actions"><span class="apui-live-indicator" data-scope="live-indicator" data-part="root" data-state="live"><span data-scope="live-indicator" data-part="dot" aria-hidden="true"></span><span data-scope="live-indicator" data-part="label">Live · updated 3s ago</span></span><button type="button" class="apui-button" data-variant="outline" data-color="neutral" data-size="sm">Pause updates</button></div></div></section>
+<section class="demo-sec"><h3 class="demo-h">On a widget: live, and failing with the last good numbers · right-to-left</h3><div class="demo-row">
+<div class="demo-card"><span class="apui-live-indicator" data-scope="live-indicator" data-part="root" data-state="live" data-size="sm"><span data-scope="live-indicator" data-part="dot" aria-hidden="true"></span><span data-scope="live-indicator" data-part="label">Live · updated 3s ago</span></span><span class="demo-big">37</span><span class="demo-note">visitors in the last 5 minutes</span></div>
+<div class="demo-card"><span class="apui-live-indicator" data-scope="live-indicator" data-part="root" data-state="error" data-size="sm"><span data-scope="live-indicator" data-part="dot" aria-hidden="true"></span><span data-scope="live-indicator" data-part="label">Live · last updated 45s ago</span></span><span class="demo-big">37</span><p class="demo-note">Couldn't update. Retrying in 10s; the numbers shown are from 1:45:20 pm.</p></div>
+<div class="demo-card" dir="rtl" lang="ar"><span class="apui-live-indicator" data-scope="live-indicator" data-part="root" data-state="live" data-size="sm"><span data-scope="live-indicator" data-part="dot" aria-hidden="true"></span><span data-scope="live-indicator" data-part="label">مباشر · تم التحديث قبل 3 ثوانٍ</span></span><span class="demo-big">37</span><span class="demo-note">زائرًا في آخر 5 دقائق</span></div>
+</div></section>
+</div>
+</body>
+</html>

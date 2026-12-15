@@ -1,0 +1,12 @@
+[
+  {
+    "id": "table",
+    "title": "Long paths in a table",
+    "description": "In a narrow Page column, each path keeps its folder and its slug, cut in the middle. The whole path is the link's name and shows in a Tooltip on hover or keyboard focus; short paths show whole."
+  },
+  {
+    "id": "title",
+    "title": "A page title",
+    "description": "kind=\"text\" keeps the last words and follows the title's own direction, so an Arabic title cuts from its other side."
+  }
+]

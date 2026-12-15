@@ -1,0 +1,12 @@
+[
+  {
+    "id": "states",
+    "title": "Every state",
+    "description": "The text always names the state; the dot reinforces it. Live pulses (still under reduced motion), updating is still, paused and hidden are a hollow ring, and error is the warning color with the age of the numbers still on screen."
+  },
+  {
+    "id": "realtime",
+    "title": "A realtime page header",
+    "description": "The page polls every 5 seconds while the tab is visible, stops while it's hidden, and keeps the last good numbers on an error while it retries. The indicator sits beside Pause updates; a screen reader hears \"Realtime paused.\", \"Realtime can't update. Retrying in 10 seconds.\" and \"Realtime updating again.\" once each, through the page's Announcer, never the ticking time."
+  }
+]
