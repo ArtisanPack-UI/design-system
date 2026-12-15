@@ -26,7 +26,7 @@
     {
       "name": "stat",
       "type": "object",
-      "description": "The metric, with Stat's props: { label, value, unit, icon, color, delta, change, trend, description, upLabel, downLabel, flatLabel }. color tints the icon tile and the target bar, and is emitted as data-color on the root."
+      "description": "The metric, with Stat's props: { label, value, unit, icon, color, delta, change, trend, sentiment, deltaState, description, live, upLabel, downLabel, flatLabel, positiveLabel, negativeLabel, newLabel, missingLabel }. color tints the icon tile and the target bar, and is emitted as data-color on the root. sentiment, deltaState and live work as in Stat (D-068); live puts the live-value controller on the card's root."
     },
     {
       "name": "sparkline",
@@ -100,7 +100,7 @@
     {
       "name": "value",
       "element": "span",
-      "description": "The number, in tabular figures."
+      "description": "The number, in tabular figures. data-live when stat.live is set."
     },
     {
       "name": "unit",
@@ -115,7 +115,7 @@
     {
       "name": "delta",
       "element": "span",
-      "description": "The change: hidden direction text, an arrow and the change, with data-trend."
+      "description": "The change: hidden direction text (and, with sentiment, hidden sentiment text), an arrow and the change, with data-trend, data-sentiment and data-state."
     },
     {
       "name": "description",
@@ -149,7 +149,7 @@
     "element": "div",
     "requirements": [
       "The sparkline is role=img with a label that states its first and latest values; the target bar is a labeled progressbar with its percentage as text beside it.",
-      "The change follows Stat: visible text with an arrow and a hidden direction label, never color alone.",
+      "The change follows Stat: visible text with an arrow and a hidden direction label, never color alone; sentiment sets the color apart from the arrow, with hidden sentiment text. A live value has no live region.",
       "The icon tile is decorative and hidden from assistive technology.",
       "Muted text keeps 4.5:1 on the card; the sparkline and bar keep 3:1."
     ],
@@ -165,7 +165,8 @@
     "--apui-type-caption-font-size",
     "--apui-color-success-text",
     "--apui-color-error-text",
-    "--apui-chart-1"
+    "--apui-chart-1",
+    "--apui-motion-duration-fast"
   ],
   "fixture": {
     "props": {
@@ -178,7 +179,10 @@
         "description": "vs last month"
       },
       "sparkline": [2, 4, 2, 6, 8, 6, 10, 12, 14],
-      "target": { "value": 62, "label": "Goal $25,000" }
+      "target": {
+        "value": 62,
+        "label": "Goal $25,000"
+      }
     },
     "parts": {
       "stat": {

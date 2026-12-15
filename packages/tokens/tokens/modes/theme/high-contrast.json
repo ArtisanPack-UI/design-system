@@ -180,21 +180,39 @@
     "hatch": {
       "$value": "{gray.700}"
     },
+    "pattern": {
+      "$value": "{surface.default}"
+    },
     "sequential": {
       "1": {
         "$value": "{steel.100}"
       },
+      "1-foreground": {
+        "$value": "{gray.1000}"
+      },
       "2": {
         "$value": "{steel.300}"
+      },
+      "2-foreground": {
+        "$value": "{gray.1000}"
       },
       "3": {
         "$value": "{steel.500}"
       },
+      "3-foreground": {
+        "$value": "{gray.1000}"
+      },
       "4": {
         "$value": "{steel.700}"
       },
+      "4-foreground": {
+        "$value": "{gray.0}"
+      },
       "5": {
         "$value": "{steel.900}"
+      },
+      "5-foreground": {
+        "$value": "{gray.0}"
       }
     },
     "diverging": {

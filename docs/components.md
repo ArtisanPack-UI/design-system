@@ -70,12 +70,13 @@ Names follow each stack's conventions: `leadingIcon` in React and Vue is `leadin
 |---|---|
 | [Badge](components/badge) | A small, non-interactive label for a status, category or count. For a filter people can open or clear, use a [FilterChip](components/filter-chip). |
 | [Avatar](components/avatar) | A person or organization as an image, initials or an icon. |
-| [Stat](components/stat) | A single headline number with its label, its change and the context for it. |
+| [Stat](components/stat) | A single headline number with its label, its change and the context for it. The change's color can follow its sentiment, and a live value updates in place. |
 | [KpiCard](components/kpi-card) | A headline metric in a Card: a Stat's label, value and change, with a sparkline of its trend beside the value and, when there is one, progress toward a target. |
 | [Sparkline](components/sparkline) | A word-sized trend with no axes: a line, an area or bars, drawn as inline SVG. |
 | [Table](components/table) | Rows of structured data in real table markup: a toolbar with a title, sortable headers, row selection with a select-all box, expandable rows, loading and empty states, and a footer with Pagination. |
-| [Chart](components/chart) | A bar, line, area, donut or heatmap chart in a Card, drawn as inline SVG from tokens: series colors --apui-chart-1…6 in fixed order, a recessive grid, and a tooltip on hover and keyboard focus of each mark. A dashed comparison series, annotations, data gaps, unusual days and ranked horizontal bars with an Other row. |
+| [Chart](components/chart) | A bar, line, area, donut or heatmap chart in a Card, drawn as inline SVG from tokens: series colors --apui-chart-1…6 in fixed order, a recessive grid, and a tooltip on hover and keyboard focus of each mark. A dashed comparison series, annotations, data gaps, unusual days, ranked horizontal bars with an Other row, pattern fills, direct labels, marks that filter the page, and a histogram's threshold and band. |
 | [FunnelChart](components/funnel-chart) | Where people drop off between the steps of a flow: stepped bars, a row per step with a focusable drop-off and aligned columns, or the same rows side by side for each value of a dimension. |
+| [GeoMap](components/geo-map) | Where visitors are, as equal tiles per country or region on the sequential ramp, beside the table that lists the same values. Tiles can filter the page, and the map greys out when there's no location data or no regions. |
 | [Timeline](components/timeline) | Events in order, newest or oldest first, each with an icon or dot marker, a head, a time and optional body text or a card. |
 | [ListItem](components/list-item) | A row with leading, title, description and trailing parts. |
 | [Calendar](components/calendar) | Events on a month grid, a week, a day or an agenda list, with Today, previous and next, view tabs and an optional New event button. |

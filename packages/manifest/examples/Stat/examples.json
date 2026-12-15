@@ -8,5 +8,15 @@
     "id": "row",
     "title": "A row, one emphasized",
     "description": "Lay stats out with Grid. color tints the icon tile; emphasis fills the one stat that matters. A delta that isn't a percentage takes delta and trend."
+  },
+  {
+    "id": "sentiment",
+    "title": "Sentiment, New and missing",
+    "description": "trend sets the arrow and sentiment the color, so bounce rate going down is positive. formatDelta gives the text, trend and sentiment together. deltaState shows New for a percent change from 0 to a nonzero value, and a dash with nothing to compare."
+  },
+  {
+    "id": "live",
+    "title": "A live value",
+    "description": "live keeps the value's box at its widest and crossfades a new number in place, instantly under reduced motion. It announces nothing: the page's live region says when something meaningful changed."
   }
 ]

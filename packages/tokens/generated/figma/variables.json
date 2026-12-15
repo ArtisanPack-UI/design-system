@@ -11658,6 +11658,39 @@
           }
         },
         {
+          "name": "chart/pattern",
+          "type": "COLOR",
+          "description": "The ink of the series patterns over bars and donut slices (D-069): the surface's tone, so the stripes read as gaps in the fill.\nCSS: --apui-chart-pattern",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-pattern)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Theme",
+                "name": "surface/default"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Theme",
+                "name": "surface/default"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Theme",
+                "name": "surface/default"
+              }
+            }
+          }
+        },
+        {
           "name": "chart/sequential/1",
           "type": "COLOR",
           "description": "Sequential ramp, step 1 of 5 (1 fewest, 5 most): one hue, lightness only, for heatmaps and maps. In dark the ramp runs from the surface to the lightest step, so the most is always the most contrast; step 5 is 3:1 on every surface.\nCSS: --apui-chart-sequential-1",
@@ -11818,6 +11851,161 @@
               "alias": {
                 "collection": "Tokens",
                 "name": "primitive/steel/900"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/sequential/1-foreground",
+          "type": "COLOR",
+          "description": "Text on --apui-chart-sequential-1, such as a GeoMap tile code: 4.5:1.\nCSS: --apui-chart-sequential-1-foreground",
+          "scopes": [
+            "TEXT_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-sequential-1-foreground)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/900"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/50"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/1000"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/sequential/2-foreground",
+          "type": "COLOR",
+          "description": "Text on --apui-chart-sequential-2, such as a GeoMap tile code: 4.5:1.\nCSS: --apui-chart-sequential-2-foreground",
+          "scopes": [
+            "TEXT_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-sequential-2-foreground)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/900"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/50"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/1000"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/sequential/3-foreground",
+          "type": "COLOR",
+          "description": "Text on --apui-chart-sequential-3, such as a GeoMap tile code: 4.5:1.\nCSS: --apui-chart-sequential-3-foreground",
+          "scopes": [
+            "TEXT_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-sequential-3-foreground)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/1000"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/925"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/1000"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/sequential/4-foreground",
+          "type": "COLOR",
+          "description": "Text on --apui-chart-sequential-4, such as a GeoMap tile code: 4.5:1.\nCSS: --apui-chart-sequential-4-foreground",
+          "scopes": [
+            "TEXT_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-sequential-4-foreground)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/25"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/925"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/0"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/sequential/5-foreground",
+          "type": "COLOR",
+          "description": "Text on --apui-chart-sequential-5, such as a GeoMap tile code: 4.5:1.\nCSS: --apui-chart-sequential-5-foreground",
+          "scopes": [
+            "TEXT_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-sequential-5-foreground)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/25"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/925"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/0"
               }
             }
           }

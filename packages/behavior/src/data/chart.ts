@@ -11,10 +11,12 @@
  * `toFixed` writes them. Series take `--apui-chart-1…6` in fixed order:
  * `series` on a mark or legend item is that number.
  *
- * The 1.1 additions (#164 to #168) only add fields when they're used, so a
+ * The 1.1 additions (#164 to #170) only add fields when they're used, so a
  * chart without them has exactly the geometry it had: a comparison series,
  * annotations, data gaps, a still-processing tail, unusual days and their
- * usual range, horizontal bars with an Other row, and the heatmap.
+ * usual range, horizontal bars with an Other row, the heatmap (D-064), pattern
+ * fills, direct labels and interactive marks (D-069), and a bar chart's
+ * threshold and band (D-070).
  */
 
 /** The kind of chart. Emitted as `data-type`. */
@@ -57,6 +59,8 @@ export const CHART_STRINGS = {
   fewer: 'Fewer',
   /** The heatmap scale's high end. */
   more: 'More',
+  /** Ends an interactive mark's name (#170): how to filter by it. */
+  selectHint: 'Press Enter to filter by {dimension}.',
 } as const;
 
 /** Replacement strings, by name. */
@@ -103,6 +107,29 @@ export interface ChartAnomalyInput {
   at: ChartAt;
   end?: ChartAt;
   /** The marker's name. Unset, it's built from the value and the usual range. */
+  label?: string;
+}
+
+/**
+ * A bar chart's threshold (#169): a labelled line at the start of category
+ * `at`. Bars from it on are series 2. `below` and `above` name the two sides
+ * in the legend.
+ */
+export interface ChartThresholdInput {
+  at: ChartAt;
+  /** The line's label, such as "Threshold 70". */
+  label?: string;
+  /** The legend's name for the bars before the line, such as "Counted as human". */
+  below?: string;
+  /** The legend's name for the bars from the line on, such as "Counted as bot". */
+  above?: string;
+}
+
+/** A bar chart's highlighted band (#169): an outline around a run of categories. */
+export interface ChartBandInput {
+  start: ChartAt;
+  end?: ChartAt;
+  /** Its name in the legend, such as "Borderline 60–69". */
   label?: string;
 }
 
@@ -171,6 +198,29 @@ export interface ChartOptions {
   anomalies?: readonly ChartAnomalyInput[];
   /** The usual range per category, shaded behind the series. */
   expected?: { low?: readonly unknown[]; high?: readonly unknown[] };
+  /**
+   * Fills series 2 to 6 of bars, areas and donut slices with a pattern over
+   * their colour, so no series is told apart by colour alone (#170).
+   */
+  patterns?: boolean;
+  /**
+   * Labels each line or area series at its last point with its name and
+   * value, and each vertical bar with its value. Replaces the one labeled value.
+   */
+  directLabels?: boolean;
+  /**
+   * What the categories are, such as "Browser" (#170). Set, bars, slices and
+   * horizontal rows are buttons that dispatch `mark-select` (click to filter),
+   * with one tab stop the arrow keys move. Line and area charts plot time,
+   * so they ignore it, and the Other row is never a filter.
+   */
+  dimension?: string;
+  /** The categories already filtered on, by label or index: pressed. */
+  selected?: readonly ChartAt[];
+  /** Vertical bars: a labelled threshold line, with the bars past it as series 2 (#169). */
+  threshold?: ChartThresholdInput;
+  /** Vertical bars: an outlined, named run of categories. */
+  band?: ChartBandInput;
   /** Replacement strings. */
   strings?: ChartStrings;
 }
@@ -207,6 +257,10 @@ export interface ChartLegendItem {
   series: number;
   value: string | null;
   comparison?: true;
+  /** The series' pattern, 2 to 6, when `patterns` is on (#170). */
+  pattern?: number;
+  /** The highlighted band's key: an outline (#169). */
+  band?: true;
 }
 
 /**
@@ -251,12 +305,23 @@ export interface ChartMark {
    * target over the outline, so its tooltip is reachable (`data-empty`).
    */
   empty?: true;
+  /** The pattern over its colour, 2 to 6, when `patterns` is on (#170). */
+  pattern?: number;
+  /**
+   * An interactive chart's mark (#170): the category it filters by
+   * (`data-category`), whether it's pressed, and its `tabindex`: one mark is 0.
+   */
+  category?: string;
+  pressed?: boolean;
+  tabIndex?: 0 | -1;
 }
 
 /** A series' line or area path. */
 export interface ChartPath {
   series: number;
   d: string;
+  /** An area's pattern, 2 to 6, when `patterns` is on (#170). */
+  pattern?: number;
 }
 
 /** A line or area chart's category: the crosshair and a dot per series. */
@@ -301,6 +366,10 @@ export interface ChartRow {
   /** The accessible name: the category and its values. */
   label: string;
   rows?: ChartTooltipRow[];
+  /** An interactive chart's row (#170): its category, pressed state and tabindex. */
+  category?: string;
+  pressed?: boolean;
+  tabIndex?: 0 | -1;
 }
 
 /** A shaded run across the plot: an annotation's range, a data gap or the processing tail. */
@@ -371,6 +440,31 @@ export interface ChartScaleStep {
   to: string;
 }
 
+/**
+ * A direct label (#170): a series' name and last value at its last point, or
+ * a bar's value above it. `anchor` is the SVG text-anchor.
+ */
+export interface ChartDirectLabel {
+  series: number;
+  x: string;
+  y: string;
+  text: string;
+  anchor: 'start' | 'middle' | 'end';
+}
+
+/**
+ * The threshold line (#169), at the start of its category, and its label at
+ * the top. The label sits after the line in the reading direction, so it
+ * flips sides in RTL (the CSS's job); the line never moves.
+ */
+export interface ChartThreshold {
+  x: string;
+  top: string;
+  bottom: string;
+  label: string;
+  labelY: string;
+}
+
 /** Everything one chart draws. Strings are ready for SVG attributes. */
 export interface ChartGeometry {
   type: ChartType;
@@ -412,6 +506,16 @@ export interface ChartGeometry {
   rowLabels?: ChartRowLabel[];
   /** The heatmap's legend scale, low to high, with its end labels. */
   scale?: { steps: ChartScaleStep[]; low: string; high: string };
+  /** The patterns the chart uses, 2 to 6, for its `<defs>` (#170). */
+  patterns?: number[];
+  /** Direct labels (#170). */
+  directLabels?: ChartDirectLabel[];
+  /** What the marks filter by, when they're interactive (`data-dimension`, #170). */
+  dimension?: string;
+  /** The threshold line (#169). */
+  threshold?: ChartThreshold;
+  /** The highlighted band, outlined, and its name (#169). */
+  band?: ChartBand & { label: string };
 }
 
 /** The default viewBox, in px, from the spec. */
@@ -462,6 +566,16 @@ const HEAT_TOP = 20;
 const HEAT_GAP = 2;
 const HEAT_MIN_CELL = 12;
 const HEAT_MAX_CELL = 28;
+/** The row above the plot a threshold's label sits in (#169). */
+const THRESHOLD_ROW = 16;
+/** The least vertical distance between two direct labels' baselines (#170). */
+const DIRECT_LABEL_GAP = 14;
+/** Direct labels closer than this in x, in viewBox units, are kept apart in y. */
+const DIRECT_LABEL_NEAR = 80;
+/** The highest a direct label's baseline goes, so its text stays in the viewBox. */
+const DIRECT_LABEL_CEILING = 10;
+/** The patterns: series 2 to 6 (#170). Series 1 stays solid. */
+export const CHART_PATTERNS: readonly number[] = [2, 3, 4, 5, 6];
 const TICK_COUNT = 5;
 const BAR_WIDTH = 0.56;
 const BAR_OFFSET = 0.22;
@@ -716,7 +830,7 @@ const share = (value: number, total: number): string =>
   `${fixed(total > 0 ? (value / total) * 100 : 0)}%`;
 
 /** A viewBox size: `value` if it's a finite number above `padding`, else `fallback`. */
-const dimension = (value: number | undefined, padding: number, fallback: number): number =>
+const sizeOf = (value: number | undefined, padding: number, fallback: number): number =>
   typeof value === 'number' && Number.isFinite(value) && value > padding ? value : fallback;
 
 type Format = Pick<ChartOptions, 'prefix' | 'suffix' | 'notation'>;
@@ -761,6 +875,49 @@ export function chartChange(
   return `${percent > 0 && shown !== '0.0' ? '+' : ''}${shown}%`;
 }
 
+/** The pattern for a series' colour, when patterns are on: none for series 1. */
+const patternOf = (series: number, on: boolean): number | undefined =>
+  on && series > 1 ? series : undefined;
+
+/**
+ * Makes a chart's marks interactive (#170): each with a category gets its
+ * value, pressed state and the select hint in its name; then exactly one
+ * mark, the first pressed or else the first, is in the tab order.
+ */
+function interactive<T extends { pressed?: boolean; tabIndex?: 0 | -1 }>(
+  items: T[],
+  categoryOf: (item: T) => { value: string; index: number } | null,
+  selected: readonly ChartAt[] | undefined,
+  hint: string,
+  apply: (item: T, value: string, hint: string) => void,
+): void {
+  // A number names an index and a string a label, as everywhere else on the axis.
+  const labels = new Set((selected ?? []).filter((at) => typeof at === 'string'));
+  const indexes = new Set((selected ?? []).filter((at) => typeof at === 'number'));
+  for (const item of items) {
+    const category = categoryOf(item);
+    if (category === null) continue;
+    item.pressed = labels.has(category.value) || indexes.has(category.index);
+    apply(item, category.value, hint);
+  }
+  const stop = Math.max(
+    0,
+    items.findIndex((item) => item.pressed === true),
+  );
+  items.forEach((item, position) => {
+    item.tabIndex = position === stop ? 0 : -1;
+  });
+}
+
+/** The patterns a geometry uses, in order, for its `<defs>`; set only when there are some. */
+function collectPatterns(geometry: ChartGeometry): void {
+  const used = new Set<number>();
+  for (const item of [...geometry.marks, ...geometry.areas, ...geometry.legend]) {
+    if (item.pattern !== undefined) used.add(item.pattern);
+  }
+  if (used.size > 0) geometry.patterns = CHART_PATTERNS.filter((pattern) => used.has(pattern));
+}
+
 /** Everything the chart draws for `series` as `options.type`. */
 export function chartGeometry(series: unknown, options: ChartOptions = {}): ChartGeometry {
   const type: ChartType = CHART_TYPES.includes(options.type as ChartType)
@@ -786,10 +943,56 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
         );
   const labels = given.map(labelText);
 
-  if (type === 'donut') return donutGeometry(all, labels, format);
+  const dimension =
+    typeof options.dimension === 'string' && options.dimension !== '' ? options.dimension : null;
+  const hint = dimension === null ? '' : formatChartLabel(text('selectHint'), { dimension });
+  const patterns = options.patterns === true;
+
+  if (type === 'donut') {
+    const donut = donutGeometry(all, labels, format);
+    if (patterns) {
+      for (const item of [...donut.marks, ...donut.legend]) {
+        const pattern = patternOf(item.series, true);
+        if (pattern !== undefined) item.pattern = pattern;
+      }
+      collectPatterns(donut);
+    }
+    if (dimension !== null && donut.marks.length > 0) {
+      donut.dimension = dimension;
+      interactive(
+        donut.marks,
+        (mark) =>
+          (labels[mark.index] ?? '') === ''
+            ? null
+            : { value: labels[mark.index]!, index: mark.index },
+        options.selected,
+        hint,
+        (mark, value, said) => {
+          mark.category = value;
+          mark.label = `${mark.label}. ${said}`;
+        },
+      );
+    }
+    return donut;
+  }
   if (type === 'heatmap') return heatmapGeometry(all, labels, options, format, text);
   if (type === 'bar' && options.orientation === 'horizontal') {
-    return rowsGeometry(all, previous, labels, options, format, text);
+    const ranked = rowsGeometry(all, previous, labels, options, format, text);
+    if (dimension !== null && ranked.rows && ranked.rows.length > 0) {
+      ranked.dimension = dimension;
+      interactive(
+        ranked.rows,
+        // The Other row isn't one value, so it never filters.
+        (row) => (row.other || row.title === '' ? null : { value: row.title, index: row.index }),
+        options.selected,
+        hint,
+        (row, value, said) => {
+          row.category = value;
+          row.label = `${row.label}. ${said}`;
+        },
+      );
+    }
+    return ranked;
   }
 
   const count = Math.max(
@@ -833,12 +1036,25 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
   const expectedLow = hasExpected ? options.expected!.low!.slice(0, count).map(toNumber) : [];
   const expectedHigh = hasExpected ? options.expected!.high!.slice(0, count).map(toNumber) : [];
   const processingAt = indexOf(options.processing, labels, count);
+  // A threshold and a band are vertical bars' (#169).
+  const thresholdAt = type === 'bar' ? indexOf(options.threshold?.at, labels, count) : null;
+  const threshold = thresholdAt === null ? null : options.threshold!;
+  const bandRange =
+    type === 'bar' && options.band
+      ? rangeOf(options.band.start, options.band.end, labels, count)
+      : null;
+  const thresholdRow =
+    threshold && typeof threshold.label === 'string' && threshold.label !== '' ? THRESHOLD_ROW : 0;
 
-  const width = dimension(options.width, PAD_LEFT + PAD_RIGHT, CHART_WIDTH);
+  const width = sizeOf(options.width, PAD_LEFT + PAD_RIGHT, CHART_WIDTH);
   // Unusual days get their own row above the annotations, so the two never collide.
   const markerRow =
     (annotations.length > 0 ? MARKER_ROW : 0) + (anomalies.length > 0 ? MARKER_ROW : 0);
-  const height = dimension(options.height, PAD_TOP + PAD_BOTTOM + markerRow, CHART_HEIGHT);
+  const height = sizeOf(
+    options.height,
+    PAD_TOP + PAD_BOTTOM + markerRow + thresholdRow,
+    CHART_HEIGHT,
+  );
   const values = [
     ...drawn.flatMap((entry) => entry.data.filter((v): v is number => v !== null)),
     ...(previous?.data.filter((v): v is number => v !== null) ?? []),
@@ -854,7 +1070,7 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
   const high = ticks[ticks.length - 1]!;
   const left = PAD_LEFT;
   const right = width - PAD_RIGHT;
-  const top = PAD_TOP + markerRow;
+  const top = PAD_TOP + markerRow + thresholdRow;
   const bottom = height - PAD_BOTTOM;
   const toY = (value: number): number =>
     top + ((high - axisValue(value)) / (high - low)) * (bottom - top);
@@ -899,6 +1115,20 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
     }),
   };
   if (previous) geometry.comparison = { name: previous.name };
+  const directLabels = options.directLabels === true;
+  if (directLabels && type === 'bar') geometry.directLabels = [];
+  /** Keys the legend's filled series with their patterns and lists the patterns used. */
+  const finish = () => {
+    if (!patterns) return;
+    if (type !== 'line') {
+      for (const item of geometry.legend) {
+        if (item.comparison || item.band || item.pattern !== undefined) continue;
+        const pattern = patternOf(item.series, true);
+        if (pattern !== undefined) item.pattern = pattern;
+      }
+    }
+    collectPatterns(geometry);
+  };
 
   /** A category's tooltip as rows, its title and its accessible name, with the comparison. */
   const tooltip = (index: number, parts: ChartTooltipRow[]) => {
@@ -1111,7 +1341,7 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
    * row sits above the plot and the label would rise into it.
    */
   const labelY = (above: number, below: number): number =>
-    markerRow > 0 && above < top + 4 ? below : above;
+    markerRow + thresholdRow > 0 && above < top + 4 ? below : above;
 
   const first = drawn[0];
   let peak: { index: number; value: number } | null = null;
@@ -1123,6 +1353,18 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
 
   if (type === 'bar') {
     const slot = count > 0 ? plotWidth / count : plotWidth;
+    /** A bar's series: 2 from the threshold on (#169), else 1. */
+    // Recolored only when the legend can say what the color means.
+    const recolor = typeof threshold?.above === 'string' && threshold.above !== '';
+    const barSeries = (index: number): number =>
+      recolor && index >= thresholdAt! ? chartColor(1) : chartColor(0);
+    /** The legend's name for a bar's side of the threshold, if the app gave one. */
+    const side = (index: number): string | undefined =>
+      thresholdAt === null ? undefined : index >= thresholdAt ? threshold!.above : threshold!.below;
+    const named = (said: string, index: number): string => {
+      const name = side(index);
+      return typeof name === 'string' && name !== '' ? `${said}, ${name}` : said;
+    };
     for (let index = 0; index < count; index += 1) {
       const center = left + index * slot + slot / 2;
       geometry.categories.push({ x: fixed(center), label: label(index) });
@@ -1133,7 +1375,7 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
         const outlineY = toY(prior);
         const mark: ChartMark = {
           index,
-          series: chartColor(0),
+          series: barSeries(index),
           shape: 'rect',
           d: '',
           x: fixed(left + index * slot + slot * BAR_OFFSET),
@@ -1150,9 +1392,10 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
         Object.assign(
           mark,
           tooltip(index, [
-            { name: first?.name ?? '', value: text('missing'), series: chartColor(0) },
+            { name: first?.name ?? '', value: text('missing'), series: barSeries(index) },
           ]),
         );
+        mark.label = named(mark.label, index);
         geometry.marks.push(mark);
         continue;
       }
@@ -1169,7 +1412,7 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
       const body = formatChartValue(value, format);
       const mark: ChartMark = {
         index,
-        series: chartColor(0),
+        series: barSeries(index),
         shape: 'path',
         d,
         x: fixed(x),
@@ -1178,17 +1421,90 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
         height: fixed(Math.abs(zero - y)),
         title: label(index),
         body,
-        label: `${label(index)}: ${body}`,
+        label: named(`${label(index)}: ${body}`, index),
         anchorX: fixed(center),
         anchorY: fixed(Math.min(y, zero)),
       };
+      const pattern = patternOf(mark.series, patterns);
+      if (pattern !== undefined) mark.pattern = pattern;
       if (previous) {
         Object.assign(
           mark,
-          tooltip(index, [{ name: first?.name ?? '', value: body, series: chartColor(0) }]),
+          tooltip(index, [{ name: first?.name ?? '', value: body, series: barSeries(index) }]),
         );
+        mark.label = named(mark.label, index);
+      }
+      if (directLabels) {
+        geometry.directLabels!.push({
+          series: mark.series,
+          x: fixed(center),
+          y: fixed(
+            value < 0
+              ? Math.min(Math.max(y, zero) + 14, bottom - 2)
+              : labelY(Math.min(y, zero) - 6, Math.min(y, zero) + 14),
+          ),
+          text: body,
+          anchor: 'middle',
+        });
       }
       geometry.marks.push(mark);
+    }
+    if (threshold !== null) {
+      const x = left + thresholdAt! * slot;
+      geometry.threshold = {
+        x: fixed(x),
+        top: fixed(top - thresholdRow),
+        bottom: fixed(bottom),
+        label: typeof threshold.label === 'string' ? threshold.label : '',
+        labelY: fixed(top - 4),
+      };
+      // The legend names the two sides instead of the one series.
+      const sides: ChartLegendItem[] = [];
+      if (typeof threshold.below === 'string' && threshold.below !== '') {
+        sides.push({ name: threshold.below, series: chartColor(0), value: null });
+      }
+      if (typeof threshold.above === 'string' && threshold.above !== '') {
+        const above: ChartLegendItem = {
+          name: threshold.above,
+          series: chartColor(1),
+          value: null,
+        };
+        const pattern = patternOf(chartColor(1), patterns);
+        if (pattern !== undefined) above.pattern = pattern;
+        sides.push(above);
+      }
+      if (sides.length > 0) {
+        geometry.legend = [...sides, ...geometry.legend.filter((item) => item.comparison)];
+      }
+    }
+    if (bandRange !== null) {
+      const [from, to] = bandRange;
+      const bandLabel = typeof options.band!.label === 'string' ? options.band!.label : '';
+      geometry.band = {
+        x: fixed(left + from * slot),
+        y: fixed(top),
+        width: fixed((to - from + 1) * slot),
+        height: fixed(bottom - top),
+        label: bandLabel,
+      };
+      if (bandLabel !== '') {
+        geometry.legend.push({ name: bandLabel, series: 0, value: null, band: true });
+      }
+    }
+    if (dimension !== null && geometry.marks.length > 0) {
+      geometry.dimension = dimension;
+      interactive(
+        geometry.marks,
+        // A bar with no category label isn't a value to filter by.
+        (mark) =>
+          label(mark.index) === '' ? null : { value: label(mark.index), index: mark.index },
+        options.selected,
+        hint,
+        (mark, value, said) => {
+          mark.category = value;
+          mark.label = `${mark.label}. ${said}`;
+        },
+      );
     }
     if (previous) {
       geometry.comparison!.bars = [];
@@ -1210,7 +1526,7 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
       start: (index) => left + index * slot,
       end: (index) => left + (index + 1) * slot,
     });
-    if (peak !== null) {
+    if (peak !== null && !directLabels) {
       const { index, value } = peak as { index: number; value: number };
       geometry.value = {
         x: fixed(left + index * slot + slot / 2),
@@ -1218,6 +1534,7 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
         text: formatChartValue(value, format),
       };
     }
+    finish();
     return geometry;
   }
 
@@ -1264,8 +1581,10 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
     if (line === '') return;
     geometry.lines.push({ series: chartColor(seriesIndex), d: line });
     if (type === 'area') {
+      const pattern = patternOf(chartColor(seriesIndex), patterns);
       geometry.areas.push({
         series: chartColor(seriesIndex),
+        ...(pattern !== undefined ? { pattern } : {}),
         d: runs
           .map(
             (points) =>
@@ -1336,7 +1655,86 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
     tails,
   });
 
-  if (peak !== null) {
+  if (directLabels) {
+    // Each series' last point, its name when there's more than one.
+    const placed: ChartDirectLabel[] = [];
+    drawn.forEach((entry, seriesIndex) => {
+      let last = -1;
+      for (let index = Math.min(count, entry.data.length) - 1; index >= 0; index -= 1) {
+        if ((entry.data[index] ?? null) !== null) {
+          last = index;
+          break;
+        }
+      }
+      if (last < 0) return;
+      const value = entry.data[last]!;
+      const shown = formatChartValue(value, format);
+      const x = xOf(last);
+      placed.push({
+        series: chartColor(seriesIndex),
+        x: fixed(x),
+        y: fixed(labelY(toY(value) - 8, toY(value) + 16)),
+        text: many && entry.name !== '' ? `${entry.name} ${shown}` : shown,
+        anchor:
+          count > 1 && last === count - 1 ? 'end' : count > 1 && last === 0 ? 'start' : 'middle',
+      });
+    });
+    // Labels close in x are moved apart, top to bottom: each goes below every
+    // nearby label already placed, whichever group that label started in.
+    const near = (a: ChartDirectLabel, b: ChartDirectLabel) =>
+      Math.abs(Number(a.x) - Number(b.x)) < DIRECT_LABEL_NEAR;
+    const order = [...placed].sort((a, b) => Number(a.y) - Number(b.y));
+    const ys = new Map<ChartDirectLabel, number>();
+    for (const label of order) {
+      let y = Number(label.y);
+      const above = order
+        .filter((other) => ys.has(other) && near(other, label))
+        .map((other) => ys.get(other)!)
+        .sort((a, b) => a - b);
+      for (const other of above) {
+        if (Math.abs(y - other) < DIRECT_LABEL_GAP) y = other + DIRECT_LABEL_GAP;
+      }
+      ys.set(label, y);
+    }
+    // Then each cluster (labels linked by nearness) moves up if it would leave
+    // the plot; one too tall for the chart is spread over the room there is,
+    // so no label ever leaves the viewBox.
+    const floor = bottom - 2;
+    const seen = new Set<ChartDirectLabel>();
+    for (const start of order) {
+      if (seen.has(start)) continue;
+      const cluster = [start];
+      seen.add(start);
+      for (let i = 0; i < cluster.length; i += 1) {
+        for (const other of order) {
+          if (!seen.has(other) && near(other, cluster[i]!)) {
+            seen.add(other);
+            cluster.push(other);
+          }
+        }
+      }
+      cluster.sort((a, b) => ys.get(a)! - ys.get(b)!);
+      const first = ys.get(cluster[0]!)!;
+      const last = ys.get(cluster[cluster.length - 1]!)!;
+      const over = last - floor;
+      if (over <= 0) continue;
+      // Stay under the plot's top if the cluster fits there, else use the
+      // room above it too; only a cluster taller than that is compressed.
+      const preferred = Math.max(DIRECT_LABEL_CEILING, Math.min(first, top + 10));
+      const ceiling = last - first <= floor - preferred ? preferred : DIRECT_LABEL_CEILING;
+      if (last - first <= floor - ceiling) {
+        const lift = Math.min(over, Math.max(0, first - ceiling));
+        cluster.forEach((label) => ys.set(label, ys.get(label)! - lift));
+      } else {
+        const step = cluster.length > 1 ? (floor - ceiling) / (cluster.length - 1) : 0;
+        cluster.forEach((label, i) => ys.set(label, ceiling + step * i));
+      }
+    }
+    placed.forEach((label) => {
+      label.y = fixed(ys.get(label)!);
+    });
+    geometry.directLabels = placed;
+  } else if (peak !== null) {
     const { index, value } = peak as { index: number; value: number };
     geometry.value = {
       x: fixed(xOf(index)),
@@ -1344,6 +1742,7 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
       text: formatChartValue(value, format),
     };
   }
+  finish();
   return geometry;
 }
 
@@ -1558,7 +1957,7 @@ function heatmapGeometry(
   columns = Math.max(columns, labels.length);
   // At least 2 units a column, so no cell rounds away to nothing.
   const width = Math.max(
-    dimension(options.width, PAD_LEFT + PAD_RIGHT, CHART_WIDTH),
+    sizeOf(options.width, PAD_LEFT + PAD_RIGHT, CHART_WIDTH),
     PAD_LEFT + PAD_RIGHT + columns * 2,
   );
   const left = PAD_LEFT;

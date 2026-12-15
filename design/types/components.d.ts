@@ -231,6 +231,12 @@ export interface StatProps {
   value?: string | number;
   delta?: string;
   trend?: 'up' | 'down' | 'flat';
+  /** The delta's colour, apart from its arrow (#173): bounce rate down is positive. Unset, it follows trend. */
+  sentiment?: 'positive' | 'negative' | 'neutral';
+  /** New (no previous value) or missing (nothing to compare). Default: value. */
+  deltaState?: 'value' | 'new' | 'missing';
+  /** Crossfades a changing value without shifting the row; no live region. Default: false. */
+  live?: boolean;
   /** Default: md. */
   size?: 'sm' | 'md' | 'lg';
   /** Default: false. */
@@ -240,6 +246,32 @@ export interface StatProps {
   icon?: string;
   /** Default: false. */
   bare?: boolean;
+  /** Extra classes per part, e.g. { root: "...", label: "..." }. */
+  classes?: Partial<Record<string, string>>;
+}
+
+export interface GeoMapProps {
+  /** One value per country (ISO 3166-1 alpha-2) or region (ISO 3166-2) (#171). */
+  data?: Array<{ code: string; value: number | null; label?: string }>;
+  /** Default: auto (us for US states, world for countries, else rank). */
+  layout?: 'auto' | 'world' | 'us' | 'rank';
+  /** The app's own tile layout; overrides layout. */
+  tiles?: Array<{ code: string; row: number; column: number; label?: string }>;
+  title?: string;
+  description?: string;
+  /** Click to filter: tiles with a value fire tile-select. */
+  dimension?: string;
+  selected?: string[];
+  /** Default: ready. unknown: no location data; unavailable: no regions from this source. */
+  state?: 'ready' | 'unknown' | 'unavailable';
+  locale?: string;
+  /** Default: false. */
+  tabular?: boolean;
+  prefix?: string;
+  suffix?: string;
+  /** Default: standard. */
+  notation?: 'standard' | 'compact';
+  strings?: Partial<Record<string, string>>;
   /** Extra classes per part, e.g. { root: "...", label: "..." }. */
   classes?: Partial<Record<string, string>>;
 }
@@ -360,6 +392,18 @@ export interface ChartProps {
   processing?: number | string;
   anomalies?: Array<{ id?: string; at: number | string; end?: number | string; label?: string }>;
   expected?: { low: number[]; high: number[] };
+  /** Patterns on series 2–6 of bars, areas and slices (#170). Default: false. */
+  patterns?: boolean;
+  /** Names each series at its last point, or each bar's value (#170). Default: false. */
+  directLabels?: boolean;
+  /** Click to filter (#170): marks become buttons firing mark-select. Ignored by line and area. */
+  dimension?: string;
+  /** Categories already filtered on, by label or index: pressed. */
+  selected?: Array<number | string>;
+  /** Bars: a labelled line at the start of category at; bars from it on are series 2 (#169). */
+  threshold?: { at: number | string; label?: string; below?: string; above?: string };
+  /** Bars: an outlined, named run of categories. */
+  band?: { start: number | string; end?: number | string; label?: string };
   /** Replacement strings for translation (labels holds the categories). */
   strings?: Partial<Record<string, string>>;
   /** Extra classes per part, e.g. { root: "...", label: "..." }. */

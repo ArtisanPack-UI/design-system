@@ -218,26 +218,50 @@
       "$value": "{gray.500}",
       "$description": "Hatching for incomplete data: data-gap and still-processing bands and a funnel's drop-off. 3:1 on every surface."
     },
+    "pattern": {
+      "$value": "{surface.default}",
+      "$description": "The ink of the series patterns over bars and donut slices (D-069): the surface's tone, so the stripes read as gaps in the fill."
+    },
     "sequential": {
       "1": {
         "$value": "{steel.100}",
         "$description": "Sequential ramp, step 1 of 5 (1 fewest, 5 most): one hue, lightness only, for heatmaps and maps. In dark the ramp runs from the surface to the lightest step, so the most is always the most contrast; step 5 is 3:1 on every surface."
       },
+      "1-foreground": {
+        "$value": "{gray.900}",
+        "$description": "Text on --apui-chart-sequential-1, such as a GeoMap tile code: 4.5:1."
+      },
       "2": {
         "$value": "{steel.300}",
         "$description": "Sequential ramp, step 2 of 5 (1 fewest, 5 most): one hue, lightness only, for heatmaps and maps. In dark the ramp runs from the surface to the lightest step, so the most is always the most contrast; step 5 is 3:1 on every surface."
+      },
+      "2-foreground": {
+        "$value": "{gray.900}",
+        "$description": "Text on --apui-chart-sequential-2, such as a GeoMap tile code: 4.5:1."
       },
       "3": {
         "$value": "{steel.500}",
         "$description": "Sequential ramp, step 3 of 5 (1 fewest, 5 most): one hue, lightness only, for heatmaps and maps. In dark the ramp runs from the surface to the lightest step, so the most is always the most contrast; step 5 is 3:1 on every surface."
       },
+      "3-foreground": {
+        "$value": "{gray.1000}",
+        "$description": "Text on --apui-chart-sequential-3, such as a GeoMap tile code: 4.5:1."
+      },
       "4": {
         "$value": "{steel.700}",
         "$description": "Sequential ramp, step 4 of 5 (1 fewest, 5 most): one hue, lightness only, for heatmaps and maps. In dark the ramp runs from the surface to the lightest step, so the most is always the most contrast; step 5 is 3:1 on every surface."
       },
+      "4-foreground": {
+        "$value": "{gray.25}",
+        "$description": "Text on --apui-chart-sequential-4, such as a GeoMap tile code: 4.5:1."
+      },
       "5": {
         "$value": "{steel.900}",
         "$description": "Sequential ramp, step 5 of 5 (1 fewest, 5 most): one hue, lightness only, for heatmaps and maps. In dark the ramp runs from the surface to the lightest step, so the most is always the most contrast; step 5 is 3:1 on every surface."
+      },
+      "5-foreground": {
+        "$value": "{gray.25}",
+        "$description": "Text on --apui-chart-sequential-5, such as a GeoMap tile code: 4.5:1."
       }
     },
     "diverging": {

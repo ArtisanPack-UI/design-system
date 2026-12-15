@@ -13,7 +13,8 @@ const esc = (value: unknown): string =>
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 
 const part = (name: string, scope = 'chart') => `data-scope="${scope}" data-part="${name}"`;
 
@@ -48,18 +49,59 @@ function table(geometry: Pick<ChartGeometry, 'table'>, title: string, scope = 'c
 function legend(geometry: ChartGeometry): string {
   if (!geometry.legend.length) return '';
   const items = geometry.legend.map((item) => {
-    const key = item.comparison ? 'data-comparison' : `data-series="${item.series}"`;
+    const key =
+      (item.comparison
+        ? 'data-comparison'
+        : item.band
+          ? 'data-band'
+          : `data-series="${item.series}"`) +
+      (item.pattern !== undefined ? ` data-pattern="${item.pattern}"` : '');
     return `<li><span ${part('swatch')} ${key} aria-hidden="true"></span>${esc(item.name)}</li>`;
   });
   return `<ul ${part('legend')}>${items.join('')}</ul>`;
 }
 
+/** A series pattern's tile (#170): what fills its 6×6 cell, in the pattern ink. */
+const PATTERN_TILES: Record<number, string> = {
+  2: '<line x1="0" y1="0" x2="0" y2="6"></line>',
+  3: '<circle cx="3" cy="3" r="1.2"></circle>',
+  4: '<line x1="0" y1="0" x2="6" y2="0"></line>',
+  5: '<line x1="0" y1="0" x2="0" y2="6"></line>',
+  6: '<line x1="0" y1="0" x2="0" y2="6"></line>',
+};
+const PATTERN_TURN: Record<number, string> = {
+  2: ' patternTransform="rotate(45)"',
+  5: ' patternTransform="rotate(-45)"',
+};
+
+/** An interactive mark's or row's attributes: a button with its category, or an image. */
+function role(
+  item: { category?: string; pressed?: boolean; tabIndex?: 0 | -1 },
+  fallback: string,
+): string {
+  if (item.category === undefined) {
+    return `role="img"${item.tabIndex !== undefined ? ` tabindex="${item.tabIndex}"` : fallback}`;
+  }
+  return `role="button" data-category="${esc(item.category)}" aria-pressed="${item.pressed ? 'true' : 'false'}" tabindex="${item.tabIndex ?? 0}"`;
+}
+
 function plot(geometry: ChartGeometry, id: string, title: string): string {
   const out: string[] = [];
   const hatch = `${id}-hatch`;
+  const patternId = (n: number) => `${id}-pattern-${n}`;
+  const patterns = (geometry.patterns ?? [])
+    .map(
+      (n) =>
+        `<pattern id="${esc(patternId(n))}" ${part('pattern')} data-pattern="${n}" width="6" height="6" patternUnits="userSpaceOnUse"${PATTERN_TURN[n] ?? ''}>${PATTERN_TILES[n]}</pattern>`,
+    )
+    .join('');
   out.push(
-    `<defs><pattern id="${esc(hatch)}" ${part('hatch')} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6"></line></pattern></defs>`,
+    `<defs><pattern id="${esc(hatch)}" ${part('hatch')} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6"></line></pattern>${patterns}</defs>`,
   );
+  const overlay = (d: string, n: number | undefined) =>
+    n === undefined
+      ? ''
+      : `<path ${part('patternFill')} data-pattern="${n}" d="${d}" fill="url(#${esc(patternId(n))})" aria-hidden="true"></path>`;
   for (const tick of geometry.ticks) {
     out.push(
       `<line ${part('grid')} x1="${geometry.left}" x2="${geometry.right}" y1="${tick.y}" y2="${tick.y}" aria-hidden="true"></line>`,
@@ -78,6 +120,7 @@ function plot(geometry: ChartGeometry, id: string, title: string): string {
   ) =>
     `<rect ${part(name)} x="${b.x}" y="${b.y}" width="${b.width}" height="${b.height}"${fill} aria-hidden="true"></rect>`;
   for (const range of geometry.annotations?.ranges ?? []) out.push(band('range', range));
+  if (geometry.band) out.push(band('band', geometry.band));
   for (const gap of geometry.gaps ?? []) out.push(band('gap', gap, ` fill="url(#${esc(hatch)})"`));
   if (geometry.processing) {
     out.push(band('processing', geometry.processing.band, ` fill="url(#${esc(hatch)})"`));
@@ -88,6 +131,7 @@ function plot(geometry: ChartGeometry, id: string, title: string): string {
   for (const area of geometry.areas) {
     out.push(
       `<path ${part('area')} data-series="${area.series}" d="${area.d}" aria-hidden="true"></path>`,
+      overlay(area.d, area.pattern),
     );
   }
   if (geometry.comparison?.line) {
@@ -111,19 +155,29 @@ function plot(geometry: ChartGeometry, id: string, title: string): string {
     );
   }
   geometry.marks.forEach((mark, position) => {
-    const common = `${part('mark')} data-index="${mark.index}" data-series="${mark.series}" role="img" aria-label="${esc(mark.label)}" ${tip(mark)}`;
+    const heatStop =
+      mark.step !== undefined ? ` tabindex="${position === 0 ? 0 : -1}"` : ' tabindex="0"';
+    const common = `${part('mark')} data-index="${mark.index}" data-series="${mark.series}"${mark.pattern !== undefined ? ` data-pattern="${mark.pattern}"` : ''} ${role(mark, heatStop)} aria-label="${esc(mark.label)}" ${tip(mark)}`;
     const empty = mark.empty ? ' data-empty' : '';
     const heat =
-      empty +
-      (mark.step !== undefined
-        ? ` data-row="${mark.row}" data-step="${mark.step}" tabindex="${position === 0 ? 0 : -1}"`
-        : ' tabindex="0"');
+      empty + (mark.step !== undefined ? ` data-row="${mark.row}" data-step="${mark.step}"` : '');
     out.push(
       mark.shape === 'path'
         ? `<path ${common}${heat} d="${mark.d}"></path>`
         : `<rect ${common}${heat} x="${mark.x}" y="${mark.y}" width="${mark.width}" height="${mark.height}"></rect>`,
+      // Over the mark, and transparent to the pointer, so the mark keeps its events.
+      mark.shape === 'path' ? overlay(mark.d, mark.pattern) : '',
     );
   });
+  if (geometry.threshold) {
+    const t = geometry.threshold;
+    out.push(
+      `<line ${part('threshold')} x1="${t.x}" x2="${t.x}" y1="${t.top}" y2="${t.bottom}" aria-hidden="true"></line>`,
+      t.label
+        ? `<text ${part('thresholdLabel')} x="${t.x}" y="${t.labelY}" aria-hidden="true">${esc(t.label)}</text>`
+        : '',
+    );
+  }
   // Over the bars, so a lower previous value's top edge still shows.
   for (const bar of geometry.comparison?.bars ?? []) {
     out.push(
@@ -147,6 +201,11 @@ function plot(geometry: ChartGeometry, id: string, title: string): string {
   if (geometry.value) {
     out.push(
       `<text ${part('value')} x="${geometry.value.x}" y="${geometry.value.y}" text-anchor="middle" aria-hidden="true">${esc(geometry.value.text)}</text>`,
+    );
+  }
+  for (const label of geometry.directLabels ?? []) {
+    out.push(
+      `<text ${part('directLabel')} data-series="${label.series}" x="${label.x}" y="${label.y}" text-anchor="${label.anchor}" aria-hidden="true">${esc(label.text)}</text>`,
     );
   }
   for (const anomaly of geometry.anomalies ?? []) {
@@ -177,7 +236,7 @@ function rows(geometry: ChartGeometry): string {
       row.comparisonSize !== undefined
         ? `<span ${part('comparison')} style="--apui-_size: ${row.comparisonSize}%" aria-hidden="true"></span>`
         : '';
-    return `<li ${part('row')}${row.other ? ' data-other' : ''}><span ${part('rowLabel')} dir="auto">${esc(row.title)}</span><span ${part('track')}><span ${part('mark')} data-index="${row.index}" data-series="${row.series}" role="img" tabindex="0" aria-label="${esc(row.label)}" ${tip(row)}><span ${part('bar')} style="--apui-_size: ${row.size}%" aria-hidden="true"></span></span>${comparison}</span><span ${part('value')} aria-hidden="true">${esc(row.value)}</span></li>`;
+    return `<li ${part('row')}${row.other ? ' data-other' : ''}><span ${part('rowLabel')} dir="auto">${esc(row.title)}</span><span ${part('track')}><span ${part('mark')} data-index="${row.index}" data-series="${row.series}" ${role(row, ' tabindex="0"')} aria-label="${esc(row.label)}" ${tip(row)}><span ${part('bar')} style="--apui-_size: ${row.size}%" aria-hidden="true"></span></span>${comparison}</span><span ${part('value')} aria-hidden="true">${esc(row.value)}</span></li>`;
   });
   return `<ul ${part('rows')}>${items.join('')}</ul>`;
 }
@@ -203,7 +262,7 @@ export function chartMarkup(series: unknown, options: ChartMarkupOptions = {}): 
         )
         .join('')}<span>${esc(geometry.scale.high)}</span></div>`
     : '';
-  return `<div id="${esc(id)}" class="apui-card apui-chart" ${part('root')} data-type="${geometry.type}"${geometry.orientation ? ` data-orientation="${geometry.orientation}"` : ''}${options.alpine === false ? '' : ' x-data="apuiChart"'}>
+  return `<div id="${esc(id)}" class="apui-card apui-chart" ${part('root')} data-type="${geometry.type}"${geometry.orientation ? ` data-orientation="${geometry.orientation}"` : ''}${geometry.dimension !== undefined ? ` data-dimension="${esc(geometry.dimension)}"` : ''}${options.alpine === false ? '' : ' x-data="apuiChart"'}>
   <div ${part('header')}><div><h3 ${part('title')}>${esc(title)}</h3>${options.description ? `<p ${part('description')}>${esc(options.description)}</p>` : ''}</div>${legend(geometry)}</div>
   <div ${part('body')}>${geometry.orientation ? rows(geometry) : plot(geometry, id, title)}<div ${part('tooltip')} aria-hidden="true" hidden></div></div>
   ${scale}${options.tabular ? table(geometry, title) : ''}
@@ -285,5 +344,52 @@ export function funnelMarkup(steps: FunnelStepInput[], options: FunnelMarkupOpti
   ${legendMarkup}
   <div ${f('body')}>${body}</div>
   ${options.tabular && layout === 'bars' ? table(geometry, title, 'funnel-chart') : ''}
+</div>`;
+}
+
+// GeoMap (#171, D-071): appended here so the chart and map share helpers.
+import { geoMapGeometry, type GeoMapOptions } from '../src/data/geo';
+
+export interface GeoMapMarkupOptions extends GeoMapOptions {
+  id?: string;
+  description?: string;
+  tabular?: boolean;
+  /** Adds x-data="apuiGeoMap", as the Livewire view does. */
+  alpine?: boolean;
+}
+
+/** A GeoMap, rendered. */
+export function geoMapMarkup(data: unknown, options: GeoMapMarkupOptions = {}): string {
+  const geometry = geoMapGeometry(data, options);
+  const g = (name: string) => part(name, 'geo-map');
+  const title = options.title ?? '';
+  const tiles = geometry.tiles.map((tile) => {
+    const place = `data-code="${esc(tile.code)}" data-row="${tile.row}" data-column="${tile.column}" data-step="${tile.step}" style="--apui-_row: ${tile.row + 1}; --apui-_column: ${tile.column + 1}"`;
+    const tip =
+      tile.amount !== null
+        ? ` data-tooltip-title="${esc(tile.title)}" data-tooltip-body="${esc(tile.body)}"`
+        : '';
+    const text = tile.amount !== null ? esc(tile.short) : '';
+    if (tile.interactive) {
+      return `<button type="button" ${g('tile')} ${place} data-index="${tile.index}" data-value="${tile.amount}" aria-label="${esc(tile.label)}" aria-pressed="${tile.selected}" tabindex="${tile.tabStop ? 0 : -1}"${tip}><span aria-hidden="true">${text}</span></button>`;
+    }
+    return `<span ${g('tile')} ${place}${tip} aria-hidden="true">${text}</span>`;
+  });
+  const grid = geometry.interactive
+    ? `<div ${g('grid')} role="group" aria-label="${esc(title)}" style="--apui-_columns: ${geometry.columns}; --apui-_rows: ${geometry.rows}">${tiles.join('')}</div>`
+    : `<div ${g('grid')} role="img" aria-label="${esc(geometry.label)}" style="--apui-_columns: ${geometry.columns}; --apui-_rows: ${geometry.rows}">${tiles.join('')}</div>`;
+  const scale = geometry.scale
+    ? `<div ${g('scale')} aria-hidden="true"><span>${esc(geometry.scale.low)}</span>${geometry.scale.steps
+        .map(
+          (step) =>
+            `<span ${g('scaleStep')} data-step="${step.step}" title="${esc(`${step.from} – ${step.to}`)}"></span>`,
+        )
+        .join('')}<span>${esc(geometry.scale.high)}</span></div>`
+    : '';
+  const message = geometry.message ? `<p ${g('message')}>${esc(geometry.message)}</p>` : '';
+  return `<div id="${esc(options.id ?? 'geo-map')}" class="apui-card apui-geo-map" ${g('root')}${geometry.state !== 'ready' ? ` data-state="${geometry.state}"` : ''}${geometry.dimension ? ` data-dimension="${esc(geometry.dimension)}"` : ''}${options.alpine === false ? '' : ' x-data="apuiGeoMap"'}>
+  <div ${g('header')}><div><h3 ${g('title')}>${esc(title)}</h3>${options.description ? `<p ${g('description')}>${esc(options.description)}</p>` : ''}</div></div>
+  <div ${g('body')}>${grid}${message}<div ${g('tooltip')} aria-hidden="true" hidden></div></div>
+  ${scale}${options.tabular ? table(geometry, title, 'geo-map') : ''}
 </div>`;
 }

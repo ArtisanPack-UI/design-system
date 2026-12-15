@@ -44,11 +44,60 @@ These power the editors and data-display components. They're shared so that all 
 | Sparkline geometry and text alternatives | Sparkline |
 | Text diffs (line, side-by-side and word level) | Diff |
 | Chart geometry, ticks and the shared tooltip | Chart |
+| Number formatting, deltas and small-sample shares | Stat, KpiCard, Chart, Table |
 | Calendar month, week, day and agenda models | Calendar |
 | Markdown rendering, with safe links and images; the editing toolbar | Markdown |
 | Code lines and highlights, keyboard symbols, clipboard | Code, Kbd, Clipboard |
 
 The Markdown renderer escapes raw HTML by default and only allows safe link and image URLs, so it's safe for untrusted input.
+
+## Numbers
+
+Exported from `@artisanpack-ui/behavior`. Every report widget prints numbers through one formatter, so a KPI, its tooltip and its table cell read the same, in the reader's locale. Livewire UI Components ships the same functions in PHP.
+
+| Helper | Does |
+|---|---|
+| `formatNumber(value, options)` | A value as a `count`, `percent`, `points`, `duration` or `currency` (`style`) |
+| `formatDelta(current, previous, options)` | A change: `{ text, trend, sentiment, state }` for Stat's delta |
+| `formatShare(part, base, options)` | A share: a percentage from a base of 100, otherwise counts (`1 of 2`), with `hideChange` and `countsOnly` |
+| `sampleSize(base)` | `full` from 100, `small` under it, `tiny` under 10 |
+| `NUMBER_STRINGS` | The built-in strings, to translate through `strings` |
+
+`formatNumber` options:
+
+| Option | Does |
+|---|---|
+| `style` | `count` (the default), `percent` (a ratio: `0.413` is 41.3%), `points` (a change in a rate), `duration` (seconds) or `currency` |
+| `notation` | `auto` (the default) is compact from 100,000 up: `1.2M`, `482K`. `compact` and `standard` force one or the other |
+| `locale` | A BCP 47 locale. German prints `1,2 Mio.` and `41,3 %` |
+| `digits` | Decimals. Percentages default to one under 10% and none from 10% up; pass `1` for KPIs |
+| `currency` | An ISO 4217 code, for `currency` |
+| `strings` | `new`, `missing`, `points` (`{value} pp`), `lessThan` (`<{value}`) and `share` (`{part} of {base}`) |
+
+```js
+formatNumber(1240000);                              // 1.2M
+formatNumber(18240, { locale: 'de' });              // 18.240
+formatNumber(0.413, { style: 'percent', digits: 1 }); // 41.3%
+formatNumber(0.0004, { style: 'percent' });         // <0.1%
+formatNumber(161, { style: 'duration' });           // 2m 41s
+formatNumber(null);                                 // —
+```
+
+A missing or non-finite value is always the missing mark, never `NaN` or `Infinity`.
+
+`formatDelta` gives the change without a sign, since the arrow carries it, and keeps direction and sentiment apart: pass `goodWhen: 'down'` for metrics where less is better. `kind: 'points'` compares two ratios in percentage points. A percent change from 0 to a nonzero value gives `New` (0 to 0 is a flat `0%`, and a `points` change from 0 is a plain value); a missing value gives `—`; a change under 0.05% is `flat` at `0%`.
+
+```js
+formatDelta(0.413, 0.439, { kind: 'points', goodWhen: 'down' });
+// { text: '2.6 pp', trend: 'down', sentiment: 'positive', state: 'value' }
+formatDelta(312, 0); // { text: 'New', trend: null, sentiment: 'neutral', state: 'new' }
+```
+
+Under a base of 100, `formatShare` writes counts so `1 of 2` never reads as 50%, and sets `hideChange`; under 10 it sets `countsOnly`, so the widget shows counts for rates and drops its trend chart.
+
+## Live values
+
+`attachStatLive(root)` runs a Stat's or KpiCard's `live` value: the box keeps the width of its widest value, and a new value crossfades over the old one in 150 ms, instantly under reduced motion. It adds no live region. React and Vue call it in an effect; Livewire gets it through the `apuiStat` Alpine component. It returns a function that detaches it.
 
 ## Markdown toolbar
 

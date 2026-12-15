@@ -164,9 +164,49 @@
       "description": "The usual range per category, { low: number[], high: number[] }, shaded behind the series and counted on the axis."
     },
     {
+      "name": "patterns",
+      "type": "boolean",
+      "default": false,
+      "description": "Fills series 2 to 6 of bars, areas and donut slices, and their legend keys, with a pattern over their color in the palette order (diagonal, dots, horizontal, diagonal, vertical), so no series is told apart by color alone (D-069). Series 1 stays solid; lines aren't filled.",
+      "fixture": {
+        "type": "donut",
+        "labels": ["Desktop", "Mobile", "Tablet"],
+        "series": [13257, 10006, 1352]
+      }
+    },
+    {
+      "name": "directLabels",
+      "type": "boolean",
+      "default": false,
+      "description": "Labels each line or area series at its last point with its name and value, moved apart so they never overlap, and each vertical bar with its value. Replaces the one labeled value."
+    },
+    {
+      "name": "dimension",
+      "type": "string",
+      "description": "What the categories are, such as \"Browser\" (D-069). Set, bars, donut slices and horizontal rows are buttons that fire mark-select (click to filter), named with selectHint, with one tab stop the arrow keys, Home and End move. Line and area charts plot time and ignore it; the Other row never filters. Emitted as data-dimension on the root."
+    },
+    {
+      "name": "selected",
+      "type": "array",
+      "description": "The categories already filtered on: a string names a label, a number an index. Their marks are aria-pressed=\"true\", and the first takes the tab stop.",
+      "fixture": {
+        "dimension": "Browser"
+      }
+    },
+    {
+      "name": "threshold",
+      "type": "object",
+      "description": "Vertical bars: { at, label, below, above } (D-070). A line at the start of category at, labelled in a row above the plot. When above is given, bars from the line on are series 2 (patterned with patterns); below and above name the two sides in the legend and end the bars' names, such as \"Counted as bot\"."
+    },
+    {
+      "name": "band",
+      "type": "object",
+      "description": "Vertical bars: { start, end, label }. Outlines the categories from start to end in --apui-color-warning-border and names them in the legend, such as \"Borderline 60–69\"."
+    },
+    {
       "name": "strings",
       "type": "object",
-      "description": "Replacement strings for translation, by name: change, new, missing, other, position, annotation, annotations, annotationsColumn, anomaly, anomalyRange, unusual, fewer, more. Placeholders such as {count} and {title} are filled in. (labels holds the categories, so Chart's strings are here.)",
+      "description": "Replacement strings for translation, by name: change, new, missing, other, position, annotation, annotations, annotationsColumn, anomaly, anomalyRange, unusual, fewer, more, selectHint. Placeholders such as {count} and {title} are filled in. (labels holds the categories, so Chart's strings are here.)",
       "fixture": {
         "type": "bar",
         "orientation": "horizontal",
@@ -399,6 +439,144 @@
       }
     },
     {
+      "name": "pattern",
+      "element": "pattern",
+      "description": "A series pattern in the plot's defs, with data-pattern 2–6 and an id the stack makes unique per chart. Its ink is --apui-chart-pattern over bars and slices, the series color over areas.",
+      "fixture": {
+        "patterns": true,
+        "type": "donut",
+        "labels": ["Desktop", "Mobile", "Tablet"],
+        "series": [13257, 10006, 1352]
+      }
+    },
+    {
+      "name": "patternFill",
+      "element": "path",
+      "description": "The pattern over a mark or area: the same path filled from its pattern, transparent to the pointer so the mark keeps hover, focus and clicks. Hidden from assistive technology.",
+      "fixture": {
+        "patterns": true,
+        "type": "donut",
+        "labels": ["Desktop", "Mobile", "Tablet"],
+        "series": [13257, 10006, 1352]
+      }
+    },
+    {
+      "name": "directLabel",
+      "element": "text",
+      "description": "A direct label: a series' name and last value, or a bar's value. Haloed in the surface. Hidden from assistive technology: the marks carry the values.",
+      "fixture": {
+        "directLabels": true
+      }
+    },
+    {
+      "name": "threshold",
+      "element": "line",
+      "description": "The threshold line at the start of its category. Hidden from assistive technology: the bars' names say which side they're on.",
+      "fixture": {
+        "type": "bar",
+        "labels": [
+          "0–9",
+          "10–19",
+          "20–29",
+          "30–39",
+          "40–49",
+          "50–59",
+          "60–69",
+          "70–79",
+          "80–89",
+          "90–99"
+        ],
+        "series": [
+          {
+            "name": "Sessions",
+            "data": [14200, 4100, 2300, 1500, 1100, 900, 412, 1310, 2900, 5660]
+          }
+        ],
+        "threshold": {
+          "at": "70–79",
+          "label": "Threshold 70",
+          "below": "Counted as human",
+          "above": "Counted as bot"
+        },
+        "band": {
+          "start": "60–69",
+          "label": "Borderline 60–69"
+        }
+      }
+    },
+    {
+      "name": "thresholdLabel",
+      "element": "text",
+      "description": "The threshold's label, after the line in the reading direction (its other side in RTL), in the row above the plot. Hidden from assistive technology.",
+      "fixture": {
+        "type": "bar",
+        "labels": [
+          "0–9",
+          "10–19",
+          "20–29",
+          "30–39",
+          "40–49",
+          "50–59",
+          "60–69",
+          "70–79",
+          "80–89",
+          "90–99"
+        ],
+        "series": [
+          {
+            "name": "Sessions",
+            "data": [14200, 4100, 2300, 1500, 1100, 900, 412, 1310, 2900, 5660]
+          }
+        ],
+        "threshold": {
+          "at": "70–79",
+          "label": "Threshold 70",
+          "below": "Counted as human",
+          "above": "Counted as bot"
+        },
+        "band": {
+          "start": "60–69",
+          "label": "Borderline 60–69"
+        }
+      }
+    },
+    {
+      "name": "band",
+      "element": "rect",
+      "description": "The highlighted band: an outline in --apui-color-warning-border, named in the legend (data-band on its key). Hidden from assistive technology.",
+      "fixture": {
+        "type": "bar",
+        "labels": [
+          "0–9",
+          "10–19",
+          "20–29",
+          "30–39",
+          "40–49",
+          "50–59",
+          "60–69",
+          "70–79",
+          "80–89",
+          "90–99"
+        ],
+        "series": [
+          {
+            "name": "Sessions",
+            "data": [14200, 4100, 2300, 1500, 1100, 900, 412, 1310, 2900, 5660]
+          }
+        ],
+        "threshold": {
+          "at": "70–79",
+          "label": "Threshold 70",
+          "below": "Counted as human",
+          "above": "Counted as bot"
+        },
+        "band": {
+          "start": "60–69",
+          "label": "Borderline 60–69"
+        }
+      }
+    },
+    {
       "name": "tooltip",
       "element": "div",
       "description": "The active mark's category and values, on the overlay surface. aria-hidden: the mark's name says the same. With a comparison the controller fills it with rows (data-part=\"tooltipRow\": a swatch key, the name and data-part=\"tooltipValue\"; data-change on the change row)."
@@ -425,6 +603,11 @@
       "name": "anomaly-select",
       "description": "An unusual-day marker was clicked or chosen with Enter or Space: open its panel under the chart. A bubbling DOM event from the root in Livewire.",
       "payload": "{ id: string, index: number }"
+    },
+    {
+      "name": "mark-select",
+      "description": "A mark of a chart with a dimension was clicked or chosen with Enter or Space: filter the page by its category. The Other row never fires it. A bubbling DOM event from the root in Livewire.",
+      "payload": "{ dimension: string, value: string, index: number, series: number }"
     }
   ],
   "a11y": {
@@ -438,21 +621,24 @@
       "A comparison series is dashed, keyed with a dashed swatch and named in its tooltip rows and table columns, so it is never told apart by color alone.",
       "Annotation and unusual-day markers are buttons in the tab order with their meaning in their names; ranges, gaps, the processing band and the usual range are hidden from assistive technology and listed in the table view's columns where they carry data.",
       "Horizontal bars mirror in RTL: they rank categories rather than plot time.",
-      "A heatmap has one tab stop; the arrow keys, Home and End move between cells, each named by its row, column and value."
+      "A heatmap has one tab stop; the arrow keys, Home and End move between cells, each named by its row, column and value.",
+      "With patterns on, series 2 to 6 of bars, areas and slices carry a pattern and their legend keys repeat it, so series never differ by color alone; in forced colors the patterns stay.",
+      "With a dimension, marks are buttons named by category, value and how to filter (selectHint), with aria-pressed; one mark is in the tab order and the arrow keys, Home and End move it. Line and area charts never filter by a day.",
+      "A threshold's side is in every bar's name (below, above), not only its color; the band is an outline named in the legend."
     ],
     "wcag": ["1.1.1", "1.3.1", "1.4.1", "1.4.3", "1.4.11", "1.4.13", "2.1.1", "2.4.7"],
     "keyboard": [
       {
         "keys": "Tab",
-        "action": "Moves to each mark (one cell in a heatmap), annotation and unusual-day marker."
+        "action": "Moves to each mark (one cell in a heatmap, one mark in a chart with a dimension), annotation and unusual-day marker."
       },
       {
         "keys": "Enter, Space",
-        "action": "On a marker: fires annotation-select or anomaly-select."
+        "action": "On a marker: fires annotation-select or anomaly-select. On a mark of a chart with a dimension: fires mark-select."
       },
       {
         "keys": "Arrow keys, Home, End",
-        "action": "In a heatmap: moves to the next cell, or the first or last in the row."
+        "action": "In a heatmap: moves to the next cell, or the first or last in the row. In a chart with a dimension: moves to the previous or next mark, or the first or last."
       },
       {
         "keys": "Escape",
@@ -487,7 +673,8 @@
     "--apui-color-warning-border",
     "--apui-color-warning-foreground",
     "--apui-surface-sunken",
-    "--apui-focus-ring-color"
+    "--apui-focus-ring-color",
+    "--apui-chart-pattern"
   ],
   "fixture": {
     "props": {

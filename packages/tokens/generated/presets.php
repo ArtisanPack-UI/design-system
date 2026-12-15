@@ -518,6 +518,19 @@ return [
 						'high-contrast' => '#4b514d',
 					],
 				],
+				'chart.pattern'                 => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-surface-default)',
+						'dark'          => 'var(--apui-surface-default)',
+						'high-contrast' => 'var(--apui-surface-default)',
+					],
+					'resolved' => [
+						'light'         => '#fbfcfb',
+						'dark'          => '#181e1a',
+						'high-contrast' => '#ffffff',
+					],
+				],
 				'chart.sequential.1'            => [
 					'changed'  => false,
 					'value'    => [
@@ -581,6 +594,71 @@ return [
 						'light'         => '#05381a',
 						'dark'          => '#deeee0',
 						'high-contrast' => '#05381a',
+					],
+				],
+				'chart.sequential.1-foreground' => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-900)',
+						'dark'          => 'var(--apui-gray-50)',
+						'high-contrast' => 'var(--apui-gray-1000)',
+					],
+					'resolved' => [
+						'light'         => '#232824',
+						'dark'          => '#f3f8f4',
+						'high-contrast' => '#000000',
+					],
+				],
+				'chart.sequential.2-foreground' => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-900)',
+						'dark'          => 'var(--apui-gray-50)',
+						'high-contrast' => 'var(--apui-gray-1000)',
+					],
+					'resolved' => [
+						'light'         => '#232824',
+						'dark'          => '#f3f8f4',
+						'high-contrast' => '#000000',
+					],
+				],
+				'chart.sequential.3-foreground' => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-1000)',
+						'dark'          => 'var(--apui-gray-925)',
+						'high-contrast' => 'var(--apui-gray-1000)',
+					],
+					'resolved' => [
+						'light'         => '#000000',
+						'dark'          => '#181e1a',
+						'high-contrast' => '#000000',
+					],
+				],
+				'chart.sequential.4-foreground' => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-25)',
+						'dark'          => 'var(--apui-gray-925)',
+						'high-contrast' => 'var(--apui-gray-0)',
+					],
+					'resolved' => [
+						'light'         => '#fbfcfb',
+						'dark'          => '#181e1a',
+						'high-contrast' => '#ffffff',
+					],
+				],
+				'chart.sequential.5-foreground' => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-25)',
+						'dark'          => 'var(--apui-gray-925)',
+						'high-contrast' => 'var(--apui-gray-0)',
+					],
+					'resolved' => [
+						'light'         => '#fbfcfb',
+						'dark'          => '#181e1a',
+						'high-contrast' => '#ffffff',
 					],
 				],
 				'chart.diverging.3'             => [
@@ -1355,6 +1433,19 @@ return [
 						'light'         => 'rgb(0 0 0 / 0)',
 						'dark'          => '#2d3135',
 						'high-contrast' => '#4c5055',
+					],
+				],
+				'chart.pattern'                 => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-surface-default)',
+						'dark'          => 'var(--apui-surface-default)',
+						'high-contrast' => 'var(--apui-surface-default)',
+					],
+					'resolved' => [
+						'light'         => '#ffffff',
+						'dark'          => '#191d22',
+						'high-contrast' => '#ffffff',
 					],
 				],
 				'color.primary'                 => [
@@ -2224,6 +2315,84 @@ return [
 						'light'         => '#808080',
 						'dark'          => '#808080',
 						'high-contrast' => '#505050',
+					],
+				],
+				'chart.pattern'                 => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-surface-default)',
+						'dark'          => 'var(--apui-surface-default)',
+						'high-contrast' => 'var(--apui-surface-default)',
+					],
+					'resolved' => [
+						'light'         => '#fcfcfc',
+						'dark'          => '#1d1d1d',
+						'high-contrast' => '#ffffff',
+					],
+				],
+				'chart.sequential.1-foreground' => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-900)',
+						'dark'          => 'var(--apui-gray-50)',
+						'high-contrast' => 'var(--apui-gray-1000)',
+					],
+					'resolved' => [
+						'light'         => '#262626',
+						'dark'          => '#f7f7f7',
+						'high-contrast' => '#000000',
+					],
+				],
+				'chart.sequential.2-foreground' => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-900)',
+						'dark'          => 'var(--apui-gray-50)',
+						'high-contrast' => 'var(--apui-gray-1000)',
+					],
+					'resolved' => [
+						'light'         => '#262626',
+						'dark'          => '#f7f7f7',
+						'high-contrast' => '#000000',
+					],
+				],
+				'chart.sequential.3-foreground' => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-1000)',
+						'dark'          => 'var(--apui-gray-925)',
+						'high-contrast' => 'var(--apui-gray-1000)',
+					],
+					'resolved' => [
+						'light'         => '#000000',
+						'dark'          => '#1d1d1d',
+						'high-contrast' => '#000000',
+					],
+				],
+				'chart.sequential.4-foreground' => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-25)',
+						'dark'          => 'var(--apui-gray-925)',
+						'high-contrast' => 'var(--apui-gray-0)',
+					],
+					'resolved' => [
+						'light'         => '#fcfcfc',
+						'dark'          => '#1d1d1d',
+						'high-contrast' => '#ffffff',
+					],
+				],
+				'chart.sequential.5-foreground' => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-25)',
+						'dark'          => 'var(--apui-gray-925)',
+						'high-contrast' => 'var(--apui-gray-0)',
+					],
+					'resolved' => [
+						'light'         => '#fcfcfc',
+						'dark'          => '#1d1d1d',
+						'high-contrast' => '#ffffff',
 					],
 				],
 				'chart.diverging.3'             => [

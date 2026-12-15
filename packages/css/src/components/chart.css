@@ -19,6 +19,13 @@
  * pattern), the dotted tail (tail); the usual range (expected) and unusual
  * days (anomaly, ring); and the heatmap's cells (data-step 0–5 on the
  * sequential ramp) and scale (scale, scaleStep).
+ *
+ * 1.1 (#169, #170, D-069, D-070): pattern fills (pattern, the defs; patternFill,
+ * the overlay over a mark or area, transparent to the pointer; data-pattern
+ * 2–6 on legend swatches), direct labels (directLabel), interactive marks
+ * (data-category, aria-pressed on a root with data-dimension), and a bar
+ * chart's threshold (threshold, thresholdLabel, after the line in the
+ * reading direction) and band (band, data-band on its legend key).
  * See design/components/Chart.
  */
 @layer apui.components {
@@ -589,6 +596,154 @@
     font-weight: var(--apui-font-weight-regular);
   }
 
+  /*
+   * Patterns (#170): series 2 to 6 in the palette order. In bars and slices
+   * the pattern is the surface's ink over the series color; an area is pale,
+   * so its pattern is the series color itself.
+   */
+  [data-scope='chart'][data-part='pattern'] :is(line, circle) {
+    fill: var(--apui-chart-pattern);
+    stroke: var(--apui-chart-pattern);
+    stroke-width: 2;
+    opacity: 0.55;
+  }
+
+  .apui-chart[data-type='area'] [data-scope='chart'][data-part='pattern'] :is(line, circle) {
+    fill: var(--apui-_chart-color);
+    stroke: var(--apui-_chart-color);
+    opacity: 0.5;
+  }
+
+  [data-scope='chart'][data-part='pattern'][data-pattern='2'] {
+    --apui-_chart-color: var(--apui-chart-2);
+  }
+
+  [data-scope='chart'][data-part='pattern'][data-pattern='3'] {
+    --apui-_chart-color: var(--apui-chart-3);
+  }
+
+  [data-scope='chart'][data-part='pattern'][data-pattern='4'] {
+    --apui-_chart-color: var(--apui-chart-4);
+  }
+
+  [data-scope='chart'][data-part='pattern'][data-pattern='5'] {
+    --apui-_chart-color: var(--apui-chart-5);
+  }
+
+  [data-scope='chart'][data-part='pattern'][data-pattern='6'] {
+    --apui-_chart-color: var(--apui-chart-6);
+  }
+
+  /* Over its mark: the mark keeps the pointer, hover and focus. */
+  [data-scope='chart'][data-part='patternFill'] {
+    pointer-events: none;
+  }
+
+  /* The legend's keys repeat the pattern, so the key matches the mark. */
+  [data-scope='chart'][data-part='swatch'][data-pattern] {
+    --apui-_pattern-ink: color-mix(in srgb, var(--apui-chart-pattern) 55%, transparent);
+  }
+
+  [data-scope='chart'][data-part='swatch'][data-pattern='2'] {
+    background-image: repeating-linear-gradient(
+      135deg,
+      var(--apui-_pattern-ink) 0 2px,
+      transparent 2px 5px
+    );
+  }
+
+  [data-scope='chart'][data-part='swatch'][data-pattern='3'] {
+    background-image: radial-gradient(var(--apui-_pattern-ink) 1.2px, transparent 1.5px);
+    background-size: 5px 5px;
+  }
+
+  [data-scope='chart'][data-part='swatch'][data-pattern='4'] {
+    background-image: repeating-linear-gradient(
+      0deg,
+      var(--apui-_pattern-ink) 0 2px,
+      transparent 2px 5px
+    );
+  }
+
+  [data-scope='chart'][data-part='swatch'][data-pattern='5'] {
+    background-image: repeating-linear-gradient(
+      45deg,
+      var(--apui-_pattern-ink) 0 2px,
+      transparent 2px 5px
+    );
+  }
+
+  [data-scope='chart'][data-part='swatch'][data-pattern='6'] {
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--apui-_pattern-ink) 0 2px,
+      transparent 2px 5px
+    );
+  }
+
+  /* Direct labels (#170), haloed in the surface so they read over the lines. */
+  [data-scope='chart'][data-part='directLabel'] {
+    fill: var(--apui-text-default);
+    stroke: var(--apui-surface-default);
+    stroke-width: 3;
+    stroke-linejoin: round;
+    font-family: var(--apui-font-family-sans);
+    font-size: 11px;
+    font-weight: var(--apui-font-weight-medium);
+    paint-order: stroke;
+  }
+
+  /* Interactive marks (#170): a pointer only where a click filters. */
+  [data-scope='chart'][data-part='mark'][data-category] {
+    cursor: pointer;
+  }
+
+  .apui-chart:is([data-type='bar'], [data-type='donut'])
+    [data-scope='chart'][data-part='mark'][aria-pressed='true'] {
+    stroke: var(--apui-text-default);
+    stroke-width: 2;
+  }
+
+  [data-scope='chart'][data-part='mark'][aria-pressed='true']
+    > [data-scope='chart'][data-part='bar'] {
+    box-shadow: inset 0 0 0 2px var(--apui-text-default);
+  }
+
+  /* The threshold (#169): a line in the plot and its label in the row above. */
+  [data-scope='chart'][data-part='threshold'] {
+    stroke: var(--apui-text-default);
+    stroke-width: 1.5;
+  }
+
+  /* After the line in the reading direction: its other side in RTL. The line stays. */
+  [data-scope='chart'][data-part='thresholdLabel'] {
+    fill: var(--apui-text-default);
+    font-family: var(--apui-font-family-sans);
+    font-size: 11px;
+    font-weight: var(--apui-font-weight-semibold);
+    text-anchor: start;
+    transform: translateX(4px);
+  }
+
+  .apui-chart:dir(rtl) [data-scope='chart'][data-part='thresholdLabel'] {
+    text-anchor: end;
+    transform: translateX(-4px);
+  }
+
+  /* The band (#169): an outline, so the bars keep their colors. */
+  [data-scope='chart'][data-part='band'] {
+    fill: none;
+    stroke: var(--apui-color-warning-border);
+    stroke-width: 2;
+    rx: 2px;
+  }
+
+  [data-scope='chart'][data-part='swatch'][data-band] {
+    box-sizing: border-box;
+    border: 2px solid var(--apui-color-warning-border);
+    background: transparent;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     [data-scope='chart'][data-part='mark'] {
       transition: none;
@@ -644,6 +799,42 @@
 
     [data-scope='chart'][data-part='hatch'] line {
       stroke: GrayText;
+    }
+
+    /* Every bar is CanvasText here, so the patterns carry the series. */
+    [data-scope='chart'][data-part='pattern'] :is(line, circle),
+    .apui-chart[data-type='area'] [data-scope='chart'][data-part='pattern'] :is(line, circle) {
+      fill: Canvas;
+      stroke: Canvas;
+      opacity: 1;
+    }
+
+    .apui-chart[data-type='area'] [data-scope='chart'][data-part='pattern'] :is(line, circle) {
+      fill: CanvasText;
+      stroke: CanvasText;
+    }
+
+    [data-scope='chart'][data-part='swatch'][data-pattern] {
+      --apui-_pattern-ink: Canvas;
+    }
+
+    [data-scope='chart']:is([data-part='threshold'], [data-part='band']) {
+      stroke: CanvasText;
+    }
+
+    [data-scope='chart']:is([data-part='thresholdLabel'], [data-part='directLabel']) {
+      fill: CanvasText;
+      stroke: Canvas;
+    }
+
+    [data-scope='chart'][data-part='swatch'][data-band] {
+      border-color: CanvasText;
+      background: transparent;
+    }
+
+    .apui-chart:is([data-type='bar'], [data-type='donut'])
+      [data-scope='chart'][data-part='mark'][aria-pressed='true'] {
+      stroke: Highlight;
     }
 
     [data-scope='chart'][data-part='dot'][data-comparison] {

@@ -110,6 +110,12 @@
     --apui-chart-comparison: var(--apui-gray-600);
     --apui-chart-other: var(--apui-gray-500);
     --apui-chart-hatch: var(--apui-gray-500);
+    --apui-chart-pattern: var(--apui-surface-default);
+    --apui-chart-sequential-1-foreground: var(--apui-gray-900);
+    --apui-chart-sequential-2-foreground: var(--apui-gray-900);
+    --apui-chart-sequential-3-foreground: var(--apui-gray-1000);
+    --apui-chart-sequential-4-foreground: var(--apui-gray-25);
+    --apui-chart-sequential-5-foreground: var(--apui-gray-25);
     --apui-chart-diverging-3: var(--apui-gray-150);
     --apui-syntax-comment: var(--apui-gray-600);
     --apui-color-primary: #366bd3;
@@ -159,6 +165,12 @@
     --apui-chart-comparison: var(--apui-gray-400);
     --apui-chart-other: var(--apui-gray-500);
     --apui-chart-hatch: var(--apui-gray-500);
+    --apui-chart-pattern: var(--apui-surface-default);
+    --apui-chart-sequential-1-foreground: var(--apui-gray-50);
+    --apui-chart-sequential-2-foreground: var(--apui-gray-50);
+    --apui-chart-sequential-3-foreground: var(--apui-gray-925);
+    --apui-chart-sequential-4-foreground: var(--apui-gray-925);
+    --apui-chart-sequential-5-foreground: var(--apui-gray-925);
     --apui-chart-diverging-3: var(--apui-gray-800);
     --apui-syntax-comment: var(--apui-gray-400);
     --apui-color-primary: #72a3fe;
@@ -208,6 +220,12 @@
     --apui-chart-comparison: var(--apui-gray-700);
     --apui-chart-other: var(--apui-gray-600);
     --apui-chart-hatch: var(--apui-gray-700);
+    --apui-chart-pattern: var(--apui-surface-default);
+    --apui-chart-sequential-1-foreground: var(--apui-gray-1000);
+    --apui-chart-sequential-2-foreground: var(--apui-gray-1000);
+    --apui-chart-sequential-3-foreground: var(--apui-gray-1000);
+    --apui-chart-sequential-4-foreground: var(--apui-gray-0);
+    --apui-chart-sequential-5-foreground: var(--apui-gray-0);
     --apui-chart-diverging-3: var(--apui-gray-150);
     --apui-syntax-comment: var(--apui-gray-700);
     --apui-color-primary: var(--apui-steel-800);
