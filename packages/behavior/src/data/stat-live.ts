@@ -35,14 +35,27 @@ const GHOST = '[data-part="valueGhost"]';
 /** How long the crossfade runs, in ms, when the token can't be read. */
 export const STAT_LIVE_DURATION = 150;
 
-/** A live value's text, without the ghost of the value before it. */
-function ownText(value: Element): string {
-  let text = '';
+const UNIT = '[data-part="unit"]';
+
+/** A live value's text, without the ghost of the value before it, and its unit's apart. */
+interface ValueText {
+  /** Everything, to tell a change. */
+  text: string;
+  /** The number, without the unit. */
+  number: string;
+  /** The unit part's text, or empty. */
+  unit: string;
+}
+
+function ownText(value: Element): ValueText {
+  let number = '';
+  let unit = '';
   for (const node of Array.from(value.childNodes)) {
     if (node instanceof Element && node.matches(GHOST)) continue;
-    text += node.textContent ?? '';
+    if (node instanceof Element && node.matches(UNIT)) unit += node.textContent ?? '';
+    else number += node.textContent ?? '';
   }
-  return text;
+  return { text: number + unit, number, unit };
 }
 
 /** The crossfade's length: the motion token, or 150 ms. */
@@ -56,8 +69,7 @@ function durationOf(element: Element): number {
 const reducedMotion = (): boolean =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-interface LiveState {
-  text: string;
+interface LiveState extends ValueText {
   /** The widest the value has been, in px. */
   width: number;
 }
@@ -83,9 +95,9 @@ export function attachStatLive(root: HTMLElement): () => void {
     if (state.width > 0) value.style.minInlineSize = `${state.width}px`;
   };
 
-  const crossfade = (value: HTMLElement, old: string) => {
+  const crossfade = (value: HTMLElement, old: ValueText) => {
     for (const ghost of Array.from(value.querySelectorAll(GHOST))) ghost.remove();
-    if (reducedMotion() || old === '') {
+    if (reducedMotion() || old.text === '') {
       value.removeAttribute('data-changing');
       return;
     }
@@ -94,8 +106,17 @@ export function attachStatLive(root: HTMLElement): () => void {
     ghost.setAttribute('data-part', 'valueGhost');
     ghost.setAttribute('aria-hidden', 'true');
     ghost.style.color = getComputedStyle(value).color;
-    // The old value as text only: markup is never copied, so nothing in it runs twice.
-    ghost.textContent = old;
+    // The old value as text only: markup is never copied, so nothing in it
+    // runs twice. Its unit is rebuilt as a unit part, so it keeps its style.
+    const scope = ghost.getAttribute('data-scope')!;
+    ghost.textContent = old.number;
+    if (old.unit !== '') {
+      const unit = document.createElement('span');
+      unit.setAttribute('data-scope', scope);
+      unit.setAttribute('data-part', 'unit');
+      unit.textContent = old.unit;
+      ghost.append(unit);
+    }
     value.append(ghost);
     // Restarted, so a second change inside the fade fades in too.
     value.removeAttribute('data-changing');
@@ -112,10 +133,10 @@ export function attachStatLive(root: HTMLElement): () => void {
   const update = () => {
     observer?.disconnect();
     values().forEach((value, index) => {
-      const text = ownText(value);
+      const now = ownText(value);
       const state = states[index];
       if (!state) {
-        states[index] = { text, width: 0 };
+        states[index] = { ...now, width: 0 };
         lock(value, states[index]!);
         return;
       }
@@ -123,9 +144,9 @@ export function attachStatLive(root: HTMLElement): () => void {
       if (state.width > 0 && !value.style.minInlineSize) {
         value.style.minInlineSize = `${state.width}px`;
       }
-      if (text === state.text) return;
-      const old = state.text;
-      state.text = text;
+      if (now.text === state.text) return;
+      const old: ValueText = { text: state.text, number: state.number, unit: state.unit };
+      Object.assign(state, now);
       lock(value, state);
       crossfade(value, old);
     });

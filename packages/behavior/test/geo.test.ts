@@ -293,4 +293,18 @@ describe('review fixes (#171)', () => {
     expect(tile('GB').step).toBe(1);
     expect(tile('US').step).toBe(5);
   });
+
+  it('steps and scales the largest finite extremes without overflowing', () => {
+    const geometry = geoMapGeometry([
+      { code: 'US', value: -1e308 },
+      { code: 'FR', value: 1e308 },
+    ]);
+    const tile = (code: string) => geometry.tiles.find((each) => each.code === code)!;
+    expect(tile('US').step).toBe(1);
+    expect(tile('FR').step).toBe(5);
+    for (const step of geometry.scale!.steps) {
+      expect(step.from).not.toMatch(/∞|NaN/);
+      expect(step.to).not.toMatch(/∞|NaN/);
+    }
+  });
 });

@@ -86,11 +86,19 @@ export function attachGeoMap(root: HTMLElement): () => void {
   };
 
   const show = (tile: Element) => {
-    if (active === tile) return;
+    const tooltip = root.querySelector<HTMLElement>(TOOLTIP);
+    // Skip only while the tile's tooltip is still up: a morph (a poll) can
+    // keep the tile but reset its state and hide the tooltip.
+    if (
+      active === tile &&
+      tile.getAttribute('data-state') === 'active' &&
+      (!tooltip || !tooltip.hidden)
+    ) {
+      return;
+    }
     active?.removeAttribute('data-state');
     active = tile;
     tile.setAttribute('data-state', 'active');
-    const tooltip = root.querySelector<HTMLElement>(TOOLTIP);
     if (!tooltip) return;
     const title = document.createElement('strong');
     title.textContent = tile.getAttribute('data-tooltip-title') ?? '';

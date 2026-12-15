@@ -12,7 +12,7 @@
   {
     "id": "sentiment",
     "title": "Sentiment, New and missing",
-    "description": "trend sets the arrow and sentiment the color, so bounce rate going down is positive. formatDelta gives the text, trend and sentiment together. deltaState shows New when the previous value was 0, and a dash with nothing to compare."
+    "description": "trend sets the arrow and sentiment the color, so bounce rate going down is positive. formatDelta gives the text, trend and sentiment together. deltaState shows New for a percent change from 0 to a nonzero value, and a dash with nothing to compare."
   },
   {
     "id": "live",

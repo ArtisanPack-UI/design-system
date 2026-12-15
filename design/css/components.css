@@ -2716,7 +2716,11 @@ button[data-scope='geo-map'][data-part='tile'] {
   cursor: pointer;
 }
 
-[data-scope='geo-map'][data-part='tile']:is(:hover, [data-state='active']):not([data-step='0']) {
+/* Not on a pressed tile: its ring is the selection and must stay on hover and focus. */
+[data-scope='geo-map'][data-part='tile']:is(:hover, [data-state='active']):not(
+    [data-step='0'],
+    [aria-pressed='true']
+  ) {
   box-shadow: inset 0 0 0 1.5px var(--apui-text-default);
 }
 
@@ -2852,12 +2856,19 @@ button[data-scope='geo-map'][data-part='tile'] {
 }
 
 @media (forced-colors: active) {
-  /* The ramp can't survive forced colors: the tiles keep their order as opacity. */
+  /*
+   * The ramp can't survive forced colors: the tiles keep their order as a
+   * mix of CanvasText into Canvas. Only the fill is mixed, so each tile's
+   * code stays readable: CanvasText on the light steps, Canvas on the dark.
+   */
   [data-scope='geo-map']:is([data-part='tile'], [data-part='scaleStep']) {
     forced-color-adjust: none;
-    background: CanvasText;
-    color: transparent;
-    opacity: calc(0.2 + var(--apui-_step, 0) * 0.16);
+    background: color-mix(in srgb, CanvasText calc(20% + var(--apui-_step, 0) * 16%), Canvas);
+    color: CanvasText;
+  }
+
+  [data-scope='geo-map'][data-part='tile']:is([data-step='3'], [data-step='4'], [data-step='5']) {
+    color: Canvas;
   }
 
   [data-scope='geo-map'][data-part='tile'][data-step='1'] {
@@ -2881,7 +2892,6 @@ button[data-scope='geo-map'][data-part='tile'] {
   }
 
   [data-scope='geo-map'][data-part='tile'][data-step='0'] {
-    opacity: 1;
     background: Canvas;
     box-shadow: inset 0 0 0 1px GrayText;
   }
@@ -2891,7 +2901,6 @@ button[data-scope='geo-map'][data-part='tile'] {
   }
 
   [data-scope='geo-map'][data-part='tile'][aria-pressed='true'] {
-    opacity: 1;
     outline: 2px solid Highlight;
   }
 }

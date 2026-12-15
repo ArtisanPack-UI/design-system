@@ -85,7 +85,7 @@ formatNumber(null);                                 // —
 
 A missing or non-finite value is always the missing mark, never `NaN` or `Infinity`.
 
-`formatDelta` gives the change without a sign, since the arrow carries it, and keeps direction and sentiment apart: pass `goodWhen: 'down'` for metrics where less is better. `kind: 'points'` compares two ratios in percentage points. The previous value 0 gives `New`; a missing value gives `—`; a change under 0.05% is `flat` at `0%`.
+`formatDelta` gives the change without a sign, since the arrow carries it, and keeps direction and sentiment apart: pass `goodWhen: 'down'` for metrics where less is better. `kind: 'points'` compares two ratios in percentage points. A percent change from 0 to a nonzero value gives `New` (0 to 0 is a flat `0%`, and a `points` change from 0 is a plain value); a missing value gives `—`; a change under 0.05% is `flat` at `0%`.
 
 ```js
 formatDelta(0.413, 0.439, { kind: 'points', goodWhen: 'down' });

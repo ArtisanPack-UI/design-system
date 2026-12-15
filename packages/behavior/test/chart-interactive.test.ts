@@ -361,6 +361,41 @@ describe('review fixes (#169, #170)', () => {
     for (let i = 1; i < ys.length; i += 1) expect(ys[i]! - ys[i - 1]!).toBeGreaterThanOrEqual(14);
   });
 
+  it('keeps a label apart from one an earlier run moved', () => {
+    const labels = Array.from({ length: 9 }, (_, i) => `d${i}`);
+    const geometry = chartGeometry(
+      [
+        { name: 'Desktop visitors', data: [5] },
+        { name: 'Mobile visitors', data: [null, 4.9] },
+        { name: 'Tablet visitors', data: [null, null, 4.62] },
+      ],
+      { type: 'line', labels, directLabels: true },
+    );
+    const placed = geometry.directLabels!;
+    for (const a of placed) {
+      for (const b of placed) {
+        if (a === b || Math.abs(Number(a.x) - Number(b.x)) >= 80) continue;
+        expect(Math.abs(Number(a.y) - Number(b.y))).toBeGreaterThanOrEqual(14);
+      }
+    }
+  });
+
+  it('keeps every direct label in the viewBox when the plot is too short for them', () => {
+    const series = Array.from({ length: 6 }, (_, i) => ({ name: `S${i}`, data: [5, 5] }));
+    const geometry = chartGeometry(series, {
+      type: 'line',
+      labels: ['a', 'b'],
+      height: 60,
+      directLabels: true,
+    });
+    const { height } = geometry;
+    expect(height).toBe(60);
+    for (const label of geometry.directLabels!) {
+      expect(Number(label.y)).toBeGreaterThanOrEqual(10);
+      expect(Number(label.y)).toBeLessThanOrEqual(height);
+    }
+  });
+
   it('only keeps labels apart that are near each other in x', () => {
     const geometry = chartGeometry(
       [

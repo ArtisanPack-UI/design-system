@@ -14448,7 +14448,7 @@ Bring **photo ID** and proof of income.
 				'type'        => 'enum',
 				'values'      => [ 'value', 'new', 'missing' ],
 				'default'     => 'value',
-				'description' => 'new: the previous value was 0, shown as a neutral "New" pill with no arrow. missing: nothing to compare, shown as "—" with missingLabel as its hidden text. Emitted as data-state on delta. formatDelta returns the matching state.',
+				'description' => 'new: a percent change from a previous 0 to a nonzero value (0 to 0 is flat, and a points change is a value), shown as a neutral "New" pill with no arrow. missing: nothing to compare, shown as "—" with missingLabel as its hidden text. Emitted as data-state on delta. formatDelta returns the matching state.',
 			],
 			[
 				'name'        => 'newLabel',

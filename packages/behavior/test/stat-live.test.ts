@@ -170,6 +170,39 @@ describe('attachStatLive', () => {
     await page.close();
   });
 
+  it('keeps the old unit as a unit part in the ghost, and nothing else as markup', async () => {
+    const page = await open();
+    await page.evaluate(() => {
+      document.getElementById('value')!.innerHTML =
+        '37<span data-scope="stat" data-part="unit" onclick="1">now</span>';
+    });
+    await tick(page);
+    await page.evaluate(() => {
+      document.getElementById('value')!.innerHTML =
+        '38<span data-scope="stat" data-part="unit">now</span>';
+    });
+    const ghost = await page.evaluate(async () => {
+      await Promise.resolve();
+      const element = document.querySelector('[data-part="valueGhost"]')!;
+      const unit = element.querySelector('[data-part="unit"]');
+      return {
+        number: element.firstChild?.textContent,
+        unit: unit?.textContent,
+        scope: unit?.getAttribute('data-scope'),
+        attributes: unit?.getAttributeNames().sort(),
+        elements: element.children.length,
+      };
+    });
+    expect(ghost).toEqual({
+      number: '37',
+      unit: 'now',
+      scope: 'stat',
+      attributes: ['data-part', 'data-scope'],
+      elements: 1,
+    });
+    await page.close();
+  });
+
   it('restarts the fade-in when the value changes again mid-fade', async () => {
     const page = await open();
     await setValue(page, '1,301');

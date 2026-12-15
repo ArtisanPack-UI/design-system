@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { ref } from 'vue';
 import { GeoMap } from '@artisanpack-ui/vue';
+
+const region = ref<string | null>(null);
 
 const states = [
   { code: 'US-CA', value: 2140 },
@@ -16,6 +19,12 @@ const german = [
 </script>
 
 <template>
-  <GeoMap title="Visitors by state" :data="states" dimension="Region" />
+  <GeoMap
+    title="Visitors by state"
+    :data="states"
+    dimension="Region"
+    :selected="region ? [region] : []"
+    @tile-select="region = $event.code === region ? null : $event.code"
+  />
   <GeoMap title="Visitors by state" layout="rank" :data="german" />
 </template>

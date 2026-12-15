@@ -5,9 +5,10 @@
 	state="unknown"
 />
 
-{{-- A source that only gives countries: the Region tab keeps its layout. --}}
+{{-- A source that only gives countries: the Region tab keeps its layout, so name it. --}}
 <x-artisanpack-geo-map
 	:title="__( 'Visitors by region' )"
+	layout="us"
 	:data="[]"
 	state="unavailable"
 />

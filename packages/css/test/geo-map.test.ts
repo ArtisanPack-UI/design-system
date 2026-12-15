@@ -171,6 +171,39 @@ describe('interactive tiles', () => {
   });
 });
 
+describe('review fixes (#171)', () => {
+  it('keeps the pressed edge on hover and while active', async () => {
+    const page = await open(
+      wrap(geoMapMarkup(visitors, { title: 'Visitors', dimension: 'Country', selected: ['DE'] })),
+    );
+    const shadow = () => page.$eval(tile('DE'), (el) => getComputedStyle(el).boxShadow);
+    const pressed = await shadow();
+    await page.hover(tile('DE'));
+    expect(await shadow()).toBe(pressed);
+    await page.$eval(tile('DE'), (el) => el.setAttribute('data-state', 'active'));
+    expect(await shadow()).toBe(pressed);
+    await page.close();
+  });
+
+  it('keeps tile codes visible in forced colors', async () => {
+    const page = await open(wrap(geoMapMarkup(visitors, { title: 'Visitors' })));
+    await page.emulateMedia({ forcedColors: 'active' });
+    const look = await page.$$eval('[data-part="tile"]:not([data-step="0"])', (els) =>
+      els.map((el) => {
+        const style = getComputedStyle(el);
+        return { color: style.color, background: style.backgroundColor, opacity: style.opacity };
+      }),
+    );
+    expect(look.length).toBeGreaterThan(0);
+    for (const { color, background, opacity } of look) {
+      expect(color).not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+      expect(color).not.toBe(background);
+      expect(opacity).toBe('1');
+    }
+    await page.close();
+  });
+});
+
 describe('states (G28)', () => {
   it.each(['unknown', 'unavailable'] as const)(
     'greys the map and shows the message: %s',

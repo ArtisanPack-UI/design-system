@@ -382,7 +382,8 @@ export function geoMapGeometry(data: unknown, options: GeoMapOptions = {}): GeoM
   const stepOf = (value: number | null): number => {
     if (value === null || !ready) return 0;
     if (max === min) return Math.ceil(CHART_SCALE_STEPS / 2);
-    const share = (value - min) / (max - min);
+    // Halved first, so two finite extremes (±1e308) never overflow to Infinity.
+    const share = (value / 2 - min / 2) / (max / 2 - min / 2);
     return Math.min(CHART_SCALE_STEPS, Math.floor(share * CHART_SCALE_STEPS) + 1);
   };
 
@@ -430,7 +431,8 @@ export function geoMapGeometry(data: unknown, options: GeoMapOptions = {}): GeoM
   const stop = reading.find((tile) => tile.selected) ?? reading[0];
   if (stop) stop.tabStop = true;
 
-  const span = (max - min) / CHART_SCALE_STEPS;
+  // A point `t` of the way from min to max, without overflowing `max - min`.
+  const at = (t: number): number => min * (1 - t) + max * t;
   const title = options.title ?? '';
   return {
     columns,
@@ -447,8 +449,8 @@ export function geoMapGeometry(data: unknown, options: GeoMapOptions = {}): GeoM
             const shown = amounts.length > 0 && (max > min || i + 1 === stepOf(min));
             return {
               step: i + 1,
-              from: shown ? formatChartValue(min + span * i, format) : '',
-              to: shown ? formatChartValue(min + span * (i + 1), format) : '',
+              from: shown ? formatChartValue(at(i / CHART_SCALE_STEPS), format) : '',
+              to: shown ? formatChartValue(at((i + 1) / CHART_SCALE_STEPS), format) : '',
             };
           }),
           low: text('fewer'),

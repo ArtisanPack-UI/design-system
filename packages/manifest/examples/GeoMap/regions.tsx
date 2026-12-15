@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { GeoMap } from '@artisanpack-ui/react';
 
 export default function RegionsExample() {
+  const [region, setRegion] = useState<string | null>(null);
   return (
     <>
       <GeoMap
@@ -13,6 +15,8 @@ export default function RegionsExample() {
           { code: 'US-WA', value: 540 },
         ]}
         dimension="Region"
+        selected={region ? [region] : []}
+        onTileSelect={({ code }) => setRegion(code === region ? null : code)}
       />
       <GeoMap
         title="Visitors by state"

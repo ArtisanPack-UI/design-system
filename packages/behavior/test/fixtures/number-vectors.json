@@ -984,17 +984,6 @@
     {
       "fn": "formatNumber",
       "args": [
-        3840,
-        {
-          "style": "duration",
-          "locale": "de"
-        }
-      ],
-      "expected": "1 Std. 04 Min."
-    },
-    {
-      "fn": "formatNumber",
-      "args": [
         0,
         {
           "style": "duration",

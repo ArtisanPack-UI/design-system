@@ -79,6 +79,14 @@ describe('formatNumber', () => {
     expect(formatNumber(161, { style: 'duration', locale: 'en' })).toBe('2m 41s');
     expect(formatNumber(3840, { style: 'duration', locale: 'en' })).toBe('1h 04m');
     expect(formatNumber(59.6, { style: 'duration', locale: 'en' })).toBe('1m 00s');
+    // German's narrow hour differs between ICU builds ("1h" on Node 22, "1 Std."
+    // on Node 24), so this case isn't a shared vector: it follows the runtime's own unit.
+    const hour = new Intl.NumberFormat('de', {
+      style: 'unit',
+      unit: 'hour',
+      unitDisplay: 'narrow',
+    }).format(1);
+    expect(formatNumber(3840, { style: 'duration', locale: 'de' })).toBe(`${hour} 04 Min.`);
   });
 
   // German separates the number and its unit with a no-break space, as Intl writes it.
@@ -103,6 +111,24 @@ describe('formatNumber', () => {
   it('falls back from a locale Intl rejects, and from an unknown currency', () => {
     expect(formatNumber(18_240, { locale: 'not a locale!' })).toMatch(/18/);
     expect(formatNumber(12, { style: 'currency', currency: 'NOT-A-CODE' })).toMatch(/12/);
+  });
+
+  it('keeps the locale when it drops an unknown currency', () => {
+    expect(
+      formatNumber(1234.5, { style: 'currency', currency: 'NOT-A-CODE', locale: 'de', digits: 1 }),
+    ).toBe('1.234,5');
+  });
+
+  it("decides zero by Intl's rounding, not toFixed's", () => {
+    expect(formatNumber(-5e-7, { digits: 6, locale: 'en' })).toBe('-0.000001');
+    expect(formatNumber(-5e-7, { style: 'percent', digits: 4, locale: 'en' })).toBe('-0.0001%');
+    expect(formatNumber(-0.004, { style: 'points', locale: 'en' })).toBe('0.0 pp');
+  });
+
+  it('drops trailing zeros from compact currency on every runtime', () => {
+    expect(formatNumber(125_000, { style: 'currency', currency: 'EUR', locale: 'en' })).toBe(
+      '€125K',
+    );
   });
 
   it('translates the missing mark', () => {

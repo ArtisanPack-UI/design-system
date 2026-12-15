@@ -572,6 +572,8 @@ const THRESHOLD_ROW = 16;
 const DIRECT_LABEL_GAP = 14;
 /** Direct labels closer than this in x, in viewBox units, are kept apart in y. */
 const DIRECT_LABEL_NEAR = 80;
+/** The highest a direct label's baseline goes, so its text stays in the viewBox. */
+const DIRECT_LABEL_CEILING = 10;
 /** The patterns: series 2 to 6 (#170). Series 1 stays solid. */
 export const CHART_PATTERNS: readonly number[] = [2, 3, 4, 5, 6];
 const TICK_COUNT = 5;
@@ -1677,27 +1679,57 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
           count > 1 && last === count - 1 ? 'end' : count > 1 && last === 0 ? 'start' : 'middle',
       });
     });
-    // Labels close in x are moved apart, top to bottom, so no two overlap,
-    // then the run is moved up if it would leave the plot.
+    // Labels close in x are moved apart, top to bottom: each goes below every
+    // nearby label already placed, whichever group that label started in.
+    const near = (a: ChartDirectLabel, b: ChartDirectLabel) =>
+      Math.abs(Number(a.x) - Number(b.x)) < DIRECT_LABEL_NEAR;
     const order = [...placed].sort((a, b) => Number(a.y) - Number(b.y));
-    const done = new Set<ChartDirectLabel>();
-    for (const start of order) {
-      if (done.has(start)) continue;
-      const run = order.filter(
-        (label) =>
-          !done.has(label) && Math.abs(Number(label.x) - Number(start.x)) < DIRECT_LABEL_NEAR,
-      );
-      run.forEach((label) => done.add(label));
-      const ys = run.map((label) => Number(label.y));
-      for (let i = 1; i < ys.length; i += 1) {
-        ys[i] = Math.max(ys[i]!, ys[i - 1]! + DIRECT_LABEL_GAP);
+    const ys = new Map<ChartDirectLabel, number>();
+    for (const label of order) {
+      let y = Number(label.y);
+      const above = order
+        .filter((other) => ys.has(other) && near(other, label))
+        .map((other) => ys.get(other)!)
+        .sort((a, b) => a - b);
+      for (const other of above) {
+        if (Math.abs(y - other) < DIRECT_LABEL_GAP) y = other + DIRECT_LABEL_GAP;
       }
-      const over = ys[ys.length - 1]! - (bottom - 2);
-      const lift = over > 0 ? Math.min(over, Math.max(0, ys[0]! - (top + 10))) : 0;
-      run.forEach((label, i) => {
-        label.y = fixed(ys[i]! - lift);
-      });
+      ys.set(label, y);
     }
+    // Then each cluster (labels linked by nearness) moves up if it would leave
+    // the plot; one too tall for the chart is spread over the room there is,
+    // so no label ever leaves the viewBox.
+    const floor = bottom - 2;
+    const seen = new Set<ChartDirectLabel>();
+    for (const start of order) {
+      if (seen.has(start)) continue;
+      const cluster = [start];
+      seen.add(start);
+      for (let i = 0; i < cluster.length; i += 1) {
+        for (const other of order) {
+          if (!seen.has(other) && near(other, cluster[i]!)) {
+            seen.add(other);
+            cluster.push(other);
+          }
+        }
+      }
+      cluster.sort((a, b) => ys.get(a)! - ys.get(b)!);
+      const first = ys.get(cluster[0]!)!;
+      const last = ys.get(cluster[cluster.length - 1]!)!;
+      const over = last - floor;
+      if (over <= 0) continue;
+      const ceiling = Math.max(DIRECT_LABEL_CEILING, Math.min(first, top + 10));
+      if (last - first <= floor - ceiling) {
+        const lift = Math.min(over, Math.max(0, first - ceiling));
+        cluster.forEach((label) => ys.set(label, ys.get(label)! - lift));
+      } else {
+        const step = cluster.length > 1 ? (floor - ceiling) / (cluster.length - 1) : 0;
+        cluster.forEach((label, i) => ys.set(label, ceiling + step * i));
+      }
+    }
+    placed.forEach((label) => {
+      label.y = fixed(ys.get(label)!);
+    });
     geometry.directLabels = placed;
   } else if (peak !== null) {
     const { index, value } = peak as { index: number; value: number };

@@ -44,7 +44,7 @@ With `dimension`, each tile with a value is a button named "{name}: {value}. Pre
 
 - The map pictures the numbers; the Table beside it (or `tabular`) lists every value. Colour and position are never the only way to read one.
 - Without a dimension the grid is one image, "{title}, tile map". With one, the tiles are named buttons with one tab stop.
-- A tile's code keeps 4.5:1 on its fill; the strongest step is 3:1 against the surface. Focus and pressed tiles have a ring; under forced colors the steps keep their order as opacity.
+- A tile's code keeps 4.5:1 on its fill; the strongest step is 3:1 against the surface. Focus and pressed tiles have a ring; under forced colors the steps keep their order as a mix of CanvasText into Canvas, with each code in CanvasText or Canvas so it stays readable.
 - The grid never mirrors in RTL: a map isn't a reading order, so the arrows follow its compass. The header, scale and messages mirror.
 
 ## Do

@@ -38,7 +38,7 @@ Direction and sentiment are set separately (D-068). `trend` is the arrow; `senti
 
 ## New and missing
 
-`deltaState="new"` when the previous value was 0: a neutral "New" pill, no arrow, never "+∞%". `deltaState="missing"` when comparison is off or the previous period wasn't measured: a muted "—" read as "No data to compare"; put the reason in a Tooltip.
+`deltaState="new"` when a relative (percent) change starts from 0 and the current value isn't 0: a neutral "New" pill, no arrow, never "+∞%". `deltaState="missing"` when comparison is off or the previous period wasn't measured: a muted "—" read as "No data to compare"; put the reason in a Tooltip.
 
 ## Live (G25)
 

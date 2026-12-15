@@ -29,7 +29,7 @@ export type NumberNotation = 'auto' | 'compact' | 'standard';
  * `{part}` and `{base}` are filled in.
  */
 export const NUMBER_STRINGS = {
-  /** A delta whose previous value was 0. */
+  /** A percent delta from a previous 0 to a nonzero value. */
   new: 'New',
   /** A missing value, or a delta with nothing to compare. */
   missing: '—',
@@ -105,22 +105,31 @@ function digitsOf(digits: number | undefined, fallback: number): number {
 
 const cache = new Map<string, Intl.NumberFormat>();
 
-/** A cached `Intl.NumberFormat`; a locale `Intl` rejects falls back to the default. */
+/**
+ * A cached `Intl.NumberFormat`. An unknown currency code prints the number
+ * without it, still in `locale`; a locale `Intl` rejects falls back to the
+ * runtime's default.
+ */
 function numberFormat(locale: string | undefined, options: Intl.NumberFormatOptions) {
   const key = `${locale ?? ''}|${JSON.stringify(options)}`;
   let format = cache.get(key);
   if (!format) {
-    try {
-      format = new Intl.NumberFormat(locale, options);
-    } catch {
+    const { currency: _currency, style: _style, ...plain } = options;
+    const attempts: Array<[string | undefined, Intl.NumberFormatOptions]> = [
+      [locale, options],
+      [locale, plain],
+      [undefined, options],
+      [undefined, plain],
+    ];
+    for (const [tag, settings] of attempts) {
       try {
-        format = new Intl.NumberFormat(undefined, options);
+        format = new Intl.NumberFormat(tag, settings);
+        break;
       } catch {
-        // An unknown currency code: print the number without it.
-        const { currency: _currency, style: _style, ...rest } = options;
-        format = new Intl.NumberFormat(undefined, rest);
+        // Try the next, looser combination.
       }
     }
+    format ??= new Intl.NumberFormat();
     cache.set(key, format);
   }
   return format;
@@ -130,55 +139,68 @@ function numberFormat(locale: string | undefined, options: Intl.NumberFormatOpti
 const compacts = (notation: NumberNotation | undefined, magnitude: number): boolean =>
   notation === 'compact' || ((notation ?? 'auto') === 'auto' && magnitude >= NUMBER_COMPACT_FROM);
 
+/**
+ * Whether `formatter` prints `value` as it prints zero: `Intl`'s own
+ * rounding, so the answer always matches the printed text.
+ */
+const roundsToZero = (formatter: Intl.NumberFormat, value: number): boolean =>
+  formatter.format(Math.abs(value)) === formatter.format(0);
+
+/** `value` through `formatter`, as `0` when it rounds to zero, so it never prints as `-0`. */
+const unsigned = (formatter: Intl.NumberFormat, value: number): string =>
+  formatter.format(roundsToZero(formatter, value) ? 0 : value);
+
 /** A number with `digits` decimals at most, or exactly when `exact`. */
 function decimal(value: number, locale: string | undefined, digits: number, exact = false) {
-  return numberFormat(locale, {
-    minimumFractionDigits: exact ? digits : 0,
-    maximumFractionDigits: digits,
-  }).format(value);
+  return unsigned(
+    numberFormat(locale, {
+      minimumFractionDigits: exact ? digits : 0,
+      maximumFractionDigits: digits,
+    }),
+    value,
+  );
 }
-
-/** Zero for a value that rounds to zero, so it never prints as `-0`. */
-const unsigned = (value: number, digits: number): number =>
-  Number(Math.abs(value).toFixed(digits)) === 0 ? 0 : value;
 
 function formatCount(value: number, options: NumberFormatOptions): string {
   if (compacts(options.notation, Math.abs(value))) {
     const digits = digitsOf(options.digits, 1);
-    return numberFormat(options.locale, {
-      notation: 'compact',
-      maximumFractionDigits: digits,
-    }).format(unsigned(value, digits));
+    return unsigned(
+      numberFormat(options.locale, {
+        notation: 'compact',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: digits,
+      }),
+      value,
+    );
   }
-  const digits = digitsOf(options.digits, 2);
-  return decimal(unsigned(value, digits), options.locale, digits);
+  return decimal(value, options.locale, digitsOf(options.digits, 2));
 }
 
 /** A ratio as a percentage: 0.413 is 41.3%. */
 function formatPercent(ratio: number, options: NumberFormatOptions): string {
   const percent = Math.abs(ratio * 100);
   const given = typeof options.digits === 'number' && Number.isFinite(options.digits);
-  let digits = digitsOf(options.digits, Number(percent.toFixed(1)) < 10 ? 1 : 0);
-  // Zero, or a fall that rounds to it, is a plain 0% unless the caller asked for decimals.
-  if (!given && Number(percent.toFixed(digits)) === 0 && ratio <= 0) digits = 0;
-  const shown = Number(percent.toFixed(digits));
-  const format = (value: number) =>
+  const formatter = (decimals: number) =>
     numberFormat(options.locale, {
       style: 'percent',
-      minimumFractionDigits: digits,
-      maximumFractionDigits: digits,
-    }).format(value);
-  if (shown === 0 && ratio > 0) {
-    return fill(text(options.strings, 'lessThan'), { value: format(10 ** -digits / 100) });
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+  let digits = digitsOf(options.digits, Number(percent.toFixed(1)) < 10 ? 1 : 0);
+  // Zero, or a fall that rounds to it, is a plain 0% unless the caller asked for decimals.
+  if (!given && ratio <= 0 && roundsToZero(formatter(digits), ratio)) digits = 0;
+  const format = formatter(digits);
+  if (ratio > 0 && roundsToZero(format, ratio)) {
+    return fill(text(options.strings, 'lessThan'), { value: format.format(10 ** -digits / 100) });
   }
-  return format(shown === 0 ? 0 : ratio);
+  return unsigned(format, ratio);
 }
 
 /** A change in a rate, in percentage points. */
 function formatPoints(points: number, options: NumberFormatOptions): string {
   const digits = digitsOf(options.digits, 1);
   return fill(text(options.strings, 'points'), {
-    value: decimal(unsigned(points, digits), options.locale, digits, true),
+    value: decimal(points, options.locale, digits, true),
   });
 }
 
@@ -209,12 +231,16 @@ function formatCurrency(value: number, options: NumberFormatOptions): string {
   const currency = options.currency || 'USD';
   if (compacts(options.notation, Math.abs(value))) {
     const digits = digitsOf(options.digits, 1);
-    return numberFormat(options.locale, {
-      style: 'currency',
-      currency,
-      notation: 'compact',
-      maximumFractionDigits: digits,
-    }).format(unsigned(value, digits));
+    return unsigned(
+      numberFormat(options.locale, {
+        style: 'currency',
+        currency,
+        notation: 'compact',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: digits,
+      }),
+      value,
+    );
   }
   const given =
     typeof options.digits === 'number' && Number.isFinite(options.digits)
@@ -225,7 +251,7 @@ function formatCurrency(value: number, options: NumberFormatOptions): string {
       : {};
   const formatter = numberFormat(options.locale, { style: 'currency', currency, ...given });
   // Rounded to the currency's own decimals (none for JPY), so -0.4 isn't -¥0.
-  return formatter.format(unsigned(value, formatter.resolvedOptions().maximumFractionDigits ?? 2));
+  return unsigned(formatter, value);
 }
 
 /**
@@ -286,7 +312,7 @@ export interface FormattedDelta {
 
 /**
  * The change from `previous` to `current`: sign-free text with its trend,
- * sentiment and state. `New` when the previous value was 0 (percent only),
+ * sentiment and state. `New` for a percent change from 0 to a nonzero value,
  * the missing mark when either is missing, and `flat` at 0% when the change
  * is under 0.05%.
  */

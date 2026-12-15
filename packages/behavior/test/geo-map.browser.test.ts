@@ -110,6 +110,23 @@ describe('tooltip', () => {
     await page.close();
   });
 
+  it('shows again over the same tile after a morph resets it', async () => {
+    const { page } = await open(geoMapMarkup(visitors, { title: 'Visitors', locale: 'en' }));
+    await page.hover(tile('DE'));
+    expect((await tooltip(page)).hidden).toBe(false);
+    // What a poll's morph does: the server markup has no state and a hidden tooltip.
+    await page.evaluate(() => {
+      document.querySelector('[data-code="DE"]')!.removeAttribute('data-state');
+      (document.querySelector('[data-part="tooltip"]') as HTMLElement).hidden = true;
+    });
+    // The pointer, still in the tile, crosses one of its parts: another mouseover.
+    await page.$eval(tile('DE'), (el) =>
+      el.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })),
+    );
+    expect(await tooltip(page)).toEqual({ hidden: false, text: 'Germany2,592' });
+    await page.close();
+  });
+
   it('shows on focus and hides on Escape', async () => {
     const { page } = await open(
       geoMapMarkup(visitors, { title: 'Visitors', dimension: 'Country', locale: 'en' }),
