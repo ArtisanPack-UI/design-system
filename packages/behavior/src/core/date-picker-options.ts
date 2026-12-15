@@ -8,7 +8,9 @@ import { direction } from './options';
 import { type Direction, type PositionOptions, zagPositioning } from '../positioning';
 import {
   datePattern,
+  type DatePickerComparisonProps,
   type DatePickerMode,
+  type DatePickerSelecting,
   type DatePickerProps,
   type DatePickerValue,
   type DateValue,
@@ -30,6 +32,8 @@ export interface DatePickerLabels {
   next?: string;
   /** The popover. Default `Calendar`. */
   calendar?: string;
+  /** Added to a comparison day's name, after a comma. Default `comparison range`. */
+  comparison?: string;
 }
 
 export interface DatePickerOptions {
@@ -68,6 +72,17 @@ export interface DatePickerOptions {
   invalid?: boolean;
   /** Placeholder for the text. Defaults to the pattern, `MM/DD/YYYY`. */
   placeholder?: string;
+  /**
+   * A comparison range drawn on the same calendar (D-072): two ISO dates, or
+   * one while its end is being picked. Dashed and hatched, and named in each day.
+   */
+  comparison?: string[] | null;
+  /** Which range a picked day sets: the value (`range`, the default) or the `comparison`. */
+  selecting?: DatePickerSelecting;
+  /** In comparison picking, one day picks a whole range as long as the value's. */
+  matchLength?: boolean;
+  /** Called when a picked day changes the comparison range. Pair it with `comparison`. */
+  onComparisonChange?: (details: { value: string[] }) => void;
   labels?: DatePickerLabels;
   /** Where the popover opens. Default `bottom-start`. */
   positioning?: PositionOptions;
@@ -95,7 +110,7 @@ export function toDatePickerProps(
   options: DatePickerOptions,
   id: string,
   dir: Direction = direction(options),
-): Partial<DatePickerProps> {
+): Partial<DatePickerProps> & DatePickerComparisonProps {
   const mode = options.mode ?? 'single';
   const time = Boolean(options.time) && mode === 'single';
   const pattern = resolvePattern(options);
@@ -143,7 +158,24 @@ export function toDatePickerProps(
     positioning: zagPositioning(null, { placement: 'bottom-start', ...options.positioning, dir }),
     onValueChange: ({ value }) => options.onValueChange?.({ value: toIsoValue(value, mode, time) }),
     onOpenChange: ({ open }) => options.onOpenChange?.({ open }),
+    ...comparisonProps(options),
   };
+}
+
+/** The comparison range's props (D-072), only when it's used, so other pickers are unchanged. */
+function comparisonProps(options: DatePickerOptions): DatePickerComparisonProps {
+  const props: DatePickerComparisonProps = {};
+  if (options.comparison?.length) props.apuiComparison = fromIsoValue(options.comparison);
+  if (options.selecting === 'comparison') {
+    props.apuiSelecting = 'comparison';
+    props.apuiMatchLength = Boolean(options.matchLength);
+    props.apuiOnComparisonChange = (value) =>
+      options.onComparisonChange?.({ value: value.map((date) => toIsoDay(date)) });
+  }
+  if (options.comparison?.length || options.selecting === 'comparison') {
+    props.apuiComparisonLabel = options.labels?.comparison ?? 'comparison range';
+  }
+  return props;
 }
 
 /** `YYYY-MM-DD` of a date value. */

@@ -283,6 +283,54 @@
       inset 0 0 0 calc(var(--apui-focus-ring-width) * 2) var(--apui-color-primary-foreground);
   }
 
+  /*
+   * The comparison range (D-072): a dashed edge in the chart's comparison
+   * color around the run of days, over a hatch, so it reads beside the value's
+   * soft fill and on top of it where the two overlap. Each day's name says it
+   * too. The edge sits on the block sides of every day and closes at the
+   * comparison's start and end.
+   */
+  [data-scope='date-picker'][data-part='table-cell-trigger'][data-comparison] {
+    --apui-_cmp: var(--apui-chart-comparison);
+
+    box-sizing: border-box;
+    border-block: 1.5px dashed var(--apui-_cmp);
+    border-radius: 0;
+    background-image: repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--apui-_cmp) 28%, transparent) 0 1px,
+      transparent 1px 6px
+    );
+  }
+
+  [data-scope='date-picker'][data-part='table-cell-trigger'][data-comparison-start] {
+    border-inline-start: 1.5px dashed var(--apui-_cmp);
+    border-start-start-radius: var(--apui-radius-full);
+    border-end-start-radius: var(--apui-radius-full);
+  }
+
+  [data-scope='date-picker'][data-part='table-cell-trigger'][data-comparison-end] {
+    border-inline-end: 1.5px dashed var(--apui-_cmp);
+    border-start-end-radius: var(--apui-radius-full);
+    border-end-end-radius: var(--apui-radius-full);
+  }
+
+  /* A selected end of the value keeps its round pill inside the comparison. */
+  [data-scope='date-picker'][data-part='table-cell-trigger'][data-comparison][data-selected] {
+    border-radius: var(--apui-radius-full);
+  }
+
+  /*
+   * Where the value and the comparison overlap, the value's fill shows inside
+   * the dashed edge without the hatch, which would take its text under 4.5:1.
+   */
+  [data-scope='date-picker'][data-part='table-cell-trigger'][data-comparison]:is(
+      [data-selected],
+      [data-in-range]
+    ) {
+    background-image: none;
+  }
+
   /* Unavailable: struck through and muted, never color alone. */
   [data-scope='date-picker'][data-part='table-cell-trigger'][data-disabled]:not(
       [data-outside-range]
@@ -382,6 +430,12 @@
       background: Highlight;
       color: HighlightText;
       forced-color-adjust: none;
+    }
+
+    [data-scope='date-picker'][data-part='table-cell-trigger'][data-comparison] {
+      --apui-_cmp: CanvasText;
+
+      background-image: none;
     }
 
     [data-scope='date-picker'][data-part='table-cell-trigger'][data-today] {

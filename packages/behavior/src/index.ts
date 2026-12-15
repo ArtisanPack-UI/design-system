@@ -140,6 +140,8 @@ export {
 } from './widgets/combobox';
 export {
   DATE_PICKER_PARTS,
+  comparisonBounds,
+  comparisonDayState,
   datePattern,
   datePicker,
   datePickerPart,
@@ -148,13 +150,18 @@ export {
   parseDate,
   parseIso,
   patternPlaceholder,
+  pickComparison,
+  rangeLength,
   sameIsoValue,
   timeOptions,
   toIso,
   toIsoValue,
+  type ComparisonDayState,
   type DatePickerApi,
+  type DatePickerComparisonProps,
   type DatePickerMode,
   type DatePickerProps,
+  type DatePickerSelecting,
   type DatePickerValue,
   type DateValue,
   type TimeOption,
@@ -355,6 +362,21 @@ export {
   type SaveStatusTime,
 } from './widgets/save-status';
 export {
+  ANNOUNCE_EVENT,
+  ANNOUNCER_CLEAR_AFTER,
+  ANNOUNCER_DELAY,
+  ANNOUNCER_REPEAT_GAP,
+  ANNOUNCER_SCOPE,
+  announceDetail,
+  announceFrom,
+  announcerText,
+  attachAnnouncer,
+  type AnnounceDetail,
+  type Announcer,
+  type AnnouncerOptions,
+  type AnnouncerPoliteness,
+} from './widgets/announcer';
+export {
   OUTLINE_LABELS,
   OUTLINE_LAYOUTS,
   OUTLINE_MAX_LEVEL,
@@ -416,5 +438,14 @@ export {
   type FilterChipSummaryOptions,
   type FilterChipValue,
 } from './widgets/filter-chip';
+export {
+  attachGlobalBar,
+  GLOBAL_BAR_SCOPE,
+  GLOBAL_BAR_STRINGS,
+  type GlobalBarController,
+  type GlobalBarOptions,
+  type GlobalBarPoliteness,
+  type GlobalBarStrings,
+} from './widgets/global-bar';
 export * from './widgets/drag-and-drop';
 export * from './widgets/dashboard-grid';

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "embedded",
+    "title": "A widget on a host's own page",
+    "description": "Outside a report shell there's no global bar, so the frame states its own scope (site, range and comparison) with a link to the full report, and any filters as a read-only line. The content is a Table; the footer says what a click does."
+  },
+  {
+    "id": "states",
+    "title": "The shared states at widget scale",
+    "description": "Loading shows a skeleton in the content's final shape after 300ms; refreshing keeps the old numbers, dimmed, under a progress line with \"Updating\"; stale keeps them with a Processing badge and says why in the footer; empty and error replace the content. A compact widget suits a sidebar or a row of small widgets."
+  }
+]

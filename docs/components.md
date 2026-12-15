@@ -44,7 +44,7 @@ Names follow each stack's conventions: `leadingIcon` in React and Vue is `leadin
 | [Range](components/range) | A slider for one value, or two thumbs for a from–to range. |
 | [Rating](components/rating) | Shows or collects a star score. |
 | [ColorPicker](components/color-picker) | A color field: a swatch that opens a popover (saturation and brightness area, hue and opacity sliders, format select, eyedropper and preset swatches) and a text value that is always available for typing. |
-| [DatePicker](components/date-picker) | A text field with a calendar popover for a single date or a range, and with time it's DateTime: date and time in one field. |
+| [DatePicker](components/date-picker) | A text field with a calendar popover for a single date or a range, and with time it's DateTime: date and time in one field. It can draw a comparison range on the same calendar and pick a custom one. |
 | [File](components/file) | Uploads files by dropping or browsing: a native file input over a drop zone, and a list of the chosen files with their size, progress, errors and a remove button. |
 | [Signature](components/signature) | Captures a signature by drawing, typing or uploading. |
 | [ValidationSummary](components/validation-summary) | Lists every error in a form after a failed submit, each linked to its field. |
@@ -72,6 +72,7 @@ Names follow each stack's conventions: `leadingIcon` in React and Vue is `leadin
 | [Avatar](components/avatar) | A person or organization as an image, initials or an icon. |
 | [Stat](components/stat) | A single headline number with its label, its change and the context for it. The change's color can follow its sentiment, and a live value updates in place. |
 | [KpiCard](components/kpi-card) | A headline metric in a Card: a Stat's label, value and change, with a sparkline of its trend beside the value and, when there is one, progress toward a target. |
+| [SummaryCallout](components/summary-callout) | One sentence that answers the page's question before any chart, its figures marked. Written by AI, it carries an AI label and an Explain popover listing every figure behind it; otherwise it's a plain, rule-based sentence. |
 | [Sparkline](components/sparkline) | A word-sized trend with no axes: a line, an area or bars, drawn as inline SVG. |
 | [Table](components/table) | Rows of structured data in real table markup: a toolbar with a title, sortable headers, row selection with a select-all box, expandable rows, loading and empty states, and a footer with Pagination. |
 | [Chart](components/chart) | A bar, line, area, donut or heatmap chart in a Card, drawn as inline SVG from tokens: series colors --apui-chart-1…6 in fixed order, a recessive grid, and a tooltip on hover and keyboard focus of each mark. A dashed comparison series, annotations, data gaps, unusual days, ranked horizontal bars with an Other row, pattern fills, direct labels, marks that filter the page, and a histogram's threshold and band. |
@@ -88,6 +89,7 @@ Names follow each stack's conventions: `leadingIcon` in React and Vue is `leadin
 | [Alert](components/alert) | An inline message about the state of a page or section: what happened and what to do next. |
 | [Toast](components/toast) | A brief, non-blocking message about something that just happened. |
 | [SaveStatus](components/save-status) | Shows whether autosaved work is saved: saving, saved with how long ago, offline with changes waiting, error and conflict, each as an icon and text. Screen readers hear when the meaning changes, not every save. |
+| [Announcer](components/announcer) | The page's one live region: anything on the page dispatches an announce event, and messages that arrive together are read as one sentence, so filter changes and refreshed numbers are heard once and no widget announces on its own. |
 | [Loading](components/loading) | Shows that work is in progress: a spinner or three dots, inline with a label or as an overlay over the region that is loading. |
 | [Progress](components/progress) | Linear progress: determinate, indeterminate or segmented into steps, with an optional label and value above the track. |
 | [ProgressRadial](components/progress-radial) | Circular progress with the value in the center, built from Progress: for a single headline percentage. |
@@ -118,6 +120,7 @@ Names follow each stack's conventions: `leadingIcon` in React and Vue is `leadin
 | [Steps](components/steps) | Shows progress through a sequence: an ordered list of steps, each complete, current, upcoming or in error. |
 | [Pagination](components/pagination) | Moves between the pages of a long list: previous and next, the first and last pages, the pages around the current one, and an optional summary. |
 | [Breadcrumbs](components/breadcrumbs) | Shows where the current page sits in the hierarchy: a trail of links ending in the current page. |
+| [GlobalBar](components/global-bar) | A report's scope and filters in one card above the page header: site, date range, comparison, time zone, Copy link, and removable filter chips that fold into "+N more". Its state lives in the URL; a strip under it shows a report mode such as bots included. |
 | [Outline](components/outline) | An "On this page" outline for a long document: links to its sections, nested by heading level, with the section being read marked as the reader scrolls. A side panel, or collapsible for narrow widths. |
 
 ## Disclosure
@@ -132,10 +135,12 @@ Names follow each stack's conventions: `leadingIcon` in React and Vue is `leadin
 | Component | Description |
 |---|---|
 | [AppShell](components/app-shell) | The application frame: a sidebar and a main column (an optional top bar, then the content) as islands separated by a gutter. |
+| [ReportShell](components/report-shell) | The frame for report pages: AppShell with a navigation packages add pages to, the GlobalBar and PageHeader slots, loading, refreshing, stale, empty and error states, and the page's Announcer; embedded in another admin, its navigation becomes links under the header. |
 | [PageHeader](components/page-header) | The title block at the top of a page: breadcrumbs, then the title with its description and meta beside the actions, then tabs. |
 | [Card](components/card) | The default container: a surface with an edge, plus optional media, header, body and footer parts. |
 | [DashboardGrid](components/dashboard-grid) | A dashboard people arrange: widgets on a grid, moved and resized with the mouse, touch or the keyboard and snapping to named sizes, with one layout stored for the widest grid. |
 | [DashboardWidget](components/dashboard-widget) | A widget's frame on a DashboardGrid: a header with its title and actions, a body, a footer, loading, empty and error states, and the edit tools. |
+| [WidgetFrame](components/widget-frame) | The frame every report widget shares: a header with its title, a scope line (site, range, comparison and a link to the full report) and a read-only filter line, compact and full sizes, and the loading, refreshing, stale, empty and error states at widget scale. |
 | [Grid](components/grid) | A layout primitive: its children in equal columns, with the gap from the space scale. |
 | [Stack](components/stack) | A layout primitive: its children in a column or a row, with the gap from the space scale, alignment and optional wrapping. |
 

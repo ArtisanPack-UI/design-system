@@ -17,7 +17,7 @@
 import { CalendarDate, CalendarDateTime, toCalendarDate } from '@internationalized/date';
 import type { Machine } from '@zag-js/core';
 import * as zag from '@zag-js/date-picker';
-import type { PropTypes } from '@zag-js/types';
+import { createNormalizer, type PropTypes } from '@zag-js/types';
 
 import type { Attrs } from '../core/props';
 import { repart } from './combobox';
@@ -33,6 +33,27 @@ export type DatePickerMode = 'single' | 'range';
 
 /** A value as the stacks see it: an ISO string (or null), or an array of them in range mode. */
 export type DatePickerValue = string | string[] | null;
+
+/** Which range a picked day sets (D-072): the value, or the comparison range. */
+export type DatePickerSelecting = 'range' | 'comparison';
+
+/**
+ * The comparison range's machine props (D-072). Zag's machine keeps props it
+ * doesn't know, so `connect()` reads them with `service.prop()`. Prefixed so
+ * they can't collide with Zag's own.
+ */
+export interface DatePickerComparisonProps {
+  /** The comparison range: two dates, or one while its end is being picked. */
+  apuiComparison?: DateValue[];
+  /** Which range a picked day sets. Default `range`. */
+  apuiSelecting?: DatePickerSelecting;
+  /** In comparison picking, one day picks a whole range as long as the value's. */
+  apuiMatchLength?: boolean;
+  /** Added to a comparison day's name, after a comma. Default `comparison range`. */
+  apuiComparisonLabel?: string;
+  /** Called with the new comparison range (one date while its end is still to pick). */
+  apuiOnComparisonChange?: (value: DateValue[]) => void;
+}
 
 /** One entry of the time list. */
 export interface TimeOption {
@@ -202,6 +223,83 @@ export interface WeekdayLabel {
 }
 
 // ---------------------------------------------------------------------------
+// The comparison range (D-072)
+
+const dayKey = (date: DateValue) => toIso(date);
+
+/** The comparison range as a sorted start and end (the same day while it has one date), or undefined. */
+export function comparisonBounds(range: DateValue[] | undefined): [string, string] | undefined {
+  const days = (range ?? []).filter(Boolean).map(dayKey).sort();
+  if (!days.length) return undefined;
+  return [days[0]!, days[days.length - 1]!];
+}
+
+/** Where a day sits in the comparison range. */
+export interface ComparisonDayState {
+  inComparison: boolean;
+  comparisonStart: boolean;
+  comparisonEnd: boolean;
+}
+
+/** Whether `day` is in the comparison range, and whether it starts or ends it. */
+export function comparisonDayState(
+  day: DateValue,
+  range: DateValue[] | undefined,
+): ComparisonDayState {
+  const bounds = comparisonBounds(range);
+  const key = dayKey(day);
+  if (!bounds) return { inComparison: false, comparisonStart: false, comparisonEnd: false };
+  const [start, end] = bounds;
+  return {
+    inComparison: key >= start && key <= end,
+    comparisonStart: key === start,
+    comparisonEnd: key === end,
+  };
+}
+
+/** Days from the first to the last date of a complete range, both included; 0 when incomplete. */
+export function rangeLength(range: DateValue[] | undefined): number {
+  const dates = (range ?? []).filter(Boolean);
+  if (dates.length < 2) return 0;
+  const [a, b] = [toCalendarDate(dates[0]!), toCalendarDate(dates[dates.length - 1]!)];
+  const days = Math.round(
+    (Date.UTC(b.year, b.month - 1, b.day) - Date.UTC(a.year, a.month - 1, a.day)) / 86_400_000,
+  );
+  return Math.abs(days) + 1;
+}
+
+/**
+ * The comparison range after picking `day`. With `length` (the value's, in
+ * days) one pick makes the whole range from `day`; otherwise the first pick
+ * starts it and the second ends it, in either order, and a third starts over.
+ * With `isAllowed`, a whole-range pick that would take in a day it refuses
+ * (past min or max, or unavailable) is refused: the comparison stays as it was.
+ */
+export function pickComparison(
+  current: DateValue[] | undefined,
+  day: DateValue,
+  length = 0,
+  isAllowed?: (day: CalendarDate) => boolean,
+): DateValue[] {
+  const start = toCalendarDate(day);
+  if (length > 0) {
+    if (isAllowed) {
+      for (let offset = 0; offset < length; offset += 1) {
+        if (!isAllowed(start.add({ days: offset }))) return (current ?? []).filter(Boolean);
+      }
+    }
+    return [start, start.add({ days: length - 1 })];
+  }
+  const picked = (current ?? []).filter(Boolean);
+  if (picked.length !== 1) return [start];
+  const first = toCalendarDate(picked[0]!);
+  return first.compare(start) <= 0 ? [first, start] : [start, first];
+}
+
+/** Zag's props as plain React-style objects, so the wrappers below can read and replace handlers. */
+const raw = createNormalizer((props: Record<string, unknown>) => props) as unknown as Normalize;
+
+// ---------------------------------------------------------------------------
 // The definition
 
 /**
@@ -362,6 +460,36 @@ export const datePicker: WidgetDefinition<Schema, DatePickerApi> = {
     const api = zag.connect(service as never, repart(normalize, DATE_PICKER_PARTS)) as zag.Api;
     const n = normalize as Normalize;
 
+    // The comparison range (D-072): read on every connect, so a new prop shows at once.
+    const prop = (key: keyof DatePickerComparisonProps) =>
+      (service.prop as unknown as (k: string) => unknown)(key);
+    const comparison = prop('apuiComparison') as DateValue[] | undefined;
+    const comparing = prop('apuiSelecting') === 'comparison';
+    const hasComparison = Boolean(comparison?.length);
+    const rawApi =
+      hasComparison || comparing ? (zag.connect(service as never, raw) as zag.Api) : api;
+    const comparisonLabel = String(prop('apuiComparisonLabel') ?? 'comparison range');
+    const machineProp = (key: string) => (service.prop as unknown as (k: string) => unknown)(key);
+    /** Whether a day can be part of the comparison: within min and max, and available. */
+    const isAllowed = (day: CalendarDate) => {
+      const min = machineProp('min') as DateValue | undefined;
+      const max = machineProp('max') as DateValue | undefined;
+      if (min && day.compare(toCalendarDate(min)) < 0) return false;
+      if (max && day.compare(toCalendarDate(max)) > 0) return false;
+      const unavailable = machineProp('isDateUnavailable') as
+        ((date: DateValue, locale: string) => boolean) | undefined;
+      return !unavailable?.(day, String(machineProp('locale') ?? 'en-US'));
+    };
+    const pick = (day: DateValue) => {
+      const length = prop('apuiMatchLength') ? rangeLength(api.value) : 0;
+      const next = pickComparison(comparison, day, length, isAllowed);
+      // A refused whole-range pick hands back the comparison it had: nothing changed, nothing to report.
+      if (length > 0 && !(next.length === 2 && toIso(next[0]!) === toIso(toCalendarDate(day)))) {
+        return;
+      }
+      (prop('apuiOnComparisonChange') as ((v: DateValue[]) => void) | undefined)?.(next);
+    };
+
     /** The selected time as `HH:mm`, when the value has one. */
     const selectedTime = () => {
       const first = api.value[0];
@@ -382,13 +510,72 @@ export const datePicker: WidgetDefinition<Schema, DatePickerApi> = {
     return {
       ...api,
 
+      getRootProps() {
+        const base = api.getRootProps() as Record<string, unknown>;
+        return comparing ? n.element({ ...base, 'data-selecting': 'comparison' } as never) : base;
+      },
+
+      // While the comparison is picked, Enter and Space set it from the focused
+      // day; every other key still moves through the month.
+      getTableProps(props) {
+        if (!comparing) return api.getTableProps(props);
+        const base = rawApi.getTableProps(props) as Record<string, unknown>;
+        const onKeyDown = base.onKeyDown as ((event: KeyboardEvent) => void) | undefined;
+        return n.element({
+          ...base,
+          'data-selecting': 'comparison',
+          onKeyDown(event: KeyboardEvent) {
+            if (event.defaultPrevented || api.disabled || api.readOnly) return;
+            if (event.key === 'Enter' || event.key === ' ') {
+              const cell = rawApi.getDayTableCellState({ value: api.focusedValue });
+              if (cell.selectable) pick(api.focusedValue);
+              event.preventDefault();
+              event.stopPropagation();
+              return;
+            }
+            onKeyDown?.(event);
+          },
+        } as never);
+      },
+
       // In time mode the month's days inherit the value's time; cells are days,
       // so their value, data-value and id stay dates in every stack.
       getDayTableCellProps(props) {
         return api.getDayTableCellProps({ ...props, value: toCalendarDate(props.value) });
       },
       getDayTableCellTriggerProps(props) {
-        return api.getDayTableCellTriggerProps({ ...props, value: toCalendarDate(props.value) });
+        const value = toCalendarDate(props.value);
+        if (!hasComparison && !comparing) {
+          return api.getDayTableCellTriggerProps({ ...props, value });
+        }
+        const base = rawApi.getDayTableCellTriggerProps({ ...props, value }) as Record<
+          string,
+          unknown
+        >;
+        // Another month's filler days aren't part of the comparison here; they show it in their own month.
+        const state =
+          base['data-outside-range'] !== undefined
+            ? { inComparison: false, comparisonStart: false, comparisonEnd: false }
+            : comparisonDayState(value, comparison);
+        const flag = (on: boolean) => (on ? '' : undefined);
+        const label = String(base['aria-label'] ?? '');
+        const extra: Record<string, unknown> = {
+          'data-comparison': flag(state.inComparison),
+          'data-comparison-start': flag(state.comparisonStart),
+          'data-comparison-end': flag(state.comparisonEnd),
+          'aria-label': state.inComparison ? `${label}, ${comparisonLabel}` : label,
+        };
+        if (comparing) {
+          const selectable = base['data-selectable'] !== undefined;
+          // The value's hover preview would draw the wrong range while the comparison is picked.
+          extra.onPointerMove = undefined;
+          extra.onClick = (event: MouseEvent) => {
+            if (event.defaultPrevented || api.disabled || api.readOnly || !selectable) return;
+            api.setFocusedValue(value);
+            pick(value);
+          };
+        }
+        return n.element({ ...base, ...extra } as never);
       },
 
       // The machine accepts only digits and the locale's separator. The

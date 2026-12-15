@@ -99,6 +99,29 @@ Under a base of 100, `formatShare` writes counts so `1 of 2` never reads as 50%,
 
 `attachStatLive(root)` runs a Stat's or KpiCard's `live` value: the box keeps the width of its widest value, and a new value crossfades over the old one in 150 ms, instantly under reduced motion. It adds no live region. React and Vue call it in an effect; Livewire gets it through the `apuiStat` Alpine component. It returns a function that detaches it.
 
+## Report state
+
+Exported from `@artisanpack-ui/behavior`. GlobalBar's state lives in the URL (D-074); these read, write and change it the same way in every stack.
+
+| Helper | Does |
+|---|---|
+| `parseReportState(query, options)` | A `ReportState` from a query string or URL: `site`, `range` (`today`, `7d`, `28d`, `90d`, `month`, or `from`/`to`), `tz`, `cmp` (`off`, `previous`, `year`, or `cmp_from`/`cmp_to`), each `f=dimension:operator:value[,value…]`, each `view.*`, and every other parameter in `params`. With `dimensions`, filters the registry doesn't allow are dropped |
+| `serializeReportState(state)` | The query string, without `?`, in a fixed order; each filter part is percent-encoded on its own |
+| `pushReportState(state, options)` | One `history.pushState` per committed change (or `replace`), skipped when the URL already holds it |
+| `resolveReportRange(range, today)` | The dates a range covers, both ends included |
+| `reportToday(timeZone)` | Today's ISO date in a time zone |
+| `comparisonRange(range, comparison)` | The comparison's dates: the previous period of the same length, the same dates last year, custom, or null |
+| `addReportFilter`, `removeReportFilter`, `clearReportFilters` | New states with a filter added (replacing one on the same dimension and operator), removed or all cleared |
+| `toggleReportFilter(state, dimension, value)` | Click-to-filter: the same value removes, another replaces, a new dimension adds; returns `{ state, reason, filter }` |
+| `mergeReportDimensions(...lists)`, `groupReportDimensions(dimensions)` | The registered dimensions, first registration wins, grouped for Add filter |
+| `describeReportFilter(filter, options)` | "Country is any of United States, Germany", and its three parts |
+| `reportChangeAnnouncement(change, options)` | The one sentence a change is announced with |
+| `truncateReportValue(value)` | A chip value cut at 24 characters, and whether it was |
+
+`REPORT_STATE_STRINGS` holds the text; pass `strings` to translate it.
+
+The parser keeps only well-formed parts, but the server sees whatever a request sends. Validate `dimension` and `operator` against the registered dimensions and map dimensions to columns through the registry, authorize `site` against the user's sites, accept only known time zones, and cap the number of filters and values.
+
 ## Markdown toolbar
 
 Exported from `@artisanpack-ui/behavior`. Markdown's formatting toolbar runs on these in every stack, so the edits, the shortcuts and the focus order are the same. Livewire gets them through the `apuiMarkdown` Alpine component's `run()`, `editorKeydown()` and `toolbarKeydown()`.

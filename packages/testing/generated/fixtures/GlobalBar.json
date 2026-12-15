@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "component": "GlobalBar",
+  "rootClass": "apui-global-bar",
+  "stacks": [
+    "livewire",
+    "react",
+    "vue"
+  ],
+  "names": {
+    "livewire": "global-bar",
+    "react": "GlobalBar",
+    "vue": "GlobalBar"
+  },
+  "cases": [
+    {
+      "id": "state=default",
+      "props": {
+        "value": {
+          "site": "acme-com",
+          "range": {
+            "preset": "28d"
+          },
+          "timeZone": "America/Chicago",
+          "comparison": "previous",
+          "filters": [
+            {
+              "dimension": "country",
+              "operator": "is",
+              "values": [
+                "US"
+              ]
+            },
+            {
+              "dimension": "device",
+              "operator": "is",
+              "values": [
+                "mobile"
+              ]
+            }
+          ],
+          "view": {},
+          "params": []
+        },
+        "dimensions": [
+          {
+            "key": "country",
+            "label": "Country",
+            "group": "Audience",
+            "values": [
+              {
+                "value": "US",
+                "label": "United States"
+              }
+            ]
+          },
+          {
+            "key": "device",
+            "label": "Device",
+            "group": "Audience",
+            "values": [
+              {
+                "value": "mobile",
+                "label": "Mobile"
+              }
+            ]
+          }
+        ],
+        "today": "2026-12-14",
+        "locale": "en-US",
+        "timeZoneLabel": "America/Chicago · UTC−06:00"
+      },
+      "state": "default",
+      "content": null
+    }
+  ],
+  "sheets": [
+    {
+      "id": "light",
+      "theme": "light",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "dark",
+      "theme": "dark",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "high-contrast",
+      "theme": "high-contrast",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "rtl",
+      "theme": "light",
+      "density": "default",
+      "dir": "rtl"
+    }
+  ]
+}

@@ -13,5 +13,10 @@
     "id": "date-time",
     "title": "Date and time",
     "description": "time adds a time list beside the month (DateTime). Show the time zone whenever people in different zones use the data."
+  },
+  {
+    "id": "comparison",
+    "title": "Comparison range",
+    "description": "comparison draws a second range on the same calendar, dashed and hatched, beside the value. selecting=\"comparison\" makes a picked day set it instead (a custom comparison); matchLength keeps it as long as the value."
   }
 ]

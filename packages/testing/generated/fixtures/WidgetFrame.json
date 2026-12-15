@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "component": "WidgetFrame",
+  "rootClass": "apui-widget-frame",
+  "stacks": [
+    "livewire",
+    "react",
+    "vue"
+  ],
+  "names": {
+    "livewire": "widget-frame",
+    "react": "WidgetFrame",
+    "vue": "WidgetFrame"
+  },
+  "cases": [
+    {
+      "id": "state=default",
+      "props": {
+        "title": "Top pages"
+      },
+      "state": "default",
+      "content": "10,584 sessions"
+    }
+  ],
+  "sheets": [
+    {
+      "id": "light",
+      "theme": "light",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "dark",
+      "theme": "dark",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "high-contrast",
+      "theme": "high-contrast",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "rtl",
+      "theme": "light",
+      "density": "default",
+      "dir": "rtl"
+    }
+  ]
+}

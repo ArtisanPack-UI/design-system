@@ -107,6 +107,104 @@ describe('DatePicker', () => {
     await page.close();
   });
 
+  it('draws the comparison range dashed and hatched, closed at its ends (D-072)', async () => {
+    const cmp = (value: number, attrs: string) => day(value, `data-comparison ${attrs}`);
+    const page = await open(
+      picker().replace(
+        /<tbody><tr>[\s\S]*<\/tr><\/tbody>/,
+        `<tbody><tr>${cmp(3, 'data-comparison-start')}${cmp(4, '')}${cmp(5, 'data-in-range')}${cmp(6, 'data-comparison-end data-selected')}${day(9)}</tr></tbody>`,
+      ),
+    );
+    expect(await style(page, '#d4', 'border-top-style')).toBe('dashed');
+    expect(await style(page, '#d4', 'border-bottom-style')).toBe('dashed');
+    expect(await style(page, '#d4', 'border-left-style')).toBe('none');
+    expect(await style(page, '#d4', 'background-image')).toContain('repeating-linear-gradient');
+    expect(await style(page, '#d3', 'border-left-style')).toBe('dashed');
+    expect(await style(page, '#d3', 'border-top-left-radius')).toBe('9999px');
+    expect(await style(page, '#d6', 'border-right-style')).toBe('dashed');
+    expect(await style(page, '#d6', 'background-image')).toBe('none');
+    // A selected end of the value inside the comparison keeps its round pill on both sides.
+    expect(await style(page, '#d6', 'border-top-left-radius')).toBe('9999px');
+    expect(await style(page, '#d6', 'border-top-right-radius')).toBe('9999px');
+    expect(await style(page, '#d9', 'border-top-style')).toBe('none');
+    // The value's soft fill still shows under the comparison where they overlap.
+    expect(await style(page, '#d5', 'background-color')).not.toBe(
+      await style(page, '#d4', 'background-color'),
+    );
+    await page.close();
+  });
+
+  it('closes the comparison at the inline start and end in RTL', async () => {
+    const page = await open(
+      `<div dir="rtl">${picker().replace(
+        /<tbody><tr>[\s\S]*<\/tr><\/tbody>/,
+        `<tbody><tr>${day(3, 'data-comparison data-comparison-start')}${day(4, 'data-comparison data-comparison-end')}</tr></tbody>`,
+      )}</div>`,
+    );
+    expect(await style(page, '#d3', 'border-right-style')).toBe('dashed');
+    expect(await style(page, '#d3', 'border-left-style')).toBe('none');
+    expect(await style(page, '#d4', 'border-left-style')).toBe('dashed');
+    await page.close();
+  });
+
+  it('keeps the comparison edge at 3:1 and its days at 4.5:1 in every theme', async () => {
+    for (const theme of ['light', 'dark', 'high-contrast']) {
+      const page = await open(
+        picker().replace(
+          /<tbody><tr>[\s\S]*<\/tr><\/tbody>/,
+          `<tbody><tr>${day(3, 'data-comparison data-comparison-start')}${day(4, 'data-comparison data-in-range')}</tr></tbody>`,
+        ),
+        `data-theme="${theme}"`,
+      );
+      const colors = await page.evaluate(() => {
+        const css = (sel: string, prop: string) =>
+          getComputedStyle(document.querySelector(sel)!).getPropertyValue(prop);
+        const probe = document.createElement('span');
+        probe.style.color = 'var(--apui-chart-comparison)';
+        document.body.append(probe);
+        return {
+          surface: css('[data-part="content"]', 'background-color'),
+          edge: css('#d3', 'border-top-color'),
+          ink: css('#d3', 'color'),
+          rangeInk: css('#d4', 'color'),
+          rangeFill: css('#d4', 'background-color'),
+          rangeHatch: css('#d4', 'background-image'),
+          hatch: getComputedStyle(probe).color,
+        };
+      });
+      // A hatch line at its 28% over the surface: the worst pixel under the text.
+      const over = (top: string, bottom: string) => {
+        const [t, b] = [top, bottom].map((c) => c.match(/[\d.]+/g)!.map(Number));
+        return `rgb(${[0, 1, 2].map((i) => t![i]! * 0.28 + b![i]! * 0.72).join(',')})`;
+      };
+      expect(contrast(colors.edge, colors.surface), `${theme} edge`).toBeGreaterThanOrEqual(3);
+      expect(
+        contrast(colors.ink, over(colors.hatch, colors.surface)),
+        `${theme} day`,
+      ).toBeGreaterThanOrEqual(4.5);
+      // Where the two overlap the hatch steps aside for the value's fill.
+      expect(colors.rangeHatch).toBe('none');
+      expect(
+        contrast(colors.rangeInk, colors.rangeFill),
+        `${theme} day in both`,
+      ).toBeGreaterThanOrEqual(4.5);
+      await page.close();
+    }
+  });
+
+  it('draws the comparison edge in CanvasText, without the hatch, in forced colors', async () => {
+    const page = await open(
+      picker().replace(
+        /<tbody><tr>[\s\S]*<\/tr><\/tbody>/,
+        `<tbody><tr>${day(3, 'data-comparison data-comparison-start')}</tr></tbody>`,
+      ),
+    );
+    await page.emulateMedia({ forcedColors: 'active' });
+    expect(await style(page, '#d3', 'border-top-style')).toBe('dashed');
+    expect(await style(page, '#d3', 'background-image')).toBe('none');
+    await page.close();
+  });
+
   it('insets the focus ring inside the grid', async () => {
     const page = await open(picker());
     await page.focus('#d14');
@@ -176,3 +274,20 @@ describe('DatePicker', () => {
     await dark.close();
   });
 });
+
+/** WCAG contrast of two rgb() strings. */
+function contrast(a: string, b: string): number {
+  const lum = (rgb: string) => {
+    const [r, g, bl] = rgb
+      .match(/[\d.]+/g)!
+      .slice(0, 3)
+      .map(Number) as [number, number, number];
+    const c = [r, g, bl].map((v) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    }) as [number, number, number];
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
+}

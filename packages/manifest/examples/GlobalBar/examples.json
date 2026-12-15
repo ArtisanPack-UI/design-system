@@ -1,0 +1,12 @@
+[
+  {
+    "id": "report",
+    "title": "A report's scope and filters",
+    "description": "The site, the last 28 days compared with the previous period, the site's time zone and Copy link in row one; two filters in row two. The state is the URL: each committed change pushes one history entry and is announced once through the page's Announcer, so Back undoes it. Packages register the dimensions Add filter offers."
+  },
+  {
+    "id": "mode",
+    "title": "A report mode and folded filters",
+    "description": "With bots included, a strip under the bar says so, counts them and offers the way back; it has no close button. Eight filters don't fit one row, so the last ones fold into \"+3 more\", whose Popover keeps each one removable and clears all eight."
+  }
+]

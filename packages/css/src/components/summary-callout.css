@@ -1,0 +1,117 @@
+/*
+ * SummaryCallout (#178, G21, D-077). Root `.apui-summary-callout`: one
+ * sentence that answers the page's question, before any chart. data-variant
+ * is ai (an AI label, a Badge, leads the sentence) or plain (a rule-based
+ * sentence, no label); the two are never mixed. data-state is ready or
+ * writing: while the AI writes, skeleton lines (placeholder) take the text's
+ * place, the status reads "Writing summary…" and the root is aria-busy.
+ *
+ * Parts: body (aiLabel, text or placeholder; a <mark> inside the text is a
+ * figure the sentence turns on, bold and tinted, never colour alone), meta
+ * (explainTrigger, a ghost Button; caption; status), and explain, a Popover
+ * (.apui-popover) with the figures behind the sentence.
+ * See design/components/SummaryCallout.
+ */
+@layer apui.components {
+  .apui-summary-callout {
+    display: grid;
+    gap: 10px;
+    min-inline-size: 0;
+    color: var(--apui-text-default);
+    font-family: var(--apui-font-family-sans);
+  }
+
+  [data-scope='summary-callout'][data-part='body'] {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-inline-size: 0;
+  }
+
+  /* The AI label sits on the text's first line. */
+  [data-scope='summary-callout'][data-part='aiLabel'] {
+    flex: none;
+    margin-block-start: 2px;
+  }
+
+  [data-scope='summary-callout'][data-part='text'] {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    margin: 0;
+    font-size: var(--apui-type-body-lg-font-size);
+    line-height: var(--apui-type-body-lg-line-height);
+    text-wrap: pretty;
+  }
+
+  [data-scope='summary-callout'][data-part='text'] mark {
+    padding: 0 3px;
+    border-radius: var(--apui-radius-sm);
+    background: var(--apui-color-primary-soft);
+    color: var(--apui-color-primary-soft-foreground);
+    font-weight: var(--apui-font-weight-semibold);
+    box-decoration-break: clone;
+  }
+
+  /* While writing: skeleton lines in the text's place. */
+  [data-scope='summary-callout'][data-part='placeholder'] {
+    display: grid;
+    flex: 1 1 auto;
+    gap: 8px;
+    min-inline-size: 0;
+    padding-block-start: 2px;
+  }
+
+  [data-scope='summary-callout'][data-part='placeholder'] > .apui-skeleton:nth-child(1) {
+    inline-size: 92%;
+  }
+
+  [data-scope='summary-callout'][data-part='placeholder'] > .apui-skeleton:nth-child(2) {
+    inline-size: 64%;
+  }
+
+  [data-scope='summary-callout'][data-part='meta'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    color: var(--apui-text-muted);
+    font-size: var(--apui-type-body-sm-font-size);
+    line-height: var(--apui-type-body-sm-line-height);
+  }
+
+  /* The ghost Explain button lines up with the sentence, not its own padding. */
+  [data-scope='summary-callout'][data-part='explainTrigger'] {
+    margin-inline-start: -8px;
+  }
+
+  [data-scope='summary-callout'][data-part='caption'] {
+    min-inline-size: 0;
+  }
+
+  [data-scope='summary-callout'][data-part='status'] {
+    font-size: var(--apui-type-caption-font-size);
+    line-height: var(--apui-type-caption-line-height);
+  }
+
+  /* The explain panel: the figures as a list, then the note and its actions. */
+  [data-scope='summary-callout'][data-part='explain'] {
+    max-inline-size: min(380px, calc(100vw - 32px));
+  }
+
+  [data-scope='summary-callout'][data-part='explain'] :is(ul, ol) {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding-inline-start: 18px;
+    font-size: var(--apui-type-body-sm-font-size);
+    line-height: var(--apui-type-body-sm-line-height);
+  }
+
+  @media (forced-colors: active) {
+    [data-scope='summary-callout'][data-part='text'] mark {
+      background: Mark;
+      color: MarkText;
+      forced-color-adjust: none;
+    }
+  }
+}

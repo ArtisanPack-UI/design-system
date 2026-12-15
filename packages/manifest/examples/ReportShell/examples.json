@@ -1,0 +1,17 @@
+[
+  {
+    "id": "standalone",
+    "title": "A report page in its own admin",
+    "description": "The navigation comes from the page registry: the app and each installed package add pages, and the shell orders them by group, order and label. The GlobalBar sits above the page header and holds everything in the URL; the page's Announcer is built in. A package's page is credited under its header."
+  },
+  {
+    "id": "embedded",
+    "title": "Embedded in a host admin",
+    "description": "Inside another admin's content slot the host keeps its sidebar and landmarks, and the reports become underline links under the page header, with Settings at the end of the row."
+  },
+  {
+    "id": "states",
+    "title": "Loading, refreshing, stale, empty and error",
+    "description": "The bar and the header never become skeletons. After the first load the page never blanks: refreshing dims the old numbers under a busy line until the new ones replace them. One notice sits under the bar while data is still processing, and empty and error replace the content at page scale."
+  }
+]
