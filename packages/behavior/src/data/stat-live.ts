@@ -144,7 +144,12 @@ export function attachStatLive(root: HTMLElement): () => void {
       if (state.width > 0 && !value.style.minInlineSize) {
         value.style.minInlineSize = `${state.width}px`;
       }
-      if (now.text === state.text) return;
+      if (now.text === state.text) {
+        // Same text, maybe split differently ("41" + unit "%" to "41%"): keep
+        // the split current for the next ghost, without a crossfade.
+        Object.assign(state, now);
+        return;
+      }
       const old: ValueText = { text: state.text, number: state.number, unit: state.unit };
       Object.assign(state, now);
       lock(value, state);

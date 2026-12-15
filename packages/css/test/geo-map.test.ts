@@ -185,23 +185,46 @@ describe('review fixes (#171)', () => {
     await page.close();
   });
 
-  it('keeps tile codes visible in forced colors', async () => {
-    const page = await open(wrap(geoMapMarkup(visitors, { title: 'Visitors' })));
-    await page.emulateMedia({ forcedColors: 'active' });
-    const look = await page.$$eval('[data-part="tile"]:not([data-step="0"])', (els) =>
-      els.map((el) => {
-        const style = getComputedStyle(el);
-        return { color: style.color, background: style.backgroundColor, opacity: style.opacity };
-      }),
-    );
-    expect(look.length).toBeGreaterThan(0);
-    for (const { color, background, opacity } of look) {
-      expect(color).not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
-      expect(color).not.toBe(background);
-      expect(opacity).toBe('1');
-    }
-    await page.close();
-  });
+  it.each(['light', 'dark'] as const)(
+    'keeps every tile code at 4.5:1 or better in %s forced colors',
+    async (colorScheme) => {
+      const page = await open(wrap(geoMapMarkup(visitors, { title: 'Visitors' })));
+      await page.emulateMedia({ forcedColors: 'active', colorScheme });
+      const ratios = await page.$$eval('[data-part="tile"]:not([data-step="0"])', (els) => {
+        // Resolves any CSS color (system colors, color-mix) to sRGB through a canvas.
+        const context = document.createElement('canvas').getContext('2d')!;
+        const rgb = (color: string) => {
+          context.clearRect(0, 0, 1, 1);
+          context.fillStyle = color;
+          context.fillRect(0, 0, 1, 1);
+          return Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3));
+        };
+        const luminance = (color: string) => {
+          const [r, g, b] = rgb(color).map((v) => {
+            const c = v / 255;
+            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+        };
+        return els.map((el) => {
+          const style = getComputedStyle(el);
+          const a = luminance(style.color);
+          const b = luminance(style.backgroundColor);
+          return {
+            step: el.getAttribute('data-step'),
+            ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
+            opacity: style.opacity,
+          };
+        });
+      });
+      expect(new Set(ratios.map((r) => r.step)).size).toBeGreaterThan(2);
+      for (const { ratio, opacity } of ratios) {
+        expect(ratio).toBeGreaterThanOrEqual(4.5);
+        expect(opacity).toBe('1');
+      }
+      await page.close();
+    },
+  );
 });
 
 describe('states (G28)', () => {

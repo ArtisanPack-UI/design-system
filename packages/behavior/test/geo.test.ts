@@ -307,4 +307,14 @@ describe('review fixes (#171)', () => {
       expect(step.to).not.toMatch(/∞|NaN/);
     }
   });
+
+  it('steps a subnormal range from its ends', () => {
+    const geometry = geoMapGeometry([
+      { code: 'US', value: 0 },
+      { code: 'FR', value: Number.MIN_VALUE },
+    ]);
+    const tile = (code: string) => geometry.tiles.find((each) => each.code === code)!;
+    expect(tile('US').step).toBe(1);
+    expect(tile('FR').step).toBe(5);
+  });
 });

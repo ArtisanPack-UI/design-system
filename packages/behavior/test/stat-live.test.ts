@@ -203,6 +203,31 @@ describe('attachStatLive', () => {
     await page.close();
   });
 
+  it('keeps the number/unit split current when the text stays the same', async () => {
+    const page = await open();
+    const set = (html: string) =>
+      page.evaluate((h) => {
+        document.getElementById('value')!.innerHTML = h;
+      }, html);
+    await set('41<span data-scope="stat" data-part="unit">%</span>');
+    await tick(page);
+    // Same text, no unit part: no crossfade, but the split is now "41%" and "".
+    await set('41%');
+    await tick(page);
+    expect(await page.$('[data-part="valueGhost"]')).toBeNull();
+    await set('42%');
+    const ghost = await page.evaluate(async () => {
+      await Promise.resolve();
+      const element = document.querySelector('[data-part="valueGhost"]')!;
+      return {
+        text: element.textContent,
+        units: element.querySelectorAll('[data-part="unit"]').length,
+      };
+    });
+    expect(ghost).toEqual({ text: '41%', units: 0 });
+    await page.close();
+  });
+
   it('restarts the fade-in when the value changes again mid-fade', async () => {
     const page = await open();
     await setValue(page, '1,301');

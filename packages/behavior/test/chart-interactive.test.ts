@@ -396,6 +396,28 @@ describe('review fixes (#169, #170)', () => {
     }
   });
 
+  it('uses the room above the plot before compressing direct labels', () => {
+    const labels = Array.from({ length: 9 }, (_, i) => `d${i}`);
+    const geometry = chartGeometry(
+      [
+        { name: 'A', data: [0] },
+        { name: 'B', data: [null, null, 0] },
+        { name: 'C', data: [null, 0] },
+        { name: 'D', data: [5, null, null, 0] },
+      ],
+      { type: 'line', labels, height: 60, directLabels: true },
+    );
+    const placed = geometry.directLabels!;
+    for (const a of placed) {
+      expect(Number(a.y)).toBeGreaterThanOrEqual(10);
+      expect(Number(a.y)).toBeLessThanOrEqual(60);
+      for (const b of placed) {
+        if (a === b || Math.abs(Number(a.x) - Number(b.x)) >= 80) continue;
+        expect(Math.abs(Number(a.y) - Number(b.y))).toBeGreaterThanOrEqual(14);
+      }
+    }
+  });
+
   it('only keeps labels apart that are near each other in x', () => {
     const geometry = chartGeometry(
       [

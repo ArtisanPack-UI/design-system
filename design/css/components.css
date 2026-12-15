@@ -2795,27 +2795,22 @@ button[data-scope='geo-map'][data-part='tile'] {
 
 [data-scope='geo-map'][data-part='scaleStep'][data-step='1'] {
   --apui-_tile-fill: var(--apui-chart-sequential-1);
-  --apui-_step: 1;
 }
 
 [data-scope='geo-map'][data-part='scaleStep'][data-step='2'] {
   --apui-_tile-fill: var(--apui-chart-sequential-2);
-  --apui-_step: 2;
 }
 
 [data-scope='geo-map'][data-part='scaleStep'][data-step='3'] {
   --apui-_tile-fill: var(--apui-chart-sequential-3);
-  --apui-_step: 3;
 }
 
 [data-scope='geo-map'][data-part='scaleStep'][data-step='4'] {
   --apui-_tile-fill: var(--apui-chart-sequential-4);
-  --apui-_step: 4;
 }
 
 [data-scope='geo-map'][data-part='scaleStep'][data-step='5'] {
   --apui-_tile-fill: var(--apui-chart-sequential-5);
-  --apui-_step: 5;
 }
 
 [data-scope='geo-map'][data-part='scale'] > :first-child {
@@ -2863,7 +2858,7 @@ button[data-scope='geo-map'][data-part='tile'] {
    */
   [data-scope='geo-map']:is([data-part='tile'], [data-part='scaleStep']) {
     forced-color-adjust: none;
-    background: color-mix(in srgb, CanvasText calc(20% + var(--apui-_step, 0) * 16%), Canvas);
+    background: color-mix(in srgb, CanvasText var(--apui-_mix, 20%), Canvas);
     color: CanvasText;
   }
 
@@ -2871,24 +2866,25 @@ button[data-scope='geo-map'][data-part='tile'] {
     color: Canvas;
   }
 
-  [data-scope='geo-map'][data-part='tile'][data-step='1'] {
-    --apui-_step: 1;
+  /* Mixes that keep each code at 4.5:1 or better in light and dark forced palettes. */
+  [data-scope='geo-map']:is([data-part='tile'], [data-part='scaleStep'])[data-step='1'] {
+    --apui-_mix: 28%;
   }
 
-  [data-scope='geo-map'][data-part='tile'][data-step='2'] {
-    --apui-_step: 2;
+  [data-scope='geo-map']:is([data-part='tile'], [data-part='scaleStep'])[data-step='2'] {
+    --apui-_mix: 44%;
   }
 
-  [data-scope='geo-map'][data-part='tile'][data-step='3'] {
-    --apui-_step: 3;
+  [data-scope='geo-map']:is([data-part='tile'], [data-part='scaleStep'])[data-step='3'] {
+    --apui-_mix: 68%;
   }
 
-  [data-scope='geo-map'][data-part='tile'][data-step='4'] {
-    --apui-_step: 4;
+  [data-scope='geo-map']:is([data-part='tile'], [data-part='scaleStep'])[data-step='4'] {
+    --apui-_mix: 84%;
   }
 
-  [data-scope='geo-map'][data-part='tile'][data-step='5'] {
-    --apui-_step: 5;
+  [data-scope='geo-map']:is([data-part='tile'], [data-part='scaleStep'])[data-step='5'] {
+    --apui-_mix: 100%;
   }
 
   [data-scope='geo-map'][data-part='tile'][data-step='0'] {

@@ -382,8 +382,12 @@ export function geoMapGeometry(data: unknown, options: GeoMapOptions = {}): GeoM
   const stepOf = (value: number | null): number => {
     if (value === null || !ready) return 0;
     if (max === min) return Math.ceil(CHART_SCALE_STEPS / 2);
-    // Halved first, so two finite extremes (±1e308) never overflow to Infinity.
-    const share = (value / 2 - min / 2) / (max / 2 - min / 2);
+    // Halved only when the span overflows (±1e308): halving a subnormal span
+    // (Number.MIN_VALUE) would round it to zero.
+    const span = max - min;
+    const share = Number.isFinite(span)
+      ? (value - min) / span
+      : (value / 2 - min / 2) / (max / 2 - min / 2);
     return Math.min(CHART_SCALE_STEPS, Math.floor(share * CHART_SCALE_STEPS) + 1);
   };
 

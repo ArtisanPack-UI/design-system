@@ -1718,7 +1718,10 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
       const last = ys.get(cluster[cluster.length - 1]!)!;
       const over = last - floor;
       if (over <= 0) continue;
-      const ceiling = Math.max(DIRECT_LABEL_CEILING, Math.min(first, top + 10));
+      // Stay under the plot's top if the cluster fits there, else use the
+      // room above it too; only a cluster taller than that is compressed.
+      const preferred = Math.max(DIRECT_LABEL_CEILING, Math.min(first, top + 10));
+      const ceiling = last - first <= floor - preferred ? preferred : DIRECT_LABEL_CEILING;
       if (last - first <= floor - ceiling) {
         const lift = Math.min(over, Math.max(0, first - ceiling));
         cluster.forEach((label) => ys.set(label, ys.get(label)! - lift));
