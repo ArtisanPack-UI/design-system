@@ -67,15 +67,22 @@ function dashboard({
   width = 1200,
   id = 'dash',
   layout = LAYOUT,
-}: { alpine?: boolean; editing?: boolean; width?: number; id?: string; layout?: Item[] } = {}) {
-  const config = JSON.stringify({ layout, columns: 12, sizes: SIZES, editing }).replace(
-    /"/g,
-    '&quot;',
-  );
+  columns = 12,
+  style = '',
+}: {
+  alpine?: boolean;
+  editing?: boolean;
+  width?: number;
+  id?: string;
+  layout?: Item[];
+  columns?: number;
+  style?: string;
+} = {}) {
+  const config = JSON.stringify({ layout, columns, sizes: SIZES, editing }).replace(/"/g, '&quot;');
   return `
     <style>${css}</style>
     <div id="${id}" class="apui-dashboard-grid" data-scope="dashboard-grid" data-part="root"
-      style="inline-size: ${width}px; --apui-dashboard-row: 40px; --apui-dashboard-gap: 8px"
+      style="inline-size: ${width}px; --apui-dashboard-row: 40px; --apui-dashboard-gap: 8px; ${style}"
       ${editing ? 'data-editing' : ''} ${alpine ? `x-data="apuiDashboardGrid(${config})"` : ''}>
       <div data-scope="dashboard-grid" data-part="grid" role="list" aria-label="Dashboard">
         ${layout.map(widget).join('')}
@@ -531,6 +538,133 @@ describe('controlled layout', () => {
     await settle(page);
     expect(await cell(page, 'chart')).toMatchObject({ row: 1 });
     expect(await domOrder(page)).toEqual(['chart', 'revenue', 'orders', 'visitors']);
+    await page.close();
+  });
+});
+
+/** A layout for a six-column widest grid, in reading order as a server renders it. */
+const SIX: Item[] = [
+  { id: 'orders', x: 0, y: 0, w: 2, h: 1, size: 's' },
+  { id: 'revenue', x: 3, y: 2, w: 2, h: 1, size: 's' },
+];
+
+describe('responsive column counts', () => {
+  it('never shows more tracks than the widest grid has', async () => {
+    const { page } = await open(
+      dashboard({ width: 700, columns: 4, style: '--apui-dashboard-columns: 4' }),
+    );
+    const tracks = await page.$eval(
+      '#dash [data-part="grid"]',
+      (el) => getComputedStyle(el).gridTemplateColumns.split(' ').length,
+    );
+    expect(tracks).toBe(4);
+    await page.close();
+  });
+
+  it('places widgets where CSS alone does when the medium count equals the widest', async () => {
+    const style = '--apui-dashboard-columns: 6; --apui-dashboard-columns-md: 6';
+    const { page, errors } = await open(
+      dashboard({ alpine: false, id: 'css', width: 700, columns: 6, style, layout: SIX }) +
+        dashboard({ id: 'dash', width: 700, columns: 6, style, layout: SIX }),
+    );
+    expect(await boxes(page, '#dash')).toEqual(await boxes(page, '#css'));
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});
+
+describe('events', () => {
+  it('bubbles layout-change and remove to ancestors', async () => {
+    const { page } = await open(dashboard());
+    await page.evaluate(() => {
+      const seen: string[] = [];
+      (window as unknown as { seen: string[] }).seen = seen;
+      document.addEventListener('layout-change', () => seen.push('layout-change'));
+      document.addEventListener('remove', () => seen.push('remove'));
+    });
+    await page.click('[data-widget-id="orders"] [data-part="remove"]');
+    await settle(page);
+    expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([
+      'remove',
+      'layout-change',
+    ]);
+    await page.close();
+  });
+});
+
+describe('pointer in RTL', () => {
+  it('keeps the column when a widget is only dragged down', async () => {
+    const { page } = await open(dashboard(), { dir: 'rtl' });
+    const grip = (await page
+      .locator('[data-widget-id="orders"] [data-part="title"]')
+      .boundingBox())!;
+    const from = { x: grip.x + grip.width / 2, y: grip.y + grip.height / 2 };
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(from.x, from.y + 48 * 5, { steps: 8 });
+    await page.mouse.up();
+    await settle(page);
+    expect(
+      (await data<Item[]>(page, '#dash', 'layout')).find((item) => item.id === 'orders'),
+    ).toMatchObject({ x: 4 });
+    await page.close();
+  });
+});
+
+describe('focus after a change', () => {
+  it('leaves focus where someone moved it inside the grid', async () => {
+    const { page } = await open(dashboard());
+    await page.focus('[data-widget-id="revenue"] [data-part="grip"]');
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Space');
+    await settle(page);
+    await page.focus('[data-widget-id="visitors"] [data-part="grip"]');
+    // A re-render inside the restore window.
+    await page.evaluate(() => {
+      const grid = document.querySelector('#dash [data-part="grid"]')!;
+      grid.appendChild(document.createElement('span'));
+    });
+    await settle(page);
+    expect(await focused(page)).toBe('visitors:grip');
+    await page.close();
+  });
+});
+
+describe('edit mode ending mid-gesture', () => {
+  it("doesn't pick a widget up when editing stops during a long-press", async () => {
+    const { page } = await open(dashboard());
+    const { from, to } = await aim(page, 'orders', { x: 8, y: 4 });
+    await touch(page, 'pointerdown', from.x, from.y);
+    await page.evaluate(() => {
+      const alpine = (window as unknown as { Alpine: { $data(el: Element): { editing: boolean } } })
+        .Alpine;
+      alpine.$data(document.querySelector('#dash')!).editing = false;
+    });
+    await page.waitForTimeout(450);
+    expect(await page.getAttribute('[data-widget-id="orders"]', 'data-dragging')).toBeNull();
+    await touch(page, 'pointermove', to.x, to.y);
+    await touch(page, 'pointerup', to.x, to.y);
+    await settle(page);
+    expect(await data<Item[]>(page, '#dash', 'layout')).toEqual(LAYOUT);
+    await page.close();
+  });
+
+  it("doesn't start a mouse drag after editing stops", async () => {
+    const { page } = await open(dashboard());
+    const { from, to } = await aim(page, 'orders', { x: 8, y: 4 });
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.evaluate(() => {
+      const alpine = (window as unknown as { Alpine: { $data(el: Element): { editing: boolean } } })
+        .Alpine;
+      alpine.$data(document.querySelector('#dash')!).editing = false;
+    });
+    await settle(page);
+    await page.mouse.move(to.x, to.y, { steps: 6 });
+    await page.mouse.up();
+    await settle(page);
+    expect(await data<Item[]>(page, '#dash', 'layout')).toEqual(LAYOUT);
     await page.close();
   });
 });

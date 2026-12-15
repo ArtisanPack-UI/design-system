@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, DashboardGrid, DashboardWidget, Stat } from '@artisanpack-ui/react';
 import type { DashboardLayout } from '@artisanpack-ui/react';
 
-const widgets = [
+const allWidgets = [
   { id: 'revenue', title: 'Revenue', description: 'This month', value: '$48,200', change: '+12%' },
   { id: 'orders', title: 'Orders', description: 'This month', value: '1,284', change: '+4%' },
   { id: 'visitors', title: 'Visitors', description: 'Last 7 days', value: '18,930', change: '-2%' },
@@ -18,6 +18,9 @@ export default function EditableExample() {
   // Load it per user and save it in onLayoutChange.
   const [layout, setLayout] = useState(initial);
   const [editing, setEditing] = useState(false);
+  // Removing a widget is the app's call: drop it from what you render.
+  const [widgets, setWidgets] = useState(allWidgets);
+  const remove = (id: string) => setWidgets((current) => current.filter((w) => w.id !== id));
 
   return (
     <div style={{ display: 'grid', gap: 16 }}>
@@ -29,6 +32,7 @@ export default function EditableExample() {
       <DashboardGrid
         layout={layout}
         onLayoutChange={setLayout}
+        onRemove={remove}
         editing={editing}
         label="Store overview"
       >

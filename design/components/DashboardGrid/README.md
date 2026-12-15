@@ -11,8 +11,8 @@ Root `.apui-dashboard-grid`: the container whose width picks the column count. P
 | Custom property | Default | What it sets |
 |---|---|---|
 | `--apui-dashboard-columns` | 12 | Columns at 64rem and wider; the stored layout uses this many |
-| `--apui-dashboard-columns-md` | 6 | Columns under 64rem |
-| `--apui-dashboard-columns-sm` | 1 | Columns under 36rem |
+| `--apui-dashboard-columns-md` | 6 | Columns under 64rem, at most `--apui-dashboard-columns` |
+| `--apui-dashboard-columns-sm` | 1 | Columns under 36rem, at most `--apui-dashboard-columns` |
 | `--apui-dashboard-row` | 4rem × density | A row's height |
 | `--apui-dashboard-gap` | `--apui-panel-gap` | The gap between cells; follows density |
 
@@ -24,7 +24,7 @@ Widgets snap to sizes the app defines, smallest first. The defaults are S 3×2, 
 
 ## One stored layout
 
-The app stores `{ id, x, y, w, h, size }` per widget, for the widest grid, `x` from the inline start. A narrower grid places the widgets in reading order (by row, then column), each as wide as the grid allows, the way CSS Grid's row auto-flow does, so a server render lands on the same cells. A move in a narrow grid changes the order: the widgets before it keep their wide cells, and the rest are placed after them in the new order. A move in the widest grid keeps the moved widget where it lands and pushes anything under it down; nothing ever moves up or sideways on its own.
+The app stores `{ id, x, y, w, h, size }` per widget, for the widest grid, `x` from the inline start. A grid under 64rem places the widgets in reading order, even when it has as many columns as the widest, (by row, then column), each as wide as the grid allows, the way CSS Grid's row auto-flow does, so a server render lands on the same cells. A move in a narrow grid changes the order: the widgets before it keep their wide cells, and the rest are placed after them in the new order. A move in the widest grid keeps the moved widget where it lands and pushes anything under it down; nothing ever moves up or sideways on its own.
 
 ## States
 

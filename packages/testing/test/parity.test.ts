@@ -1,3 +1,6 @@
+import { loadManifest } from '@artisanpack-ui/manifest';
+import { defineComponent, h } from 'vue';
+
 import expectations from './reference/parity-expectations.json';
 import { checkParity, normalizeMarkup, ParityError, sampleValue } from '../src/parity';
 import { checkReactParity, expectReactParity } from '../src/react';
@@ -208,5 +211,29 @@ describe('a satellite component (#144)', () => {
   it('checks an external manifest by name with the external option', async () => {
     expect(await checkReactParity(Price, 'Price', { manifests, external: true })).toEqual([]);
     expect(() => checkReactParity(Price, 'Price', { manifests })).toThrow('/rootClass');
+  });
+
+  it("keeps a Vue component's own value prop instead of binding modelValue", async () => {
+    const price = loadManifest('Price', manifests, { external: true });
+    const manifest = {
+      ...price,
+      stacks: { ...price.stacks, vue: { name: 'Price' } },
+      props: price.props.map((prop) =>
+        prop.name === 'amount' ? { ...prop, name: 'value' } : prop,
+      ),
+      fixture: { ...price.fixture, props: { value: '$24.00' } },
+    };
+    const VuePrice = defineComponent({
+      props: { value: { type: String, required: true }, withTax: Boolean },
+      setup: (props) => () =>
+        h('span', { class: 'ec-price', 'data-scope': 'price', 'data-part': 'root' }, [
+          h('span', { 'data-scope': 'price', 'data-part': 'amount' }, props.value),
+          props.withTax
+            ? h('span', { 'data-scope': 'price', 'data-part': 'tax' }, 'incl. tax')
+            : null,
+        ]),
+    });
+    expect(await checkVueParity(VuePrice, manifest)).toEqual([]);
+    await expect(expectVueParity(VuePrice, manifest)).resolves.toBeUndefined();
   });
 });

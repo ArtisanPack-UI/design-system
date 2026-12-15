@@ -9,15 +9,27 @@
  * The grid's size is three custom properties, changed per container width
  * and following density: --apui-dashboard-columns (12; -md 6 under 64rem,
  * -sm 1 under 36rem), --apui-dashboard-row (a row's height) and
- * --apui-dashboard-gap. The widest grid places each widget from its stored
- * cell (--apui-_col, --apui-_row, --apui-_w, --apui-_h); a narrower one flows
- * them in reading order, each as wide as it allows. Once the controller
- * runs, it writes the projected cells and sets data-placed on the grid.
+ * --apui-dashboard-gap. The -md and -sm counts never exceed the widest. The
+ * widest grid (64rem and up) places each widget from its stored cell
+ * (--apui-_col, --apui-_row, --apui-_w, --apui-_h); a narrower one flows
+ * them in reading order, each as wide as it allows, and says so with
+ * --apui-_flow: 1, which the controller reads. Once the controller runs, it
+ * writes the projected cells and sets data-placed on the grid.
  *
  * data-editing on the root shows the edit tools; data-grabbed, data-dragging
  * and data-resizing on a widget are a move in progress.
  */
 @layer apui.components {
+  /*
+   * The grid's column count as a whole number, so `min()` resolves before the
+   * controller reads it and before repeat() uses it.
+   */
+  @property --apui-_cols {
+    syntax: '<integer>';
+    inherits: true;
+    initial-value: 12;
+  }
+
   .apui-dashboard-grid {
     container: apui-dashboard / inline-size;
     position: relative;
@@ -52,13 +64,16 @@
 
   @container apui-dashboard (width < 64rem) {
     [data-scope='dashboard-grid'][data-part='grid'] {
-      --apui-_cols: var(--apui-dashboard-columns-md, 6);
+      /* Never more columns than the widest grid, so the tracks match the controller. */
+      --apui-_cols: min(var(--apui-dashboard-columns-md, 6), var(--apui-dashboard-columns, 12));
+      /* Under the widest breakpoint widgets flow, even with as many columns. */
+      --apui-_flow: 1;
     }
   }
 
   @container apui-dashboard (width < 36rem) {
     [data-scope='dashboard-grid'][data-part='grid'] {
-      --apui-_cols: var(--apui-dashboard-columns-sm, 1);
+      --apui-_cols: min(var(--apui-dashboard-columns-sm, 1), var(--apui-dashboard-columns, 12));
     }
   }
 

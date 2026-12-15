@@ -72,6 +72,12 @@ const clampInt = (value: unknown, min: number, max: number): number => {
 
 const copy = (item: DashboardItem): DashboardItem => ({ ...item });
 
+/** A column count as a whole number of at least one; one that isn't a number is the default. */
+const columnCount = (columns: number): number => {
+  const number = Math.round(Number(columns));
+  return Number.isFinite(number) ? Math.max(1, number) : DASHBOARD_COLUMNS;
+};
+
 /** Whether two items share a cell. */
 export function dashboardOverlaps(a: DashboardItem, b: DashboardItem): boolean {
   return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -202,7 +208,7 @@ export function dashboardNormalize(
   columns: number = DASHBOARD_COLUMNS,
   sizes: readonly DashboardSize[] = DASHBOARD_SIZES,
 ): DashboardLayout {
-  const cols = Math.max(1, Math.round(columns) || DASHBOARD_COLUMNS);
+  const cols = columnCount(columns);
   const seen = new Set<string>();
   const items: DashboardItem[] = [];
   for (const raw of layout ?? []) {
@@ -280,10 +286,11 @@ export function dashboardResize(
   const items = layout.map(copy);
   const item = items.find((candidate) => candidate.id === id);
   if (!item) return items;
-  item.w = Math.min(Math.max(1, size.w), columns);
+  const cols = columnCount(columns);
+  item.w = Math.min(Math.max(1, size.w), cols);
   item.h = Math.max(1, size.h);
   item.size = size.name;
-  item.x = Math.min(item.x, columns - item.w);
+  item.x = Math.max(0, Math.min(item.x, cols - item.w));
   return dashboardPushDown(items, id);
 }
 

@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import { Button, DashboardGrid, DashboardWidget, Stat } from '@artisanpack-ui/vue';
 import type { DashboardLayout } from '@artisanpack-ui/vue';
 
-const widgets = [
+const allWidgets = [
   { id: 'revenue', title: 'Revenue', description: 'This month', value: '$48,200', change: '+12%' },
   { id: 'orders', title: 'Orders', description: 'This month', value: '1,284', change: '+4%' },
   { id: 'visitors', title: 'Visitors', description: 'Last 7 days', value: '18,930', change: '-2%' },
@@ -16,6 +16,11 @@ const layout = ref<DashboardLayout>([
   { id: 'visitors', x: 8, y: 0, w: 4, h: 4, size: 'm' },
 ]);
 const editing = ref(false);
+// Removing a widget is the app's call: drop it from what you render.
+const widgets = ref(allWidgets);
+const remove = (id: string) => {
+  widgets.value = widgets.value.filter((widget) => widget.id !== id);
+};
 </script>
 
 <template>
@@ -25,7 +30,12 @@ const editing = ref(false);
         {{ editing ? 'Done' : 'Edit dashboard' }}
       </Button>
     </div>
-    <DashboardGrid v-model:layout="layout" :editing="editing" label="Store overview">
+    <DashboardGrid
+      v-model:layout="layout"
+      :editing="editing"
+      label="Store overview"
+      @remove="remove"
+    >
       <DashboardWidget
         v-for="widget in widgets"
         :key="widget.id"

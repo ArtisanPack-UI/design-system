@@ -13,7 +13,12 @@ import { renderToString as renderVue } from 'vue/server-renderer';
 
 import { useDashboardGrid as useReactDashboardGrid } from '../src/react';
 import { useDashboardGrid as useVueDashboardGrid } from '../src/vue';
-import type { DashboardItem, DashboardLayout } from '../src/widgets/dashboard-grid';
+import {
+  createDashboardGrid,
+  DASHBOARD_SIZES,
+  type DashboardItem,
+  type DashboardLayout,
+} from '../src/widgets/dashboard-grid';
 
 const LAYOUT: DashboardItem[] = [
   { id: 'orders', x: 4, y: 0, w: 4, h: 4, size: 'm' },
@@ -160,7 +165,10 @@ describe('React', () => {
 
 describe('Vue', () => {
   const Dashboard = defineComponent({
-    props: { accept: { type: Boolean, default: true } },
+    props: {
+      accept: { type: Boolean, default: true },
+      loading: { type: Boolean, default: false },
+    },
     emits: ['change'],
     setup(props, { emit }) {
       const layout = ref<DashboardLayout>(LAYOUT);
@@ -174,37 +182,39 @@ describe('Vue', () => {
         },
       }));
       return () =>
-        h(
-          'div',
-          {
-            ref: root,
-            class: 'apui-dashboard-grid',
-            'data-scope': 'dashboard-grid',
-            'data-part': 'root',
-          },
-          h(
-            'div',
-            { 'data-scope': 'dashboard-grid', 'data-part': 'grid', role: 'list' },
-            grid.order.value.map((id) =>
+        props.loading
+          ? h('p', 'Loading')
+          : h(
+              'div',
+              {
+                ref: root,
+                class: 'apui-dashboard-grid',
+                'data-scope': 'dashboard-grid',
+                'data-part': 'root',
+              },
               h(
                 'div',
-                {
-                  key: id,
-                  class: 'apui-dashboard-widget',
-                  'data-scope': 'dashboard-widget',
-                  'data-part': 'root',
-                  'data-widget-id': id,
-                  style: grid.itemStyle(id),
-                },
-                h(
-                  'button',
-                  { type: 'button', 'data-scope': 'dashboard-widget', 'data-part': 'grip' },
-                  grid.removeLabel(id),
+                { 'data-scope': 'dashboard-grid', 'data-part': 'grid', role: 'list' },
+                grid.order.value.map((id) =>
+                  h(
+                    'div',
+                    {
+                      key: id,
+                      class: 'apui-dashboard-widget',
+                      'data-scope': 'dashboard-widget',
+                      'data-part': 'root',
+                      'data-widget-id': id,
+                      style: grid.itemStyle(id),
+                    },
+                    h(
+                      'button',
+                      { type: 'button', 'data-scope': 'dashboard-widget', 'data-part': 'grip' },
+                      grid.removeLabel(id),
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
-        );
+            );
     },
   });
 
@@ -242,5 +252,76 @@ describe('Vue', () => {
       app.unmount();
       el.remove();
     }
+  });
+
+  it('starts editing on a root that renders after mount, behind a v-if', async () => {
+    const el = document.createElement('div');
+    document.body.append(el);
+    const changes: DashboardLayout[] = [];
+    const loading = ref(true);
+    const app = createApp({
+      render: () =>
+        h(Dashboard, {
+          loading: loading.value,
+          onChange: (next: DashboardLayout) => changes.push(next),
+        }),
+    });
+    app.mount(el);
+    await nextTick();
+    loading.value = false;
+    await nextTick();
+    await nextTick();
+    const grip = el.querySelector<HTMLElement>('[data-widget-id="revenue"] [data-part="grip"]')!;
+    grip.focus();
+    key(grip, ' ');
+    key(grip, 'ArrowDown');
+    key(grip, ' ');
+    await nextTick();
+    expect(changes).toHaveLength(1);
+    app.unmount();
+    el.remove();
+  });
+});
+
+describe('controller options', () => {
+  const mount = () => {
+    const root = document.createElement('div');
+    root.innerHTML = `<div data-scope="dashboard-grid" data-part="grid">${LAYOUT.map(
+      (item) =>
+        `<div data-scope="dashboard-widget" data-part="root" data-widget-id="${item.id}">` +
+        `<button type="button" data-scope="dashboard-widget" data-part="grip"></button></div>`,
+    ).join('')}</div>`;
+    document.body.append(root);
+    const changes: DashboardLayout[] = [];
+    const grid = createDashboardGrid(root, {
+      layout: LAYOUT,
+      editing: true,
+      onLayoutChange: (next) => changes.push(next),
+    });
+    const grip = root.querySelector<HTMLElement>('[data-widget-id="revenue"] [data-part="grip"]')!;
+    grip.focus();
+    key(grip, ' ');
+    key(grip, 'ArrowDown');
+    return { root, grid, grip, changes };
+  };
+
+  it('drops a held widget when the column count changes', () => {
+    const { root, grid, grip, changes } = mount();
+    grid.update({ columns: 6 });
+    expect(grid.active).toBeNull();
+    key(grip, 'Escape');
+    expect(changes).toEqual([]);
+    grid.destroy();
+    root.remove();
+  });
+
+  it('keeps a held widget when the same columns and sizes come again', () => {
+    const { root, grid, grip, changes } = mount();
+    grid.update({ columns: 12, sizes: DASHBOARD_SIZES.map((size) => ({ ...size })) });
+    expect(grid.active).toBe('revenue');
+    key(grip, ' ');
+    expect(changes).toHaveLength(1);
+    grid.destroy();
+    root.remove();
   });
 });

@@ -301,3 +301,26 @@ describe('dashboardSameLayout', () => {
     expect(dashboardSameLayout(sample(), sample().slice(1))).toBe(false);
   });
 });
+
+describe('fewer than one column', () => {
+  it.each([0, -1, 0.2])('treats %s columns as one when normalizing', (columns) => {
+    expect(dashboardNormalize([{ id: 'a', x: 3, y: 0, w: 4, h: 2 }], columns)).toEqual([
+      { id: 'a', x: 0, y: 0, w: 1, h: 2 },
+    ]);
+  });
+
+  it('keeps the default of 12 when columns are left out', () => {
+    expect(dashboardNormalize([{ id: 'a', x: 3, y: 0, w: 4, h: 2 }])[0]).toMatchObject({
+      x: 3,
+      w: 4,
+    });
+  });
+
+  it.each([0, -1])('treats %s columns as one when resizing', (columns) => {
+    const layout = [{ id: 'a', x: 0, y: 0, w: 1, h: 1 }];
+    expect(dashboardResize(layout, 'a', DASHBOARD_SIZES[1]!, columns)[0]).toMatchObject({
+      x: 0,
+      w: 1,
+    });
+  });
+});

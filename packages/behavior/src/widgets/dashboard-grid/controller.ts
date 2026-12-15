@@ -193,8 +193,11 @@ interface Session {
   index: number;
   /** The layout shown while the widget is held: `base` with the target applied. */
   draft: DashboardLayout;
-  /** Pointer drags: where the widget was grabbed, from its corner, in px. */
-  grab?: { x: number; y: number };
+  /**
+   * Pointer drags: where the widget was grabbed, in px, from its top-left
+   * corner (`x`, `y`) and from its right edge (`end`, for RTL cells).
+   */
+  grab?: { x: number; y: number; end: number };
   point?: { x: number; y: number };
   pointerId?: number;
 }
@@ -208,6 +211,12 @@ const isRtl = (el: Element) => getComputedStyle(el).direction === 'rtl';
 
 const reducedMotion = () =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Whether two size lists define the same sizes (a re-render often passes a new array). */
+const sameSizes = (a: readonly DashboardSize[], b: readonly DashboardSize[]) =>
+  a === b ||
+  (a.length === b.length &&
+    a.every((size, i) => size.name === b[i]!.name && size.w === b[i]!.w && size.h === b[i]!.h));
 
 /** Parses a widget's `data-sizes`: names separated by spaces or commas. */
 export function dashboardSizesAttribute(value: string | null | undefined): string[] {
@@ -304,11 +313,29 @@ export function createDashboardGrid(
     return tracks > 0 ? Math.min(tracks, wide()) : wide();
   };
 
-  const narrow = () => columns < wide();
+  /**
+   * Whether the CSS flows widgets in reading order (`--apui-_flow: 1`, under
+   * its widest breakpoint) though the grid has as many columns as the widest
+   * one, so a server render and the controller place them the same.
+   */
+  const readFlow = (): boolean => {
+    const container = grid();
+    if (!container || typeof getComputedStyle !== 'function') return false;
+    return getComputedStyle(container).getPropertyValue('--apui-_flow').trim() === '1';
+  };
+
+  let flowing = false;
+
+  /** Whether the grid shows the reading order, not the stored cells. */
+  const narrow = () => flowing || columns < wide();
+
+  /** The layout as the grid shows it now: stored cells, or flowed in reading order. */
+  const project = (shown: DashboardLayout) =>
+    dashboardProject(shown, columns, narrow() ? Infinity : wide());
 
   /** The cell, or the place in a narrow grid, announced for an item. */
   const where = (shown: DashboardLayout, id: string) => {
-    const projected = dashboardProject(shown, columns, wide());
+    const projected = project(shown);
     const item = projected.find((candidate) => candidate.id === id);
     return {
       name: nameOf(id),
@@ -347,10 +374,9 @@ export function createDashboardGrid(
       ? new Map(widgets().map((el) => [el, el.getBoundingClientRect()] as const))
       : null;
     columns = readColumns();
+    flowing = readFlow();
     const shown = session?.draft ?? layout;
-    const projected = new Map(
-      dashboardProject(shown, columns, wide()).map((item) => [item.id, item]),
-    );
+    const projected = new Map(project(shown).map((item) => [item.id, item]));
     const byId = new Map(shown.map((item) => [item.id, item]));
     for (const el of widgets()) {
       const id = el.getAttribute('data-widget-id')!;
@@ -387,9 +413,7 @@ export function createDashboardGrid(
       el.hidden = true;
       return;
     }
-    const item = dashboardProject(session.draft, columns, wide()).find(
-      (candidate) => candidate.id === session!.id,
-    );
+    const item = project(session.draft).find((candidate) => candidate.id === session!.id);
     if (!item) return;
     el.hidden = false;
     writeItem(el, item);
@@ -411,25 +435,33 @@ export function createDashboardGrid(
     for (const el of sorted) container.insertBefore(el, anchor);
   };
 
+  /** Where `pendingFocus` sends focus: the widget's grip, or the root when none is left. */
+  const focusTarget = (): HTMLElement | null => {
+    if (pendingFocus === null) return null;
+    const grip = pendingFocus === '' ? null : part(widget(pendingFocus), 'grip');
+    return grip && !grip.hidden ? grip : pendingFocus === '' ? root : null;
+  };
+
   /**
    * Focuses the grip of the widget a change moved (or the next one after a
    * removal), and does again for a short while when a re-render loses focus:
-   * a framework moving the node into reading order blurs it. Focus someone
-   * moved elsewhere is left alone.
+   * a framework moving the node into reading order blurs it. Only the first
+   * call after a change (`initial`) takes focus from elsewhere in the grid;
+   * later ones give it back only when it was lost. Focus someone moved
+   * elsewhere is left alone.
    */
-  const restoreFocus = () => {
+  const restoreFocus = (initial = false) => {
     if (pendingFocus === null) return;
     if (Date.now() > focusUntil) {
       pendingFocus = null;
       return;
     }
-    const grip = pendingFocus === '' ? null : part(widget(pendingFocus), 'grip');
-    const target = grip && !grip.hidden ? grip : pendingFocus === '' ? root : null;
+    const target = focusTarget();
     if (!target) return;
     const active = document.activeElement;
     if (active === target) return;
     const lost = !active || active === document.body || !active.isConnected;
-    if (!lost && !root.contains(active)) return;
+    if (!lost && !(initial && root.contains(active))) return;
     if (target === root && !root.hasAttribute('tabindex')) root.setAttribute('tabindex', '-1');
     target.focus();
   };
@@ -469,18 +501,24 @@ export function createDashboardGrid(
       );
       root.dispatchEvent(
         new CustomEvent('layout-change', {
+          bubbles: true,
           detail: { layout: next.map((item) => ({ ...item })), change },
         }),
       );
     }
     render();
     reorderDom();
-    restoreFocus();
+    restoreFocus(true);
+  };
+
+  /** Forgets a press that hasn't picked a widget up yet. */
+  const clearPress = () => {
+    if (press?.timer) clearTimeout(press.timer);
+    press = null;
   };
 
   const end = () => {
-    if (press?.timer) clearTimeout(press.timer);
-    press = null;
+    clearPress();
     session = null;
     scrolling = false;
     setState();
@@ -502,7 +540,7 @@ export function createDashboardGrid(
     if (speak) announce(formatDashboardLabel(label('cancelled'), { name: nameOf(id) }));
     if (mode === 'keyboard' && refocus) {
       focusLater(id);
-      restoreFocus();
+      restoreFocus(true);
     }
   };
 
@@ -514,7 +552,7 @@ export function createDashboardGrid(
     const next = order[index + 1] ?? order[index - 1] ?? '';
     const name = nameOf(id);
     options.onRemove?.(id);
-    root.dispatchEvent(new CustomEvent('remove', { detail: { id } }));
+    root.dispatchEvent(new CustomEvent('remove', { bubbles: true, detail: { id } }));
     announce(formatDashboardLabel(label('removed'), { name }));
     focusLater(next);
     commit(dashboardRemove(layout, id), { type: 'remove', id, method });
@@ -533,7 +571,7 @@ export function createDashboardGrid(
       kind,
       base,
       target: { x: item.x, y: item.y, w: item.w, h: item.h, size: item.size },
-      index: dashboardOrder(dashboardProject(base, columns, wide())).indexOf(id),
+      index: dashboardOrder(project(base)).indexOf(id),
       draft: base,
     };
   };
@@ -687,6 +725,13 @@ export function createDashboardGrid(
     cancel(true, false);
   };
 
+  /** Focus moved to another control in the grid on purpose: stop giving it back. */
+  const onFocusin = (event: FocusEvent) => {
+    if (pendingFocus === null) return;
+    const target = focusTarget();
+    if (target && event.target !== target) pendingFocus = null;
+  };
+
   const onClick = (event: MouseEvent) => {
     if (!editing()) return;
     const target = event.target as Element | null;
@@ -713,10 +758,14 @@ export function createDashboardGrid(
   };
 
   /** The cell a widget's start corner is over, with the point it was grabbed at. */
-  const cellAt = (point: { x: number; y: number }, grabAt: { x: number; y: number }) => {
+  const cellAt = (
+    point: { x: number; y: number },
+    grabAt: { x: number; y: number; end: number },
+  ) => {
     const m = metrics();
     const left = point.x - grabAt.x - m.rect.left;
-    const right = m.rect.right - (point.x + grabAt.x);
+    // In RTL the start corner is the widget's right edge.
+    const right = m.rect.right - (point.x + grabAt.end);
     const inline = m.rtl ? right : left;
     const top = point.y - grabAt.y - m.rect.top;
     return {
@@ -763,7 +812,7 @@ export function createDashboardGrid(
     session.point = point;
     const { id } = session;
     if (session.kind === 'resize') {
-      const shown = dashboardProject(session.draft, columns, wide()).find((c) => c.id === id)!;
+      const shown = project(session.draft).find((c) => c.id === id)!;
       const span = spanTo(point, shown);
       // A narrow grid can't show the wide width: reaching its end keeps it.
       const w = narrow() && span.w >= columns ? Math.max(session.target.w, columns) : span.w;
@@ -775,9 +824,7 @@ export function createDashboardGrid(
     } else {
       const cell = cellAt(point, session.grab!);
       if (narrow()) {
-        const others = dashboardProject(session.draft, columns, wide()).filter(
-          (candidate) => candidate.id !== id,
-        );
+        const others = project(session.draft).filter((candidate) => candidate.id !== id);
         session.index = others.filter(
           (candidate) => candidate.y < cell.y || (candidate.y === cell.y && candidate.x < cell.x),
         ).length;
@@ -822,7 +869,7 @@ export function createDashboardGrid(
     const rect = el.getBoundingClientRect();
     session = {
       ...started,
-      grab: { x: point.x - rect.left, y: point.y - rect.top },
+      grab: { x: point.x - rect.left, y: point.y - rect.top, end: rect.right - point.x },
       point,
       pointerId,
     };
@@ -877,6 +924,7 @@ export function createDashboardGrid(
       press.timer = setTimeout(() => {
         if (press?.pointerId !== pointerId) return;
         press = null;
+        if (!editing()) return;
         startPointer(id, kind, start, pointerId);
       }, DASHBOARD_LONG_PRESS);
     } else {
@@ -899,6 +947,7 @@ export function createDashboardGrid(
       if (distance < DRAG_THRESHOLD) return;
       const { id, kind, start } = press;
       press = null;
+      if (!editing()) return;
       startPointer(id, kind, start, event.pointerId);
     }
     if (session?.mode === 'pointer' && session.pointerId === event.pointerId) {
@@ -943,6 +992,7 @@ export function createDashboardGrid(
 
   root.addEventListener('keydown', onKeydown);
   root.addEventListener('focusout', onFocusout);
+  root.addEventListener('focusin', onFocusin);
   root.addEventListener('click', onClick);
   root.addEventListener('pointerdown', onPointerdown);
   root.addEventListener('touchmove', onTouchmove, { passive: false });
@@ -955,8 +1005,7 @@ export function createDashboardGrid(
     typeof ResizeObserver === 'undefined'
       ? null
       : new ResizeObserver(() => {
-          const before = columns;
-          if (readColumns() !== before) {
+          if (readColumns() !== columns || readFlow() !== flowing) {
             if (session) cancel(false);
             render();
           }
@@ -1002,9 +1051,12 @@ export function createDashboardGrid(
       restoreFocus();
     },
     update(next) {
-      const wasEditing = editing();
+      const wasColumns = wide();
+      const wasSizes = sizes();
       Object.assign(options, next);
-      if (next.columns !== undefined || next.sizes !== undefined) {
+      if (wide() !== wasColumns || !sameSizes(sizes(), wasSizes)) {
+        // A held widget's draft was made for the old grid: drop it.
+        if (session) cancel(false);
         layout = dashboardNormalize(layout, wide(), sizes());
       }
       if (next.layout !== undefined) {
@@ -1014,7 +1066,10 @@ export function createDashboardGrid(
           layout = normalized;
         }
       }
-      if (wasEditing && !editing() && session) cancel(false);
+      if (!editing()) {
+        clearPress();
+        if (session) cancel(false);
+      }
       render();
     },
     sync() {
@@ -1028,9 +1083,10 @@ export function createDashboardGrid(
     },
     destroy() {
       if (session) cancel(false);
-      if (press?.timer) clearTimeout(press.timer);
+      clearPress();
       root.removeEventListener('keydown', onKeydown);
       root.removeEventListener('focusout', onFocusout);
+      root.removeEventListener('focusin', onFocusin);
       root.removeEventListener('click', onClick);
       root.removeEventListener('pointerdown', onPointerdown);
       root.removeEventListener('touchmove', onTouchmove);

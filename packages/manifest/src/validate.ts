@@ -360,6 +360,18 @@ function fixtureErrors(manifest: ComponentManifest): ManifestError[] {
 /** Validates one manifest: the JSON Schema, then the vocabulary rules. */
 export function validateManifest(data: unknown, options: ValidateOptions = {}): ValidationResult {
   // The schema relaxes the root class and token prefixes for `external: true`.
+  // A non-boolean `external` the manifest sets itself is still an error: the
+  // override below would otherwise hide it from the schema.
+  if (
+    options.external &&
+    data !== null &&
+    typeof data === 'object' &&
+    !Array.isArray(data) &&
+    'external' in data &&
+    typeof (data as { external: unknown }).external !== 'boolean'
+  ) {
+    return { valid: false, errors: [{ path: '/external', message: 'must be boolean' }] };
+  }
   const subject =
     options.external && data !== null && typeof data === 'object' && !Array.isArray(data)
       ? { ...data, external: true }

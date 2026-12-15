@@ -20,7 +20,14 @@
  * positions in `itemStyle` are the wide ones, so a server render matches the
  * CSS before the controller projects them for a narrower grid.
  */
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef } from 'react';
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from 'react';
 
 import {
   createDashboardGrid,
@@ -38,6 +45,9 @@ import {
   type DashboardLayoutChange,
   type DashboardSize,
 } from '../widgets/dashboard-grid';
+
+/** useLayoutEffect in the browser; useEffect on the server, where React 18 warns about layout effects. */
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 /** Options for `useDashboardGrid`: the component's props. */
 export interface UseDashboardGridOptions {
@@ -87,10 +97,16 @@ export function useDashboardGrid(options: UseDashboardGridOptions = {}): UseDash
   );
   const controller = useRef<DashboardGrid | null>(null);
   const latest = useRef(options);
-  latest.current = options;
   const shown = useRef(layout);
-  shown.current = layout;
+  // Written on commit, not render, so a render React throws away can't hand
+  // the drop callback or the restore timer props the screen never showed.
+  useIsomorphicLayoutEffect(() => {
+    latest.current = options;
+    shown.current = layout;
+  });
 
+  // The ref owns the controller's whole life: React calls it with null when
+  // the root goes away, and StrictMode's effect replay leaves it alone.
   const ref = useCallback((element: HTMLElement | null) => {
     controller.current?.destroy();
     controller.current = null;
@@ -127,14 +143,6 @@ export function useDashboardGrid(options: UseDashboardGridOptions = {}): UseDash
     controller.current?.setLayout(layout);
     controller.current?.sync();
   });
-
-  useEffect(
-    () => () => {
-      controller.current?.destroy();
-      controller.current = null;
-    },
-    [],
-  );
 
   const byId = useMemo(() => new Map(layout.map((item) => [item.id, item])), [layout]);
   const label = (key: keyof typeof DASHBOARD_GRID_LABELS) =>

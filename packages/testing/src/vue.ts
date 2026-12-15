@@ -44,12 +44,19 @@ export function checkVueParity(
   options: VueParityOptions = {},
 ): Promise<string[]> {
   const resolved = resolve(manifest, options.manifests, options.external);
+  const declared = options.declared ?? declaredVueApi(component);
+  // The same name the declared check expects: `value` stays `value` on a
+  // component that declares it, and is `modelValue` otherwise.
+  const declaredProps = declaredVueApi(component).props;
   return checkParity(
     resolved,
     'vue',
     (props, content) => {
       const bound = Object.fromEntries(
-        Object.entries(props).map(([name, value]) => [stackPropName(name, 'vue'), value]),
+        Object.entries(props).map(([name, value]) => [
+          stackPropName(name, 'vue', declaredProps),
+          value,
+        ]),
       );
       const app = createSSRApp({
         render: () =>
@@ -57,7 +64,7 @@ export function checkVueParity(
       });
       return renderToString(app);
     },
-    { ...options, declared: options.declared ?? declaredVueApi(component) },
+    { ...options, declared },
   );
 }
 

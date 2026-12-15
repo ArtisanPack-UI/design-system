@@ -12,6 +12,13 @@
    design previews. They are not part of the shipped CSS. */
 @layer apui.reset, apui.tokens, apui.components, apui.utilities;
 
+/* DashboardGrid's column count as a whole number, so min() resolves before the controller reads it. */
+@property --apui-_cols {
+  syntax: '<integer>';
+  inherits: true;
+  initial-value: 12;
+}
+
 @layer apui.components {
 
 
@@ -1052,13 +1059,16 @@
 
 @container apui-dashboard (width < 64rem) {
   [data-scope='dashboard-grid'][data-part='grid'] {
-    --apui-_cols: var(--apui-dashboard-columns-md, 6);
+    /* Never more columns than the widest grid, so the tracks match the controller. */
+  --apui-_cols: min(var(--apui-dashboard-columns-md, 6), var(--apui-dashboard-columns, 12));
+  /* Under the widest breakpoint widgets flow, even with as many columns. */
+  --apui-_flow: 1;
   }
 }
 
 @container apui-dashboard (width < 36rem) {
   [data-scope='dashboard-grid'][data-part='grid'] {
-    --apui-_cols: var(--apui-dashboard-columns-sm, 1);
+    --apui-_cols: min(var(--apui-dashboard-columns-sm, 1), var(--apui-dashboard-columns, 12));
   }
 }
 

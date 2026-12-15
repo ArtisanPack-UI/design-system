@@ -148,6 +148,14 @@ it( 'checks a satellite component under its own tag (#144)', function (): void {
 		->and( $manifest->bladeTag() )->toBe( 'x-artisanpack-price' );
 } );
 
+it( 'checks a satellite class component registered by namespace (#144)', function (): void {
+	Blade::componentNamespace( 'ArtisanPackUI\\DesignSystem\\Testing\\Tests\\Reference\\Components', 'ecommerce-storefront' );
+	$data     = json_decode( (string) file_get_contents( TestCase::REFERENCE . '/satellite/manifests/Price.json' ), true );
+	$manifest = ComponentManifest::fromArray( $data );
+
+	expect( ManifestParity::forBlade( $manifest, [ 'tag' => 'x-ecommerce-storefront::price' ] ) )->toBe( [] );
+} );
+
 it( 'credits the events a behavior widget dispatches to the view that mounts it (D-019)', function (): void {
 	expect( ManifestParity::dispatchedEvents( [ '<div x-data="apuiDropdownMenu( { open: false } )"></div>' ] ) )
 		->toBe( [ 'open-change', 'select', 'checked-change' ] )

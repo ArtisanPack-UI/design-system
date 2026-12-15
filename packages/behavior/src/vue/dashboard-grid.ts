@@ -19,15 +19,7 @@
  * `onLayoutChange` reports (a component emits it as `layout-change` and
  * `update:layout`).
  */
-import {
-  computed,
-  type ComputedRef,
-  nextTick,
-  onBeforeUnmount,
-  onMounted,
-  type Ref,
-  watch,
-} from 'vue';
+import { computed, type ComputedRef, nextTick, onBeforeUnmount, type Ref, watch } from 'vue';
 
 import {
   createDashboardGrid,
@@ -95,25 +87,32 @@ export function useDashboardGrid(
   const label = (key: keyof typeof DASHBOARD_GRID_LABELS) =>
     options().labels?.[key] ?? DASHBOARD_GRID_LABELS[key];
 
-  onMounted(() => {
-    const element = root.value;
-    if (!element) return;
-    const current = options();
-    controller = createDashboardGrid(element, {
-      layout: current.layout,
-      editing: current.editing ?? false,
-      columns: current.columns,
-      sizes: current.sizes,
-      labels: current.labels,
-      onLayoutChange: (next, change) => {
-        options().onLayoutChange?.(next, change);
-        // Controlled: once Vue has re-rendered, show the layout the consumer
-        // has, which is the old one if it didn't take the change.
-        void nextTick(() => controller?.setLayout(layout.value));
-      },
-      onRemove: (id) => options().onRemove?.(id),
-    });
-  });
+  // The controller follows the root: one that renders later (behind a v-if)
+  // gets one then, and a replaced root gets a new one.
+  watch(
+    root,
+    (element) => {
+      controller?.destroy();
+      controller = null;
+      if (!element) return;
+      const current = options();
+      controller = createDashboardGrid(element, {
+        layout: current.layout,
+        editing: current.editing ?? false,
+        columns: current.columns,
+        sizes: current.sizes,
+        labels: current.labels,
+        onLayoutChange: (next, change) => {
+          options().onLayoutChange?.(next, change);
+          // Controlled: once Vue has re-rendered, show the layout the consumer
+          // has, which is the old one if it didn't take the change.
+          void nextTick(() => controller?.setLayout(layout.value));
+        },
+        onRemove: (id) => options().onRemove?.(id),
+      });
+    },
+    { flush: 'post', immediate: true },
+  );
 
   watch(
     () => {

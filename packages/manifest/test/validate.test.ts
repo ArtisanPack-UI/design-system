@@ -249,6 +249,16 @@ describe('external manifests (#144)', () => {
     );
   });
 
+  it('still rejects a non-boolean external field the manifest sets itself', () => {
+    for (const external of ['yes', null, 1]) {
+      expect(validateManifest({ ...price(), external }, { external: true })).toEqual({
+        valid: false,
+        errors: [{ path: '/external', message: 'must be boolean' }],
+      });
+    }
+    expect(validateManifest({ ...price(), external: false }, { external: true }).valid).toBe(true);
+  });
+
   it('keeps the schema and the props, parts, states and a11y checks', () => {
     const m = price();
     m.parts = m.parts.filter((part) => part.name !== 'root');

@@ -145,9 +145,14 @@ export function sampleAttribute(sample: unknown): string {
   return typeof sample === 'object' ? JSON.stringify(sample) : String(sample);
 }
 
-/** A prop's name as the stack declares it: Vue binds `value` as `modelValue`. */
-export function stackPropName(name: string, stack: Stack): string {
-  return stack === 'vue' && name === 'value' ? 'modelValue' : name;
+/**
+ * A prop's name as the stack declares it: Vue binds `value` as `modelValue`,
+ * unless the component's `declared` props name `value` itself (a satellite's
+ * own component, #144).
+ */
+export function stackPropName(name: string, stack: Stack, declared?: readonly string[]): string {
+  if (stack !== 'vue' || name !== 'value') return name;
+  return declared?.includes('value') ? 'value' : 'modelValue';
 }
 
 const hasEvidence = (root: Element, evidence: string): boolean => {
@@ -287,7 +292,9 @@ export function declaredProblems(
   const problems: string[] = [];
   const listed = (names: string[]) => names.filter((name) => !ignore.includes(name));
   if (declared?.props) {
-    const expected = propsFor(manifest, stack).map((prop) => stackPropName(prop.name, stack));
+    const expected = propsFor(manifest, stack).map((prop) =>
+      stackPropName(prop.name, stack, declared.props),
+    );
     for (const name of expected) {
       if (!declared.props.includes(name)) {
         problems.push(`prop ${name}: not declared by the ${stack} component`);
