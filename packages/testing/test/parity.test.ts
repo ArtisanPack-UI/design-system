@@ -1,8 +1,12 @@
+import { loadManifest } from '@artisanpack-ui/manifest';
+import { defineComponent, h } from 'vue';
+
 import expectations from './reference/parity-expectations.json';
 import { checkParity, normalizeMarkup, ParityError, sampleValue } from '../src/parity';
 import { checkReactParity, expectReactParity } from '../src/react';
 import { checkVueParity, declaredVueApi, expectVueParity } from '../src/vue';
-import { manifestsDir, probe } from './helpers';
+import { manifestsDir, probe, reference } from './helpers';
+import { Price } from './reference/satellite/react/Price';
 import { BrokenProbe as ReactBroken, Probe as ReactProbe } from './reference/react/Probe';
 import { BrokenProbe as VueBroken, Probe as VueProbe } from './reference/vue/Probe';
 
@@ -114,6 +118,15 @@ describe('checkParity', () => {
       root: 'apui-parity-sample',
     });
   });
+
+  it('leaves a callback prop out of the effect check', async () => {
+    const m = probe();
+    const rowLabel = { name: 'rowLabel', type: 'function' as const, description: 'x' };
+    expect(sampleValue(rowLabel, m)).toBeUndefined();
+    m.props.push(rowLabel);
+    const problems = await checkReactParity(ReactBroken, m);
+    expect(problems).not.toContain('prop rowLabel: has no effect on the markup');
+  });
 });
 
 describe('review fixes', () => {
@@ -189,5 +202,38 @@ describe('normalizeMarkup', () => {
       normalizeMarkup('<b class="x" aria-controls="v-3" id="v-9">a b</b>'),
     );
     expect(normalizeMarkup('<b class="x"></b>')).not.toBe(normalizeMarkup('<b class="y"></b>'));
+  });
+});
+
+describe('a satellite component (#144)', () => {
+  const manifests = `${reference}/satellite/manifests`;
+
+  it('checks an external manifest by name with the external option', async () => {
+    expect(await checkReactParity(Price, 'Price', { manifests, external: true })).toEqual([]);
+    expect(() => checkReactParity(Price, 'Price', { manifests })).toThrow('/rootClass');
+  });
+
+  it("keeps a Vue component's own value prop instead of binding modelValue", async () => {
+    const price = loadManifest('Price', manifests, { external: true });
+    const manifest = {
+      ...price,
+      stacks: { ...price.stacks, vue: { name: 'Price' } },
+      props: price.props.map((prop) =>
+        prop.name === 'amount' ? { ...prop, name: 'value' } : prop,
+      ),
+      fixture: { ...price.fixture, props: { value: '$24.00' } },
+    };
+    const VuePrice = defineComponent({
+      props: { value: { type: String, required: true }, withTax: Boolean },
+      setup: (props) => () =>
+        h('span', { class: 'ec-price', 'data-scope': 'price', 'data-part': 'root' }, [
+          h('span', { 'data-scope': 'price', 'data-part': 'amount' }, props.value),
+          props.withTax
+            ? h('span', { 'data-scope': 'price', 'data-part': 'tax' }, 'incl. tax')
+            : null,
+        ]),
+    });
+    expect(await checkVueParity(VuePrice, manifest)).toEqual([]);
+    await expect(expectVueParity(VuePrice, manifest)).resolves.toBeUndefined();
   });
 });

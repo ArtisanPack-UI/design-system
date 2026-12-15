@@ -49,6 +49,15 @@ it( 'ignores internal names and exempts effects', function (): void {
 		->not->toContain( 'prop leadingIcon: has no effect on the markup' );
 } );
 
+it( 'leaves a callback prop out of the effect check', function (): void {
+	Blade::component( 'artisanpack-probe', BrokenProbe::class );
+	$data            = $this->probe()->toArray();
+	$data['props'][] = [ 'name' => 'rowLabel', 'type' => 'function', 'description' => 'x' ];
+
+	expect( ManifestParity::forBlade( ComponentManifest::fromArray( $data ) ) )
+		->not->toContain( 'prop rowLabel: has no effect on the markup' );
+} );
+
 it( 'reports a missing root and the wrong root element', function (): void {
 	$parity = new ManifestParity( $this->probe() );
 
@@ -123,6 +132,28 @@ it( 'reports a component with no registered class, unless told it is anonymous',
 
 	expect( ManifestParity::forBlade( $manifest ) )->toBe( [ $problem ] )
 		->and( ManifestParity::forBlade( $manifest, [ 'declared' => false ] ) )->toBe( [] );
+} );
+
+it( 'checks a satellite component under its own tag (#144)', function (): void {
+	Blade::anonymousComponentPath( __DIR__ . '/Reference/satellite', 'ecommerce-storefront' );
+	$data     = json_decode( (string) file_get_contents( TestCase::REFERENCE . '/satellite/manifests/Price.json' ), true );
+	$manifest = ComponentManifest::fromArray( $data );
+	$tag      = 'x-ecommerce-storefront::price';
+
+	expect( ManifestParity::forBlade( $manifest, [ 'tag' => $tag, 'declared' => false ] ) )->toBe( [] )
+		->and( ManifestParity::forBlade( $manifest, [ 'tag' => $tag ] ) )->toBe( [
+			'declared: no class component is registered for <x-ecommerce-storefront::price>, so its props and events can\'t be checked',
+		] )
+		->and( $manifest->bladeTag( 'x-ecommerce-storefront::' ) )->toBe( $tag )
+		->and( $manifest->bladeTag() )->toBe( 'x-artisanpack-price' );
+} );
+
+it( 'checks a satellite class component registered by namespace (#144)', function (): void {
+	Blade::componentNamespace( 'ArtisanPackUI\\DesignSystem\\Testing\\Tests\\Reference\\Components', 'ecommerce-storefront' );
+	$data     = json_decode( (string) file_get_contents( TestCase::REFERENCE . '/satellite/manifests/Price.json' ), true );
+	$manifest = ComponentManifest::fromArray( $data );
+
+	expect( ManifestParity::forBlade( $manifest, [ 'tag' => 'x-ecommerce-storefront::price' ] ) )->toBe( [] );
 } );
 
 it( 'credits the events a behavior widget dispatches to the view that mounts it (D-019)', function (): void {

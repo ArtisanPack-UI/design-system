@@ -864,3 +864,29 @@ The package tests repeat these in Chromium with Alpine's morph plugin, plus RTL 
 - **Glass.** Inside any `data-surface="glass…"` container a resting chip takes the opaque `--apui-surface-default` fill, so its text and edge hold 4.5:1 and 3:1 over any picture; measured on today's glass, `--apui-border-default` alone drops to 2.2:1 over a white or black backdrop. An active chip's soft fill is already opaque.
 
 **Why.** Issue boards, the admin-scale Table and saved views in the commerce admin all need the same compact filter control, and the Badge guidance already pointed people to a filter chip that didn't exist. Owning a Popover keeps the trigger, panel, focus and Escape behavior identical in every stack, and a chip that takes its value as text works with any control in the panel.
+
+## D-062: External manifests let satellite packages run the gates on their own components
+
+**Decision.**
+
+- **An `external` flag (#144).** A manifest marked `"external": true`, or every manifest when the caller passes `{ external: true }` (the gates config's `external`, the CLI's `--external`, the parity helpers' `external`), describes a component outside the design system. It may use its own root class and token prefix (`ec-price`, `--ec-price-gap`) instead of `apui-` (D-002), ship in any non-empty set of stacks instead of all three (D-003), and name boolean props its own way. Everything that keeps the stacks in parity still applies: the schema, standard part names, enum values and defaults, the a11y and fixture checks.
+- **The design system's own manifests are never external.** A test holds `packages/manifest/components/` to that, so the flag can't become a way around D-002 or D-003 here.
+- **The satellite supplies its Blade tag.** `BladeFixtureHost` takes a `prefix` (`x-ecommerce-storefront::`) or a tag per component, and `ManifestParity::forBlade` a `tag`; the manifest's Livewire `name` stays the bare name, as for design-system components.
+- **Callbacks are a prop type.** `function` joins the prop types for props such as Table's `rowLabel` (#141). The parity effect check skips them, since what a callback changes depends on other props.
+
+**Why.** The ecommerce storefront, admin and kanban ports need the same cross-stack visual, axe and parity gates for their own components, which aren't design-system components and won't all exist in every stack at once. Relaxing only the naming and stack rules, per manifest or per run, gives them the gates without weakening them for the design system.
+
+## D-063: DashboardGrid stores one layout and works out narrower grids
+
+**Decision.**
+
+- **One stored layout (#153).** The consumer stores `{ id, x, y, w, h, size }` per widget for the widest grid only (`columns`, 12), with `x` from the inline start. The grid's column count comes from its own width through a container query (`--apui-dashboard-columns`, `-md` under 64rem, `-sm` under 36rem, the last two never more than the first), never from the viewport.
+- **Narrower grids flow in reading order.** Under 64rem the grid flows, even when `-md` has as many columns as the widest; the CSS says so with `--apui-_flow: 1` and the controller follows it. A narrower grid places the widgets by row, then column, each as wide as the grid allows, with CSS Grid's sparse auto-placement. The CSS alone does this for a server render (`span min(w, columns)` in row flow), and the controller's projection is the same algorithm, so nothing moves when the script starts. Widgets render in reading order in every stack, so the tab order follows the screen.
+- **Pack-back keeps what didn't move.** A move in a narrow grid changes the order. The widgets before the first changed place keep their wide cells; the rest are placed after them in the new order, so the wide layout's reading order is exactly the new one. A wide layout is never rearranged wholesale by a phone edit.
+- **Collisions only push down.** In the widest grid the moved or resized widget stays where it lands and whatever it overlaps moves below it, in a chain. Nothing floats up to fill a gap. Previews are always worked out from the layout at pick-up plus the target, so widgets a drag passes over aren't left pushed down.
+- **Named sizes.** Widgets snap to sizes the consumer defines (default S 3×2, M 4×4, L 6×4, XL 12×4); each widget lists the ones it supports. Shift and the arrows step through them; the resize handle snaps to the nearest.
+- **Keyboard first, one announcer.** The grip is a button: Space or Enter picks up and drops, the arrows move a cell (a place in a narrow grid), Shift and the arrows resize, Escape cancels, Delete removes. Announcements go through the drag-and-drop engine's polite live region (D-057), the shared announcer #108 asks for, so every move in the design system sounds alike.
+- **Controlled.** `layout` in, `layout-change` out, only on a drop, a resize or a removal; saving is the consumer's job. A change the consumer doesn't take is undone on the next render.
+- **Two components.** DashboardGrid is the grid; DashboardWidget is the frame (header, body, footer, a state part for loading, empty and error, and the edit tools). The edit tools render only in edit mode, and the body is inert while editing.
+
+**Why.** Store admins, CMS dashboards, analytics and the Personal Dashboard App all let users arrange an overview, and each would otherwise build its own grid with its own drag, keyboard and screen-reader bugs. Storing one layout keeps saving simple and avoids per-breakpoint layouts drifting apart; flowing narrower grids in reading order keeps them usable and accessible without extra data.

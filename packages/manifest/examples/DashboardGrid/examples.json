@@ -1,0 +1,12 @@
+[
+  {
+    "id": "editable",
+    "title": "A store overview people arrange",
+    "description": "Edit dashboard turns on edit mode: drag a widget by its header or grip, resize it from the corner, or pick it up with Space and move it with the arrow keys. Each drop reports the new layout, which the page saves; Done turns editing off."
+  },
+  {
+    "id": "sizes",
+    "title": "Your own sizes",
+    "description": "Define the sizes widgets snap to, and which ones each widget supports: the KPI tiles stay small or medium, the chart only grows. Shift and the arrow keys step through a widget's sizes, and the size chip shows the current one."
+  }
+]

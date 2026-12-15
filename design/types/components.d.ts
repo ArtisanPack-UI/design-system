@@ -887,3 +887,42 @@ export interface ThemePreviewProps {
   value?: string;
   classes?: Partial<Record<string, string>>;
 }
+
+export interface DashboardItem { id: string; x: number; y: number; w: number; h: number; size?: string; }
+export interface DashboardSize { name: string; w: number; h: number; label?: string; }
+
+export interface DashboardGridProps {
+  /** Where each widget sits in the widest grid, in cells. */
+  layout: DashboardItem[];
+  /** Default: false. */
+  editing?: boolean;
+  /** Default: 12. */
+  columns?: number;
+  /** Default: S 3×2, M 4×4, L 6×4, XL 12×4. */
+  sizes?: DashboardSize[];
+  /** Default: Dashboard. */
+  label?: string;
+  onLayoutChange?: (layout: DashboardItem[], change: { type: 'move' | 'resize' | 'remove'; id: string; method: 'pointer' | 'keyboard' }) => void;
+  onRemove?: (id: string) => void;
+  /** grip, remove, instructions, grabbed, moved, resized, limit, dropped, cancelled, removed, … */
+  labels?: Partial<Record<string, string>>;
+  classes?: Partial<Record<string, string>>;
+}
+
+export interface DashboardWidgetProps {
+  widgetId: string;
+  title: string;
+  description?: string;
+  /** The size names it supports. Default: all. */
+  sizes?: string[];
+  /** Default: true. */
+  removable?: boolean;
+  /** Default: false. */
+  loading?: boolean;
+  /** Default: false. */
+  empty?: boolean;
+  /** Default: Nothing to show yet. */
+  emptyText?: string;
+  error?: string;
+  classes?: Partial<Record<string, string>>;
+}

@@ -25,6 +25,7 @@ export type {
   PropType,
   Stack,
   StackEntry,
+  ValidateOptions,
   ValidationResult,
 } from './types';
 export {

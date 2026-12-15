@@ -510,3 +510,22 @@ export {
   type DragMove,
   type DragOverDetail,
 } from '../widgets/drag-and-drop';
+export {
+  useDashboardGrid,
+  type UseDashboardGridOptions,
+  type UseDashboardGridResult,
+} from './dashboard-grid';
+export {
+  DASHBOARD_COLUMNS,
+  DASHBOARD_GRID_LABELS,
+  DASHBOARD_SIZES,
+  dashboardNormalize,
+  dashboardReadingOrder,
+  dashboardRenderOrder,
+  formatDashboardLabel,
+  type DashboardGridLabels,
+  type DashboardItem,
+  type DashboardLayout,
+  type DashboardLayoutChange,
+  type DashboardSize,
+} from '../widgets/dashboard-grid';

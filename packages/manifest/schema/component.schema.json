@@ -20,10 +20,14 @@
       "type": "integer",
       "minimum": 1
     },
+    "external": {
+      "description": "A component outside the design system, such as a satellite package's `ec-price` (#144). It keeps the schema and the props, parts, states and a11y checks, but may use any root class and token prefix, ship in any stacks and name its props its own way.",
+      "type": "boolean"
+    },
     "rootClass": {
-      "description": "The root class, `apui-` plus the kebab-case name (D-002).",
+      "description": "The root class, `apui-` plus the kebab-case name (D-002). An external component may use its own prefix.",
       "type": "string",
-      "pattern": "^apui-[a-z0-9]+(-[a-z0-9]+)*$"
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)+$"
     },
     "stacks": {
       "description": "Which stacks the component ships in (D-003). `false` means it does not ship there.",
@@ -45,12 +49,23 @@
     "events": { "type": "array", "items": { "$ref": "#/$defs/event" } },
     "a11y": { "$ref": "#/$defs/a11y" },
     "tokens": {
-      "description": "Custom properties the component reads.",
+      "description": "Custom properties the component reads: `--apui-*`, or an external component's own prefix.",
       "type": "array",
       "uniqueItems": true,
-      "items": { "type": "string", "pattern": "^--apui-[a-z0-9]+(-[a-z0-9]+)*$" }
+      "items": { "type": "string", "pattern": "^--[a-z][a-z0-9]*(-[a-z0-9]+)+$" }
     },
     "fixture": { "$ref": "#/$defs/fixture" }
+  },
+  "if": { "required": ["external"], "properties": { "external": { "const": true } } },
+  "then": true,
+  "else": {
+    "properties": {
+      "rootClass": { "type": "string", "pattern": "^apui-[a-z0-9]+(-[a-z0-9]+)*$" },
+      "tokens": {
+        "type": "array",
+        "items": { "type": "string", "pattern": "^--apui-[a-z0-9]+(-[a-z0-9]+)*$" }
+      }
+    }
   },
   "$defs": {
     "fixture": {
@@ -94,7 +109,7 @@
           "required": ["name"],
           "properties": {
             "name": {
-              "description": "The Blade tag without the `x-artisanpack-` prefix, or the React/Vue component name.",
+              "description": "The Blade tag without the `x-artisanpack-` prefix (an external component's host supplies its own), or the React/Vue component name.",
               "type": "string",
               "pattern": "^([a-z][a-z0-9]*(-[a-z0-9]+)*|[A-Z][A-Za-z0-9]*)$"
             },
@@ -114,7 +129,10 @@
       "required": ["name", "type", "description"],
       "properties": {
         "name": { "$ref": "#/$defs/camelName" },
-        "type": { "enum": ["string", "boolean", "number", "enum", "object", "array", "node"] },
+        "type": {
+          "description": "`function` is a callback prop, such as Table's rowLabel: Livewire takes a closure where it supports one.",
+          "enum": ["string", "boolean", "number", "enum", "object", "array", "node", "function"]
+        },
         "values": {
           "type": "array",
           "minItems": 1,

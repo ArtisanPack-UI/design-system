@@ -155,17 +155,20 @@ final class ComponentManifest
 	 * The Blade tag for the component, such as `x-artisanpack-button`.
 	 *
 	 * @since 1.0.0
+	 * @since 1.1.0 Added `$prefix`, for a satellite's own components (#144).
+	 *
+	 * @param  string $prefix Put before the Livewire name, such as `x-ecommerce-storefront::`.
 	 *
 	 * @return string|null The tag, or null when it does not ship in Livewire.
 	 */
-	public function bladeTag(): ?string
+	public function bladeTag( string $prefix = 'x-artisanpack-' ): ?string
 	{
 		$livewire = $this->stacks['livewire'] ?? false;
 		if ( ! is_array( $livewire ) ) {
 			return null;
 		}
 
-		return 'x-artisanpack-' . $livewire['name'];
+		return $prefix . $livewire['name'];
 	}
 
 	/**

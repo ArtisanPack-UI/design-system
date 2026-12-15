@@ -39,6 +39,8 @@
     "Drawer": 58,
     "DropdownMenu": 50,
     "EmptyState": 60,
+    "DashboardGrid": 153,
+    "DashboardWidget": 153,
     "ErrorState": 60,
     "Fieldset": 53,
     "File": 53,

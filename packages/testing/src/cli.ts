@@ -2,8 +2,8 @@
  * apui-gates: the quality gates CLI.
  *
  *   apui-gates check --config apui-gates.config.json [--update]
- *   apui-gates fixtures [Name ...] [--manifests dir] [--out dir]
- *   apui-gates checklist Name [--manifests dir]
+ *   apui-gates fixtures [Name ...] [--manifests dir] [--out dir] [--external]
+ *   apui-gates checklist Name [--manifests dir] [--external]
  */
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -16,21 +16,30 @@ import { formatReport, readConfig, runGates } from './run';
 
 const USAGE = `Usage:
   apui-gates check --config <file> [--update]
-  apui-gates fixtures [Name ...] [--manifests <dir>] [--out <dir>]
-  apui-gates checklist <Name> [--manifests <dir>]`;
+  apui-gates fixtures [Name ...] [--manifests <dir>] [--out <dir>] [--external]
+  apui-gates checklist <Name> [--manifests <dir>] [--external]
+
+  --external validates the manifests as a satellite package's own components (#144).`;
 
 function flag(args: string[], name: string): string | undefined {
   const i = args.indexOf(name);
   return i === -1 ? undefined : args[i + 1];
 }
 
+/** Flags that take no value. */
+const SWITCHES = ['--update', '--external'];
+
 function positional(args: string[]): string[] {
-  return args.filter((arg, i) => !arg.startsWith('--') && !args[i - 1]?.startsWith('--'));
+  return args.filter((arg, i) => {
+    const previous = args[i - 1];
+    return !arg.startsWith('--') && !(previous?.startsWith('--') && !SWITCHES.includes(previous));
+  });
 }
 
 async function main(argv: string[]): Promise<number> {
   const [command, ...args] = argv;
   const manifests = flag(args, '--manifests');
+  const options = { external: args.includes('--external') };
 
   if (command === 'check') {
     const config = flag(args, '--config');
@@ -51,8 +60,8 @@ async function main(argv: string[]): Promise<number> {
   if (command === 'fixtures') {
     const names = positional(args);
     const list = names.length
-      ? names.map((name) => loadManifest(name, manifests))
-      : loadManifests(manifests);
+      ? names.map((name) => loadManifest(name, manifests, options))
+      : loadManifests(manifests, options);
     const out = resolve(flag(args, '--out') ?? '.');
     mkdirSync(out, { recursive: true });
     for (const manifest of list) {
@@ -71,7 +80,7 @@ async function main(argv: string[]): Promise<number> {
       console.error(USAGE);
       return 2;
     }
-    console.log(a11yChecklist(loadManifest(name, manifests)));
+    console.log(a11yChecklist(loadManifest(name, manifests, options)));
     return 0;
   }
 

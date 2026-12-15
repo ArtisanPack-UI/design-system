@@ -18,10 +18,12 @@ import { checkParity, ParityError, type ParityOptions, stackPropName } from './p
 export interface VueParityOptions extends ParityOptions {
   /** A manifests directory other than the package's. */
   manifests?: string;
+  /** Validate the manifest as a satellite package's own component (#144). */
+  external?: boolean;
 }
 
-const resolve = (manifest: ComponentManifest | string, dir?: string) =>
-  typeof manifest === 'string' ? loadManifest(manifest, dir) : manifest;
+const resolve = (manifest: ComponentManifest | string, dir?: string, external?: boolean) =>
+  typeof manifest === 'string' ? loadManifest(manifest, dir, { external }) : manifest;
 
 /** The props and emits a component declares, from its options. */
 export function declaredVueApi(component: Component): { props: string[]; events: string[] } {
@@ -41,13 +43,20 @@ export function checkVueParity(
   manifest: ComponentManifest | string,
   options: VueParityOptions = {},
 ): Promise<string[]> {
-  const resolved = resolve(manifest, options.manifests);
+  const resolved = resolve(manifest, options.manifests, options.external);
+  const declared = options.declared ?? declaredVueApi(component);
+  // The same name the declared check expects: `value` stays `value` on a
+  // component that declares it, and is `modelValue` otherwise.
+  const declaredProps = declaredVueApi(component).props;
   return checkParity(
     resolved,
     'vue',
     (props, content) => {
       const bound = Object.fromEntries(
-        Object.entries(props).map(([name, value]) => [stackPropName(name, 'vue'), value]),
+        Object.entries(props).map(([name, value]) => [
+          stackPropName(name, 'vue', declaredProps),
+          value,
+        ]),
       );
       const app = createSSRApp({
         render: () =>
@@ -55,7 +64,7 @@ export function checkVueParity(
       });
       return renderToString(app);
     },
-    { ...options, declared: options.declared ?? declaredVueApi(component) },
+    { ...options, declared },
   );
 }
 
@@ -65,7 +74,7 @@ export async function expectVueParity(
   manifest: ComponentManifest | string,
   options: VueParityOptions = {},
 ): Promise<void> {
-  const resolved = resolve(manifest, options.manifests);
+  const resolved = resolve(manifest, options.manifests, options.external);
   const problems = await checkVueParity(component, resolved, options);
   if (problems.length) throw new ParityError(resolved.name, 'vue', problems);
 }

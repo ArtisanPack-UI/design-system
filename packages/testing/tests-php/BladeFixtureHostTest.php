@@ -3,6 +3,7 @@
 declare( strict_types=1 );
 
 use ArtisanPackUI\DesignSystem\Testing\BladeFixtureHost;
+use Illuminate\Support\Facades\Blade;
 
 /**
  * Writes the Probe's fixture file the way `apui-gates fixtures` does.
@@ -95,4 +96,30 @@ it( 'reads the shipped fixtures by default', function (): void {
 	expect( ( new BladeFixtureHost() )->fixtures( 'Button' ) )
 		->toHaveKey( 'names.livewire', 'button' )
 		->and( ( new BladeFixtureHost() )->fixtures( 'Button' )['sheets'] )->toHaveCount( 4 );
+} );
+
+it( 'renders a satellite component with its own tag: a prefix, or a tag per component (#144)', function (): void {
+	Blade::anonymousComponentPath( __DIR__ . '/Reference/satellite', 'ecommerce-storefront' );
+	$dir = probeFixtures( [
+		'component' => 'Price',
+		'rootClass' => 'ec-price',
+		'stacks'    => [ 'livewire', 'react' ],
+		'names'     => [ 'livewire' => 'price', 'react' => 'Price' ],
+		'cases'     => [ [ 'id' => 'state=default', 'props' => [ 'amount' => '$24.00', 'withTax' => true ], 'state' => 'default', 'content' => null ] ],
+	] );
+	rename( $dir . '/Probe.json', $dir . '/Price.json' );
+	$expected = '<div data-apui-case="state=default" data-apui-state="default"><span class="ec-price" data-scope="price" data-part="root"><span data-scope="price" data-part="amount">$24.00</span><span data-scope="price" data-part="tax">incl. tax</span></span>';
+
+	$prefixed = new BladeFixtureHost( $dir, prefix: 'x-ecommerce-storefront::' );
+	$mapped   = new BladeFixtureHost( $dir, tags: [ 'Price' => 'x-ecommerce-storefront::price' ] );
+
+	expect( $prefixed->tag( 'Price', 'price' ) )->toBe( 'x-ecommerce-storefront::price' )
+		->and( ( new BladeFixtureHost( $dir ) )->tag( 'Price', 'price' ) )->toBe( 'x-artisanpack-price' )
+		->and( $prefixed->render( 'Price' ) )->toStartWith( $expected )
+		->and( $mapped->render( 'Price' ) )->toBe( $prefixed->render( 'Price' ) );
+} );
+
+it( 'refuses a tag that is not a Blade component tag', function (): void {
+	expect( fn () => BladeFixtureHost::renderComponent( 'price', [], null, 'ecommerce-storefront::price' ) )
+		->toThrow( InvalidArgumentException::class, 'is not a Blade component tag' );
 } );

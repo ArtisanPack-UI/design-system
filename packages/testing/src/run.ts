@@ -38,6 +38,12 @@ export interface GatesConfig {
   components: string[];
   /** A manifests directory other than `@artisanpack-ui/manifest`'s. */
   manifests?: string;
+  /**
+   * Validate the manifests as external (#144): a satellite package's own
+   * components, with their own root class prefix (`ec-price`), any stacks and
+   * their own prop names. A manifest can also set `external` itself.
+   */
+  external?: boolean;
   /** Stylesheets for every stack, such as `@artisanpack-ui/css`'s `dist/index.css`. */
   css: string[];
   stacks: Partial<Record<Stack, StackConfig>>;
@@ -215,7 +221,7 @@ export async function runGates(
     for (const name of config.components) {
       let manifest: ComponentManifest;
       try {
-        manifest = loadManifest(name, config.manifests);
+        manifest = loadManifest(name, config.manifests, { external: config.external });
       } catch (error) {
         report.problems.push((error as Error).message);
         continue;

@@ -89,6 +89,50 @@ it('matches the manifest', () => expectVueParity(Button, 'Button'));
 
 In PHP, the Composer package adds a Pest expectation. Register it in `tests/Pest.php` with `ArtisanPackUI\DesignSystem\Testing\Pest\Expectations::register()`, then assert `expect( $component )->toMatchManifest()`.
 
+## Satellite packages
+
+A package outside the design system, such as a storefront with its own `ec-*` components, can run the same gates on its own components. Put its manifests in the package, one `<Name>.json` each, and mark them **external**: `"external": true` in each manifest, or `"external": true` in the gates config and `--external` on the CLI. External manifests keep the schema and the checks on props, parts, states and accessibility, but may:
+
+- use their own root class and token prefix, such as `ec-price` and `--ec-price-gap`;
+- ship in some stacks only, such as `"vue": false` until a Vue version exists;
+- name their props their own way.
+
+The Livewire repo writes the fixtures, then renders them with the package's own Blade tag:
+
+```bash
+npx apui-gates fixtures --manifests manifests --out build/gates/fixtures --external
+```
+
+```php
+use ArtisanPackUI\DesignSystem\Testing\BladeFixtureHost;
+
+it( 'renders the storefront fixtures', function (): void {
+	$host = new BladeFixtureHost( dirname( __DIR__ ) . '/build/gates/fixtures', prefix: 'x-ecommerce-storefront::' );
+	$host->write( [ 'Price' ], dirname( __DIR__ ) . '/build/gates/html/livewire' );
+} )->group( 'gates' );
+```
+
+`prefix` goes before each manifest's Livewire name, so `price` renders as `<x-ecommerce-storefront::price>`. To set a whole tag per component instead, pass `tags: [ 'Price' => 'x-ecommerce-storefront::price' ]`.
+
+The React and Vue repos compare their renders against that HTML. Make it available to their gates job, for example as a CI artifact from the Livewire repo, and point `stacks.livewire.html` at it beside their own host:
+
+```json
+{
+  "components": ["Price"],
+  "manifests": "manifests",
+  "external": true,
+  "css": ["node_modules/@artisanpack-ui/css/dist/index.css", "dist/storefront.css"],
+  "stacks": {
+    "livewire": { "html": "build/gates/html/livewire" },
+    "react": { "host": "test/fixture-host.tsx" }
+  },
+  "baselines": "test/baselines",
+  "out": "build/gates"
+}
+```
+
+API parity takes the same options: `expectReactParity(Price, 'Price', { manifests, external: true })` in React and Vue, and `toMatchManifest( [ 'tag' => 'x-ecommerce-storefront::price', 'declared' => false ] )` in Pest for an anonymous Blade component.
+
 ## Exports
 
 | Import | What it is |

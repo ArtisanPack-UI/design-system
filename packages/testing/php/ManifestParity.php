@@ -20,7 +20,10 @@ use DOMElement;
 use DOMNode;
 use DOMXPath;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\View\AnonymousComponent;
+use Illuminate\View\Compilers\ComponentTagCompiler;
 use Illuminate\View\View;
+use InvalidArgumentException;
 use ReflectionClass;
 use Throwable;
 
@@ -180,8 +183,10 @@ final class ManifestParity
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param  ComponentManifest                                                                    $manifest The manifest.
-	 * @param  array{ignoreEffects?: list<string>, ignoreDeclared?: list<string>, declared?: false} $options  Exemptions; `declared: false` skips the declared check for an anonymous component.
+	 * @since 1.1.0 Added the `tag` option.
+	 *
+	 * @param  ComponentManifest                                                                                  $manifest The manifest.
+	 * @param  array{ignoreEffects?: list<string>, ignoreDeclared?: list<string>, declared?: false, tag?: string} $options  Exemptions; `declared: false` skips the declared check for an anonymous component; `tag` renders a satellite's own component, such as `x-ecommerce-storefront::price` (#144).
 	 *
 	 * @return list<string> The problems, empty when the component is in parity or doesn't ship in Livewire.
 	 */
@@ -192,7 +197,8 @@ final class ManifestParity
 		}
 
 		$name   = $manifest->stacks['livewire']['name'];
-		$class  = Blade::getClassComponentAliases()[ 'artisanpack-' . $name ] ?? null;
+		$tag    = $options['tag'] ?? BladeFixtureHost::PREFIX . $name;
+		$class  = self::componentClass( substr( $tag, 2 ) );
 		$parity = new self( $manifest );
 
 		$declared = [];
@@ -203,12 +209,12 @@ final class ManifestParity
 				'events' => self::dispatchedEvents( self::sources( $class ) ),
 			];
 		} elseif ( false !== ( $options['declared'] ?? true ) ) {
-			$missing[] = sprintf( 'declared: no class component is registered for <x-artisanpack-%s>, so its props and events can\'t be checked', $name );
+			$missing[] = sprintf( 'declared: no class component is registered for <%s>, so its props and events can\'t be checked', $tag );
 		}
 
 		return array_merge(
 			$parity->check(
-				static fn ( array $props, ?string $content ): string => BladeFixtureHost::renderComponent( $name, $props, $content ),
+				static fn ( array $props, ?string $content ): string => BladeFixtureHost::renderComponent( $name, $props, $content, $tag ),
 				[ 'declared' => $declared ] + $options,
 			),
 			$missing,
@@ -412,6 +418,37 @@ final class ManifestParity
 	}
 
 	/**
+	 * The class behind a component tag: an explicit alias, else a class in a
+	 * namespace registered with `Blade::componentNamespace()`, such as
+	 * `ecommerce-storefront::price` (#144).
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param  string $component The tag without `x-`.
+	 *
+	 * @return string|null The class, or null for an anonymous or unknown component.
+	 */
+	private static function componentClass( string $component ): ?string
+	{
+		$aliases = Blade::getClassComponentAliases();
+		if ( isset( $aliases[ $component ] ) ) {
+			return $aliases[ $component ];
+		}
+		if ( ! str_contains( $component, '::' ) ) {
+			return null;
+		}
+
+		try {
+			$class = ( new ComponentTagCompiler( $aliases, Blade::getClassComponentNamespaces(), Blade::getFacadeRoot() ) )
+				->componentClass( $component );
+		} catch ( InvalidArgumentException ) {
+			return null;
+		}
+
+		return AnonymousComponent::class === $class ? null : $class;
+	}
+
+	/**
 	 * The props a Blade component class declares: its constructor parameters.
 	 *
 	 * @since 1.0.0
@@ -547,12 +584,15 @@ final class ManifestParity
 		}
 
 		return match ( $prop['type'] ) {
-			'enum'    => array_values( array_filter( $prop['values'] ?? [], static fn ( string $value ): bool => $value !== ( $prop['default'] ?? null ) ) )[0] ?? null,
-			'boolean' => ! ( $prop['default'] ?? false ),
-			'number'  => is_int( $prop['default'] ?? null ) || is_float( $prop['default'] ?? null ) ? $prop['default'] + 1 : 1,
-			'object'  => 'classes' === $prop['name'] ? [ 'root' => 'apui-parity-sample' ] : [ 'sample' => 'apui-parity-sample' ],
-			'array'   => [ 'apui-parity-sample' ],
-			default   => 'apui-parity-sample',
+			'enum'     => array_values( array_filter( $prop['values'] ?? [], static fn ( string $value ): bool => $value !== ( $prop['default'] ?? null ) ) )[0] ?? null,
+			'boolean'  => ! ( $prop['default'] ?? false ),
+			'number'   => is_int( $prop['default'] ?? null ) || is_float( $prop['default'] ?? null ) ? $prop['default'] + 1 : 1,
+			'object'   => 'classes' === $prop['name'] ? [ 'root' => 'apui-parity-sample' ] : [ 'sample' => 'apui-parity-sample' ],
+			'array'    => [ 'apui-parity-sample' ],
+			// A callback's effect depends on other props (Table's rowLabel needs
+			// selectable rows), so the effect check leaves it to the stack's tests.
+			'function' => null,
+			default    => 'apui-parity-sample',
 		};
 	}
 
