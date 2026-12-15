@@ -203,6 +203,24 @@ describe('validateManifests', () => {
   });
 });
 
+describe('part fixtures', () => {
+  it('takes props that make a part render, and rejects names that are not props', () => {
+    const m = button();
+    m.parts[1] = { ...m.parts[1]!, fixture: { size: 'lg' } };
+    expect(validateManifest(m)).toEqual({ valid: true, errors: [] });
+    m.parts[1] = { ...m.parts[1]!, fixture: { glow: true } };
+    expect(messages(m)).toContain(`/parts/1/fixture/glow: "glow" is not a prop of Button`);
+  });
+
+  it('takes props a prop only takes effect with, and rejects names that are not props', () => {
+    const m = button();
+    m.props[0] = { ...m.props[0]!, fixture: { size: 'lg' } };
+    expect(validateManifest(m).valid).toBe(true);
+    m.props[0] = { ...m.props[0]!, fixture: { glow: true } };
+    expect(messages(m)).toContain(`/props/0/fixture/glow: "glow" is not a prop of Button`);
+  });
+});
+
 describe('external manifests (#144)', () => {
   /** A satellite's price: its own prefix, no Vue yet, and its own prop names. */
   const price = (): ComponentManifest => {

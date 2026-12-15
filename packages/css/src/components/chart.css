@@ -8,6 +8,17 @@
  * one labeled value, and the donut legend's shares), tooltip and table.
  * Series and slices carry data-series 1–6, read as --apui-chart-1…6 in fixed
  * order. The plot stays LTR (D-004); the header and legend mirror.
+ *
+ * 1.1 (#164 to #168, D-064): the comparison series (data-comparison: a dashed
+ * line or bar outline, hollow dots, a dashed key); tooltip rows (tooltipRow,
+ * tooltipValue); horizontal bars (data-orientation="horizontal": rows, row,
+ * rowLabel, track, the mark as the bar, comparison and value, mirrored in
+ * RTL, data-other for the grey Other row); annotation markers, their dashed
+ * lines and range bands (annotation, annotationLine, range); hatched data
+ * gaps and the processing band (gap, processing, filled from the hatch
+ * pattern), the dotted tail (tail); the usual range (expected) and unusual
+ * days (anomaly, ring); and the heatmap's cells (data-step 0–5 on the
+ * sequential ramp) and scale (scale, scaleStep).
  * See design/components/Chart.
  */
 @layer apui.components {
@@ -41,6 +52,36 @@
 
   [data-scope='chart'][data-series='6'] {
     --apui-_chart-color: var(--apui-chart-6);
+  }
+
+  [data-scope='chart'][data-comparison] {
+    --apui-_chart-color: var(--apui-chart-comparison);
+  }
+
+  /* The heatmap's cells, and its scale, on the sequential ramp. */
+  [data-scope='chart'][data-step='1'] {
+    --apui-_chart-color: var(--apui-chart-sequential-1);
+    --apui-_step: 1;
+  }
+
+  [data-scope='chart'][data-step='2'] {
+    --apui-_chart-color: var(--apui-chart-sequential-2);
+    --apui-_step: 2;
+  }
+
+  [data-scope='chart'][data-step='3'] {
+    --apui-_chart-color: var(--apui-chart-sequential-3);
+    --apui-_step: 3;
+  }
+
+  [data-scope='chart'][data-step='4'] {
+    --apui-_chart-color: var(--apui-chart-sequential-4);
+    --apui-_step: 4;
+  }
+
+  [data-scope='chart'][data-step='5'] {
+    --apui-_chart-color: var(--apui-chart-sequential-5);
+    --apui-_step: 5;
   }
 
   [data-scope='chart'][data-part='header'] {
@@ -106,6 +147,13 @@
     block-size: 10px;
     border-radius: 3px;
     background: var(--apui-_chart-color);
+  }
+
+  /* The comparison's key repeats its dashed line, not only its color. */
+  [data-scope='chart'][data-part='swatch'][data-comparison] {
+    box-sizing: border-box;
+    border: 1.5px dashed var(--apui-_chart-color);
+    background: transparent;
   }
 
   [data-scope='chart'][data-part='body'] {
@@ -247,6 +295,252 @@
     font-weight: var(--apui-font-weight-semibold);
   }
 
+  /* Rows: a key, the name, and the value at the end in tabular figures. */
+  [data-scope='chart'][data-part='tooltipRow'] {
+    display: grid;
+    grid-template-columns: 10px auto;
+    grid-auto-flow: column;
+    align-items: center;
+    justify-content: start;
+    gap: 6px;
+    margin-block-start: 2px;
+  }
+
+  [data-scope='chart'][data-part='tooltipRow'][data-change] {
+    grid-template-columns: auto;
+    padding-block-start: 2px;
+    border-block-start: var(--apui-border-width) solid var(--apui-border-muted);
+  }
+
+  /* Values isolate their own direction, so a sign or unit reads right in RTL. */
+  [data-scope='chart'][data-part='tooltipValue'] {
+    unicode-bidi: plaintext;
+    min-inline-size: 4ch;
+    margin-inline-start: 8px;
+    color: var(--apui-text-default);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--apui-font-weight-medium);
+    text-align: end;
+  }
+
+  /* The comparison: dashed, thinner, no fill, so it reads as context. */
+  [data-scope='chart'][data-part='comparison'] {
+    fill: none;
+    stroke: var(--apui-chart-comparison);
+    stroke-dasharray: 4 3;
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+    pointer-events: none;
+  }
+
+  [data-scope='chart'][data-part='dot'][data-comparison] {
+    fill: var(--apui-surface-default);
+    stroke: var(--apui-chart-comparison);
+    stroke-width: 1.5;
+  }
+
+  /* Still-processing data: the series' line goes dotted. */
+  [data-scope='chart'][data-part='tail'] {
+    fill: none;
+    stroke: var(--apui-_chart-color);
+    stroke-dasharray: 1 4;
+    stroke-linecap: round;
+    stroke-width: 2;
+  }
+
+  /* Hatching: the pattern's lines, for gaps and the processing band. */
+  [data-scope='chart'][data-part='hatch'] line {
+    stroke: var(--apui-chart-hatch);
+    stroke-width: 1;
+  }
+
+  [data-scope='chart']:is([data-part='gap'], [data-part='processing']) {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  [data-scope='chart'][data-part='range'] {
+    fill: var(--apui-color-accent-soft);
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  [data-scope='chart'][data-part='expected'] {
+    fill: var(--apui-chart-comparison);
+    opacity: 0.14;
+    pointer-events: none;
+  }
+
+  [data-scope='chart'][data-part='annotationLine'] {
+    stroke: var(--apui-border-strong);
+    stroke-dasharray: 2 3;
+    stroke-width: 1;
+    pointer-events: none;
+  }
+
+  /* Annotation markers: numbered circles above the plot; a cluster is filled. */
+  [data-scope='chart']:is([data-part='annotation'], [data-part='anomaly']) {
+    cursor: pointer;
+    outline: none;
+  }
+
+  [data-scope='chart'][data-part='annotation'] > circle {
+    fill: var(--apui-surface-default);
+    stroke: var(--apui-border-strong);
+    stroke-width: 1.5;
+  }
+
+  [data-scope='chart'][data-part='annotation'] > text {
+    fill: var(--apui-text-default);
+    font-family: var(--apui-font-family-sans);
+    font-size: 11px;
+    font-weight: var(--apui-font-weight-semibold);
+    text-anchor: middle;
+    pointer-events: none;
+  }
+
+  [data-scope='chart'][data-part='annotation'][data-cluster] > circle {
+    fill: var(--apui-text-default);
+    stroke: var(--apui-text-default);
+  }
+
+  [data-scope='chart'][data-part='annotation'][data-cluster] > text {
+    fill: var(--apui-surface-default);
+  }
+
+  /* Unusual days: a warning diamond with "!", never colour alone. */
+  [data-scope='chart'][data-part='anomaly'] > path {
+    fill: var(--apui-color-warning);
+    stroke: var(--apui-color-warning-border);
+    stroke-width: 1.5;
+  }
+
+  [data-scope='chart'][data-part='anomaly'] > text {
+    fill: var(--apui-color-warning-foreground);
+    font-family: var(--apui-font-family-sans);
+    font-size: 12px;
+    font-weight: var(--apui-font-weight-semibold);
+    text-anchor: middle;
+    pointer-events: none;
+  }
+
+  [data-scope='chart'][data-part='ring'] {
+    fill: none;
+    stroke: var(--apui-color-warning-border);
+    stroke-width: 2;
+    pointer-events: none;
+  }
+
+  [data-scope='chart']:is([data-part='annotation'], [data-part='anomaly']):focus-visible
+    > :is(circle, path) {
+    stroke: var(--apui-focus-ring-color);
+    stroke-width: 3;
+  }
+
+  /* Horizontal bars: ranked rows, not a plot, so they mirror in RTL (D-064). */
+  [data-scope='chart'][data-part='rows'] {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-scope='chart'][data-part='row'] {
+    display: grid;
+    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    font-size: var(--apui-type-body-sm-font-size);
+    line-height: var(--apui-type-body-sm-line-height);
+  }
+
+  [data-scope='chart'][data-part='rowLabel'] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-scope='chart'][data-part='track'] {
+    position: relative;
+    display: block;
+    block-size: 12px;
+  }
+
+  [data-scope='chart'][data-part='track'] > [data-scope='chart'][data-part='mark'] {
+    display: block;
+    inline-size: var(--apui-_size, 0%);
+    block-size: 100%;
+    border-start-end-radius: 3px;
+    border-end-end-radius: 3px;
+    background: var(--apui-_chart-color);
+  }
+
+  [data-scope='chart'][data-part='track'] > [data-scope='chart'][data-part='comparison'] {
+    position: absolute;
+    inset-block: -2px;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    inline-size: var(--apui-_size, 0%);
+    border: 1.5px dashed var(--apui-chart-comparison);
+    border-inline-start: 0;
+    border-start-end-radius: 4px;
+    border-end-end-radius: 4px;
+  }
+
+  [data-scope='chart'][data-part='row'][data-other] [data-scope='chart'][data-part='mark'] {
+    --apui-_chart-color: var(--apui-chart-other);
+  }
+
+  [data-scope='chart'][data-part='row'] > [data-scope='chart'][data-part='value'] {
+    unicode-bidi: plaintext;
+    color: var(--apui-text-default);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--apui-font-weight-medium);
+    text-align: end;
+  }
+
+  /* The heatmap: cells on the ramp; a cell with no value is the sunken surface. */
+  .apui-chart[data-type='heatmap'] [data-scope='chart'][data-part='mark'] {
+    rx: 2px;
+  }
+
+  .apui-chart[data-type='heatmap'] [data-scope='chart'][data-part='mark'][data-step='0'] {
+    fill: var(--apui-surface-sunken);
+  }
+
+  .apui-chart[data-type='heatmap']
+    [data-scope='chart'][data-part='mark']:is(:hover, [data-state='active']) {
+    stroke: var(--apui-text-default);
+    stroke-width: 1.5;
+  }
+
+  [data-scope='chart'][data-part='scale'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    color: var(--apui-text-muted);
+    font-size: var(--apui-type-caption-font-size);
+    line-height: var(--apui-type-caption-line-height);
+  }
+
+  [data-scope='chart'][data-part='scaleStep'] {
+    inline-size: 20px;
+    block-size: 10px;
+    border-radius: 2px;
+    background: var(--apui-_chart-color);
+    box-shadow: inset 0 0 0 1px var(--apui-border-muted);
+  }
+
+  [data-scope='chart'][data-part='scale'] > :first-child {
+    margin-inline-end: 4px;
+  }
+
+  [data-scope='chart'][data-part='scale'] > :last-child {
+    margin-inline-start: 4px;
+  }
+
   [data-scope='chart'][data-part='table'] {
     inline-size: 100%;
     border-collapse: collapse;
@@ -312,6 +606,67 @@
 
     [data-scope='chart'][data-part='mark']:focus-visible {
       outline-color: Highlight;
+    }
+
+    [data-scope='chart']:is(
+      [data-part='comparison'],
+      [data-part='annotationLine'],
+      [data-part='ring'],
+      [data-part='tail']
+    ) {
+      stroke: CanvasText;
+    }
+
+    [data-scope='chart'][data-part='swatch'][data-comparison],
+    [data-scope='chart'][data-part='track'] > [data-scope='chart'][data-part='comparison'] {
+      border-color: CanvasText;
+      background: transparent;
+    }
+
+    [data-scope='chart'][data-part='hatch'] line {
+      stroke: GrayText;
+    }
+
+    [data-scope='chart'][data-part='dot'][data-comparison] {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+
+    [data-scope='chart']:is([data-part='range'], [data-part='expected']) {
+      fill: GrayText;
+    }
+
+    [data-scope='chart']:is([data-part='annotation'], [data-part='anomaly']) > :is(circle, path) {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+
+    [data-scope='chart']:is([data-part='annotation'], [data-part='anomaly']) > text {
+      fill: CanvasText;
+    }
+
+    [data-scope='chart']:is([data-part='annotation'], [data-part='anomaly']):focus-visible
+      > :is(circle, path) {
+      stroke: Highlight;
+    }
+
+    [data-scope='chart'][data-part='track'] > [data-scope='chart'][data-part='mark'],
+    [data-scope='chart'][data-part='scaleStep'] {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    /* The ramp can't survive forced colors: the cells keep their order as opacity. */
+    .apui-chart[data-type='heatmap'] [data-scope='chart'][data-part='mark'] {
+      forced-color-adjust: none;
+      fill: CanvasText;
+      opacity: calc(0.2 + var(--apui-_step, 0) * 0.16);
+    }
+
+    .apui-chart[data-type='heatmap'] [data-scope='chart'][data-part='mark'][data-step='0'] {
+      opacity: 1;
+      fill: Canvas;
+      stroke: GrayText;
     }
   }
 }

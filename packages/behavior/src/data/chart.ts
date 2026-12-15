@@ -1,18 +1,108 @@
 /**
  * Chart geometry (#63): the scales, ticks, paths, arcs, labels, legend and
- * data table every stack draws for a bar, line, area or donut chart, so
- * Blade, React and Vue emit the same SVG. Livewire UI Components ports these
- * formulas to PHP (`ChartGeometry`) with the same tie-breaking; the shared
- * vectors in `test/fixtures/chart-vectors.json` keep the two identical. The
- * plot stays LTR (D-004). Extends D-038.
+ * data table every stack draws for a bar, line, area, donut or heatmap
+ * chart, so Blade, React and Vue emit the same SVG. Livewire UI Components
+ * ports these formulas to PHP (`ChartGeometry`) with the same tie-breaking;
+ * the shared vectors in `test/fixtures/chart-vectors.json` keep the two
+ * identical. The plot stays LTR (D-004); horizontal bars are rows, not a
+ * plot, and mirror (D-064). Extends D-038.
  *
  * Coordinates are strings with one decimal (two for donut arcs), as
  * `toFixed` writes them. Series take `--apui-chart-1…6` in fixed order:
  * `series` on a mark or legend item is that number.
+ *
+ * The 1.1 additions (#164 to #168) only add fields when they're used, so a
+ * chart without them has exactly the geometry it had: a comparison series,
+ * annotations, data gaps, a still-processing tail, unusual days and their
+ * usual range, horizontal bars with an Other row, and the heatmap.
  */
 
 /** The kind of chart. Emitted as `data-type`. */
-export type ChartType = 'bar' | 'line' | 'area' | 'donut';
+export type ChartType = 'bar' | 'line' | 'area' | 'donut' | 'heatmap';
+
+/** Which way bars run. Horizontal bars are ranked rows that mirror in RTL (#166). */
+export type ChartOrientation = 'vertical' | 'horizontal';
+
+/**
+ * The built-in strings. Translate them through `strings`. `{count}`,
+ * `{position}`, `{number}`, `{title}`, `{date}`, `{value}`, `{low}` and
+ * `{high}` are filled in.
+ */
+export const CHART_STRINGS = {
+  /** The comparison tooltip's and table's change row or column. */
+  change: 'Change',
+  /** The change when the comparison value is 0. */
+  new: 'New',
+  /** The change, or a cell, when a value is missing. */
+  missing: '—',
+  /** The row that groups what's past `limit` (#166). */
+  other: 'Other ({count})',
+  /** A comparison tooltip's title when the comparison has its own dates (#164). */
+  position: '{position} of {count}',
+  /** An annotation marker's name (#165). */
+  annotation: 'Annotation {number}: {title}',
+  /** A cluster of annotation markers' name. */
+  annotations: '{count} annotations: {title}',
+  /** The table column that lists annotation numbers. */
+  annotationsColumn: 'Annotations',
+  /** An unusual day's name, without a usual range (#165). */
+  anomaly: 'Unusual: {value} on {date}.',
+  /** An unusual day's name, with its usual range. */
+  anomalyRange: 'Unusual: {value} on {date}. The usual range is {low} to {high}.',
+  /** The table column that marks unusual days. */
+  unusual: 'Unusual',
+  /** The heatmap scale's low end (#168). */
+  fewer: 'Fewer',
+  /** The heatmap scale's high end. */
+  more: 'More',
+} as const;
+
+/** Replacement strings, by name. */
+export type ChartStrings = Partial<Record<keyof typeof CHART_STRINGS, string>>;
+
+/** Fills `{key}` placeholders. */
+export function formatChartLabel(
+  template: string,
+  values: Record<string, string | number>,
+): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
+    Object.prototype.hasOwnProperty.call(values, key) ? String(values[key]) : match,
+  );
+}
+
+/** A place on the category axis: an index, or a category label. */
+export type ChartAt = number | string;
+
+/**
+ * An annotation on a time axis (#165): a marker at `at`, or a range from
+ * `at` to `end`, shaded across the plot. Markers are numbered in date order.
+ */
+export interface ChartAnnotationInput {
+  /** Passed back in the `annotation-select` event. */
+  id?: string | number;
+  at: ChartAt;
+  end?: ChartAt;
+  /** What happened, such as "Newsletter: December launch". */
+  title: string;
+  /** The kind, such as deploy, campaign or goal. Emitted as `data-kind`. */
+  kind?: string;
+}
+
+/** A run of categories, such as a data gap. */
+export interface ChartRangeInput {
+  start: ChartAt;
+  end?: ChartAt;
+}
+
+/** An unusual day, or run of days (#165). */
+export interface ChartAnomalyInput {
+  /** Passed back in the `anomaly-select` event. */
+  id?: string | number;
+  at: ChartAt;
+  end?: ChartAt;
+  /** The marker's name. Unset, it's built from the value and the usual range. */
+  label?: string;
+}
 
 /** How values print: as they are, or shortened to k, M and B. */
 export type ChartNotation = 'standard' | 'compact';
@@ -25,6 +115,14 @@ export type ChartNotation = 'standard' | 'compact';
 export interface ChartSeriesInput {
   name?: string;
   data: readonly unknown[];
+  /**
+   * Draws this series as the comparison (the previous period, #164): dashed
+   * in `--apui-chart-comparison`, no area, lined up with the other series by
+   * index (day offset), not by date. Only the first comparison series counts.
+   */
+  comparison?: boolean;
+  /** The comparison's own categories (its dates), for its tooltip and table rows. */
+  labels?: readonly unknown[];
 }
 
 /** What the geometry needs besides the series. */
@@ -52,12 +150,37 @@ export interface ChartOptions {
   /** Printed after every value, such as `%`. */
   suffix?: string;
   notation?: ChartNotation;
+  /** Bars only: `horizontal` draws ranked rows (#166). @defaultValue vertical */
+  orientation?: ChartOrientation;
+  /**
+   * Horizontal bars: the most rows shown. Categories past it are summed into
+   * an Other row, last and grey. Pass categories largest first.
+   */
+  limit?: number;
+  /** Horizontal bars: the last category is an Other bucket you grouped yourself. */
+  other?: boolean;
+  /** Markers and ranges on the category axis (#165). Line, area and vertical bars. */
+  annotations?: readonly ChartAnnotationInput[];
+  /** Runs of missing data: hatched, the line broken across them. */
+  gaps?: readonly ChartRangeInput[];
+  /** Where still-processing data starts: hatched to the end, the line dotted. */
+  processing?: ChartAt;
+  /** Unusual days, marked with a diamond above the plot and a ring on the point. */
+  anomalies?: readonly ChartAnomalyInput[];
+  /** The usual range per category, shaded behind the series. */
+  expected?: { low?: readonly unknown[]; high?: readonly unknown[] };
+  /** Replacement strings. */
+  strings?: ChartStrings;
 }
 
 /** One normalized series. Values that aren't finite numbers are `null`. */
 export interface ChartSeries {
   name: string;
   data: (number | null)[];
+  /** Set on the comparison series. */
+  comparison?: true;
+  /** The comparison's own categories. */
+  labels?: string[];
 }
 
 /** A horizontal grid line and its value on the y axis. */
@@ -73,11 +196,27 @@ export interface ChartCategory {
   label: string;
 }
 
-/** A legend entry. `value` is the donut slice's share, otherwise null. */
+/**
+ * A legend entry. `value` is the donut slice's share, otherwise null. The
+ * comparison's entry has `comparison` and series 0, and draws a dashed key.
+ */
 export interface ChartLegendItem {
   name: string;
   series: number;
   value: string | null;
+  comparison?: true;
+}
+
+/**
+ * A tooltip row (#164): a key, a name and a value. `series` keys a series'
+ * color; `comparison` a dashed key; `change` the change row, with no key.
+ */
+export interface ChartTooltipRow {
+  name: string;
+  value: string;
+  series?: number;
+  comparison?: true;
+  change?: true;
 }
 
 /**
@@ -100,6 +239,11 @@ export interface ChartMark {
   label: string;
   anchorX: string;
   anchorY: string;
+  /** The tooltip as rows, when the chart has a comparison (`data-tooltip-rows`, JSON). */
+  rows?: ChartTooltipRow[];
+  /** A heatmap cell's row (series) and its ramp step, 1 to 5, or 0 for no value. */
+  row?: number;
+  step?: number;
 }
 
 /** A series' line or area path. */
@@ -114,13 +258,110 @@ export interface ChartPoint {
   x: string;
   top: string;
   bottom: string;
-  dots: { series: number; cx: string; cy: string }[];
+  dots: { series: number; cx: string; cy: string; comparison?: true }[];
 }
 
 /** The data table view: a header row, then a row per category. */
 export interface ChartTable {
   columns: string[];
   rows: { label: string; cells: string[] }[];
+}
+
+/** The comparison series as drawn (#164): a dashed line, or dashed bar outlines. */
+export interface ChartComparison {
+  name: string;
+  /** The line, for line and area charts. */
+  line?: string;
+  /** An outline per category, for vertical bars. */
+  bars?: { index: number; x: string; y: string; width: string; height: string }[];
+}
+
+/** A horizontal bar's row (#166). Sizes are percentages of the longest bar. */
+export interface ChartRow {
+  index: number;
+  /** The direct label at the row's end. */
+  value: string;
+  /** The bar's length, from 0 to 100. */
+  size: string;
+  /** The comparison's outline length, when there is one. */
+  comparisonSize?: string;
+  series: number;
+  /** The Other bucket: grey, last, never a filter. */
+  other?: true;
+  /** The category, shown at the row's start and as the tooltip's title. */
+  title: string;
+  body: string;
+  /** The accessible name: the category and its values. */
+  label: string;
+  rows?: ChartTooltipRow[];
+}
+
+/** A shaded run across the plot: an annotation's range, a data gap or the processing tail. */
+export interface ChartBand {
+  x: string;
+  y: string;
+  width: string;
+  height: string;
+}
+
+/**
+ * An annotation marker above the plot (#165): a numbered circle, or a cluster
+ * of markers closer than 16 units with their count. A dashed line drops from
+ * it to the axis.
+ */
+export interface ChartAnnotationMarker {
+  /** The ids passed to `annotation-select`, in date order. */
+  ids: string[];
+  /** What the badge shows: the marker's number, or the cluster's count. */
+  text: string;
+  cluster: boolean;
+  kind: string | null;
+  cx: string;
+  cy: string;
+  /** The tooltip: the date (or range) as title, the annotation as body. */
+  title: string;
+  body: string;
+  label: string;
+  anchorX: string;
+  anchorY: string;
+}
+
+/** The annotation layer. */
+export interface ChartAnnotations {
+  markers: ChartAnnotationMarker[];
+  /** Each marker's dashed line, at each annotation's start. */
+  lines: { x: string; top: string; bottom: string }[];
+  /** Range annotations' bands. */
+  ranges: ChartBand[];
+}
+
+/** An unusual day's marker (#165): a diamond with "!" above the plot, rings on its points. */
+export interface ChartAnomaly {
+  id: string;
+  index: number;
+  /** The diamond's center. */
+  cx: string;
+  cy: string;
+  /** The rings on the first series' points it covers. */
+  rings: { cx: string; cy: string }[];
+  title: string;
+  body: string;
+  label: string;
+  anchorX: string;
+  anchorY: string;
+}
+
+/** A heatmap row's label (#168). */
+export interface ChartRowLabel {
+  y: string;
+  label: string;
+}
+
+/** A step of the heatmap's scale: its ramp step and the values it covers. */
+export interface ChartScaleStep {
+  step: number;
+  from: string;
+  to: string;
 }
 
 /** Everything one chart draws. Strings are ready for SVG attributes. */
@@ -144,6 +385,26 @@ export interface ChartGeometry {
   /** The one labeled value: the first series' maximum (cartesian charts). */
   value: { x: string; y: string; text: string } | null;
   table: ChartTable;
+  /** Horizontal bars or not. Set only for horizontal bars. */
+  orientation?: 'horizontal';
+  /** The comparison series (#164). */
+  comparison?: ChartComparison;
+  /** Horizontal bars' rows (#166). */
+  rows?: ChartRow[];
+  /** Annotation markers, lines and ranges (#165). */
+  annotations?: ChartAnnotations;
+  /** Data-gap bands, hatched. */
+  gaps?: ChartBand[];
+  /** The still-processing band, hatched, and the dotted tail of each series. */
+  processing?: { band: ChartBand; tails: ChartPath[] };
+  /** The usual range, shaded. */
+  expected?: string;
+  /** Unusual days. */
+  anomalies?: ChartAnomaly[];
+  /** Heatmap row labels (#168). */
+  rowLabels?: ChartRowLabel[];
+  /** The heatmap's legend scale, low to high, with its end labels. */
+  scale?: { steps: ChartScaleStep[]; low: string; high: string };
 }
 
 /** The default viewBox, in px, from the spec. */
@@ -155,7 +416,14 @@ export const CHART_DONUT_RADIUS = 64;
 export const CHART_DONUT_INNER_RADIUS = 44;
 /** The series colors, `--apui-chart-1…6`. */
 export const CHART_COLORS = 6;
-export const CHART_TYPES: readonly ChartType[] = ['bar', 'line', 'area', 'donut'];
+export const CHART_TYPES: readonly ChartType[] = ['bar', 'line', 'area', 'donut', 'heatmap'];
+/** The sequential ramp's steps, `--apui-chart-sequential-1…5`. */
+export const CHART_SCALE_STEPS = 5;
+/**
+ * Annotation markers closer than this, in viewBox units, cluster into one
+ * badge: a marker's diameter, so drawn markers never overlap.
+ */
+export const CHART_CLUSTER_DISTANCE = 18;
 /**
  * The largest magnitude the y axis spans. Values beyond it (up to
  * `Number.MAX_VALUE`) draw at the limit, so the axis math never overflows to
@@ -173,6 +441,15 @@ const PAD_LEFT = 40;
 const PAD_RIGHT = 8;
 const PAD_TOP = 12;
 const PAD_BOTTOM = 24;
+/** The row above the plot that annotation and unusual-day markers sit in. */
+const MARKER_ROW = 22;
+/** A marker's radius (the diamond's half-width). */
+const MARKER_RADIUS = 9;
+/** The heatmap's column-label row, row-label column, cell gap and cell height range. */
+const HEAT_TOP = 20;
+const HEAT_GAP = 2;
+const HEAT_MIN_CELL = 12;
+const HEAT_MAX_CELL = 28;
 const TICK_COUNT = 5;
 const BAR_WIDTH = 0.56;
 const BAR_OFFSET = 0.22;
@@ -283,11 +560,22 @@ export function chartSeries(series: unknown, title = ''): ChartSeries[] {
   if (!series.some(isRecord)) {
     return [{ name: title, data: series.map(toNumber) }];
   }
-  return series.filter(isRecord).map((entry) => ({
-    name: entry.name === undefined || entry.name === null ? '' : String(entry.name),
-    data: Array.isArray(entry.data) ? entry.data.map(valueOf) : [],
-  }));
+  return series.filter(isRecord).map((entry) => {
+    const normalized: ChartSeries = {
+      name: entry.name === undefined || entry.name === null ? '' : String(entry.name),
+      data: Array.isArray(entry.data) ? entry.data.map(valueOf) : [],
+    };
+    if (entry.comparison === true) {
+      normalized.comparison = true;
+      if (Array.isArray(entry.labels)) normalized.labels = entry.labels.map(labelText);
+    }
+    return normalized;
+  });
 }
+
+/** A category label as text: null and undefined are empty. */
+const labelText = (label: unknown): string =>
+  label === null || label === undefined ? '' : String(label);
 
 /**
  * The categories the points carry: the `x` of each entry of the first series
@@ -419,32 +707,132 @@ const share = (value: number, total: number): string =>
 const dimension = (value: number | undefined, padding: number, fallback: number): number =>
   typeof value === 'number' && Number.isFinite(value) && value > padding ? value : fallback;
 
+type Format = Pick<ChartOptions, 'prefix' | 'suffix' | 'notation'>;
+type Strings = (key: keyof typeof CHART_STRINGS) => string;
+
+/** The index `at` names: a whole index below `count`, or a category label. */
+function indexOf(at: ChartAt | undefined, labels: readonly string[], count: number): number | null {
+  if (typeof at === 'number') return Number.isInteger(at) && at >= 0 && at < count ? at : null;
+  if (typeof at !== 'string') return null;
+  const index = labels.indexOf(at);
+  return index >= 0 && index < count ? index : null;
+}
+
+/** A range's first and last index, in order, or null when its start isn't on the axis. */
+function rangeOf(
+  start: ChartAt | undefined,
+  end: ChartAt | undefined,
+  labels: readonly string[],
+  count: number,
+): [number, number] | null {
+  const from = indexOf(start, labels, count);
+  if (from === null) return null;
+  const to = end === undefined ? from : (indexOf(end, labels, count) ?? from);
+  return from <= to ? [from, to] : [to, from];
+}
+
+/**
+ * The change from the comparison value to the current one (#164): a signed
+ * percentage with one decimal, `New` when the comparison is 0, and the
+ * missing mark when either is missing.
+ */
+export function chartChange(
+  current: number | null,
+  previous: number | null,
+  strings: ChartStrings = {},
+): string {
+  const text = (key: keyof typeof CHART_STRINGS) => strings[key] ?? CHART_STRINGS[key];
+  if (current === null || previous === null) return text('missing');
+  if (previous === 0) return current === 0 ? '0.0%' : text('new');
+  const percent = ((current - previous) / Math.abs(previous)) * 100;
+  const shown = fixed(percent);
+  return `${percent > 0 && shown !== '0.0' ? '+' : ''}${shown}%`;
+}
+
 /** Everything the chart draws for `series` as `options.type`. */
 export function chartGeometry(series: unknown, options: ChartOptions = {}): ChartGeometry {
   const type: ChartType = CHART_TYPES.includes(options.type as ChartType)
     ? (options.type as ChartType)
     : 'bar';
-  const format = { prefix: options.prefix, suffix: options.suffix, notation: options.notation };
-  const all = chartSeries(series, options.title ?? '');
+  const format: Format = {
+    prefix: options.prefix,
+    suffix: options.suffix,
+    notation: options.notation,
+  };
+  const text: Strings = (key) => options.strings?.[key] ?? CHART_STRINGS[key];
+  const parsed = chartSeries(series, options.title ?? '');
+  const all = parsed.filter((entry) => !entry.comparison);
+  const previous =
+    type === 'donut' || type === 'heatmap' ? undefined : parsed.find((entry) => entry.comparison);
   const given =
     options.labels && options.labels.length > 0 ? options.labels : chartPointLabels(series);
-  const labels = given.map((label) => (label === null || label === undefined ? '' : String(label)));
+  const labels = given.map(labelText);
 
   if (type === 'donut') return donutGeometry(all, labels, format);
+  if (type === 'heatmap') return heatmapGeometry(all, labels, options, format, text);
+  if (type === 'bar' && options.orientation === 'horizontal') {
+    return rowsGeometry(all, previous, labels, options, format, text);
+  }
+
+  const count = Math.max(
+    labels.length,
+    ...all.slice(0, type === 'bar' ? 1 : all.length).map((entry) => entry.data.length),
+    previous ? previous.data.length : 0,
+    0,
+  );
+  const label = (index: number) => labels[index] ?? '';
+  const annotations = (options.annotations ?? [])
+    .map((annotation, order) => ({
+      annotation,
+      order,
+      range: rangeOf(annotation.at, annotation.end, labels, count),
+    }))
+    .filter(
+      (entry): entry is typeof entry & { range: [number, number] } =>
+        entry.range !== null && typeof entry.annotation.title === 'string',
+    )
+    .sort((a, b) => a.range[0] - b.range[0] || a.order - b.order);
+  const anomalies = (options.anomalies ?? [])
+    .map((anomaly, order) => ({
+      anomaly,
+      order,
+      range: rangeOf(anomaly.at, anomaly.end, labels, count),
+    }))
+    .filter((entry): entry is typeof entry & { range: [number, number] } => entry.range !== null)
+    .sort((a, b) => a.range[0] - b.range[0] || a.order - b.order);
+  const gaps = (options.gaps ?? [])
+    .map((gap) => rangeOf(gap.start, gap.end, labels, count))
+    .filter((range): range is [number, number] => range !== null);
+  const missing = new Set(gaps.flatMap(([from, to]) => indexes(from, to)));
+  // A data gap breaks the line: nothing is drawn inside it.
+  const drawn = (type === 'bar' ? all.slice(0, 1) : all).map((entry) =>
+    missing.size
+      ? { ...entry, data: entry.data.map((value, index) => (missing.has(index) ? null : value)) }
+      : entry,
+  );
+  // The usual range needs both ends, and only the categories on the axis count.
+  const hasExpected = Array.isArray(options.expected?.low) && Array.isArray(options.expected?.high);
+  const expectedLow = hasExpected ? options.expected!.low!.slice(0, count).map(toNumber) : [];
+  const expectedHigh = hasExpected ? options.expected!.high!.slice(0, count).map(toNumber) : [];
+  const processingAt = indexOf(options.processing, labels, count);
 
   const width = dimension(options.width, PAD_LEFT + PAD_RIGHT, CHART_WIDTH);
-  const height = dimension(options.height, PAD_TOP + PAD_BOTTOM, CHART_HEIGHT);
-  const drawn = type === 'bar' ? all.slice(0, 1) : all;
-  const count = Math.max(labels.length, ...drawn.map((entry) => entry.data.length), 0);
-  const label = (index: number) => labels[index] ?? '';
-  const values = drawn.flatMap((entry) => entry.data.filter((v): v is number => v !== null));
+  // Unusual days get their own row above the annotations, so the two never collide.
+  const markerRow =
+    (annotations.length > 0 ? MARKER_ROW : 0) + (anomalies.length > 0 ? MARKER_ROW : 0);
+  const height = dimension(options.height, PAD_TOP + PAD_BOTTOM + markerRow, CHART_HEIGHT);
+  const values = [
+    ...drawn.flatMap((entry) => entry.data.filter((v): v is number => v !== null)),
+    ...(previous?.data.filter((v): v is number => v !== null) ?? []),
+    ...[...expectedLow, ...expectedHigh].filter((v): v is number => v !== null),
+  ];
   const ticks = chartTicks(Math.min(0, ...values), Math.max(0, ...values));
   const tickLabels = formatChartTicks(ticks, format);
   const low = ticks[0]!;
   const high = ticks[ticks.length - 1]!;
   const left = PAD_LEFT;
   const right = width - PAD_RIGHT;
-  const top = PAD_TOP;
+  const top = PAD_TOP + markerRow;
   const bottom = height - PAD_BOTTOM;
   const toY = (value: number): number =>
     top + ((high - axisValue(value)) / (high - low)) * (bottom - top);
@@ -466,29 +854,225 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
     })),
     categories: [],
     legend:
-      drawn.length > 1
-        ? drawn.map((entry, index) => ({
-            name: entry.name,
-            series: chartColor(index),
-            value: null,
-          }))
+      drawn.length > 1 || previous
+        ? [
+            ...drawn.map((entry, index) => ({
+              name: entry.name,
+              series: chartColor(index),
+              value: null,
+            })),
+            ...(previous
+              ? [{ name: previous.name, series: 0, value: null, comparison: true as const }]
+              : []),
+          ]
         : [],
     marks: [],
     lines: [],
     areas: [],
     points: [],
     value: null,
-    table: {
-      columns: ['', ...drawn.map((entry) => entry.name)],
-      rows: Array.from({ length: count }, (_, index) => ({
-        label: label(index),
-        cells: drawn.map((entry) => {
-          const value = entry.data[index] ?? null;
-          return value === null ? '' : formatChartValue(value, format);
-        }),
-      })),
-    },
+    table: chartTable(drawn, previous, labels, count, format, text, {
+      annotations: annotations.map((entry) => entry.range[0]),
+      unusual: anomalies.map((entry) => entry.range),
+    }),
   };
+  if (previous) geometry.comparison = { name: previous.name };
+
+  /** A category's tooltip as rows, its title and its accessible name, with the comparison. */
+  const tooltip = (index: number, parts: ChartTooltipRow[]) => {
+    const prior = previous?.data[index] ?? null;
+    const own = previous?.labels;
+    const rows: ChartTooltipRow[] = parts.map((row) =>
+      own && drawn.length === 1 ? { ...row, name: label(index) } : row,
+    );
+    rows.push({
+      name: own?.[index] ?? previous!.name,
+      value: prior === null ? text('missing') : formatChartValue(prior, format),
+      comparison: true,
+    });
+    rows.push({
+      name: text('change'),
+      value: chartChange(drawn[0]?.data[index] ?? null, prior, options.strings),
+      change: true,
+    });
+    const title = own
+      ? formatChartLabel(text('position'), { position: index + 1, count })
+      : label(index);
+    const said = rows.map((row) => `${row.name} ${row.value}`);
+    return { rows, title, body: said.join(' · '), label: `${title}: ${said.join(', ')}` };
+  };
+
+  /**
+   * The layers on top of the series (#165): annotation ranges and markers,
+   * data gaps, the processing band and tails, the usual range and unusual
+   * days. `center` is a category's x; `start` and `end` its edges.
+   */
+  const overlays = (at: {
+    center: (index: number) => number;
+    start: (index: number) => number;
+    end: (index: number) => number;
+    tails?: ChartPath[];
+  }) => {
+    const band = (from: number, to: number): ChartBand => ({
+      x: fixed(from),
+      y: fixed(top),
+      width: fixed(Math.max(0, to - from)),
+      height: fixed(bottom - top),
+    });
+    const anomalyY = PAD_TOP + MARKER_RADIUS;
+    const markerY = PAD_TOP + (anomalies.length > 0 ? MARKER_ROW : 0) + MARKER_RADIUS;
+    const dateOf = ([from, to]: [number, number]) =>
+      from === to ? label(from) : `${label(from)} – ${label(to)}`;
+
+    if (annotations.length > 0) {
+      const layer: ChartAnnotations = { markers: [], lines: [], ranges: [] };
+      const groups: { xs: number[]; entries: typeof annotations }[] = [];
+      annotations.forEach((entry) => {
+        const [from, to] = entry.range;
+        const x = at.center(from);
+        layer.lines.push({ x: fixed(x), top: fixed(top), bottom: fixed(bottom) });
+        if (to > from) {
+          layer.ranges.push(
+            type === 'bar' ? band(at.start(from), at.end(to)) : band(x, at.center(to)),
+          );
+        }
+        // Measured from where the group's badge is drawn: the middle of its markers.
+        const group = groups[groups.length - 1];
+        const drawnAt = group ? group.xs.reduce((sum, each) => sum + each, 0) / group.xs.length : 0;
+        if (group && x - drawnAt < CHART_CLUSTER_DISTANCE) {
+          group.xs.push(x);
+          group.entries.push(entry);
+        } else {
+          groups.push({ xs: [x], entries: [entry] });
+        }
+      });
+      for (const group of groups) {
+        const cx = group.xs.reduce((sum, x) => sum + x, 0) / group.xs.length;
+        const cluster = group.entries.length > 1;
+        const titles = group.entries.map((entry) => entry.annotation.title);
+        const only = group.entries[0]!;
+        // Numbered in date order, the same numbers as the table's column.
+        const number = annotations.indexOf(only) + 1;
+        layer.markers.push({
+          ids: group.entries.map((entry) =>
+            entry.annotation.id === undefined ? String(entry.order) : String(entry.annotation.id),
+          ),
+          text: String(cluster ? group.entries.length : number),
+          cluster,
+          kind: cluster ? null : (only.annotation.kind ?? null),
+          cx: fixed(cx),
+          cy: fixed(markerY),
+          title: cluster
+            ? dateOf([
+                group.entries[0]!.range[0],
+                group.entries[group.entries.length - 1]!.range[1],
+              ])
+            : dateOf(only.range),
+          body: titles.join('; '),
+          label: cluster
+            ? formatChartLabel(text('annotations'), {
+                count: group.entries.length,
+                title: titles.join('; '),
+              })
+            : formatChartLabel(text('annotation'), { number, title: only.annotation.title }),
+          anchorX: fixed(cx),
+          anchorY: fixed(markerY - MARKER_RADIUS),
+        });
+      }
+      geometry.annotations = layer;
+    }
+
+    if (gaps.length > 0) {
+      // The band runs from the last point before the gap to the first after it.
+      geometry.gaps = gaps.map(([from, to]) =>
+        type === 'bar'
+          ? band(at.start(from), at.end(to))
+          : band(from > 0 ? at.center(from - 1) : left, to < count - 1 ? at.center(to + 1) : right),
+      );
+    }
+
+    if (processingAt !== null) {
+      geometry.processing = {
+        band: band(at.start(processingAt), right),
+        tails: at.tails ?? [],
+      };
+    }
+
+    if (expectedLow.length > 0 && expectedHigh.length > 0) {
+      const runs: number[][] = [];
+      let run: number[] = [];
+      for (let index = 0; index < count; index += 1) {
+        const lowValue = expectedLow[index] ?? null;
+        const highValue = expectedHigh[index] ?? null;
+        if (lowValue === null || highValue === null) {
+          if (run.length) runs.push(run);
+          run = [];
+          continue;
+        }
+        run.push(index);
+      }
+      if (run.length) runs.push(run);
+      const d = runs
+        .map((indexes) => {
+          const upper = indexes.map(
+            (index, i) =>
+              `${i === 0 ? 'M' : 'L'}${fixed(at.center(index))},${fixed(toY(Math.max(expectedLow[index]!, expectedHigh[index]!)))}`,
+          );
+          const lower = [...indexes]
+            .reverse()
+            .map(
+              (index) =>
+                `L${fixed(at.center(index))},${fixed(toY(Math.min(expectedLow[index]!, expectedHigh[index]!)))}`,
+            );
+          return `${[...upper, ...lower].join(' ')} Z`;
+        })
+        .join(' ');
+      if (d !== '') geometry.expected = d;
+    }
+
+    if (anomalies.length > 0) {
+      const series = drawn[0]?.data ?? [];
+      geometry.anomalies = anomalies.map(({ anomaly, order, range }) => {
+        const [from, to] = range;
+        const cx = (at.center(from) + at.center(to)) / 2;
+        const value = series[from] ?? null;
+        const lowValue = expectedLow[from] ?? null;
+        const highValue = expectedHigh[from] ?? null;
+        const shown = value === null ? text('missing') : formatChartValue(value, format);
+        const said =
+          (typeof anomaly.label === 'string' ? anomaly.label : undefined) ??
+          (lowValue !== null && highValue !== null
+            ? formatChartLabel(text('anomalyRange'), {
+                value: shown,
+                date: dateOf(range),
+                low: formatChartValue(Math.min(lowValue, highValue), format),
+                high: formatChartValue(Math.max(lowValue, highValue), format),
+              })
+            : formatChartLabel(text('anomaly'), { value: shown, date: dateOf(range) }));
+        return {
+          id: anomaly.id === undefined ? String(order) : String(anomaly.id),
+          index: from,
+          cx: fixed(cx),
+          cy: fixed(anomalyY),
+          rings: indexes(from, to)
+            .filter((index) => (series[index] ?? null) !== null)
+            .map((index) => ({ cx: fixed(at.center(index)), cy: fixed(toY(series[index]!)) })),
+          title: text('unusual'),
+          body: said,
+          label: said,
+          anchorX: fixed(cx),
+          anchorY: fixed(anomalyY - MARKER_RADIUS),
+        };
+      });
+    }
+  };
+
+  /**
+   * The labeled value's baseline: above its point, or below it when a marker
+   * row sits above the plot and the label would rise into it.
+   */
+  const labelY = (above: number, below: number): number =>
+    markerRow > 0 && above < top + 4 ? below : above;
 
   const first = drawn[0];
   let peak: { index: number; value: number } | null = null;
@@ -515,7 +1099,7 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
         ` H${fixed(x + barWidth - radius)} Q${fixed(x + barWidth)},${fixed(y)} ${fixed(x + barWidth)},${fixed(y + toward)}` +
         ` V${fixed(zero)} Z`;
       const body = formatChartValue(value, format);
-      geometry.marks.push({
+      const mark: ChartMark = {
         index,
         series: chartColor(0),
         shape: 'path',
@@ -529,13 +1113,40 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
         label: `${label(index)}: ${body}`,
         anchorX: fixed(center),
         anchorY: fixed(Math.min(y, zero)),
-      });
+      };
+      if (previous) {
+        Object.assign(
+          mark,
+          tooltip(index, [{ name: first?.name ?? '', value: body, series: chartColor(0) }]),
+        );
+      }
+      geometry.marks.push(mark);
     }
+    if (previous) {
+      geometry.comparison!.bars = [];
+      for (let index = 0; index < count; index += 1) {
+        const value = previous.data[index] ?? null;
+        if (value === null) continue;
+        const y = toY(value);
+        geometry.comparison!.bars.push({
+          index,
+          x: fixed(left + index * slot + slot * BAR_OFFSET),
+          y: fixed(Math.min(y, zero)),
+          width: fixed(slot * BAR_WIDTH),
+          height: fixed(Math.abs(zero - y)),
+        });
+      }
+    }
+    overlays({
+      center: (index) => left + index * slot + slot / 2,
+      start: (index) => left + index * slot,
+      end: (index) => left + (index + 1) * slot,
+    });
     if (peak !== null) {
       const { index, value } = peak as { index: number; value: number };
       geometry.value = {
         x: fixed(left + index * slot + slot / 2),
-        y: fixed(Math.min(toY(value), zero) - 8),
+        y: fixed(labelY(Math.min(toY(value), zero) - 8, Math.min(toY(value), zero) + 16)),
         text: formatChartValue(value, format),
       };
     }
@@ -548,11 +1159,12 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
     geometry.categories.push({ x: fixed(xOf(index)), label: label(index) });
   }
 
-  drawn.forEach((entry, seriesIndex) => {
+  /** The unbroken runs of a series' points from `from` to `to`. */
+  const runsOf = (data: (number | null)[], from: number, to: number) => {
     const runs: { x: number; y: number }[][] = [];
     let run: { x: number; y: number }[] = [];
-    for (let index = 0; index < count; index += 1) {
-      const value = entry.data[index] ?? null;
+    for (let index = from; index <= to; index += 1) {
+      const value = data[index] ?? null;
       if (value === null) {
         if (run.length) runs.push(run);
         run = [];
@@ -561,10 +1173,25 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
       run.push({ x: xOf(index), y: toY(value) });
     }
     if (run.length) runs.push(run);
-    const segment = (points: { x: number; y: number }[]) =>
-      points
-        .map((point, index) => `${index === 0 ? 'M' : 'L'}${fixed(point.x)},${fixed(point.y)}`)
+    return runs;
+  };
+  const segment = (points: { x: number; y: number }[]) =>
+    points
+      .map((point, index) => `${index === 0 ? 'M' : 'L'}${fixed(point.x)},${fixed(point.y)}`)
+      .join(' ');
+  // Still-processing data draws as a dotted tail from the last complete point.
+  const solidTo = processingAt === null ? count - 1 : processingAt - 1;
+  const tails: ChartPath[] = [];
+
+  drawn.forEach((entry, seriesIndex) => {
+    const runs = runsOf(entry.data, 0, solidTo);
+    if (processingAt !== null) {
+      const tail = runsOf(entry.data, Math.max(0, processingAt - 1), count - 1)
+        .filter((points) => points.length > 1 || processingAt === 0)
+        .map(segment)
         .join(' ');
+      if (tail !== '') tails.push({ series: chartColor(seriesIndex), d: tail });
+    }
     const line = runs.map(segment).join(' ');
     if (line === '') return;
     geometry.lines.push({ series: chartColor(seriesIndex), d: line });
@@ -581,11 +1208,19 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
     }
   });
 
+  if (previous) {
+    const line = runsOf(previous.data, 0, count - 1)
+      .map(segment)
+      .join(' ');
+    if (line !== '') geometry.comparison!.line = line;
+  }
+
   const many = drawn.length > 1;
   for (let index = 0; index < count; index += 1) {
     const x = xOf(index);
     const dots: ChartPoint['dots'] = [];
     const parts: string[] = [];
+    const rows: ChartTooltipRow[] = [];
     let anchor = bottom;
     drawn.forEach((entry, seriesIndex) => {
       const value = entry.data[index] ?? null;
@@ -593,14 +1228,21 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
       const y = toY(value);
       anchor = Math.min(anchor, y);
       dots.push({ series: chartColor(seriesIndex), cx: fixed(x), cy: fixed(y) });
-      const text = formatChartValue(value, format);
-      parts.push(many ? `${entry.name} ${text}` : text);
+      const shown = formatChartValue(value, format);
+      parts.push(many ? `${entry.name} ${shown}` : shown);
+      rows.push({ name: entry.name, value: shown, series: chartColor(seriesIndex) });
     });
+    const prior = previous?.data[index] ?? null;
+    if (prior !== null) {
+      const y = toY(prior);
+      anchor = Math.min(anchor, y);
+      dots.push({ series: 0, cx: fixed(x), cy: fixed(y), comparison: true });
+    }
     if (dots.length === 0) continue;
     geometry.points.push({ index, x: fixed(x), top: fixed(top), bottom: fixed(bottom), dots });
     const start = count > 1 ? Math.max(left, x - step / 2) : left;
     const end = count > 1 ? Math.min(right, x + step / 2) : right;
-    geometry.marks.push({
+    const mark: ChartMark = {
       index,
       series: chartColor(0),
       shape: 'rect',
@@ -614,26 +1256,323 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
       label: `${label(index)}: ${parts.join(', ')}`,
       anchorX: fixed(x),
       anchorY: fixed(anchor),
-    });
+    };
+    if (previous) Object.assign(mark, tooltip(index, rows));
+    geometry.marks.push(mark);
   }
+
+  overlays({
+    center: xOf,
+    start: (index) => (count > 1 ? Math.max(left, xOf(index) - step / 2) : left),
+    end: (index) => (count > 1 ? Math.min(right, xOf(index) + step / 2) : right),
+    tails,
+  });
 
   if (peak !== null) {
     const { index, value } = peak as { index: number; value: number };
     geometry.value = {
       x: fixed(xOf(index)),
-      y: fixed(toY(value) - 10),
+      y: fixed(labelY(toY(value) - 10, toY(value) + 18)),
       text: formatChartValue(value, format),
     };
   }
   return geometry;
 }
 
-/** The donut: one arc per positive value, starting at 12 o'clock, clockwise. */
-function donutGeometry(
+/** The whole numbers from `from` to `to`. */
+const indexes = (from: number, to: number): number[] =>
+  Array.from({ length: to - from + 1 }, (_, i) => from + i);
+
+/**
+ * The data table: a row per category and a column per series; with a
+ * comparison, its column and a change column; then the annotation numbers
+ * and the unusual mark when the chart has them.
+ */
+function chartTable(
+  drawn: ChartSeries[],
+  previous: ChartSeries | undefined,
+  labels: readonly string[],
+  count: number,
+  format: Format,
+  text: Strings,
+  extra: { annotations?: number[]; unusual?: [number, number][] } = {},
+): ChartTable {
+  const annotations = extra.annotations ?? [];
+  const unusual = extra.unusual ?? [];
+  const columns = ['', ...drawn.map((entry) => entry.name)];
+  if (previous) columns.push(previous.name, text('change'));
+  if (annotations.length) columns.push(text('annotationsColumn'));
+  if (unusual.length) columns.push(text('unusual'));
+  const cell = (value: number | null) => (value === null ? '' : formatChartValue(value, format));
+  return {
+    columns,
+    rows: Array.from({ length: count }, (_, index) => {
+      const cells = drawn.map((entry) => cell(entry.data[index] ?? null));
+      if (previous) {
+        const prior = previous.data[index] ?? null;
+        cells.push(
+          cell(prior),
+          chartChange(drawn[0]?.data[index] ?? null, prior, {
+            new: text('new'),
+            missing: text('missing'),
+          }),
+        );
+      }
+      if (annotations.length) {
+        cells.push(
+          annotations
+            .map((at, number) => (at === index ? String(number + 1) : ''))
+            .filter(Boolean)
+            .join(', '),
+        );
+      }
+      if (unusual.length) {
+        cells.push(
+          unusual.some(([from, to]) => index >= from && index <= to) ? text('unusual') : '',
+        );
+      }
+      return { label: labels[index] ?? '', cells };
+    }),
+  };
+}
+
+/**
+ * Horizontal bars (#166): a row per category, the bar's length a share of the
+ * longest (comparison included), a direct label at its end, and an Other row
+ * last. Rows mirror in RTL, so the geometry is percentages, not coordinates.
+ */
+function rowsGeometry(
+  all: ChartSeries[],
+  previous: ChartSeries | undefined,
+  labels: string[],
+  options: ChartOptions,
+  format: Format,
+  text: Strings,
+): ChartGeometry {
+  const entry = all[0] ?? { name: '', data: [] };
+  const count = Math.max(labels.length, entry.data.length, previous?.data.length ?? 0);
+  // Kept within the axis limit, so a sum of huge values never prints Infinity.
+  const sum = (list: (number | null)[]) =>
+    list.some((value) => value !== null)
+      ? axisValue(list.reduce<number>((total, value) => total + axisValue(value ?? 0), 0))
+      : null;
+  let items = Array.from({ length: count }, (_, index) => ({
+    label: labels[index] ?? '',
+    value: entry.data[index] ?? null,
+    prior: previous?.data[index] ?? null,
+    priorLabel: previous?.labels?.[index],
+    other: false,
+  }));
+  const limit =
+    typeof options.limit === 'number' && Number.isInteger(options.limit) && options.limit > 0
+      ? options.limit
+      : null;
+  // The app's own Other bucket stays last and out of the limit; what's past
+  // the limit joins it.
+  const own = options.other === true && items.length > 0 ? items.pop()! : null;
+  if (limit !== null && items.length > limit) {
+    const rest = items.slice(limit);
+    const merged = own ? [...rest, own] : rest;
+    items = [
+      ...items.slice(0, limit),
+      {
+        label: own ? own.label : formatChartLabel(text('other'), { count: rest.length }),
+        value: sum(merged.map((item) => item.value)),
+        prior: sum(merged.map((item) => item.prior)),
+        priorLabel: undefined,
+        other: true,
+      },
+    ];
+  } else if (own) {
+    items.push({ ...own, other: true });
+  }
+  let longest = 0;
+  for (const item of items) {
+    longest = Math.max(longest, axisValue(item.value ?? 0), axisValue(item.prior ?? 0));
+  }
+  const size = (value: number | null) =>
+    fixed(longest > 0 && value !== null ? (Math.max(0, axisValue(value)) / longest) * 100 : 0);
+
+  const rows: ChartRow[] = items.map((item, index) => {
+    const shown = item.value === null ? '' : formatChartValue(item.value, format);
+    const row: ChartRow = {
+      index,
+      value: shown,
+      size: size(item.value),
+      series: chartColor(0),
+      title: item.label,
+      body: shown,
+      label: `${item.label}: ${shown || text('missing')}`,
+    };
+    if (item.other) row.other = true;
+    if (previous) {
+      const prior = item.prior === null ? text('missing') : formatChartValue(item.prior, format);
+      row.comparisonSize = size(item.prior);
+      row.rows = [
+        { name: entry.name, value: shown || text('missing'), series: chartColor(0) },
+        { name: item.priorLabel ?? previous.name, value: prior, comparison: true },
+        {
+          name: text('change'),
+          value: chartChange(item.value, item.prior, options.strings),
+          change: true,
+        },
+      ];
+      const said = row.rows.map((part) => `${part.name} ${part.value}`);
+      row.body = said.join(' · ');
+      row.label = `${item.label}: ${said.join(', ')}`;
+    }
+    return row;
+  });
+
+  const tableSeries: ChartSeries[] = [{ name: entry.name, data: items.map((item) => item.value) }];
+  const tablePrevious: ChartSeries | undefined = previous && {
+    name: previous.name,
+    data: items.map((item) => item.prior),
+  };
+  return {
+    type: 'bar',
+    orientation: 'horizontal',
+    width: CHART_WIDTH,
+    height: CHART_HEIGHT,
+    left: fixed(0),
+    right: fixed(0),
+    tickX: fixed(0),
+    labelY: fixed(0),
+    ticks: [],
+    categories: [],
+    legend: previous
+      ? [
+          { name: entry.name, series: chartColor(0), value: null },
+          { name: previous.name, series: 0, value: null, comparison: true },
+        ]
+      : [],
+    marks: [],
+    lines: [],
+    areas: [],
+    points: [],
+    value: null,
+    table: chartTable(
+      tableSeries,
+      tablePrevious,
+      items.map((item) => item.label),
+      items.length,
+      format,
+      text,
+    ),
+    ...(previous ? { comparison: { name: previous.name } } : {}),
+    rows,
+  };
+}
+
+/**
+ * The heatmap (#168): a row per series (such as a weekday) and a column per
+ * label (such as an hour), each cell a step of the sequential ramp in five
+ * equal steps from the smallest value to the largest. Its height follows
+ * from the rows; `height` is ignored. Cells with no value are step 0.
+ */
+function heatmapGeometry(
   all: ChartSeries[],
   labels: string[],
-  format: Pick<ChartOptions, 'prefix' | 'suffix' | 'notation'>,
+  options: ChartOptions,
+  format: Format,
+  text: Strings,
 ): ChartGeometry {
+  const width = dimension(options.width, PAD_LEFT + PAD_RIGHT, CHART_WIDTH);
+  const columns = Math.max(labels.length, ...all.map((entry) => entry.data.length), 0);
+  const left = PAD_LEFT;
+  const right = width - PAD_RIGHT;
+  const pitch = columns > 0 ? (right - left + HEAT_GAP) / columns : 0;
+  const cellWidth = Math.max(0, pitch - HEAT_GAP);
+  const cellHeight = Math.min(HEAT_MAX_CELL, Math.max(HEAT_MIN_CELL, cellWidth));
+  const rowPitch = cellHeight + HEAT_GAP;
+  const height = HEAT_TOP + Math.max(0, all.length * rowPitch - HEAT_GAP) + 4;
+  const values = all.flatMap((entry) => entry.data.filter((v): v is number => v !== null));
+  let min = values.length ? axisValue(values[0]!) : 0;
+  let max = min;
+  for (const value of values) {
+    min = Math.min(min, axisValue(value));
+    max = Math.max(max, axisValue(value));
+  }
+  const stepOf = (value: number | null): number => {
+    if (value === null) return 0;
+    if (max === min) return Math.ceil(CHART_SCALE_STEPS / 2);
+    const share = (axisValue(value) - min) / (max - min);
+    return Math.min(CHART_SCALE_STEPS, Math.floor(share * CHART_SCALE_STEPS) + 1);
+  };
+  // Label every column up to 12, then every 6th (hours: 0, 6, 12, 18).
+  const every = columns <= 12 ? 1 : columns <= 24 ? 6 : Math.ceil(columns / 4);
+  const label = (index: number) => labels[index] ?? '';
+
+  const marks: ChartMark[] = [];
+  all.forEach((entry, row) => {
+    for (let column = 0; column < columns; column += 1) {
+      const value = entry.data[column] ?? null;
+      const x = left + column * pitch;
+      const y = HEAT_TOP + row * rowPitch;
+      const title = `${entry.name}, ${label(column)}`;
+      const body = value === null ? text('missing') : formatChartValue(value, format);
+      marks.push({
+        index: column,
+        row,
+        step: stepOf(value),
+        series: chartColor(0),
+        shape: 'rect',
+        d: '',
+        x: fixed(x),
+        y: fixed(y),
+        width: fixed(cellWidth),
+        height: fixed(cellHeight),
+        title,
+        body,
+        label: `${title}: ${body}`,
+        anchorX: fixed(x + cellWidth / 2),
+        anchorY: fixed(y),
+      });
+    }
+  });
+
+  const span = (max - min) / CHART_SCALE_STEPS;
+  return {
+    type: 'heatmap',
+    width,
+    height,
+    left: fixed(left),
+    right: fixed(right),
+    tickX: fixed(left - 8),
+    labelY: fixed(HEAT_TOP - 6),
+    ticks: [],
+    categories: Array.from({ length: columns }, (_, index) => index)
+      .filter((index) => index % every === 0)
+      .map((index) => ({ x: fixed(left + index * pitch + cellWidth / 2), label: label(index) })),
+    legend: [],
+    marks,
+    lines: [],
+    areas: [],
+    points: [],
+    value: null,
+    table: chartTable(all, undefined, labels, columns, format, text),
+    rowLabels: all.map((entry, row) => ({
+      y: fixed(HEAT_TOP + row * rowPitch + cellHeight / 2 + 4),
+      label: entry.name,
+    })),
+    scale: {
+      // Equal values all sit in the middle step, which alone names them.
+      steps: Array.from({ length: CHART_SCALE_STEPS }, (_, i) => {
+        const shown = values.length > 0 && (max > min || i + 1 === stepOf(min));
+        return {
+          step: i + 1,
+          from: shown ? formatChartValue(min + span * i, format) : '',
+          to: shown ? formatChartValue(min + span * (i + 1), format) : '',
+        };
+      }),
+      low: text('fewer'),
+      high: text('more'),
+    },
+  };
+}
+
+/** The donut: one arc per positive value, starting at 12 o'clock, clockwise. */
+function donutGeometry(all: ChartSeries[], labels: string[], format: Format): ChartGeometry {
   const size = CHART_DONUT_SIZE;
   const center = size / 2;
   const outer = CHART_DONUT_RADIUS;

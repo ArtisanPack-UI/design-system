@@ -229,6 +229,8 @@ Props for each are in `design/types/components.d.ts` and each component's guidel
 
 `--apui-chart-1` to `--apui-chart-6` are a categorical palette (steel, teal, brick, marigold, plum, green), assigned in that order and never cycled. It passed the dataviz validator for colorblind separation on adjacent pairs: ΔE 28 in light and 12 in dark, with a normal-vision floor of 30 and 16. Light slots 2, 4 and 6 sit under 3:1 against the surface, so every chart ships hover and focus tooltips, direct labels on key points and a table view. Gridlines use `--apui-chart-grid` and axes use `--apui-chart-axis`. A rebrand can point `--apui-chart-1` at its primary.
 
+The previous period is grey and dashed (`--apui-chart-comparison`), Other is grey and last (`--apui-chart-other`), and incomplete data is hatched (`--apui-chart-hatch`). Heatmaps and maps use the sequential ramp (`--apui-chart-sequential-1…5`, one hue, lightness only); change around zero uses the diverging ramp (`--apui-chart-diverging-1…5`, orange to blue around a surface tone, never red to green). Time axes never mirror in RTL; ranked horizontal bars and funnels aren't time, so they do.
+
 ## Code
 
 Syntax colors are tokens (`--apui-syntax-keyword`, `--apui-syntax-string`, `--apui-syntax-number`, `--apui-syntax-function`, `--apui-syntax-property`, `--apui-syntax-comment`), drawn from the primitive ramps and checked at 4.5:1 or better on `--apui-surface-sunken` in every theme. Code, CodeEditor, Markdown and Diff all use them, and code always stays left-to-right inside RTL pages.

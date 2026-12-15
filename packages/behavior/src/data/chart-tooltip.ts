@@ -13,11 +13,97 @@
  * chart's point (crosshair and dots) for that category. Escape, blur and
  * pointer leave hide it. The tooltip is `aria-hidden`: the mark's name
  * already says the same.
+ *
+ * The 1.1 additions (#164 to #168):
+ *
+ * - `data-tooltip-rows` (JSON, from the geometry's `rows`) draws the tooltip
+ *   as rows with a key each: the series, the dashed comparison, the change.
+ * - A mark outside the SVG (a horizontal bar's row) is anchored above its own
+ *   box, so it needs no `data-anchor-*`.
+ * - Annotation markers (`data-part="annotation"`, `data-ids`) and unusual-day
+ *   markers (`data-part="anomaly"`, `data-id`) show their tooltip too, and
+ *   are buttons: a click, Enter or Space dispatches a bubbling
+ *   `annotation-select` (`detail: { ids }`) or `anomaly-select`
+ *   (`detail: { id, index }`) from the root, for the app's panel.
+ * - In a heatmap (`data-type="heatmap"`) only one cell is in the tab order;
+ *   the arrow keys, Home and End move between cells by `data-row` and
+ *   `data-index`, and the cell they land on takes the tab stop.
  */
 
 const MARK = '[data-scope="chart"][data-part="mark"]';
+const ANNOTATION = '[data-scope="chart"][data-part="annotation"]';
+const ANOMALY = '[data-scope="chart"][data-part="anomaly"]';
+const TIP = `${MARK}, ${ANNOTATION}, ${ANOMALY}`;
 const TOOLTIP = '[data-scope="chart"][data-part="tooltip"]';
 const POINT = '[data-scope="chart"][data-part="point"]';
+
+/** A tooltip row, as the geometry's `rows` writes it to `data-tooltip-rows`. */
+interface TooltipRow {
+  name: string;
+  value: string;
+  series?: number;
+  comparison?: boolean;
+  change?: boolean;
+}
+
+/** The rows in `data-tooltip-rows`, or null when it's missing or not a list of rows. */
+function tooltipRows(mark: Element): TooltipRow[] | null {
+  const raw = mark.getAttribute('data-tooltip-rows');
+  if (!raw) return null;
+  try {
+    const rows: unknown = JSON.parse(raw);
+    if (!Array.isArray(rows)) return null;
+    return rows.filter(
+      (row): row is TooltipRow =>
+        typeof row === 'object' &&
+        row !== null &&
+        typeof (row as TooltipRow).name === 'string' &&
+        typeof (row as TooltipRow).value === 'string',
+    );
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * An annotation marker's ids: a JSON list of strings, so an id may hold a
+ * space. A value that isn't JSON is read as space-separated ids.
+ */
+export function markerIds(raw: string | null): string[] {
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed.map(String);
+  } catch {
+    // Not JSON: fall through to space-separated ids.
+  }
+  return raw.split(/\s+/).filter(Boolean);
+}
+
+/** A tooltip row: its key (a series swatch or the dashed comparison), name and value. */
+function rowElement(row: TooltipRow): HTMLElement {
+  const line = document.createElement('span');
+  line.setAttribute('data-scope', 'chart');
+  line.setAttribute('data-part', 'tooltipRow');
+  if (!row.change) {
+    const key = document.createElement('span');
+    key.setAttribute('data-scope', 'chart');
+    key.setAttribute('data-part', 'swatch');
+    if (row.comparison) key.setAttribute('data-comparison', '');
+    else if (typeof row.series === 'number') key.setAttribute('data-series', String(row.series));
+    line.append(key);
+  } else {
+    line.setAttribute('data-change', '');
+  }
+  const name = document.createElement('span');
+  name.textContent = row.name;
+  const value = document.createElement('span');
+  value.setAttribute('data-scope', 'chart');
+  value.setAttribute('data-part', 'tooltipValue');
+  value.textContent = row.value;
+  line.append(name, value);
+  return line;
+}
 
 /**
  * The tooltip's top-left corner, relative to its containing block (the
@@ -54,8 +140,10 @@ export function chartTooltipPosition(
 export function attachChartTooltip(root: HTMLElement): () => void {
   let active: Element | null = null;
 
-  const markOf = (target: EventTarget | null): Element | null =>
-    target instanceof Element ? target.closest(MARK) : null;
+  const markOf = (target: EventTarget | null): Element | null => {
+    const found = target instanceof Element ? target.closest(TIP) : null;
+    return found && root.contains(found) ? found : null;
+  };
 
   /**
    * The box the tooltip's `left` and `top` are measured from: the padding box
@@ -74,11 +162,19 @@ export function attachChartTooltip(root: HTMLElement): () => void {
   const anchorOf = (
     mark: Element,
     container: { left: number; top: number },
-  ): { x: number; y: number } => {
+  ): { x: number; y: number; height?: number } => {
     const svg = mark.closest('svg');
+    if (!svg) {
+      // An HTML mark (a horizontal bar's row): above its own box, or below it.
+      const own = mark.getBoundingClientRect();
+      return {
+        x: own.left - container.left + own.width / 2,
+        y: own.top - container.top,
+        height: own.height,
+      };
+    }
     const x = Number(mark.getAttribute('data-anchor-x') ?? 0);
     const y = Number(mark.getAttribute('data-anchor-y') ?? 0);
-    if (!svg) return { x, y };
     const box = svg.getBoundingClientRect();
     const view = svg.viewBox?.baseVal;
     const scaleX = view && view.width ? box.width / view.width : 1;
@@ -119,17 +215,23 @@ export function attachChartTooltip(root: HTMLElement): () => void {
     if (!tooltip) return;
     const title = document.createElement('strong');
     title.textContent = mark.getAttribute('data-tooltip-title') ?? '';
+    const rows = tooltipRows(mark);
     tooltip.replaceChildren(
       title,
-      document.createTextNode(mark.getAttribute('data-tooltip-body') ?? ''),
+      ...(rows
+        ? rows.map(rowElement)
+        : [document.createTextNode(mark.getAttribute('data-tooltip-body') ?? '')]),
     );
     tooltip.hidden = false;
     const tipBox = tooltip.getBoundingClientRect();
     const container = containerOf(tooltip);
-    const position = chartTooltipPosition(anchorOf(mark, container), container.width, {
+    const anchor = anchorOf(mark, container);
+    const position = chartTooltipPosition(anchor, container.width, {
       width: tipBox.width,
       height: tipBox.height,
     });
+    // Flipped below an HTML mark: under its bottom edge, not over it.
+    if (position.placement === 'bottom' && anchor.height) position.top += anchor.height;
     tooltip.style.left = `${position.left}px`;
     tooltip.style.top = `${position.top}px`;
     tooltip.setAttribute('data-placement', position.placement);
@@ -138,6 +240,13 @@ export function attachChartTooltip(root: HTMLElement): () => void {
   const onOver = (event: Event) => {
     const mark = markOf(event.target);
     if (mark) show(mark);
+    // A heatmap cell focused by a click takes the tab stop too.
+    if (event.type === 'focusin' && mark && root.getAttribute('data-type') === 'heatmap') {
+      const plot = mark.closest('svg');
+      for (const cell of Array.from(plot?.querySelectorAll(MARK) ?? [])) {
+        cell.setAttribute('tabindex', cell === mark ? '0' : '-1');
+      }
+    }
   };
   const onOut = (event: Event) => {
     const mark = markOf(event.target);
@@ -147,8 +256,85 @@ export function attachChartTooltip(root: HTMLElement): () => void {
       else hide();
     }
   };
+  /** An annotation or unusual-day marker was chosen: tell the app, which opens its panel. */
+  const select = (marker: Element) => {
+    if (marker.matches(ANNOTATION)) {
+      const ids = markerIds(marker.getAttribute('data-ids'));
+      root.dispatchEvent(new CustomEvent('annotation-select', { bubbles: true, detail: { ids } }));
+    } else if (marker.matches(ANOMALY)) {
+      root.dispatchEvent(
+        new CustomEvent('anomaly-select', {
+          bubbles: true,
+          detail: {
+            id: marker.getAttribute('data-id') ?? '',
+            index: Number(marker.getAttribute('data-index') ?? -1),
+          },
+        }),
+      );
+    }
+  };
+
+  const markerOf = (target: EventTarget | null): Element | null => {
+    const found = target instanceof Element ? target.closest(`${ANNOTATION}, ${ANOMALY}`) : null;
+    return found && root.contains(found) ? found : null;
+  };
+
+  const onClick = (event: MouseEvent) => {
+    const marker = markerOf(event.target);
+    if (marker) select(marker);
+  };
+
+  /** A heatmap's arrow keys: move the tab stop and focus to the next cell. */
+  const moveCell = (cell: Element, key: string): boolean => {
+    const plot = cell.closest('svg');
+    if (!plot || root.getAttribute('data-type') !== 'heatmap') return false;
+    const cells = Array.from(plot.querySelectorAll<SVGElement>(MARK));
+    const row = Number(cell.getAttribute('data-row') ?? 0);
+    const column = Number(cell.getAttribute('data-index') ?? 0);
+    let rows = 0;
+    let columns = 0;
+    for (const each of cells) {
+      rows = Math.max(rows, Number(each.getAttribute('data-row') ?? 0));
+      columns = Math.max(columns, Number(each.getAttribute('data-index') ?? 0));
+    }
+    const target: Record<string, [number, number]> = {
+      ArrowLeft: [row, column - 1],
+      ArrowRight: [row, column + 1],
+      ArrowUp: [row - 1, column],
+      ArrowDown: [row + 1, column],
+      Home: [row, 0],
+      End: [row, columns],
+    };
+    const to = target[key];
+    if (!to) return false;
+    const [nextRow, nextColumn] = to;
+    if (nextRow < 0 || nextRow > rows || nextColumn < 0 || nextColumn > columns) return true;
+    const next = cells.find(
+      (each) =>
+        Number(each.getAttribute('data-row') ?? 0) === nextRow &&
+        Number(each.getAttribute('data-index') ?? 0) === nextColumn,
+    );
+    if (!next) return true;
+    for (const each of cells) each.setAttribute('tabindex', each === next ? '0' : '-1');
+    next.focus();
+    return true;
+  };
+
   const onKey = (event: KeyboardEvent) => {
-    if (event.key === 'Escape' && active) hide();
+    if (event.key === 'Escape' && active) {
+      hide();
+      return;
+    }
+    const marker = markerOf(event.target);
+    if (marker && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      select(marker);
+      return;
+    }
+    const mark = event.target instanceof Element ? event.target.closest(MARK) : null;
+    if (mark && !event.altKey && !event.ctrlKey && !event.metaKey && moveCell(mark, event.key)) {
+      event.preventDefault();
+    }
   };
 
   root.addEventListener('mouseover', onOver);
@@ -156,11 +342,13 @@ export function attachChartTooltip(root: HTMLElement): () => void {
   root.addEventListener('focusin', onOver);
   root.addEventListener('focusout', onOut);
   root.addEventListener('keydown', onKey);
+  root.addEventListener('click', onClick);
   return () => {
     root.removeEventListener('mouseover', onOver);
     root.removeEventListener('mouseout', onOut);
     root.removeEventListener('focusin', onOver);
     root.removeEventListener('focusout', onOut);
     root.removeEventListener('keydown', onKey);
+    root.removeEventListener('click', onClick);
   };
 }

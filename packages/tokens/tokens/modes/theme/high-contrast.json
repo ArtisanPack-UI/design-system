@@ -170,6 +170,49 @@
     },
     "axis": {
       "$value": "{text.muted}"
+    },
+    "comparison": {
+      "$value": "{gray.700}"
+    },
+    "other": {
+      "$value": "{gray.600}"
+    },
+    "hatch": {
+      "$value": "{gray.700}"
+    },
+    "sequential": {
+      "1": {
+        "$value": "{steel.100}"
+      },
+      "2": {
+        "$value": "{steel.300}"
+      },
+      "3": {
+        "$value": "{steel.500}"
+      },
+      "4": {
+        "$value": "{steel.700}"
+      },
+      "5": {
+        "$value": "{steel.900}"
+      }
+    },
+    "diverging": {
+      "1": {
+        "$value": "{orange.700}"
+      },
+      "2": {
+        "$value": "{orange.300}"
+      },
+      "3": {
+        "$value": "{gray.150}"
+      },
+      "4": {
+        "$value": "{steel.300}"
+      },
+      "5": {
+        "$value": "{steel.800}"
+      }
     }
   },
   "syntax": {

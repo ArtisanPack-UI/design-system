@@ -107,6 +107,10 @@
     --apui-selected-bg: var(--apui-color-primary-soft);
     --apui-chart-grid: var(--apui-border-muted);
     --apui-chart-axis: var(--apui-text-muted);
+    --apui-chart-comparison: var(--apui-gray-600);
+    --apui-chart-other: var(--apui-gray-500);
+    --apui-chart-hatch: var(--apui-gray-500);
+    --apui-chart-diverging-3: var(--apui-gray-150);
     --apui-syntax-comment: var(--apui-gray-600);
     --apui-color-primary: #366bd3;
     --apui-color-primary-hover: #1f53b8;
@@ -152,6 +156,10 @@
     --apui-selected-bg: var(--apui-color-primary-soft);
     --apui-chart-grid: var(--apui-border-muted);
     --apui-chart-axis: var(--apui-text-muted);
+    --apui-chart-comparison: var(--apui-gray-400);
+    --apui-chart-other: var(--apui-gray-500);
+    --apui-chart-hatch: var(--apui-gray-500);
+    --apui-chart-diverging-3: var(--apui-gray-800);
     --apui-syntax-comment: var(--apui-gray-400);
     --apui-color-primary: #72a3fe;
     --apui-color-primary-hover: #a0c1fe;
@@ -197,6 +205,10 @@
     --apui-selected-bg: var(--apui-color-primary-soft);
     --apui-chart-grid: var(--apui-border-muted);
     --apui-chart-axis: var(--apui-text-muted);
+    --apui-chart-comparison: var(--apui-gray-700);
+    --apui-chart-other: var(--apui-gray-600);
+    --apui-chart-hatch: var(--apui-gray-700);
+    --apui-chart-diverging-3: var(--apui-gray-150);
     --apui-syntax-comment: var(--apui-gray-700);
     --apui-color-primary: var(--apui-steel-800);
     --apui-color-primary-hover: var(--apui-steel-900);

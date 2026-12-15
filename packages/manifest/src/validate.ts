@@ -344,6 +344,26 @@ function fixtureErrors(manifest: ComponentManifest): ManifestError[] {
       }
     }
   }
+  manifest.props.forEach((prop, i) => {
+    for (const name of Object.keys(prop.fixture ?? {})) {
+      if (!manifest.props.some((p) => p.name === name)) {
+        errors.push({
+          path: `/props/${i}/fixture/${name}`,
+          message: `"${name}" is not a prop of ${manifest.name}`,
+        });
+      }
+    }
+  });
+  manifest.parts.forEach((part, i) => {
+    for (const name of Object.keys(part.fixture ?? {})) {
+      if (!manifest.props.some((p) => p.name === name)) {
+        errors.push({
+          path: `/parts/${i}/fixture/${name}`,
+          message: `"${name}" is not a prop of ${manifest.name}`,
+        });
+      }
+    }
+  });
   fixture.states?.forEach((state, i) => {
     const pseudo = (PSEUDO_STATES as readonly string[]).includes(state);
     const prop = manifest.props.some((p) => p.name === state && p.type === 'boolean');

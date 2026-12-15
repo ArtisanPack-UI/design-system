@@ -64,6 +64,11 @@ Decisions that shape the design system. To change one, add a new entry that supe
 | [D-059](#d-059-savestatus-announces-what-changed-not-every-save) | SaveStatus announces what changed, not every save | #156 | 2026-12-14 |
 | [D-060](#d-060-outline-reads-headings-in-the-browser-and-marks-the-section-being-read) | Outline reads headings in the browser and marks the section being read | #155 | 2026-12-14 |
 | [D-061](#d-061-filterchip-owns-a-popover-panel-and-grows-to-44px-in-comfortable-density) | FilterChip owns a Popover panel and grows to 44px in comfortable density | #154 | 2026-12-14 |
+| [D-062](#d-062-external-manifests-let-satellite-packages-run-the-gates-on-their-own-components) | External manifests let satellite packages run the gates on their own components | #144 | 2026-12-14 |
+| [D-063](#d-063-dashboardgrid-stores-one-layout-and-works-out-narrower-grids) | DashboardGrid stores one layout and works out narrower grids | #153 | 2026-12-14 |
+| [D-064](#d-064-chart-grows-the-analytics-layers-without-changing-the-charts-it-already-draws) | Chart grows the analytics layers without changing the charts it already draws | #164 to #166, #168 | 2026-12-15 |
+| [D-065](#d-065-funnelchart-is-html-mirrors-in-rtl-and-its-drop-off-is-a-button) | FunnelChart is HTML, mirrors in RTL, and its drop-off is a button | #167 | 2026-12-15 |
+| [D-066](#d-066-a-prop-or-part-can-carry-the-props-it-needs-in-the-gates) | A prop or part can carry the props it needs in the gates | #164 to #168 | 2026-12-15 |
 
 ## D-001: No separate brand
 
@@ -122,6 +127,8 @@ Signature is **not** an exception, though #8 named it as a candidate. `forms` al
 - **Stays LTR:** Chart plot content, and the content of Code and Diff. The controls around them still mirror.
 
 **Why.** All the CSS is being rewritten, so logical properties cost almost nothing now, whereas a retrofit would touch every component in three stacks. Today's libraries have no RTL support: about 2,450 physical Tailwind utilities against 42 logical ones (a rough count), and only `en`, `de`, `es` and `fr` locales ship. Fixtures are part of the decision because logical CSS alone would not catch arrow-key or positioning bugs, and that breakage would build up unseen.
+
+**Extended by [D-064](#d-064-chart-grows-the-analytics-layers-without-changing-the-charts-it-already-draws) and [D-065](#d-065-funnelchart-is-html-mirrors-in-rtl-and-its-drop-off-is-a-button):** ranked horizontal bars and funnels aren't a time axis, so they mirror; time axes still stay LTR.
 
 ## D-005: Visual direction: Strata + edges
 
@@ -890,3 +897,41 @@ The package tests repeat these in Chromium with Alpine's morph plugin, plus RTL 
 - **Two components.** DashboardGrid is the grid; DashboardWidget is the frame (header, body, footer, a state part for loading, empty and error, and the edit tools). The edit tools render only in edit mode, and the body is inert while editing.
 
 **Why.** Store admins, CMS dashboards, analytics and the Personal Dashboard App all let users arrange an overview, and each would otherwise build its own grid with its own drag, keyboard and screen-reader bugs. Storing one layout keeps saving simple and avoids per-breakpoint layouts drifting apart; flowing narrower grids in reading order keeps them usable and accessible without extra data.
+
+## D-064: Chart grows the analytics layers without changing the charts it already draws
+
+**Decision.**
+
+- **Additive geometry (#164 to #166, #168).** `chartGeometry` gains a comparison series, annotations, data gaps, a still-processing tail, unusual days with their usual range, horizontal bars and the heatmap. Each adds fields to the geometry only when it is used, so a chart without them is byte-for-byte what it was, and Livewire's `ChartGeometry` port and the shared vectors keep passing until the port takes the additions on.
+- **Comparison (G1).** A series marked `{ comparison: true }` is the previous period: dashed in `--apui-chart-comparison`, no area (a dashed outline on bars and in a horizontal bar's track), hollow dots, a dashed legend key. It lines up with the other series by index, which is the day offset, not by date. Its own `labels` name its dates, and the tooltip then reads as rows (`data-tooltip-rows`): each series, the comparison and a Change row (a signed percentage with one decimal, New when the previous value is 0, the missing mark when either is missing). The table gains Previous and Change columns. Only the first comparison series counts, and the donut and heatmap ignore it.
+- **Annotations (G2).** Markers sit in a row above the plot, numbered in date order, with a dashed line to the axis. A range shades the plot. Markers closer than 16 viewBox units cluster into one badge with their count. Each marker is a focusable button that shows its title on hover and focus and dispatches a bubbling `annotation-select` with its ids. The details, edit and delete Popover and the add-annotation form belong to the app, built from Popover, DatePicker, Select and Input, because annotations are the app's data (per site, automatic or not). The table gains an Annotations column with the numbers.
+- **Gaps and processing.** A gap breaks the line, draws no zero and hatches from the last point before to the first after. Processing data draws as a dotted tail over a hatched band. Both fill from a hatch pattern whose id each stack makes unique per chart.
+- **Unusual days (G78).** A warning diamond with "!" sits in the marker row, with a ring on each point, over the shaded usual range (`expected`). It is a shape and a glyph, never color alone, and a focusable button named by the value and the usual range; `anomaly-select` opens the app's panel under the chart. Detection is the app's.
+- **Horizontal bars (G3).** `orientation="horizontal"` draws HTML rows, not SVG: the category at the inline start, the bar growing from it and its value at the end. Ranked bars aren't a time axis, so they mirror in RTL. This is an exception to the plot rule in D-004, and time axes still never mirror. `limit` sums what is past it into an Other row (grey, last, never a filter); `other` marks a bucket the app grouped itself.
+- **Heatmap (G5).** `type="heatmap"` draws a row per series and a column per label, each cell one of five equal steps of `--apui-chart-sequential-1…5` between the smallest and largest value, with a Fewer to More scale. 168 cells would be 168 tab stops, so only one cell is in the tab order; the arrow keys, Home and End move it, and the table view lists every value.
+- **Strings.** Chart's `labels` already holds the categories, so its translatable strings are `strings` (`CHART_STRINGS`). Other components keep `labels` for strings.
+- **Tokens (G7).** `--apui-chart-comparison`, `--apui-chart-other`, `--apui-chart-hatch`, `--apui-chart-sequential-1…5` and `--apui-chart-diverging-1…5`, in light, dark and high contrast. The first three and the strong end of each ramp are contrast pairs at 3:1 on every surface. In dark, the sequential ramp runs from the surface up, so the most is always the most contrast.
+
+**Why.** Analytics 2.0 builds its reports only from design-system components, and forms and ecommerce-analytics will reuse them. Keeping the additions out of charts that don't use them lets the stacks take them on one at a time without a flag day for the PHP port.
+
+## D-065: FunnelChart is HTML, mirrors in RTL, and its drop-off is a button
+
+**Decision.**
+
+- **One component, two layouts (#167).** `FunnelChart` draws `rows` (G48, the default) or `bars` (G4) from `funnelGeometry` in `behavior/data`. Rows are a real table: a row per step with its number, name and description, a track (who continued, solid, then who dropped off after the step, hatched, against step 1), and aligned count, from-previous, from-start, dropped and time columns. Under 36rem the rows stack, and each number keeps its column name. Bars are for compact places with up to four steps: each bar against step 1, with a hatched cap for those lost since the step before, and a table view.
+- **Small multiples (G51).** `groups` draw the same rows side by side for each value of one dimension, each against its own step 1, lined up by step. Each header is a button that fires `group-select`, for click to filter.
+- **The drop-off is a button.** It is a full-height segment at least 24px tall, named by how many dropped off after which step, and it fires `drop-off-select`. The app shows where those people went. A step's `coverage` marker is a small Badge button beside its count that fires `coverage-select`. Durations are the app's formatted `time`.
+- **HTML, not SVG.** Steps run from the inline start and bars grow from it, so the funnel mirrors in RTL like horizontal bars (D-064). The hatching is a CSS pattern with an edge, so it reads on any surface and survives forced colors.
+
+**Why.** The analytics funnel report needs long step names, five numbers per step, a mobile layout and a reachable drop-off, which stepped bars can't give past four steps. Sharing the colors, hatching and table view keeps the compact bars and the report the same chart.
+
+## D-066: A prop or part can carry the props it needs in the gates
+
+**Decision.**
+
+- A manifest part can name the props that make it render (`"fixture": { "type": "heatmap" }`). The parity checks render it with the fixture's `parts` props plus those whenever the shared parts render doesn't include it.
+- A manifest prop can name the props it only takes effect with (`"fixture": { "orientation": "horizontal" }`). The effect check compares a render with those props against one with the prop added.
+- `validateManifest` rejects names in either fixture that aren't props. The TypeScript and PHP parity checks behave the same.
+
+**Why.** Chart's heatmap and horizontal rows can't render in the same chart as a line plot, and `limit` has no effect on vertical bars. Exempting those parts and props would leave them unchecked; naming the props they need keeps every part and prop in the gates (D-016).
+

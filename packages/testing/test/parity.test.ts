@@ -23,6 +23,33 @@ describe('React', () => {
     expect(await checkReactParity(ReactBroken, probe())).toEqual(expectations.rendered);
   });
 
+  it("looks for a prop's effect against a render with its own fixture", async () => {
+    const manifest = probe();
+    const withContext = (fixture: Record<string, unknown>) => ({
+      ...manifest,
+      props: manifest.props.map((prop) =>
+        prop.name === 'leadingIcon' ? { ...prop, fixture } : prop,
+      ),
+    });
+    expect(await checkReactParity(ReactProbe, withContext({ loading: true }))).toEqual([]);
+    // With the icon already set by its context, setting it again changes nothing.
+    expect(await checkReactParity(ReactProbe, withContext({ leadingIcon: 'star' }))).toEqual([
+      'prop leadingIcon: has no effect on the markup',
+    ]);
+  });
+
+  it("renders a part with its own fixture when the parts props don't render it", async () => {
+    const manifest = probe();
+    manifest.fixture = { ...manifest.fixture, parts: { leadingIcon: 'star' } };
+    expect(await checkReactParity(ReactProbe, manifest)).toEqual([
+      'part spinner: missing [data-scope="probe"][data-part="spinner"]',
+    ]);
+    manifest.parts = manifest.parts.map((part) =>
+      part.name === 'spinner' ? { ...part, fixture: { loading: true } } : part,
+    );
+    expect(await checkReactParity(ReactProbe, manifest)).toEqual([]);
+  });
+
   it('checks declared props and events when given them', async () => {
     const problems = await checkReactParity(ReactBroken, probe(), {
       declared: {

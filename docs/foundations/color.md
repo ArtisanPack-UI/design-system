@@ -178,7 +178,11 @@ Solid accent and warning carry an edge because, in light mode, their fills sit b
 
 ## Charts and code
 
-`--apui-chart-1` to `--apui-chart-6` are a categorical palette for data series, assigned in order and never cycled. They were checked for colorblind separation between neighbors. Some chart colors sit under 3:1 against the surface in light mode, so every chart ships hover and focus tooltips, direct labels and a table view. The syntax colors are checked at 4.5:1 on `--apui-surface-sunken`, where code sits.
+`--apui-chart-1` to `--apui-chart-6` are a categorical palette for data series, assigned in order and never cycled. They were checked for colorblind separation between neighbors. Some chart colors sit under 3:1 against the surface in light mode, so every chart ships hover and focus tooltips, direct labels and a table view.
+
+Beside them: `--apui-chart-comparison` draws the previous period, dashed, so it reads as context and never competes with series 1; `--apui-chart-other` is the grey Other bucket, always last; and `--apui-chart-hatch` hatches incomplete data (data gaps, the still-processing tail, a funnel's drop-off). Two ramps color values rather than series. `--apui-chart-sequential-1` to `-5` are one hue from fewest to most, for heatmaps and maps; in dark mode the ramp runs from the surface up to the lightest step, so the most is always the most contrast. `--apui-chart-diverging-1` to `-5` run from orange (fell most) through a surface tone (no change) to blue (grew most), never red to green, and the values still carry a sign. The comparison, Other and hatch colors and the strong end of each ramp reach 3:1 on every surface in every theme, checked with the rest of the pairs.
+
+The syntax colors are checked at 4.5:1 on `--apui-surface-sunken`, where code sits.
 
 | Token | Light | Dark | High contrast |
 |---|---|---|---|
@@ -190,6 +194,19 @@ Solid accent and warning carry an edge because, in light mode, their fills sit b
 | `--apui-chart-6` | `#74c163` | `#5ba84a` | `#74c163` |
 | `--apui-chart-grid` | `#e2e5e8` | `#2d3135` | `#4c5055` |
 | `--apui-chart-axis` | `#636669` | `#bbbec1` | `#3c4045` |
+| `--apui-chart-comparison` | `#636669` | `#9c9fa2` | `#4c5055` |
+| `--apui-chart-other` | `#7e8084` | `#7e8084` | `#636669` |
+| `--apui-chart-hatch` | `#7e8084` | `#7e8084` | `#4c5055` |
+| `--apui-chart-sequential-1` | `#daecfe` | `#00315a` | `#daecfe` |
+| `--apui-chart-sequential-2` | `#90c6fe` | `#065da0` | `#90c6fe` |
+| `--apui-chart-sequential-3` | `#448dd4` | `#448dd4` | `#448dd4` |
+| `--apui-chart-sequential-4` | `#065da0` | `#90c6fe` | `#065da0` |
+| `--apui-chart-sequential-5` | `#00315a` | `#daecfe` | `#00315a` |
+| `--apui-chart-diverging-1` | `#a65c03` | `#ef8604` | `#864900` |
+| `--apui-chart-diverging-2` | `#ffab63` | `#864900` | `#ffab63` |
+| `--apui-chart-diverging-3` | `#e2e5e8` | `#3c4045` | `#e2e5e8` |
+| `--apui-chart-diverging-4` | `#90c6fe` | `#065da0` | `#90c6fe` |
+| `--apui-chart-diverging-5` | `#065da0` | `#90c6fe` | `#01477d` |
 | `--apui-syntax-keyword` | `#065da0` | `#90c6fe` | `#01477d` |
 | `--apui-syntax-string` | `#046e30` | `#72dc8c` | `#025424` |
 | `--apui-syntax-number` | `#864900` | `#ffab63` | `#673702` |

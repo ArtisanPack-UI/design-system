@@ -11559,6 +11559,435 @@
           }
         },
         {
+          "name": "chart/comparison",
+          "type": "COLOR",
+          "description": "The comparison series (the previous period): a dashed line or outline with no area, so it reads as context and never competes with series 1. 3:1 on every surface.\nCSS: --apui-chart-comparison",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-comparison)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/600"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/400"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/700"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/other",
+          "type": "COLOR",
+          "description": "The Other bucket that groups what is past a ranked chart's limit: always last, never a filter. 3:1 on every surface.\nCSS: --apui-chart-other",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-other)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/500"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/500"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/600"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/hatch",
+          "type": "COLOR",
+          "description": "Hatching for incomplete data: data-gap and still-processing bands and a funnel's drop-off. 3:1 on every surface.\nCSS: --apui-chart-hatch",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-hatch)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/500"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/500"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/700"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/sequential/1",
+          "type": "COLOR",
+          "description": "Sequential ramp, step 1 of 5 (1 fewest, 5 most): one hue, lightness only, for heatmaps and maps. In dark the ramp runs from the surface to the lightest step, so the most is always the most contrast; step 5 is 3:1 on every surface.\nCSS: --apui-chart-sequential-1",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-sequential-1)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/100"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/900"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/100"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/sequential/2",
+          "type": "COLOR",
+          "description": "Sequential ramp, step 2 of 5 (1 fewest, 5 most): one hue, lightness only, for heatmaps and maps. In dark the ramp runs from the surface to the lightest step, so the most is always the most contrast; step 5 is 3:1 on every surface.\nCSS: --apui-chart-sequential-2",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-sequential-2)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/300"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/700"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/300"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/sequential/3",
+          "type": "COLOR",
+          "description": "Sequential ramp, step 3 of 5 (1 fewest, 5 most): one hue, lightness only, for heatmaps and maps. In dark the ramp runs from the surface to the lightest step, so the most is always the most contrast; step 5 is 3:1 on every surface.\nCSS: --apui-chart-sequential-3",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-sequential-3)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/500"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/500"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/500"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/sequential/4",
+          "type": "COLOR",
+          "description": "Sequential ramp, step 4 of 5 (1 fewest, 5 most): one hue, lightness only, for heatmaps and maps. In dark the ramp runs from the surface to the lightest step, so the most is always the most contrast; step 5 is 3:1 on every surface.\nCSS: --apui-chart-sequential-4",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-sequential-4)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/700"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/300"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/700"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/sequential/5",
+          "type": "COLOR",
+          "description": "Sequential ramp, step 5 of 5 (1 fewest, 5 most): one hue, lightness only, for heatmaps and maps. In dark the ramp runs from the surface to the lightest step, so the most is always the most contrast; step 5 is 3:1 on every surface.\nCSS: --apui-chart-sequential-5",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-sequential-5)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/900"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/100"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/900"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/diverging/1",
+          "type": "COLOR",
+          "description": "Diverging ramp, step 1 of 5 (1 fell most, 3 no change, 5 grew most): orange to blue around a surface tone, never red to green. Steps 1 and 5 are 3:1 on every surface; values still carry a sign.\nCSS: --apui-chart-diverging-1",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-diverging-1)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/orange/600"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/orange/400"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/orange/700"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/diverging/2",
+          "type": "COLOR",
+          "description": "Diverging ramp, step 2 of 5 (1 fell most, 3 no change, 5 grew most): orange to blue around a surface tone, never red to green. Steps 1 and 5 are 3:1 on every surface; values still carry a sign.\nCSS: --apui-chart-diverging-2",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-diverging-2)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/orange/300"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/orange/700"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/orange/300"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/diverging/3",
+          "type": "COLOR",
+          "description": "Diverging ramp, step 3 of 5 (1 fell most, 3 no change, 5 grew most): orange to blue around a surface tone, never red to green. Steps 1 and 5 are 3:1 on every surface; values still carry a sign.\nCSS: --apui-chart-diverging-3",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-diverging-3)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/150"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/800"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/150"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/diverging/4",
+          "type": "COLOR",
+          "description": "Diverging ramp, step 4 of 5 (1 fell most, 3 no change, 5 grew most): orange to blue around a surface tone, never red to green. Steps 1 and 5 are 3:1 on every surface; values still carry a sign.\nCSS: --apui-chart-diverging-4",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-diverging-4)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/300"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/700"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/300"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/diverging/5",
+          "type": "COLOR",
+          "description": "Diverging ramp, step 5 of 5 (1 fell most, 3 no change, 5 grew most): orange to blue around a surface tone, never red to green. Steps 1 and 5 are 3:1 on every surface; values still carry a sign.\nCSS: --apui-chart-diverging-5",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-diverging-5)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/700"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/300"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/800"
+              }
+            }
+          }
+        },
+        {
           "name": "syntax/keyword",
           "type": "COLOR",
           "description": "Code: if, return, const, class. 4.5:1 or better on --apui-surface-sunken in every theme.\nCSS: --apui-syntax-keyword",

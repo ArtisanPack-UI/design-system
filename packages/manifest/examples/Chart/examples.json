@@ -13,5 +13,25 @@
     "id": "donut",
     "title": "Donut with a data table",
     "description": "A donut of one series' values, its legend listing each slice's share. tabular adds the data table view under the plot."
+  },
+  {
+    "id": "comparison",
+    "title": "This period against the previous",
+    "description": "Mark a series { comparison: true } to draw the previous period dashed and grey, lined up by day offset, with its own legend key. Its labels name its own dates, so the tooltip rows read both days and a Change row; the table gets Previous and Change columns."
+  },
+  {
+    "id": "annotations",
+    "title": "Annotations, gaps and unusual days",
+    "description": "annotations put numbered markers above a time axis (a range shades the plot), gaps and processing hatch missing and unfinished data, and anomalies mark unusual days over the expected range. Markers are buttons: annotation-select and anomaly-select open the app's panel. Add annotation is the app's own form in the actions slot."
+  },
+  {
+    "id": "horizontal",
+    "title": "Ranked horizontal bars",
+    "description": "orientation=\"horizontal\" draws a row per category with its value at the end, mirrored in RTL. limit sums the rest into a grey Other row, last; a comparison series draws a dashed outline in each track."
+  },
+  {
+    "id": "heatmap",
+    "title": "Heatmap",
+    "description": "type=\"heatmap\" draws a row per series and a column per label on the sequential ramp, with a Fewer to More scale. One cell is in the tab order; the arrow keys move between cells and open their tooltips."
   }
 ]
