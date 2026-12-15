@@ -1,0 +1,472 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "name": "ReportShell",
+  "description": "The frame for report pages: AppShell with a navigation built from a page registry that packages add to, the GlobalBar and PageHeader slots, the page-scale loading, refreshing, stale, empty and error states, and the page's Announcer. Embedded in a host admin, it hands the sidebar to the host and its navigation becomes underline links under the header.",
+  "status": "draft",
+  "issue": 177,
+  "rootClass": "apui-report-shell",
+  "stacks": {
+    "livewire": {
+      "name": "report-shell",
+      "capabilities": [
+        "Slots: brand, footer, global-bar, page-header, notice, mobile-actions, empty-state and error-state; the default slot is the page's content",
+        "pages takes arrays in the registry's shape; packages register theirs in a service provider and the app passes the merged list, which the Blade component orders with the PHP port of sortReportPages and groupReportPages",
+        "current defaults to the request's path; wire:model binds collapsed as on AppShell",
+        "The Announcer inside is wire:ignore; speak with $this->dispatch( 'announce', message: … )"
+      ]
+    },
+    "react": {
+      "name": "ReportShell",
+      "capabilities": [
+        "Orders and groups pages with sortReportPages and groupReportPages from @artisanpack-ui/behavior; the Announcer is built on useAnnouncer",
+        "renderLink renders each navigation link, for a router's Link"
+      ]
+    },
+    "vue": {
+      "name": "ReportShell",
+      "capabilities": [
+        "Slots: brand, footer, global-bar, page-header, notice, mobile-actions, empty-state and error-state; the default slot is the page's content",
+        "Orders and groups pages with sortReportPages and groupReportPages from @artisanpack-ui/behavior; the Announcer is built on useAnnouncer"
+      ]
+    }
+  },
+  "props": [
+    {
+      "name": "pages",
+      "type": "array",
+      "required": true,
+      "description": "The report pages, as registered: { id, label, href, icon?, group?, order?, package?, badge?, utility?, hidden? }. They're shown by group (as groups lists them; ungrouped first), then order (default 100), then label. A later registration with the same id replaces an earlier one, so an app can override a package's page; hidden pages are left out. utility pages, such as Settings, come last in the sidebar and sit at the end of the embedded navigation."
+    },
+    {
+      "name": "groups",
+      "type": "array",
+      "description": "The navigation groups in order, with their section titles: [{ id: 'reports', label: 'Reports' }]. Groups not listed follow, untitled."
+    },
+    {
+      "name": "current",
+      "type": "string",
+      "description": "The current page: an id, or a path. A path under a page's href keeps that page current, so a drill-down keeps its report highlighted. Livewire defaults to the request's path.",
+      "a11y": "The current page's link has aria-current=page in the sidebar, the Drawer and the embedded navigation."
+    },
+    {
+      "name": "embedded",
+      "type": "boolean",
+      "default": false,
+      "description": "Mounts the shell in a host's content slot: no sidebar, skip link, main landmark or page surface (the host has them), and the navigation becomes underline links under the page header. Emitted as data-embedded."
+    },
+    {
+      "name": "state",
+      "type": "enum",
+      "values": ["ready", "loading", "refreshing", "stale", "empty", "error"],
+      "default": "ready",
+      "description": "The page's state. loading: first load; the content's skeletons are the app's, the bar and header never are. refreshing: the old content stays, dimmed, under a busy line until the new data replaces it in one paint. stale: show notice (such as an info Alert, \"Still processing the last hour\"). empty and error: emptyState or errorState replaces the content. Emitted as data-state.",
+      "a11y": "loading and refreshing set aria-busy on the content; the page announces nothing until data arrives."
+    },
+    {
+      "name": "globalBar",
+      "type": "node",
+      "description": "The GlobalBar: the report's scope and filters, above the page header (under it when embedded). Never a skeleton: it comes from the URL."
+    },
+    {
+      "name": "pageHeader",
+      "type": "node",
+      "description": "The PageHeader: the page's title, one line on what it answers, and its actions."
+    },
+    {
+      "name": "notice",
+      "type": "node",
+      "description": "One page-level notice under the bar, such as an info Alert while the range includes data still processing. The only page-level notice."
+    },
+    {
+      "name": "emptyState",
+      "type": "node",
+      "description": "The page-scale EmptyState shown in place of the content when state is empty.",
+      "fixture": {
+        "state": "empty"
+      }
+    },
+    {
+      "name": "errorState",
+      "type": "node",
+      "description": "The page-scale ErrorState shown in place of the content when state is error.",
+      "fixture": {
+        "state": "error"
+      }
+    },
+    {
+      "name": "mobileActions",
+      "type": "node",
+      "description": "Controls at the end of the mobile bar, such as the site switcher."
+    },
+    {
+      "name": "brand",
+      "type": "node",
+      "description": "The brand at the top of the sidebar, as on AppShell."
+    },
+    {
+      "name": "footer",
+      "type": "node",
+      "description": "The foot of the sidebar, as on AppShell."
+    },
+    {
+      "name": "collapsed",
+      "type": "boolean",
+      "default": false,
+      "description": "Shrinks the sidebar to its icons, as on AppShell. From 48rem to 64rem it shows only its icons regardless. Livewire binds it with wire:model."
+    },
+    {
+      "name": "collapsible",
+      "type": "boolean",
+      "default": false,
+      "description": "Adds AppShell's collapse button at the foot of the sidebar."
+    },
+    {
+      "name": "navOpen",
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the mobile navigation Drawer is open. Vue binds it with v-model:nav-open."
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "description": "BCP 47 locale for ordering labels. Livewire defaults to the app locale, React and Vue to the browser's."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "Reports",
+      "description": "Names the navigation: the sidebar's landmark, the Drawer and the embedded nav. Livewire translates the default with __()."
+    },
+    {
+      "name": "skipLabel",
+      "type": "string",
+      "default": "Skip to main content",
+      "description": "The skip link's text, as on AppShell. Livewire translates the default with __()."
+    },
+    {
+      "name": "collapseLabel",
+      "type": "string",
+      "default": "Collapse sidebar",
+      "description": "Names AppShell's collapse button. Livewire translates the default with __()."
+    },
+    {
+      "name": "navTriggerLabel",
+      "type": "string",
+      "default": "Open navigation",
+      "description": "Names the mobile bar's menu button. Livewire translates the default with __()."
+    },
+    {
+      "name": "busyLabel",
+      "type": "string",
+      "default": "Report updating",
+      "description": "Names the busy line while refreshing. Livewire translates the default with __()."
+    },
+    {
+      "name": "creditLabel",
+      "type": "string",
+      "default": "Provided by {package}",
+      "description": "The credit under a package's page header, with {package} for the package's name. Livewire translates the default with __( 'Provided by :package' )."
+    },
+    {
+      "name": "classes",
+      "type": "object",
+      "description": "Extra classes per part, such as { content: '…', nav: '…' }."
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "element": "div",
+      "description": "The frame. Standalone it is also .apui-app-shell (AppShell's grid, sidebar and main column); embedded it is a plain column. Carries data-state and data-embedded."
+    },
+    {
+      "name": "skipLink",
+      "element": "a",
+      "description": "AppShell's skip link to the main landmark. Standalone only."
+    },
+    {
+      "name": "sidebar",
+      "element": "aside",
+      "description": "AppShell's sidebar, named with label: the brand, a Menu of the pages by group (section titles from groups, utility pages last) and the footer. From 48rem to 64rem it shows icons only, with the labels kept for screen readers; under 48rem it's hidden and the mobile bar opens the same Menu in a Drawer. Standalone only."
+    },
+    {
+      "name": "brand",
+      "element": "div",
+      "description": "AppShell's brand. Standalone only."
+    },
+    {
+      "name": "footer",
+      "element": "div",
+      "description": "AppShell's sidebar foot. Standalone only."
+    },
+    {
+      "name": "collapseTrigger",
+      "element": "button",
+      "description": "AppShell's collapse button, when collapsible. Hidden from 48rem to 64rem, where the sidebar is icons regardless."
+    },
+    {
+      "name": "main",
+      "element": "main",
+      "description": "AppShell's main landmark: the mobile bar, the bar (with the busy line), the notice, the page header, the credit and the content. Standalone only."
+    },
+    {
+      "name": "mobileBar",
+      "element": "header",
+      "description": "Under 48rem, the top bar: the navigation button, the current page's title and mobileActions."
+    },
+    {
+      "name": "navTrigger",
+      "element": "button",
+      "description": "Opens the navigation Drawer: a ghost icon-only Button named with navTriggerLabel, aria-haspopup=dialog and aria-expanded."
+    },
+    {
+      "name": "title",
+      "element": "span",
+      "description": "The current page's label in the mobile bar."
+    },
+    {
+      "name": "mobileActions",
+      "element": "div",
+      "description": "The mobileActions content at the end of the mobile bar."
+    },
+    {
+      "name": "globalBar",
+      "element": "div",
+      "description": "Holds the GlobalBar, then the busy line. Rendered when there's a globalBar or while refreshing."
+    },
+    {
+      "name": "busy",
+      "element": "div",
+      "description": "While refreshing: an indeterminate Progress, 3px, named with busyLabel, inside the globalBar part after the bar. It hangs in the middle of the gap under the bar, so it takes no room and nothing moves when it shows.",
+      "fixture": {
+        "state": "refreshing"
+      }
+    },
+    {
+      "name": "notice",
+      "element": "div",
+      "description": "Holds the notice."
+    },
+    {
+      "name": "pageHeader",
+      "element": "div",
+      "description": "Holds the PageHeader."
+    },
+    {
+      "name": "credit",
+      "element": "p",
+      "description": "On a page a package registered: creditLabel, such as \"Provided by artisanpack-ui/forms\", muted, under the page header."
+    },
+    {
+      "name": "nav",
+      "element": "nav",
+      "description": "Embedded only: the navigation as underline links under the page header, named with label. It scrolls sideways when it doesn't fit.",
+      "fixture": {
+        "embedded": true
+      }
+    },
+    {
+      "name": "navList",
+      "element": "ul",
+      "description": "The embedded navigation's list of pages, in the registry's order.",
+      "fixture": {
+        "embedded": true
+      }
+    },
+    {
+      "name": "navLink",
+      "element": "a",
+      "description": "One page's link: muted text; the current one default text with the primary underline and aria-current=page.",
+      "fixture": {
+        "embedded": true
+      }
+    },
+    {
+      "name": "utility",
+      "element": "div",
+      "description": "Embedded only: the utility pages (Settings) as ghost icon-only link Buttons with Tooltips, at the end of the navigation row.",
+      "fixture": {
+        "embedded": true
+      }
+    },
+    {
+      "name": "content",
+      "element": "div",
+      "description": "The page's content: AppShell's content part, standalone. aria-busy while loading or refreshing; dimmed to 55% while refreshing."
+    },
+    {
+      "name": "state",
+      "element": "div",
+      "description": "In place of the content when state is empty or error: emptyState or errorState.",
+      "fixture": {
+        "state": "empty",
+        "emptyState": "No data in this range"
+      }
+    },
+    {
+      "name": "announcer",
+      "element": "div",
+      "description": "The page's Announcer (.apui-announcer, its polite and assertive regions). Its own parts keep the announcer scope."
+    }
+  ],
+  "slots": [
+    {
+      "name": "brand",
+      "description": "The brand at the top of the sidebar."
+    },
+    {
+      "name": "footer",
+      "description": "The foot of the sidebar."
+    },
+    {
+      "name": "globalBar",
+      "description": "The GlobalBar."
+    },
+    {
+      "name": "pageHeader",
+      "description": "The PageHeader."
+    },
+    {
+      "name": "notice",
+      "description": "One page-level notice, such as an Alert."
+    },
+    {
+      "name": "mobileActions",
+      "description": "Controls at the end of the mobile bar."
+    },
+    {
+      "name": "emptyState",
+      "description": "The page's empty state."
+    },
+    {
+      "name": "errorState",
+      "description": "The page's error state."
+    }
+  ],
+  "events": [
+    {
+      "name": "collapsed-change",
+      "description": "The collapse button collapsed or expanded the sidebar, as on AppShell.",
+      "payload": "boolean"
+    },
+    {
+      "name": "nav-open-change",
+      "description": "The mobile navigation Drawer opened or closed itself: the button, Escape, the backdrop or following a link. Setting navOpen doesn't fire it.",
+      "payload": "boolean"
+    }
+  ],
+  "a11y": {
+    "element": "div",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Standalone, the skip link comes first; then the sidebar's links, the bar, the header and the content. Embedded, the header, the navigation links and the bar."
+      },
+      {
+        "keys": "Enter",
+        "action": "On a navigation link, opens the page; on the mobile bar's button, opens the navigation Drawer."
+      },
+      {
+        "keys": "Escape",
+        "action": "Closes the navigation Drawer and returns focus to its button."
+      }
+    ],
+    "requirements": [
+      "Standalone keeps AppShell's landmarks: the skip link first, the sidebar an aside named with label, the main landmark. Embedded adds none of them (the host has them), only a nav named with label.",
+      "The current page's link carries aria-current=page wherever the navigation shows: sidebar, Drawer or embedded links. The embedded navigation is links, not tabs: each opens a page.",
+      "From 48rem to 64rem the sidebar's Menu shows icons only; the labels stay in the accessibility tree and show as Tooltips.",
+      "Under 48rem the sidebar is replaced by the mobile bar; its button opens the same navigation in a modal Drawer that traps focus and returns it on close.",
+      "The page's one Announcer is inside the shell; widgets dispatch announce events to it and never announce on their own.",
+      "loading and refreshing set aria-busy on the content; refreshing names the busy line with busyLabel. Nothing is announced until data arrives, then the page's own message (such as \"Report updated\") is.",
+      "The bar and the page header are never skeletons, so the page keeps its headings and controls while loading.",
+      "Layout uses logical properties: the sidebar moves to the inline end in RTL and the embedded navigation mirrors.",
+      "Every built-in string is a translatable prop."
+    ],
+    "wcag": [
+      "1.3.1",
+      "1.3.2",
+      "1.4.3",
+      "1.4.10",
+      "1.4.11",
+      "2.1.1",
+      "2.4.1",
+      "2.4.3",
+      "2.4.7",
+      "4.1.2",
+      "4.1.3"
+    ]
+  },
+  "tokens": [
+    "--apui-sidebar-width",
+    "--apui-sidebar-width-collapsed",
+    "--apui-shell-gutter",
+    "--apui-panel-gap",
+    "--apui-navbar-height",
+    "--apui-radius-lg",
+    "--apui-radius-xs",
+    "--apui-border-width",
+    "--apui-border-muted",
+    "--apui-surface-page",
+    "--apui-surface-default",
+    "--apui-control-height-md",
+    "--apui-progress-height",
+    "--apui-selected-indicator-width",
+    "--apui-color-primary",
+    "--apui-text-default",
+    "--apui-text-muted",
+    "--apui-focus-ring-color",
+    "--apui-focus-ring-width"
+  ],
+  "fixture": {
+    "content": "Page content",
+    "props": {
+      "pages": [
+        {
+          "id": "overview",
+          "label": "Overview",
+          "href": "/analytics",
+          "icon": "house"
+        },
+        {
+          "id": "acquisition",
+          "label": "Acquisition",
+          "href": "/analytics/acquisition",
+          "icon": "trending-up",
+          "group": "reports"
+        },
+        {
+          "id": "forms",
+          "label": "Forms",
+          "href": "/analytics/forms",
+          "icon": "file-text",
+          "group": "reports",
+          "package": "artisanpack-ui/forms"
+        },
+        {
+          "id": "settings",
+          "label": "Settings",
+          "href": "/analytics/settings",
+          "icon": "settings",
+          "utility": true
+        }
+      ],
+      "groups": [
+        {
+          "id": "reports",
+          "label": "Reports"
+        }
+      ],
+      "current": "forms",
+      "globalBar": "Global bar",
+      "pageHeader": "Forms",
+      "brand": "Analytics"
+    },
+    "parts": {
+      "notice": "Still processing the last hour",
+      "mobileActions": "acme.com",
+      "footer": "Olivia Rhye",
+      "collapsible": true
+    },
+    "states": []
+  }
+}

@@ -226,6 +226,42 @@ describe.each(['react', 'vue'] as const)('date picker (%s)', (stack) => {
     await time.page.close();
   });
 
+  it('draws and picks a comparison range (D-072)', async () => {
+    const { page, errors } = await openPicker(stack, {
+      initial: ['2026-11-17', '2026-11-20'],
+      picker: {
+        mode: 'range',
+        comparison: ['2026-11-03', '2026-11-06'],
+        selecting: 'comparison',
+        matchLength: true,
+      },
+    });
+    await page.click('#dp-trigger');
+    await settle(page);
+    const days = () =>
+      page.$$eval('[data-part="table-cell-trigger"][data-comparison]', (els) =>
+        els.map((el) => el.getAttribute('data-value')),
+      );
+    expect(await days()).toEqual(['2026-11-03', '2026-11-04', '2026-11-05', '2026-11-06']);
+    expect(
+      await page.$eval('[data-value="2026-11-03"][data-part="table-cell-trigger"]', (el) =>
+        el.getAttribute('aria-label'),
+      ),
+    ).toMatch(/, comparison range$/);
+    await page.click('[data-part="table-cell-trigger"][data-value="2026-11-09"]');
+    await settle(page);
+    expect(await days()).toEqual(['2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12']);
+    expect(await fixtureCall<[string, unknown][]>(page, 'events')).toContainEqual([
+      'comparison-change',
+      { value: ['2026-11-09', '2026-11-12'] },
+    ]);
+    // The value is untouched, and the calendar stays open.
+    expect(await fixtureCall(page, 'get')).toEqual(['2026-11-17', '2026-11-20']);
+    expect(await page.$eval('#dp-content', (el) => el.hasAttribute('hidden'))).toBe(false);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
   it('renders the same part attributes as the Alpine adapter', async () => {
     const framework = await openPicker(stack, {
       initial: '2026-11-12T00:00',

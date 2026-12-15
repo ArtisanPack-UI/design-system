@@ -13,6 +13,7 @@ const parent: { setValue?: (value: DatePickerValue) => void; value?: DatePickerV
 
 function Picker({ options }: { options: DatePickerFixture }) {
   const [value, setValue] = useState<DatePickerValue>(options.initial ?? null);
+  const [comparison, setComparison] = useState<string[]>(options.picker?.comparison ?? []);
   parent.setValue = setValue;
   const controlled = options.mode !== 'uncontrolled';
   const api = useDatePicker({
@@ -26,6 +27,12 @@ function Picker({ options }: { options: DatePickerFixture }) {
       if (controlled) setValue(details.value);
     },
     onOpenChange: (details) => fixture.events.push(['open-change', details]),
+    // The comparison range (D-072), controlled like the value.
+    comparison,
+    onComparisonChange: (details) => {
+      fixture.events.push(['comparison-change', details]);
+      setComparison(details.value);
+    },
   });
   parent.value = controlled ? value : null;
   const range = options.picker?.mode === 'range';

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "ai",
+    "title": "Written by AI, with Explain",
+    "description": "The AI label leads the sentence, the figures it turns on are marked, and Explain opens a popover listing every figure behind it, so each claim can be checked. The caption says where the text came from. While the AI writes, skeleton lines and \"Writing summary…\" take the sentence's place."
+  },
+  {
+    "id": "plain",
+    "title": "Rule-based, without AI",
+    "description": "Without an AI package, or when the AI fails or times out, the plain variant shows one whole translatable sentence picked by a rule, with no label. AI and plain text are never mixed."
+  }
+]

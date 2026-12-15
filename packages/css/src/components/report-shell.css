@@ -1,0 +1,283 @@
+/*
+ * ReportShell (#177, D-075). AppShell for report pages: the root carries
+ * both `.apui-app-shell` and `.apui-report-shell`, and reuses AppShell's
+ * parts (skip-link, sidebar, brand, footer, main, content). ReportShell's
+ * own parts, scoped report-shell: mobile-bar (the top bar under 48rem:
+ * nav-trigger, title and its actions), global-bar (the GlobalBar's slot),
+ * busy (inside global-bar: a Progress line while refreshing), notice (one page-level Alert,
+ * such as "Still processing"), page-header (the PageHeader's slot), credit
+ * ("Provided by artisanpack-ui/forms"), nav (the embedded mode's underline
+ * links, with utility at its end), state (the page's empty or error state)
+ * and announcer (the page's live regions, `.apui-announcer`).
+ *
+ * data-state: ready · loading · refreshing · stale · empty · error.
+ * Refreshing dims the old content under the busy line and keeps its layout.
+ * data-embedded: no sidebar and no page surface; the host owns both, and
+ * the navigation becomes the nav part's underline links under the header.
+ *
+ * Width: from 48rem to 64rem the sidebar shows only its icons, as AppShell's
+ * collapsed sidebar does; under 48rem it goes, and the mobile bar's button
+ * opens the same navigation in a Drawer. See design/components/ReportShell.
+ */
+@layer apui.components {
+  .apui-report-shell {
+    --apui-_dim: 0.55;
+  }
+
+  [data-scope='report-shell'][data-part='mobile-bar'] {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    min-inline-size: 0;
+    min-block-size: var(--apui-navbar-height);
+    padding-inline: 8px 12px;
+    border: var(--apui-border-width) solid var(--apui-border-muted);
+    border-radius: var(--apui-radius-lg);
+    background: var(--apui-surface-default);
+  }
+
+  [data-scope='report-shell'][data-part='title'] {
+    min-inline-size: 0;
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: var(--apui-font-weight-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-scope='report-shell'][data-part='mobile-actions'] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    margin-inline-start: auto;
+  }
+
+  [data-scope='report-shell'][data-part='global-bar'],
+  [data-scope='report-shell'][data-part='page-header'],
+  [data-scope='report-shell'][data-part='notice'] {
+    min-inline-size: 0;
+  }
+
+  /*
+   * The busy line sits inside the global-bar part, after the bar, and hangs
+   * in the middle of the gap under it, so it takes no room and nothing moves.
+   */
+  [data-scope='report-shell'][data-part='global-bar'] {
+    position: relative;
+  }
+
+  [data-scope='report-shell'][data-part='busy'] {
+    --apui-progress-height: 3px;
+
+    position: absolute;
+    inset-block-start: calc(100% + var(--apui-shell-gutter, 12px) / 2 - 1.5px);
+    inset-inline: 0;
+    block-size: 3px;
+    overflow: hidden;
+    border-radius: var(--apui-radius-full);
+  }
+
+  .apui-report-shell:not([data-state='refreshing']) [data-scope='report-shell'][data-part='busy'] {
+    display: none;
+  }
+
+  [data-scope='report-shell'][data-part='credit'] {
+    margin: 0;
+    margin-block-start: calc(var(--apui-space-2) * -1);
+    color: var(--apui-text-muted);
+    font-size: var(--apui-type-body-sm-font-size);
+    line-height: var(--apui-type-body-sm-line-height);
+  }
+
+  /* Refreshing: the old numbers stay, dimmed, until the new ones replace them in one paint. */
+  .apui-report-shell[data-state='refreshing'] [data-scope='app-shell'][data-part='content'] {
+    opacity: var(--apui-_dim);
+    transition: opacity var(--apui-motion-duration-fast) var(--apui-motion-ease-standard);
+  }
+
+  [data-scope='report-shell'][data-part='state'] {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  /* Embedded: inside the host's content slot, on the host's surface. */
+  .apui-report-shell[data-embedded] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--apui-shell-gutter, 12px);
+    align-content: start;
+    min-inline-size: 0;
+    color: var(--apui-text-default);
+    font-family: var(--apui-font-family-sans);
+  }
+
+  [data-scope='report-shell'][data-part='nav'] {
+    --apui-focus-ring-offset-color: var(--apui-surface-page);
+
+    display: flex;
+    align-items: stretch;
+    gap: 20px;
+    min-inline-size: 0;
+    overflow-x: auto;
+    border-block-end: var(--apui-border-width) solid var(--apui-border-muted);
+    scrollbar-width: none;
+  }
+
+  [data-scope='report-shell'][data-part='nav-list'] {
+    display: flex;
+    flex: none;
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-scope='report-shell'][data-part='nav-link'] {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    block-size: var(--apui-control-height-md);
+    color: var(--apui-text-muted);
+    font-size: var(--apui-type-body-md-font-size);
+    font-weight: var(--apui-font-weight-medium);
+    line-height: var(--apui-type-body-md-line-height);
+    text-decoration: none;
+    white-space: nowrap;
+    outline: none;
+  }
+
+  [data-scope='report-shell'][data-part='nav-link']:hover {
+    color: var(--apui-text-default);
+  }
+
+  [data-scope='report-shell'][data-part='nav-link'][aria-current='page'] {
+    color: var(--apui-text-default);
+    box-shadow: inset 0 calc(var(--apui-selected-indicator-width) * -1) 0 var(--apui-color-primary);
+  }
+
+  /* The nav scrolls, and so clips: the ring is inset, as on underline Tabs. */
+  [data-scope='report-shell'][data-part='nav-link']:focus-visible {
+    border-radius: var(--apui-radius-xs);
+    box-shadow: inset 0 0 0 var(--apui-focus-ring-width) var(--apui-focus-ring-color);
+  }
+
+  [data-scope='report-shell'][data-part='nav-link'][aria-current='page']:focus-visible {
+    box-shadow:
+      inset 0 calc(var(--apui-selected-indicator-width) * -1) 0 var(--apui-color-primary),
+      inset 0 0 0 var(--apui-focus-ring-width) var(--apui-focus-ring-color);
+  }
+
+  [data-scope='report-shell'][data-part='utility'] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    margin-inline-start: auto;
+  }
+
+  /* Tablet: the sidebar shows its icons only, as AppShell's collapsed sidebar does. */
+  @media (width >= 48rem) and (width < 64rem) {
+    .apui-report-shell.apui-app-shell {
+      grid-template-columns: var(--apui-sidebar-width-collapsed, 64px) minmax(0, 1fr);
+    }
+
+    .apui-report-shell [data-scope='app-shell'][data-part='sidebar'] {
+      align-items: center;
+    }
+
+    .apui-report-shell
+      :is(
+        [data-scope='app-shell'][data-part='brand'],
+        [data-scope='app-shell'][data-part='footer']
+      ) {
+      justify-content: center;
+      inline-size: 100%;
+      padding-inline: 0;
+      overflow: hidden;
+    }
+
+    .apui-report-shell [data-scope='app-shell'][data-part='footer'] {
+      flex-direction: column;
+    }
+
+    .apui-report-shell [data-scope='app-shell'][data-part='collapse-trigger'] {
+      display: none;
+    }
+
+    .apui-report-shell [data-scope='app-shell'][data-part='sidebar'] .apui-menu {
+      inline-size: 100%;
+    }
+
+    .apui-report-shell
+      [data-scope='app-shell'][data-part='sidebar']
+      [data-scope='menu'][data-part='item'] {
+      justify-content: center;
+      padding-inline: 0;
+    }
+
+    .apui-report-shell
+      [data-scope='app-shell'][data-part='sidebar']
+      :is(
+        [data-scope='menu'][data-part='item-text'],
+        [data-scope='menu'][data-part='badge'],
+        [data-scope='menu'][data-part='chevron'],
+        [data-scope='menu'][data-part='title']
+      ) {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+  }
+
+  /* Phone: no sidebar; the mobile bar's button opens the navigation in a Drawer. */
+  @media (width < 48rem) {
+    .apui-report-shell [data-scope='app-shell'][data-part='sidebar'] {
+      display: none;
+    }
+
+    [data-scope='report-shell'][data-part='mobile-bar'] {
+      display: flex;
+    }
+
+    [data-scope='report-shell'][data-part='nav'] {
+      gap: 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .apui-report-shell[data-state='refreshing'] [data-scope='app-shell'][data-part='content'] {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-scope='report-shell'][data-part='mobile-bar'] {
+      border-color: CanvasText;
+    }
+
+    [data-scope='report-shell'][data-part='nav'] {
+      border-block-end-color: CanvasText;
+    }
+
+    [data-scope='report-shell'][data-part='nav-link'][aria-current='page'] {
+      outline: var(--apui-border-width) solid Highlight;
+      outline-offset: -1px;
+    }
+
+    [data-scope='report-shell'][data-part='nav-link']:focus-visible {
+      outline: var(--apui-focus-ring-width) solid Highlight;
+    }
+
+    .apui-report-shell[data-state='refreshing'] [data-scope='app-shell'][data-part='content'] {
+      opacity: 1;
+    }
+  }
+}

@@ -126,6 +126,14 @@ export interface DatePickerProps {
   min?: string;
   max?: string;
   disabledDates?: string[];
+  /** A comparison range on the same calendar (D-072): two ISO dates, or one while it's being picked. */
+  comparison?: string[];
+  /** Which range a picked day sets. Default: range. */
+  selecting?: 'range' | 'comparison';
+  /** One picked day makes a comparison as long as the range. Default: false. */
+  matchLength?: boolean;
+  /** Added to each comparison day's name. Default: comparison range. */
+  comparisonLabel?: string;
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   error?: string | boolean;
   /** Extra classes per part, e.g. { root: "...", label: "..." }. */
@@ -999,5 +1007,197 @@ export interface DashboardWidgetProps {
   /** Default: Nothing to show yet. */
   emptyText?: string;
   error?: string;
+  classes?: Partial<Record<string, string>>;
+}
+
+export interface AnnouncerProps {
+  /** Default: 150. Messages this close together, in ms, are read as one. */
+  delay?: number;
+  /** Default: 0. Least ms between two utterances of the same politeness. */
+  throttle?: number;
+  /** Default: 7000. Empties the region after speaking; 0 keeps it. */
+  clearAfter?: number;
+  /** Default: window. */
+  listen?: 'window' | 'none';
+  classes?: Partial<Record<string, string>>;
+}
+
+export interface ReportPage {
+  id: string;
+  label: string;
+  href: string;
+  icon?: string;
+  group?: string;
+  /** Default: 100. */
+  order?: number;
+  /** The registering package, credited under the page header. */
+  package?: string;
+  badge?: string;
+  /** Settings-style: last in the sidebar, an icon button when embedded. */
+  utility?: boolean;
+  hidden?: boolean;
+}
+
+export interface ReportShellProps {
+  pages: ReportPage[];
+  groups?: { id: string; label?: string }[];
+  /** An id or a path. */
+  current?: string;
+  /** Default: false. */
+  embedded?: boolean;
+  /** Default: ready. */
+  state?: 'ready' | 'loading' | 'refreshing' | 'stale' | 'empty' | 'error';
+  globalBar?: unknown;
+  pageHeader?: unknown;
+  notice?: unknown;
+  emptyState?: unknown;
+  errorState?: unknown;
+  mobileActions?: unknown;
+  brand?: unknown;
+  footer?: unknown;
+  /** Default: false. */
+  collapsed?: boolean;
+  /** Default: false. */
+  collapsible?: boolean;
+  /** Default: false. */
+  navOpen?: boolean;
+  locale?: string;
+  /** Default: Reports. */
+  label?: string;
+  skipLabel?: string;
+  collapseLabel?: string;
+  /** Default: Open navigation. */
+  navTriggerLabel?: string;
+  /** Default: Report updating. */
+  busyLabel?: string;
+  /** Default: Provided by {package}. */
+  creditLabel?: string;
+  classes?: Partial<Record<string, string>>;
+}
+
+/** GlobalBar (#176, D-074). The report state round-trips through the URL with parseReportState and serializeReportState. */
+export interface ReportFilter {
+  dimension: string;
+  operator: string;
+  values: string[];
+}
+
+export interface ReportState {
+  site: string | null;
+  range: { preset: 'today' | '7d' | '28d' | '90d' | 'month' } | { from: string; to: string };
+  timeZone: string | null;
+  comparison: 'off' | 'previous' | 'year' | { from: string; to: string };
+  filters: ReportFilter[];
+  view: Record<string, string>;
+  params: [string, string][];
+}
+
+export interface ReportDimension {
+  key: string;
+  label: string;
+  group?: string;
+  /** Default: is, is_not, contains, not_contains. */
+  operators?: string[];
+  operatorLabels?: Record<string, string>;
+  /** Default: text. url values stay LTR. */
+  type?: 'text' | 'url' | 'number' | 'enum';
+  values?: { value: string; label: string }[];
+  package?: string;
+}
+
+export interface GlobalBarProps {
+  /** The report state. */
+  value?: ReportState;
+  /** React only. */
+  defaultValue?: ReportState;
+  dimensions?: ReportDimension[];
+  /** Default: today, 7d, 28d, 90d, month. */
+  ranges?: ('today' | '7d' | '28d' | '90d' | 'month')[];
+  /** Default: off, previous, year. */
+  comparisons?: ('off' | 'previous' | 'year')[];
+  /** Today, ISO, in the report's time zone. */
+  today?: string;
+  locale?: string;
+  /** Such as "America/Chicago · UTC−06:00". */
+  timeZoneLabel?: string;
+  /** Default: true. */
+  copyLink?: boolean;
+  /** A report mode that's on: the strip under the bar. */
+  mode?: { label: string; description?: string; action: string; href?: string; icon?: string };
+  /** Default: Report scope and filters. */
+  label?: string;
+  onValueChange?: (change: {
+    state: ReportState;
+    reason:
+      | 'site'
+      | 'range'
+      | 'comparison'
+      | 'filter-add'
+      | 'filter-change'
+      | 'filter-remove'
+      | 'filters-clear'
+      | 'mode'
+      | 'view';
+    filter?: ReportFilter;
+  }) => void;
+  onModeExit?: () => void;
+  /** Copy link copied the URL, or opened the panel (copied false). Fires as the bubbling `link-copy` event. */
+  onLinkCopy?: (detail: { url: string; copied: boolean }) => void;
+  /** filters, filtersGroup, addFilter, clearAll, more, moreAccessible, remove, copyLink, copied, sheetTrigger, operators, added, removed, cleared, … */
+  labels?: Partial<Record<string, unknown>>;
+  classes?: Partial<Record<string, string>>;
+}
+
+export interface WidgetFrameProps {
+  /** The widget's name; its heading, which also names the root. */
+  title: string;
+  /** 2 to 6. Default: 3. */
+  headingLevel?: number;
+  description?: string;
+  /** Site, range and comparison, such as "acme.com · Last 28 days vs previous 28". Leave out inside a report shell. */
+  scope?: string;
+  /** A link to the full report, at the end of the scope line. */
+  reportHref?: string;
+  /** Default: Open report. */
+  reportLabel?: string;
+  /** Read-only filters as readable strings, such as "Country is United States". */
+  filters?: string[];
+  /** Default: Filters. */
+  filtersLabel?: string;
+  /** Default: full. */
+  size?: 'compact' | 'full';
+  /** Default: ready. */
+  state?: 'ready' | 'loading' | 'refreshing' | 'stale' | 'empty' | 'error';
+  /** Default: Updating. */
+  refreshingLabel?: string;
+  /** Default: Loading. */
+  loadingLabel?: string;
+  /** Default: Processing. */
+  staleLabel?: string;
+  /** Default: No data for this period. */
+  emptyText?: string;
+  error?: string;
+  classes?: Partial<Record<string, string>>;
+}
+
+export interface SummaryCalloutProps {
+  /** Default: plain. */
+  variant?: 'ai' | 'plain';
+  /** Default: ready. */
+  state?: 'ready' | 'writing';
+  caption?: string;
+  /** Default: false. */
+  open?: boolean;
+  /** Default: AI. */
+  aiLabel?: string;
+  /** Default: Written by AI. */
+  aiDescription?: string;
+  /** Default: Explain. */
+  explainLabel?: string;
+  /** Default: How this summary was written. */
+  explainTitle?: string;
+  /** Default: Writing summary…. */
+  writingLabel?: string;
+  onOpenChange?: (open: boolean) => void;
   classes?: Partial<Record<string, string>>;
 }

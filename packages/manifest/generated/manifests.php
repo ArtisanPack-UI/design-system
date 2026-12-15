@@ -339,6 +339,92 @@ return [
 			'states' => [],
 		],
 	],
+	'Announcer'         => [
+		'name'        => 'Announcer',
+		'description' => 'The page\'s one live region, for filter changes, refreshed headline numbers and status changes. Anything on the page asks it to speak with a bubbling announce event, so no widget announces on its own; messages close together are read as one sentence. ReportShell includes one; render it on its own once per page elsewhere.',
+		'status'      => 'draft',
+		'issue'       => 175,
+		'rootClass'   => 'apui-announcer',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'announcer',
+				'capabilities' => [ 'The apuiAnnouncer Alpine component attaches attachAnnouncer to the server-rendered regions; the root is wire:ignore, so a morph never empties a region mid-sentence', 'Speak from a Livewire component with $this->dispatch( \'announce\', message: __( \'Report updated.\' ) ), or from Alpine with $dispatch( \'announce\', { message } )' ],
+			],
+			'react'    => [
+				'name'         => 'Announcer',
+				'capabilities' => [ 'Built on useAnnouncer from @artisanpack-ui/behavior/react; the regions render empty and the controller writes them', 'announceFrom( element, message ) from @artisanpack-ui/behavior speaks from anywhere on the page' ],
+			],
+			'vue'      => [
+				'name'         => 'Announcer',
+				'capabilities' => [ 'Built on useAnnouncer from @artisanpack-ui/behavior/vue; the regions render empty and the controller writes them', 'announceFrom( element, message ) from @artisanpack-ui/behavior speaks from anywhere on the page' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'delay',
+				'type'        => 'number',
+				'default'     => 150,
+				'description' => 'Messages arriving within this many ms of each other are read as one utterance, in order; a message repeated in that window is read once.',
+				'a11y'        => '"Filter added: Country is United States." and "Report updating." become one sentence, not two interruptions.',
+			],
+			[
+				'name'        => 'throttle',
+				'type'        => 'number',
+				'default'     => 0,
+				'description' => 'The least time between two utterances of the same politeness, in ms. What arrives meanwhile is read together afterwards.',
+			],
+			[
+				'name'        => 'clearAfter',
+				'type'        => 'number',
+				'default'     => 7000,
+				'description' => 'Empties the region this many ms after speaking, so reading the page later doesn\'t find a stale sentence. 0 keeps the text.',
+			],
+			[
+				'name'        => 'listen',
+				'type'        => 'enum',
+				'values'      => [ 'window', 'none' ],
+				'default'     => 'window',
+				'description' => 'window hears announce events from anywhere: bubbling from an element, teleported panels and drawers, and Livewire\'s dispatch(). none speaks only through announce() on the component.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { polite: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'Holds the two regions, visually hidden. Rendered with the page, empty, so the regions exist before anything is said.',
+			],
+			[
+				'name'        => 'polite',
+				'element'     => 'div',
+				'description' => 'The polite region: role=status, aria-live=polite, aria-atomic=true. Every message unless it asks for assertive.',
+			],
+			[
+				'name'        => 'assertive',
+				'element'     => 'div',
+				'description' => 'The assertive region: aria-live=assertive, aria-atomic=true. Only for errors that need attention now.',
+			],
+		],
+		'slots'       => [],
+		'events'      => [],
+		'a11y'        => [
+			'element'      => 'div',
+			'role'         => 'status',
+			'requirements' => [ 'One announcer per page, owned by the shell; widgets dispatch announce events and never carry a live region of their own.', 'Anything on the page asks it to speak by dispatching a bubbling announce event with detail { message, politeness? } (announceFrom() in @artisanpack-ui/behavior; $dispatch or Livewire\'s dispatch() in Blade). With several announcers on a page, the first one attached reads each event once.', 'Both regions are in the page from the first render, empty, so the first message is read.', 'The polite region is role=status with aria-atomic=true; the assertive one is aria-live=assertive, and is only for errors.', 'Messages within delay ms are read as one utterance, each once; an identical message later is read again (the region empties first).', 'The region empties clearAfter ms after speaking.', 'The app decides what is worth saying: a filter change once, a ticking number only on a meaningful change and at most once a minute, a status change once each. A Read summary button gives the rest on request.', 'Every message is a whole translatable sentence.' ],
+			'wcag'         => [ '1.3.1', '4.1.3' ],
+		],
+		'tokens'      => [],
+		'fixture'     => [
+			'props'  => [
+				'listen' => 'none',
+			],
+			'states' => [],
+		],
+	],
 	'AppShell'          => [
 		'name'        => 'AppShell',
 		'description' => 'The application frame: a sidebar and a main column (an optional top bar, then the content) as islands separated by a gutter. The sidebar holds a brand, the navigation (a Menu) and a footer, and can collapse to icons. Replaces Livewire\'s main and the React and Vue Sidebar.',
@@ -4986,6 +5072,31 @@ return [
 				'stacks'      => [ 'react' ],
 			],
 			[
+				'name'        => 'comparison',
+				'type'        => 'array',
+				'description' => 'A comparison range drawn on the same calendar as the value: two ISO dates, or one while its end is being picked (D-072). Its days have a dashed edge in --apui-chart-comparison over a hatch, and each day\'s name ends with comparisonLabel. Livewire passes it as a prop and takes changes from comparison-change (wire:comparison-change), Vue binds it with v-model:comparison.',
+				'a11y'        => 'Each day in it is named "{date}, comparison range", so it never rests on the dashed edge alone.',
+			],
+			[
+				'name'        => 'selecting',
+				'type'        => 'enum',
+				'values'      => [ 'range', 'comparison' ],
+				'default'     => 'range',
+				'description' => 'Which range a picked day sets: the value, or the comparison (a custom comparison). While it\'s comparison, a click, Enter or Space on a day sets comparison instead of the value and the calendar stays open. Emitted as data-selecting on the root and the grid.',
+			],
+			[
+				'name'        => 'matchLength',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'With selecting comparison, one picked day starts a whole comparison as long as the value ("Pick any range of the same length"). Without it, the first day starts the comparison and the second ends it. A whole range that would run past min or max, or over an unavailable day, isn\'t picked.',
+			],
+			[
+				'name'        => 'comparisonLabel',
+				'type'        => 'string',
+				'default'     => 'comparison range',
+				'description' => 'Added after a comma to the name of each day in the comparison range. Livewire defaults it through __( \'comparison range\' ).',
+			],
+			[
 				'name'        => 'portal',
 				'type'        => 'boolean',
 				'default'     => true,
@@ -5166,7 +5277,7 @@ return [
 			[
 				'name'        => 'tableCellTrigger',
 				'element'     => 'div',
-				'description' => 'A day: today, selected, in range, outside the month or unavailable through data attributes.',
+				'description' => 'A day: today, selected, in range, outside the month or unavailable through data attributes, and in the comparison range through data-comparison, data-comparison-start and data-comparison-end.',
 			],
 			[
 				'name'        => 'time',
@@ -5219,6 +5330,11 @@ return [
 				'description' => 'The popover opened or closed itself: the trigger, Escape, outside click or a choice. Setting open doesn\'t fire it.',
 				'payload'     => 'boolean',
 			],
+			[
+				'name'        => 'comparison-change',
+				'description' => 'A picked day changed the comparison range, while selecting is comparison. Reports the ISO dates: one while the end is still to pick, then two.',
+				'payload'     => 'array',
+			],
 		],
 		'a11y'        => [
 			'keyboard'     => [
@@ -5228,7 +5344,7 @@ return [
 				],
 				[
 					'keys'   => 'Enter, Space',
-					'action' => 'On the trigger, opens the calendar; on a day, chooses it.',
+					'action' => 'On the trigger, opens the calendar; on a day, chooses it (or, while selecting is comparison, sets the comparison range from it).',
 				],
 				[
 					'keys'   => 'ArrowLeft, ArrowRight',
@@ -5251,10 +5367,10 @@ return [
 					'action' => 'Closes the calendar and returns focus to the field.',
 				],
 			],
-			'requirements' => [ 'Typing a date always works; the calendar never replaces the input.', 'The month is role=grid; each day names its full localized date, and its cell carries aria-selected, aria-disabled and aria-current=date for today.', 'Arrow keys follow the text direction, and the previous and next arrows mirror in RTL.', 'Month and weekday names come from Intl in the locale; every built-in label is a translatable prop.', 'The calendar button is labelled and reports aria-expanded and aria-controls.', 'The time list is a listbox of options with roving focus; the time zone is always visible when set.', 'Unavailable days are struck through as well as muted, never color alone; the selected day is filled, today has a ring.', 'Hint and error are linked to the input with aria-describedby; invalid sets aria-invalid.', 'Every server-rendered part keeps a stable id in Livewire; the calendar is client-rendered inside wire:ignore (D-015).' ],
+			'requirements' => [ 'Typing a date always works; the calendar never replaces the input.', 'The month is role=grid; each day names its full localized date, and its cell carries aria-selected, aria-disabled and aria-current=date for today.', 'Arrow keys follow the text direction, and the previous and next arrows mirror in RTL.', 'Month and weekday names come from Intl in the locale; every built-in label is a translatable prop.', 'The calendar button is labelled and reports aria-expanded and aria-controls.', 'The time list is a listbox of options with roving focus; the time zone is always visible when set.', 'Unavailable days are struck through as well as muted, never color alone; the selected day is filled, today has a ring.', 'The comparison range is a dashed edge over a hatch, never color alone, and each of its days is named "{date}, comparison range" (comparisonLabel). Where it overlaps the value, the value\'s fill shows inside the dashed edge.', 'Hint and error are linked to the input with aria-describedby; invalid sets aria-invalid.', 'Every server-rendered part keeps a stable id in Livewire; the calendar is client-rendered inside wire:ignore (D-015).' ],
 			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.7', '2.5.8', '3.3.1', '3.3.2', '4.1.2' ],
 		],
-		'tokens'      => [ '--apui-input-radius', '--apui-menu-radius', '--apui-menu-item-radius', '--apui-radius-full', '--apui-control-height-sm', '--apui-control-height-md', '--apui-control-height-lg', '--apui-surface-default', '--apui-surface-sunken', '--apui-surface-overlay', '--apui-elevation-overlay', '--apui-z-dropdown', '--apui-border-default', '--apui-border-muted', '--apui-border-strong', '--apui-color-primary', '--apui-color-primary-foreground', '--apui-color-primary-soft', '--apui-color-primary-soft-foreground', '--apui-selected-bg', '--apui-state-hover', '--apui-color-error-border', '--apui-color-error-text', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-focus-ring-color' ],
+		'tokens'      => [ '--apui-input-radius', '--apui-menu-radius', '--apui-menu-item-radius', '--apui-radius-full', '--apui-control-height-sm', '--apui-control-height-md', '--apui-control-height-lg', '--apui-surface-default', '--apui-surface-sunken', '--apui-surface-overlay', '--apui-elevation-overlay', '--apui-z-dropdown', '--apui-border-default', '--apui-border-muted', '--apui-border-strong', '--apui-color-primary', '--apui-color-primary-foreground', '--apui-color-primary-soft', '--apui-color-primary-soft-foreground', '--apui-selected-bg', '--apui-state-hover', '--apui-color-error-border', '--apui-color-error-text', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-focus-ring-color', '--apui-chart-comparison' ],
 		'fixture'     => [
 			'props'  => [
 				'label'  => 'Move-in date',
@@ -7894,6 +8010,432 @@ return [
 				],
 				'actions'     => 'Export',
 			],
+		],
+	],
+	'GlobalBar'         => [
+		'name'        => 'GlobalBar',
+		'description' => 'A report\'s scope and filters in one card above the page header: the site, the date range, the comparison, the time zone and Copy link in row one, and the filters as removable chips with Add filter and Clear all in row two. Its state lives in the URL. While a report mode is on (such as bots included), a strip under it says so and offers the way back. Narrow, it collapses into a bottom Drawer.',
+		'status'      => 'draft',
+		'issue'       => 176,
+		'rootClass'   => 'apui-global-bar',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'global-bar',
+				'capabilities' => [ 'Runs on the apuiGlobalBar Alpine component (attachGlobalBar): it folds chips into "+N more" after every morph, copies the link and moves focus after a removal', 'wire:model binds value, the report state; the component reads it from and writes it to the query string with parseReportState and serializeReportState\'s PHP port, so #[Url] properties stay in step', 'Slots: site, scope and mode; dimensions come from the packages\' registered filter dimensions' ],
+			],
+			'react'    => [
+				'name'         => 'GlobalBar',
+				'capabilities' => [ 'Built on useGlobalBar and the report-state helpers from @artisanpack-ui/behavior; onValueChange receives { state, reason, filter }' ],
+			],
+			'vue'      => [
+				'name'         => 'GlobalBar',
+				'capabilities' => [ 'Built on useGlobalBar and the report-state helpers from @artisanpack-ui/behavior; v-model binds value, and value-change carries { state, reason, filter }', 'Slots: site, scope and mode' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'value',
+				'type'        => 'object',
+				'description' => 'The report state (ReportState): site, range, timeZone, comparison, filters, view and other params. It round-trips through the URL with parseReportState and serializeReportState (D-074). Livewire binds it with wire:model, Vue with v-model.',
+			],
+			[
+				'name'        => 'defaultValue',
+				'type'        => 'object',
+				'description' => 'The initial state of an uncontrolled bar.',
+				'stacks'      => [ 'react' ],
+			],
+			[
+				'name'        => 'dimensions',
+				'type'        => 'array',
+				'description' => 'The dimensions packages register for filtering (ReportDimension: key, label, group, operators, operatorLabels, type, values, package), merged with mergeReportDimensions. Add filter lists them by group; a filter on a dimension that isn\'t registered is dropped from the URL.',
+			],
+			[
+				'name'        => 'ranges',
+				'type'        => 'array',
+				'default'     => [ 'today', '7d', '28d', '90d', 'month' ],
+				'description' => 'The range presets the date range offers, before Custom range.',
+			],
+			[
+				'name'        => 'comparisons',
+				'type'        => 'array',
+				'default'     => [ 'off', 'previous', 'year' ],
+				'description' => 'The comparisons offered, before Custom. Each lists the dates it resolves to (comparisonRange).',
+			],
+			[
+				'name'        => 'today',
+				'type'        => 'string',
+				'description' => 'Today as an ISO date in the report\'s time zone, for the dates presets resolve to. Defaults to reportToday(value.timeZone).',
+			],
+			[
+				'name'        => 'locale',
+				'type'        => 'string',
+				'description' => 'BCP 47 locale for the dates shown in the triggers. Livewire defaults to the app locale, React and Vue to en-US.',
+			],
+			[
+				'name'        => 'timeZoneLabel',
+				'type'        => 'string',
+				'description' => 'The time zone line, such as "America/Chicago · UTC−06:00". It\'s always shown when the state has a time zone; every date in the report is in it.',
+			],
+			[
+				'name'        => 'copyLink',
+				'type'        => 'boolean',
+				'default'     => true,
+				'description' => 'Shows Copy link, which copies the URL that holds the whole bar. It reads "Copied" for 2 seconds; without clipboard access it opens a panel with the URL selected.',
+			],
+			[
+				'name'        => 'mode',
+				'type'        => 'object',
+				'description' => 'A report mode that\'s on, shown as the strip under the bar: { label, description, action, href, icon }, such as { label: \'Bots included.\', description: \'9,870 bot sessions are counted in every number on this page.\', action: \'Exclude bots\' }. The strip has no close button; its action (a link with href, else a button firing mode-exit) is the way back.',
+			],
+			[
+				'name'        => 'label',
+				'type'        => 'string',
+				'default'     => 'Report scope and filters',
+				'description' => 'Names the bar\'s region. Livewire translates the default with __().',
+			],
+			[
+				'name'        => 'labels',
+				'type'        => 'object',
+				'default'     => [
+					'filters'            => 'Filters',
+					'filtersGroup'       => 'Filters, {count} active',
+					'addFilter'          => 'Add filter',
+					'clearAll'           => 'Clear all',
+					'clearAllCount'      => 'Clear all {count}',
+					'more'               => '+{count} more',
+					'moreAccessible'     => 'Show {count} more filters',
+					'moreTitle'          => '{count} more filters',
+					'remove'             => 'Remove filter: {filter}',
+					'copyLink'           => 'Copy link',
+					'copied'             => 'Copied',
+					'copiedAnnouncement' => 'Link to this view copied',
+					'linkLabel'          => 'Link to this view',
+					'site'               => 'Site: {site}',
+					'compareWith'        => 'Compare with',
+					'customRange'        => 'Custom range',
+					'custom'             => 'Custom…',
+					'sheetTitle'         => 'Report scope',
+					'sheetTrigger'       => 'Filters ({count})',
+					'done'               => 'Done',
+					'operators'          => [
+						'is'           => 'is',
+						'is_not'       => 'is not',
+						'contains'     => 'contains',
+						'not_contains' => 'does not contain',
+					],
+					'isAnyOf'            => 'is any of',
+					'isNoneOf'           => 'is none of',
+					'added'              => 'Filter added: {filter}. Report updating.',
+					'changed'            => 'Filter changed: {filter}. Report updating.',
+					'removed'            => 'Filter removed: {filter}. Report updating.',
+					'cleared'            => 'All filters cleared. Report updating.',
+					'updating'           => 'Report updating.',
+				],
+				'description' => 'Built-in text. {count} is a number of filters, {filter} a filter as read ("Country is any of United States, Germany") and {site} the site\'s name. Keys you leave out keep their defaults; Livewire translates them through __().',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { bar: \'…\', filterList: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The bar and, while a mode is on, the strip under it. A size container: under 40rem of its own width the narrow layout applies.',
+			],
+			[
+				'name'        => 'bar',
+				'element'     => 'section',
+				'description' => 'The card: a region named with label, holding row one (scope) and row two (filters).',
+			],
+			[
+				'name'        => 'scope',
+				'element'     => 'div',
+				'description' => 'Row one: the site picker, the date range, the comparison, extra scope controls, the time zone and Copy link. It wraps rather than truncating; the time zone moves to the next line first.',
+			],
+			[
+				'name'        => 'site',
+				'element'     => 'div',
+				'description' => 'The site picker: a Combobox trigger (one site, search, or All sites), or ScopeSwitcher once it exists. Named "Site: acme.com".',
+			],
+			[
+				'name'        => 'range',
+				'element'     => 'div',
+				'description' => 'The date range: a DatePicker with presets, its trigger showing the preset and the dates it resolves to.',
+			],
+			[
+				'name'        => 'comparison',
+				'element'     => 'div',
+				'description' => 'The comparison: a Select of Off, Previous period, Same period last year and Custom…, each with its dates; Custom picks a comparison range on the DatePicker (#174).',
+			],
+			[
+				'name'        => 'extra',
+				'element'     => 'div',
+				'description' => 'Extra scope controls from the scope slot, such as a segment picker.',
+			],
+			[
+				'name'        => 'triggerDates',
+				'element'     => 'span',
+				'description' => 'The dates a range or comparison resolves to, muted, inside its trigger: "17 Nov – 14 Dec 2026". Isolated, so it keeps its order in RTL.',
+			],
+			[
+				'name'        => 'timeZone',
+				'element'     => 'span',
+				'description' => 'The time zone with a clock icon, at the end of row one.',
+			],
+			[
+				'name'        => 'timeZoneText',
+				'element'     => 'span',
+				'description' => 'The zone and its offset, always left to right.',
+			],
+			[
+				'name'        => 'copyLink',
+				'element'     => 'button',
+				'description' => 'A ghost Button that copies the URL. data-copied while it reads Copied.',
+			],
+			[
+				'name'        => 'copyLabel',
+				'element'     => 'span',
+				'description' => 'Copy link\'s text. Visually hidden on a narrow bar, where only the icon shows, so the button keeps its name.',
+			],
+			[
+				'name'        => 'linkPanel',
+				'element'     => 'div',
+				'description' => 'Copy link\'s fallback when the clipboard can\'t be used: a panel under the button with the URL in a read-only field, selected. data-state is open or closed.',
+			],
+			[
+				'name'        => 'linkInput',
+				'element'     => 'input',
+				'description' => 'The URL, read-only and selected, named with linkLabel.',
+			],
+			[
+				'name'        => 'filters',
+				'element'     => 'div',
+				'description' => 'Row two (role=group), named "Filters, 2 active": the label, the chips, Add filter and Clear all.',
+			],
+			[
+				'name'        => 'filtersLabel',
+				'element'     => 'span',
+				'description' => 'The visible Filters label with its icon. Hidden from screen readers; the group\'s name says it.',
+			],
+			[
+				'name'        => 'filterList',
+				'element'     => 'div',
+				'description' => 'The chips in reading order, then the more chip. One row once the controller folds the rest.',
+			],
+			[
+				'name'        => 'filter',
+				'element'     => 'div',
+				'description' => 'One filter, with data-key: a FilterChip (always active) whose trigger reads dimension, operator and value and edits the filter, and whose clear button is named "Remove filter: Country is United States". data-overflow while it\'s folded into the more chip; data-added for 2 seconds after it\'s added.',
+			],
+			[
+				'name'        => 'filterDimension',
+				'element'     => 'span',
+				'description' => 'The dimension\'s name in a chip, such as Country.',
+			],
+			[
+				'name'        => 'filterOperator',
+				'element'     => 'span',
+				'description' => 'The operator in a chip: is, is not, is any of, contains.',
+			],
+			[
+				'name'        => 'filterValue',
+				'element'     => 'span',
+				'description' => 'The value in a chip, cut at 24 characters (truncateReportValue) with the full value in a Tooltip and in the chip\'s name. Isolated; URLs and domains carry dir=ltr.',
+			],
+			[
+				'name'        => 'more',
+				'element'     => 'div',
+				'description' => 'The "+N more" chip, shown while chips are folded into it (data-count).',
+			],
+			[
+				'name'        => 'moreTrigger',
+				'element'     => 'button',
+				'description' => 'Opens a Popover listing every folded chip; named "Show 3 more filters".',
+			],
+			[
+				'name'        => 'moreLabel',
+				'element'     => 'span',
+				'description' => 'The more chip\'s visible text, "+3 more".',
+			],
+			[
+				'name'        => 'overflowList',
+				'element'     => 'ul',
+				'description' => 'Inside the more chip\'s Popover: one overflowItem per filter, then Clear all with the total.',
+			],
+			[
+				'name'        => 'overflowItem',
+				'element'     => 'li',
+				'description' => 'A filter\'s chip in the Popover, still removable, with the same data-key as its filter. Shown only while that filter is folded (data-overflow).',
+			],
+			[
+				'name'        => 'addFilter',
+				'element'     => 'button',
+				'description' => 'A ghost Button opening Add filter: a DropdownMenu of the dimensions by group, then the condition and values (a Combobox), then the chip.',
+			],
+			[
+				'name'        => 'clearAll',
+				'element'     => 'button',
+				'description' => 'A link Button that removes every filter. Only while a filter is active.',
+			],
+			[
+				'name'        => 'sheetTrigger',
+				'element'     => 'button',
+				'description' => 'On a narrow bar, "Filters (2)": opens the bottom Drawer holding the sheet.',
+			],
+			[
+				'name'        => 'sheet',
+				'element'     => 'div',
+				'description' => 'The Drawer\'s body: Report scope, then Site, Date range (with the time zone), Compare with and Filters (2), each a sheetSection. Changes apply as they\'re made; Done closes it.',
+			],
+			[
+				'name'        => 'sheetSection',
+				'element'     => 'div',
+				'description' => 'One control in the sheet, under its heading.',
+			],
+			[
+				'name'        => 'sheetHeading',
+				'element'     => 'h3',
+				'description' => 'A sheet section\'s heading.',
+			],
+			[
+				'name'        => 'mode',
+				'element'     => 'div',
+				'description' => 'The report mode strip under the bar, in the warning colors, while value has a mode. It has no close button and no live region of its own: when it appears or changes, its text is announced once through the page\'s Announcer.',
+			],
+			[
+				'name'        => 'modeIcon',
+				'element'     => 'span',
+				'description' => 'The mode\'s icon, such as bot. Hidden from screen readers.',
+			],
+			[
+				'name'        => 'modeText',
+				'element'     => 'span',
+				'description' => 'The mode\'s label, bold, and its description with the count: "Bots included. 9,870 bot sessions are counted in every number on this page."',
+			],
+			[
+				'name'        => 'modeAction',
+				'element'     => 'a',
+				'description' => 'The way back, such as Exclude bots: a link with mode.href, else a button that fires mode-exit.',
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'site',
+				'description' => 'The site picker, in place of the default Combobox trigger.',
+			],
+			[
+				'name'        => 'scope',
+				'description' => 'Extra scope controls after the comparison, such as a segment picker.',
+			],
+			[
+				'name'        => 'mode',
+				'description' => 'The strip\'s content, in place of the mode prop\'s label, description and action.',
+			],
+		],
+		'events'      => [
+			[
+				'name'        => 'value-change',
+				'description' => 'A committed change: a site, range or comparison picked, a filter added, changed or removed, all filters cleared. Typing in a search field or moving through a calendar commits nothing. The stacks push one history entry per change (pushReportState), so Back undoes it, and announce it once through the page\'s Announcer (reportChangeAnnouncement).',
+				'payload'     => '{ state: ReportState, reason: \'site\' | \'range\' | \'comparison\' | \'filter-add\' | \'filter-change\' | \'filter-remove\' | \'filters-clear\' | \'mode\' | \'view\', filter?: ReportFilter }',
+			],
+			[
+				'name'        => 'mode-exit',
+				'description' => 'The strip\'s action was pressed, when the mode has no href: turn the mode off.',
+			],
+			[
+				'name'        => 'link-copy',
+				'description' => 'Copy link copied the URL, or opened the panel when it couldn\'t. Bubbles from the root; named apart from the native copy event.',
+				'payload'     => '{ url: string, copied: boolean }',
+			],
+			[
+				'name'        => 'announce',
+				'description' => 'A bubbling DOM event, { message, politeness }, for the page\'s Announcer (G15): the bar never has a live region of its own.',
+			],
+		],
+		'a11y'        => [
+			'element'      => 'div',
+			'keyboard'     => [
+				[
+					'keys'   => 'Tab, Shift+Tab',
+					'action' => 'Through row one (site, range, comparison, extra controls, Copy link), then each chip\'s trigger and remove button, the more chip, Add filter and Clear all.',
+				],
+				[
+					'keys'   => 'Enter, Space',
+					'action' => 'On a picker or a chip, opens its listbox, calendar or panel; on a remove button, removes the filter and moves focus to the next chip, else the previous, else Add filter.',
+				],
+				[
+					'keys'   => 'Escape',
+					'action' => 'Closes the open panel (a picker, a chip\'s panel, the more chip\'s Popover or the link panel) and returns focus to its trigger.',
+				],
+			],
+			'requirements' => [ 'The bar is a region named "Report scope and filters"; the filters row is a group named "Filters, 2 active", so the count is heard before the chips.', 'Each chip\'s remove button is named "Remove filter: Country is United States"; the more chip is named "Show 3 more filters" and its Popover lists every folded chip, each still removable.', 'A value cut at 24 characters keeps its full text in the chip\'s name and shows it in a Tooltip.', 'After a removal focus moves to the next chip, the previous one, or Add filter; after Clear all, to Add filter. A chip added from Add filter takes focus and a ring for 2 seconds.', 'Changes are announced once, politely, through the page\'s Announcer ("Filter added: Country is any of United States, Germany. Report updating."); the bar has no live region of its own.', 'Copy link announces "Link to this view copied"; without the clipboard its panel opens with the URL selected and Escape returns focus to the button.', 'The mode strip is in the warning colors with an icon and words, never color alone, and has no close button: its action is the way back. It isn\'t a live region; when it appears or its text changes, the text is announced once through the page\'s Announcer.', 'Chips fold before focus moves, so focus never lands on a chip that folds: a focused chip that folds (a resize, a chip added to a full row) hands focus to the more chip, and removing the last folded chip from the popover moves it to a chip in the row or Add filter.', 'The more chip\'s Popover may be teleported (Popover\'s portal, on by default): the controller finds its content through the more trigger\'s aria-controls.', 'Triggers size to their labels and the rows wrap, so a 30% longer translation never truncates a control; only chip values cut.', 'The bar mirrors in RTL; dates, domains, URLs and the time zone sit in isolated spans and stay left to right.', 'Narrow, the filters move into a bottom Drawer opened by "Filters (2)"; Copy link keeps its name when only its icon shows.', 'The state comes from the URL and the client, so the server treats it as untrusted: dimensions and operators are checked against the registered dimensions and mapped to columns through the registry, site is authorized against the user\'s sites, time zones must be known zones, and the number of filters and values is capped.' ],
+			'wcag'         => [ '1.3.1', '1.3.2', '1.4.1', '1.4.3', '1.4.10', '1.4.11', '2.1.1', '2.4.3', '2.4.6', '2.4.7', '2.5.8', '3.2.2', '4.1.2', '4.1.3' ],
+		],
+		'tokens'      => [ '--apui-card-radius', '--apui-chip-radius', '--apui-menu-radius', '--apui-border-width', '--apui-border-muted', '--apui-border-default', '--apui-border-strong', '--apui-surface-default', '--apui-surface-overlay', '--apui-elevation-raised', '--apui-elevation-overlay', '--apui-z-dropdown', '--apui-text-default', '--apui-text-muted', '--apui-state-hover', '--apui-control-height-md', '--apui-density', '--apui-color-primary-border', '--apui-color-success-text', '--apui-color-warning-soft', '--apui-color-warning-soft-foreground', '--apui-color-warning-border', '--apui-icon-size-sm', '--apui-icon-size-md', '--apui-space-1', '--apui-space-2', '--apui-space-3', '--apui-space-4', '--apui-font-family-sans', '--apui-font-weight-regular', '--apui-font-weight-medium', '--apui-font-weight-semibold', '--apui-type-body-sm-font-size', '--apui-type-body-sm-line-height', '--apui-type-caption-font-size', '--apui-type-caption-line-height', '--apui-motion-duration-moderate', '--apui-motion-ease-standard', '--apui-focus-ring-width', '--apui-focus-ring-offset', '--apui-focus-ring-color' ],
+		'fixture'     => [
+			'props'  => [
+				'value'         => [
+					'site'       => 'acme-com',
+					'range'      => [
+						'preset' => '28d',
+					],
+					'timeZone'   => 'America/Chicago',
+					'comparison' => 'previous',
+					'filters'    => [
+						[
+							'dimension' => 'country',
+							'operator'  => 'is',
+							'values'    => [ 'US' ],
+						],
+						[
+							'dimension' => 'device',
+							'operator'  => 'is',
+							'values'    => [ 'mobile' ],
+						],
+					],
+					'view'       => [],
+					'params'     => [],
+				],
+				'dimensions'    => [
+					[
+						'key'    => 'country',
+						'label'  => 'Country',
+						'group'  => 'Audience',
+						'values' => [
+							[
+								'value' => 'US',
+								'label' => 'United States',
+							],
+						],
+					],
+					[
+						'key'    => 'device',
+						'label'  => 'Device',
+						'group'  => 'Audience',
+						'values' => [
+							[
+								'value' => 'mobile',
+								'label' => 'Mobile',
+							],
+						],
+					],
+				],
+				'today'         => '2026-12-14',
+				'locale'        => 'en-US',
+				'timeZoneLabel' => 'America/Chicago · UTC−06:00',
+			],
+			'parts'  => [
+				'mode' => [
+					'label'       => 'Bots included.',
+					'description' => '9,870 bot sessions are counted in every number on this page.',
+					'action'      => 'Exclude bots',
+					'icon'        => 'bot',
+				],
+			],
+			'states' => [],
 		],
 	],
 	'Grid'              => [
@@ -12668,6 +13210,424 @@ Bring **photo ID** and proof of income.
 			'states' => [ 'hover', 'focus-visible', 'readonly', 'disabled' ],
 		],
 	],
+	'ReportShell'       => [
+		'name'        => 'ReportShell',
+		'description' => 'The frame for report pages: AppShell with a navigation built from a page registry that packages add to, the GlobalBar and PageHeader slots, the page-scale loading, refreshing, stale, empty and error states, and the page\'s Announcer. Embedded in a host admin, it hands the sidebar to the host and its navigation becomes underline links under the header.',
+		'status'      => 'draft',
+		'issue'       => 177,
+		'rootClass'   => 'apui-report-shell',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'report-shell',
+				'capabilities' => [ 'Slots: brand, footer, global-bar, page-header, notice, mobile-actions, empty-state and error-state; the default slot is the page\'s content', 'pages takes arrays in the registry\'s shape; packages register theirs in a service provider and the app passes the merged list, which the Blade component orders with the PHP port of sortReportPages and groupReportPages', 'current defaults to the request\'s path; wire:model binds collapsed as on AppShell', 'The Announcer inside is wire:ignore; speak with $this->dispatch( \'announce\', message: … )' ],
+			],
+			'react'    => [
+				'name'         => 'ReportShell',
+				'capabilities' => [ 'Orders and groups pages with sortReportPages and groupReportPages from @artisanpack-ui/behavior; the Announcer is built on useAnnouncer', 'renderLink renders each navigation link, for a router\'s Link' ],
+			],
+			'vue'      => [
+				'name'         => 'ReportShell',
+				'capabilities' => [ 'Slots: brand, footer, global-bar, page-header, notice, mobile-actions, empty-state and error-state; the default slot is the page\'s content', 'Orders and groups pages with sortReportPages and groupReportPages from @artisanpack-ui/behavior; the Announcer is built on useAnnouncer' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'pages',
+				'type'        => 'array',
+				'required'    => true,
+				'description' => 'The report pages, as registered: { id, label, href, icon?, group?, order?, package?, badge?, utility?, hidden? }. They\'re shown by group (as groups lists them; ungrouped first), then order (default 100), then label. A later registration with the same id replaces an earlier one, so an app can override a package\'s page; hidden pages are left out. utility pages, such as Settings, come last in the sidebar and sit at the end of the embedded navigation.',
+			],
+			[
+				'name'        => 'groups',
+				'type'        => 'array',
+				'description' => 'The navigation groups in order, with their section titles: [{ id: \'reports\', label: \'Reports\' }]. Groups not listed follow, untitled.',
+			],
+			[
+				'name'        => 'current',
+				'type'        => 'string',
+				'description' => 'The current page: an id, or a path. A path under a page\'s href keeps that page current, so a drill-down keeps its report highlighted. Livewire defaults to the request\'s path.',
+				'a11y'        => 'The current page\'s link has aria-current=page in the sidebar, the Drawer and the embedded navigation.',
+			],
+			[
+				'name'        => 'embedded',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Mounts the shell in a host\'s content slot: no sidebar, skip link, main landmark or page surface (the host has them), and the navigation becomes underline links under the page header. Emitted as data-embedded.',
+			],
+			[
+				'name'        => 'state',
+				'type'        => 'enum',
+				'values'      => [ 'ready', 'loading', 'refreshing', 'stale', 'empty', 'error' ],
+				'default'     => 'ready',
+				'description' => 'The page\'s state. loading: first load; the content\'s skeletons are the app\'s, the bar and header never are. refreshing: the old content stays, dimmed, under a busy line until the new data replaces it in one paint. stale: show notice (such as an info Alert, "Still processing the last hour"). empty and error: emptyState or errorState replaces the content. Emitted as data-state.',
+				'a11y'        => 'loading and refreshing set aria-busy on the content; the page announces nothing until data arrives.',
+			],
+			[
+				'name'        => 'globalBar',
+				'type'        => 'node',
+				'description' => 'The GlobalBar: the report\'s scope and filters, above the page header (under it when embedded). Never a skeleton: it comes from the URL.',
+			],
+			[
+				'name'        => 'pageHeader',
+				'type'        => 'node',
+				'description' => 'The PageHeader: the page\'s title, one line on what it answers, and its actions.',
+			],
+			[
+				'name'        => 'notice',
+				'type'        => 'node',
+				'description' => 'One page-level notice under the bar, such as an info Alert while the range includes data still processing. The only page-level notice.',
+			],
+			[
+				'name'        => 'emptyState',
+				'type'        => 'node',
+				'description' => 'The page-scale EmptyState shown in place of the content when state is empty.',
+				'fixture'     => [
+					'state' => 'empty',
+				],
+			],
+			[
+				'name'        => 'errorState',
+				'type'        => 'node',
+				'description' => 'The page-scale ErrorState shown in place of the content when state is error.',
+				'fixture'     => [
+					'state' => 'error',
+				],
+			],
+			[
+				'name'        => 'mobileActions',
+				'type'        => 'node',
+				'description' => 'Controls at the end of the mobile bar, such as the site switcher.',
+			],
+			[
+				'name'        => 'brand',
+				'type'        => 'node',
+				'description' => 'The brand at the top of the sidebar, as on AppShell.',
+			],
+			[
+				'name'        => 'footer',
+				'type'        => 'node',
+				'description' => 'The foot of the sidebar, as on AppShell.',
+			],
+			[
+				'name'        => 'collapsed',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Shrinks the sidebar to its icons, as on AppShell. From 48rem to 64rem it shows only its icons regardless. Livewire binds it with wire:model.',
+			],
+			[
+				'name'        => 'collapsible',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Adds AppShell\'s collapse button at the foot of the sidebar.',
+			],
+			[
+				'name'        => 'navOpen',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Whether the mobile navigation Drawer is open. Vue binds it with v-model:nav-open.',
+			],
+			[
+				'name'        => 'locale',
+				'type'        => 'string',
+				'description' => 'BCP 47 locale for ordering labels. Livewire defaults to the app locale, React and Vue to the browser\'s.',
+			],
+			[
+				'name'        => 'label',
+				'type'        => 'string',
+				'default'     => 'Reports',
+				'description' => 'Names the navigation: the sidebar\'s landmark, the Drawer and the embedded nav. Livewire translates the default with __().',
+			],
+			[
+				'name'        => 'skipLabel',
+				'type'        => 'string',
+				'default'     => 'Skip to main content',
+				'description' => 'The skip link\'s text, as on AppShell. Livewire translates the default with __().',
+			],
+			[
+				'name'        => 'collapseLabel',
+				'type'        => 'string',
+				'default'     => 'Collapse sidebar',
+				'description' => 'Names AppShell\'s collapse button. Livewire translates the default with __().',
+			],
+			[
+				'name'        => 'navTriggerLabel',
+				'type'        => 'string',
+				'default'     => 'Open navigation',
+				'description' => 'Names the mobile bar\'s menu button. Livewire translates the default with __().',
+			],
+			[
+				'name'        => 'busyLabel',
+				'type'        => 'string',
+				'default'     => 'Report updating',
+				'description' => 'Names the busy line while refreshing. Livewire translates the default with __().',
+			],
+			[
+				'name'        => 'creditLabel',
+				'type'        => 'string',
+				'default'     => 'Provided by {package}',
+				'description' => 'The credit under a package\'s page header, with {package} for the package\'s name. Livewire translates the default with __( \'Provided by :package\' ).',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { content: \'…\', nav: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The frame. Standalone it is also .apui-app-shell (AppShell\'s grid, sidebar and main column); embedded it is a plain column. Carries data-state and data-embedded.',
+			],
+			[
+				'name'        => 'skipLink',
+				'element'     => 'a',
+				'description' => 'AppShell\'s skip link to the main landmark. Standalone only.',
+			],
+			[
+				'name'        => 'sidebar',
+				'element'     => 'aside',
+				'description' => 'AppShell\'s sidebar, named with label: the brand, a Menu of the pages by group (section titles from groups, utility pages last) and the footer. From 48rem to 64rem it shows icons only, with the labels kept for screen readers; under 48rem it\'s hidden and the mobile bar opens the same Menu in a Drawer. Standalone only.',
+			],
+			[
+				'name'        => 'brand',
+				'element'     => 'div',
+				'description' => 'AppShell\'s brand. Standalone only.',
+			],
+			[
+				'name'        => 'footer',
+				'element'     => 'div',
+				'description' => 'AppShell\'s sidebar foot. Standalone only.',
+			],
+			[
+				'name'        => 'collapseTrigger',
+				'element'     => 'button',
+				'description' => 'AppShell\'s collapse button, when collapsible. Hidden from 48rem to 64rem, where the sidebar is icons regardless.',
+			],
+			[
+				'name'        => 'main',
+				'element'     => 'main',
+				'description' => 'AppShell\'s main landmark: the mobile bar, the bar (with the busy line), the notice, the page header, the credit and the content. Standalone only.',
+			],
+			[
+				'name'        => 'mobileBar',
+				'element'     => 'header',
+				'description' => 'Under 48rem, the top bar: the navigation button, the current page\'s title and mobileActions.',
+			],
+			[
+				'name'        => 'navTrigger',
+				'element'     => 'button',
+				'description' => 'Opens the navigation Drawer: a ghost icon-only Button named with navTriggerLabel, aria-haspopup=dialog and aria-expanded.',
+			],
+			[
+				'name'        => 'title',
+				'element'     => 'span',
+				'description' => 'The current page\'s label in the mobile bar.',
+			],
+			[
+				'name'        => 'mobileActions',
+				'element'     => 'div',
+				'description' => 'The mobileActions content at the end of the mobile bar.',
+			],
+			[
+				'name'        => 'globalBar',
+				'element'     => 'div',
+				'description' => 'Holds the GlobalBar, then the busy line. Rendered when there\'s a globalBar or while refreshing.',
+			],
+			[
+				'name'        => 'busy',
+				'element'     => 'div',
+				'description' => 'While refreshing: an indeterminate Progress, 3px, named with busyLabel, inside the globalBar part after the bar. It hangs in the middle of the gap under the bar, so it takes no room and nothing moves when it shows.',
+				'fixture'     => [
+					'state' => 'refreshing',
+				],
+			],
+			[
+				'name'        => 'notice',
+				'element'     => 'div',
+				'description' => 'Holds the notice.',
+			],
+			[
+				'name'        => 'pageHeader',
+				'element'     => 'div',
+				'description' => 'Holds the PageHeader.',
+			],
+			[
+				'name'        => 'credit',
+				'element'     => 'p',
+				'description' => 'On a page a package registered: creditLabel, such as "Provided by artisanpack-ui/forms", muted, under the page header.',
+			],
+			[
+				'name'        => 'nav',
+				'element'     => 'nav',
+				'description' => 'Embedded only: the navigation as underline links under the page header, named with label. It scrolls sideways when it doesn\'t fit.',
+				'fixture'     => [
+					'embedded' => true,
+				],
+			],
+			[
+				'name'        => 'navList',
+				'element'     => 'ul',
+				'description' => 'The embedded navigation\'s list of pages, in the registry\'s order.',
+				'fixture'     => [
+					'embedded' => true,
+				],
+			],
+			[
+				'name'        => 'navLink',
+				'element'     => 'a',
+				'description' => 'One page\'s link: muted text; the current one default text with the primary underline and aria-current=page.',
+				'fixture'     => [
+					'embedded' => true,
+				],
+			],
+			[
+				'name'        => 'utility',
+				'element'     => 'div',
+				'description' => 'Embedded only: the utility pages (Settings) as ghost icon-only link Buttons with Tooltips, at the end of the navigation row.',
+				'fixture'     => [
+					'embedded' => true,
+				],
+			],
+			[
+				'name'        => 'content',
+				'element'     => 'div',
+				'description' => 'The page\'s content: AppShell\'s content part, standalone. aria-busy while loading or refreshing; dimmed to 55% while refreshing.',
+			],
+			[
+				'name'        => 'state',
+				'element'     => 'div',
+				'description' => 'In place of the content when state is empty or error: emptyState or errorState.',
+				'fixture'     => [
+					'state'      => 'empty',
+					'emptyState' => 'No data in this range',
+				],
+			],
+			[
+				'name'        => 'announcer',
+				'element'     => 'div',
+				'description' => 'The page\'s Announcer (.apui-announcer, its polite and assertive regions). Its own parts keep the announcer scope.',
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'brand',
+				'description' => 'The brand at the top of the sidebar.',
+			],
+			[
+				'name'        => 'footer',
+				'description' => 'The foot of the sidebar.',
+			],
+			[
+				'name'        => 'globalBar',
+				'description' => 'The GlobalBar.',
+			],
+			[
+				'name'        => 'pageHeader',
+				'description' => 'The PageHeader.',
+			],
+			[
+				'name'        => 'notice',
+				'description' => 'One page-level notice, such as an Alert.',
+			],
+			[
+				'name'        => 'mobileActions',
+				'description' => 'Controls at the end of the mobile bar.',
+			],
+			[
+				'name'        => 'emptyState',
+				'description' => 'The page\'s empty state.',
+			],
+			[
+				'name'        => 'errorState',
+				'description' => 'The page\'s error state.',
+			],
+		],
+		'events'      => [
+			[
+				'name'        => 'collapsed-change',
+				'description' => 'The collapse button collapsed or expanded the sidebar, as on AppShell.',
+				'payload'     => 'boolean',
+			],
+			[
+				'name'        => 'nav-open-change',
+				'description' => 'The mobile navigation Drawer opened or closed itself: the button, Escape, the backdrop or following a link. Setting navOpen doesn\'t fire it.',
+				'payload'     => 'boolean',
+			],
+		],
+		'a11y'        => [
+			'element'      => 'div',
+			'keyboard'     => [
+				[
+					'keys'   => 'Tab',
+					'action' => 'Standalone, the skip link comes first; then the sidebar\'s links, the bar, the header and the content. Embedded, the header, the navigation links and the bar.',
+				],
+				[
+					'keys'   => 'Enter',
+					'action' => 'On a navigation link, opens the page; on the mobile bar\'s button, opens the navigation Drawer.',
+				],
+				[
+					'keys'   => 'Escape',
+					'action' => 'Closes the navigation Drawer and returns focus to its button.',
+				],
+			],
+			'requirements' => [ 'Standalone keeps AppShell\'s landmarks: the skip link first, the sidebar an aside named with label, the main landmark. Embedded adds none of them (the host has them), only a nav named with label.', 'The current page\'s link carries aria-current=page wherever the navigation shows: sidebar, Drawer or embedded links. The embedded navigation is links, not tabs: each opens a page.', 'From 48rem to 64rem the sidebar\'s Menu shows icons only; the labels stay in the accessibility tree and show as Tooltips.', 'Under 48rem the sidebar is replaced by the mobile bar; its button opens the same navigation in a modal Drawer that traps focus and returns it on close.', 'The page\'s one Announcer is inside the shell; widgets dispatch announce events to it and never announce on their own.', 'loading and refreshing set aria-busy on the content; refreshing names the busy line with busyLabel. Nothing is announced until data arrives, then the page\'s own message (such as "Report updated") is.', 'The bar and the page header are never skeletons, so the page keeps its headings and controls while loading.', 'Layout uses logical properties: the sidebar moves to the inline end in RTL and the embedded navigation mirrors.', 'Every built-in string is a translatable prop.' ],
+			'wcag'         => [ '1.3.1', '1.3.2', '1.4.3', '1.4.10', '1.4.11', '2.1.1', '2.4.1', '2.4.3', '2.4.7', '4.1.2', '4.1.3' ],
+		],
+		'tokens'      => [ '--apui-sidebar-width', '--apui-sidebar-width-collapsed', '--apui-shell-gutter', '--apui-panel-gap', '--apui-navbar-height', '--apui-radius-lg', '--apui-radius-xs', '--apui-border-width', '--apui-border-muted', '--apui-surface-page', '--apui-surface-default', '--apui-control-height-md', '--apui-progress-height', '--apui-selected-indicator-width', '--apui-color-primary', '--apui-text-default', '--apui-text-muted', '--apui-focus-ring-color', '--apui-focus-ring-width' ],
+		'fixture'     => [
+			'content' => 'Page content',
+			'props'   => [
+				'pages'      => [
+					[
+						'id'    => 'overview',
+						'label' => 'Overview',
+						'href'  => '/analytics',
+						'icon'  => 'house',
+					],
+					[
+						'id'    => 'acquisition',
+						'label' => 'Acquisition',
+						'href'  => '/analytics/acquisition',
+						'icon'  => 'trending-up',
+						'group' => 'reports',
+					],
+					[
+						'id'      => 'forms',
+						'label'   => 'Forms',
+						'href'    => '/analytics/forms',
+						'icon'    => 'file-text',
+						'group'   => 'reports',
+						'package' => 'artisanpack-ui/forms',
+					],
+					[
+						'id'      => 'settings',
+						'label'   => 'Settings',
+						'href'    => '/analytics/settings',
+						'icon'    => 'settings',
+						'utility' => true,
+					],
+				],
+				'groups'     => [
+					[
+						'id'    => 'reports',
+						'label' => 'Reports',
+					],
+				],
+				'current'    => 'forms',
+				'globalBar'  => 'Global bar',
+				'pageHeader' => 'Forms',
+				'brand'      => 'Analytics',
+			],
+			'parts'   => [
+				'notice'        => 'Still processing the last hour',
+				'mobileActions' => 'acme.com',
+				'footer'        => 'Olivia Rhye',
+				'collapsible'   => true,
+			],
+			'states'  => [],
+		],
+	],
 	'RichTextEditor'    => [
 		'name'        => 'RichTextEditor',
 		'description' => 'Formatted text editing with a toolbar over the shared prose styles. All three stacks render the same frame, toolbar and content, on different engines (D-003): TinyMCE in Livewire, a built-in contentEditable engine in React and Vue.',
@@ -14845,6 +15805,201 @@ Bring **photo ID** and proof of income.
 			],
 			'parts'   => [
 				'actions' => 'Copy',
+			],
+			'states'  => [],
+		],
+	],
+	'SummaryCallout'    => [
+		'name'        => 'SummaryCallout',
+		'description' => 'One sentence that answers the page\'s question before any chart, with its figures emphasised. The ai variant leads with an AI label and has an Explain button that opens a Popover listing the figures behind the sentence; the plain variant is a rule-based sentence with no label. While the AI writes, skeleton lines and a status take the sentence\'s place.',
+		'status'      => 'draft',
+		'issue'       => 178,
+		'rootClass'   => 'apui-summary-callout',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'summary-callout',
+				'capabilities' => [ 'explain and caption are also named slots; wire:model binds open through $wire.entangle()' ],
+			],
+			'react'    => [
+				'name' => 'SummaryCallout',
+			],
+			'vue'      => [
+				'name'         => 'SummaryCallout',
+				'capabilities' => [ '#explain and #caption slots; v-model:open binds the Explain popover' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'variant',
+				'type'        => 'enum',
+				'values'      => [ 'ai', 'plain' ],
+				'default'     => 'plain',
+				'description' => 'ai: written by AI, so it always leads with the AI label. plain: a rule-based sentence, with no label. Never put AI text in the plain variant, or plain text beside an AI label. Emitted as data-variant.',
+			],
+			[
+				'name'        => 'state',
+				'type'        => 'enum',
+				'values'      => [ 'ready', 'writing' ],
+				'default'     => 'ready',
+				'description' => 'writing: skeleton lines in place of the sentence, writingLabel beside an xs spinner, and aria-busy on the root, while the AI writes. Fall back to the plain variant if it fails or takes too long. Emitted as data-state.',
+			],
+			[
+				'name'        => 'caption',
+				'type'        => 'node',
+				'description' => 'The line under the sentence: where it came from, such as "Written by AI from this report\'s totals. No visitor-level data is sent.", or "Summary from the numbers below".',
+			],
+			[
+				'name'        => 'explain',
+				'type'        => 'node',
+				'description' => 'The Explain popover\'s content: the figures the sentence used, as a list, a note, and actions such as Copy summary and Use the plain summary. Set, it shows the Explain button.',
+			],
+			[
+				'name'        => 'open',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Whether the Explain popover is open. Livewire binds it with wire:model, Vue with v-model:open.',
+			],
+			[
+				'name'        => 'aiLabel',
+				'type'        => 'string',
+				'default'     => 'AI',
+				'description' => 'The AI label\'s text, in the ai variant. Livewire defaults it through __( \'AI\' ).',
+			],
+			[
+				'name'        => 'aiDescription',
+				'type'        => 'string',
+				'default'     => 'Written by AI',
+				'description' => 'Hidden text after the AI label, so a screen reader hears what the badge means. Livewire defaults it through __( \'Written by AI\' ).',
+			],
+			[
+				'name'        => 'explainLabel',
+				'type'        => 'string',
+				'default'     => 'Explain',
+				'description' => 'The Explain button\'s text. Livewire defaults it through __( \'Explain\' ).',
+			],
+			[
+				'name'        => 'explainTitle',
+				'type'        => 'string',
+				'default'     => 'How this summary was written',
+				'description' => 'The Explain popover\'s title, which names it. Livewire defaults it through __( \'How this summary was written\' ).',
+			],
+			[
+				'name'        => 'writingLabel',
+				'type'        => 'string',
+				'default'     => 'Writing summary…',
+				'description' => 'The status while writing. Livewire defaults it through __( \'Writing summary…\' ).',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { text: \'…\' }.',
+			],
+		],
+		'variants'    => [ 'ai', 'plain' ],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The callout: data-variant, data-state, and aria-busy while writing. Place it in a Card or a WidgetFrame\'s body.',
+			],
+			[
+				'name'        => 'body',
+				'element'     => 'div',
+				'description' => 'The AI label and the sentence, on one row.',
+			],
+			[
+				'name'        => 'aiLabel',
+				'element'     => 'span',
+				'description' => 'The AI label, in the ai variant: a soft secondary Badge (.apui-badge, sm) with a sparkles icon and aiLabel, then aiDescription as hidden text.',
+			],
+			[
+				'name'        => 'text',
+				'element'     => 'p',
+				'description' => 'The sentence, at body-lg: the default slot. Wrap each figure or name it turns on, such as "10%" or "organic search", in a mark: it\'s semibold on a primary soft tint, so emphasis is never colour alone. AI output is untrusted: never render it as HTML. Have the AI return the sentence as text segments, escape each, and add the marks yourself.',
+			],
+			[
+				'name'        => 'placeholder',
+				'element'     => 'div',
+				'description' => 'While writing: two Skeleton text lines in the sentence\'s place, hidden from screen readers.',
+				'fixture'     => [
+					'state' => 'writing',
+				],
+			],
+			[
+				'name'        => 'meta',
+				'element'     => 'div',
+				'description' => 'The row under the sentence: the Explain button, the caption and the status.',
+			],
+			[
+				'name'        => 'explainTrigger',
+				'element'     => 'button',
+				'description' => 'Opens the Explain popover: a ghost, primary, xs Button with an info icon and explainLabel, aria-haspopup=dialog, aria-expanded and aria-controls.',
+			],
+			[
+				'name'        => 'caption',
+				'element'     => 'span',
+				'description' => 'Where the sentence came from.',
+			],
+			[
+				'name'        => 'status',
+				'element'     => 'span',
+				'description' => 'While writing: an xs Loading spinner and writingLabel. It isn\'t a live region; the page\'s Announcer reads the sentence once it lands.',
+				'fixture'     => [
+					'state' => 'writing',
+				],
+			],
+			[
+				'name'        => 'explain',
+				'element'     => 'div',
+				'description' => 'The Explain panel: a Popover (.apui-popover, Popover\'s parts and scope), non-modal role=dialog, named by explainTitle.',
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'default',
+				'description' => 'The sentence. Wrap the figures it turns on in mark (the emphasis part).',
+			],
+			[
+				'name'        => 'caption',
+				'description' => 'Replaces the caption prop.',
+			],
+			[
+				'name'        => 'explain',
+				'description' => 'Replaces the explain prop.',
+			],
+		],
+		'events'      => [
+			[
+				'name'        => 'open-change',
+				'description' => 'The Explain popover opened or closed itself: the button, Escape or an outside click. Setting open doesn\'t fire it.',
+				'payload'     => 'boolean',
+			],
+		],
+		'a11y'        => [
+			'element'      => 'div',
+			'keyboard'     => [
+				[
+					'keys'   => 'Enter, Space',
+					'action' => 'On the Explain button: opens the popover and moves focus into it.',
+				],
+				[
+					'keys'   => 'Escape',
+					'action' => 'Closes the popover and returns focus to the Explain button.',
+				],
+			],
+			'requirements' => [ 'The AI label is text ("AI") with hidden aiDescription, never an icon alone; AI and plain sentences are never mixed in one callout.', 'Emphasis is semibold as well as tinted, so it never relies on colour; in forced colors it is Mark and MarkText.', 'While writing the root is aria-busy, the skeleton is hidden from screen readers and the status is visible text. The callout never announces itself: the page\'s Announcer reads the new sentence.', 'The Explain button is a Button with aria-haspopup=dialog, aria-expanded and aria-controls; the popover is Popover\'s non-modal dialog named by explainTitle, focus moves in when it opens and back on Escape.', 'Explain lists every figure the sentence uses, so each claim can be checked.', 'Text keeps 4.5:1: the sentence on the surface, the emphasis\'s primary soft foreground on its tint, the caption in muted text.' ],
+			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '2.1.1', '2.4.3', '2.4.7', '4.1.2' ],
+		],
+		'tokens'      => [ '--apui-color-primary-soft', '--apui-color-primary-soft-foreground', '--apui-font-family-sans', '--apui-font-weight-semibold', '--apui-radius-sm', '--apui-text-default', '--apui-text-muted', '--apui-type-body-lg-font-size', '--apui-type-body-lg-line-height', '--apui-type-body-sm-font-size', '--apui-type-body-sm-line-height', '--apui-type-caption-font-size', '--apui-type-caption-line-height' ],
+		'fixture'     => [
+			'content' => 'Sessions are up 10% on the previous 28 days.',
+			'props'   => [
+				'variant' => 'ai',
+			],
+			'parts'   => [
+				'caption' => 'Written by AI from this report\'s totals.',
+				'explain' => 'Sessions: 24,615 against 22,418 (+9.8%).',
+				'open'    => true,
 			],
 			'states'  => [],
 		],
@@ -17247,6 +18402,293 @@ Bring **photo ID** and proof of income.
 			],
 			'parts'  => [],
 			'states' => [],
+		],
+	],
+	'WidgetFrame'       => [
+		'name'        => 'WidgetFrame',
+		'description' => 'The frame every report widget shares: a Card whose header holds the title, an optional scope line (site, range and comparison, with a link to the full report) and a read-only filter line, a status and the actions; then the body and a footer. Compact and full sizes, and the shared states at widget scale: loading, refreshing, stale, empty and error.',
+		'status'      => 'draft',
+		'issue'       => 178,
+		'rootClass'   => 'apui-widget-frame',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'widget-frame',
+				'capabilities' => [ 'actions, footer, loadingState, emptyState and errorState are also named slots' ],
+			],
+			'react'    => [
+				'name' => 'WidgetFrame',
+			],
+			'vue'      => [
+				'name'         => 'WidgetFrame',
+				'capabilities' => [ '#actions, #footer, #loading-state, #empty-state and #error-state slots' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'title',
+				'type'        => 'string',
+				'required'    => true,
+				'description' => 'The widget\'s name, such as "Top pages". It\'s the heading, and it names the root.',
+			],
+			[
+				'name'        => 'headingLevel',
+				'type'        => 'number',
+				'default'     => 3,
+				'description' => 'The title\'s heading level, 2 to 6, so the widget fits the page\'s outline: 2 for a widget on a host\'s own page, 3 under a report\'s page header.',
+			],
+			[
+				'name'        => 'description',
+				'type'        => 'node',
+				'description' => 'A line under the title, such as "Daily sessions".',
+			],
+			[
+				'name'        => 'scope',
+				'type'        => 'node',
+				'description' => 'What the numbers cover: the site, range and comparison, such as "acme.com · Last 28 days vs previous 28". Show it when the widget sits outside a report shell, where no global bar says it; inside the shell, leave it out.',
+			],
+			[
+				'name'        => 'reportHref',
+				'type'        => 'string',
+				'description' => 'A link to the full report, filtered the same way, at the end of the scope line. It renders as a Link.',
+			],
+			[
+				'name'        => 'reportLabel',
+				'type'        => 'string',
+				'default'     => 'Open report',
+				'description' => 'The report link\'s text, such as "Open in Analytics". Translate it: Livewire defaults it through __( \'Open report\' ).',
+			],
+			[
+				'name'        => 'filters',
+				'type'        => 'array',
+				'description' => 'The filters the numbers are narrowed by, read-only, as readable strings such as ["Country is United States"]. They show as one line after a filter icon, separated by middle dots.',
+			],
+			[
+				'name'        => 'filtersLabel',
+				'type'        => 'string',
+				'default'     => 'Filters',
+				'description' => 'Names the filter list for screen readers. Livewire defaults it through __( \'Filters\' ).',
+			],
+			[
+				'name'        => 'size',
+				'type'        => 'enum',
+				'values'      => [ 'compact', 'full' ],
+				'default'     => 'full',
+				'description' => 'full has the card padding and a heading-sized title; compact has 12px padding, a body-sized title and one-line scope and filter lines, for a sidebar or a row of small widgets. Emitted as data-size. The content chooses what to show at each size.',
+			],
+			[
+				'name'        => 'state',
+				'type'        => 'enum',
+				'values'      => [ 'ready', 'loading', 'refreshing', 'stale', 'empty', 'error' ],
+				'default'     => 'ready',
+				'description' => 'The data\'s state. loading shows loadingState (or skeleton lines) after 300ms, so fast queries never flash; refreshing keeps the old content, dimmed, under a progress line, with "Updating" in the header; stale keeps the content and shows staleLabel as a badge; empty and error replace the content. loading and refreshing set aria-busy on the root. Emitted as data-state.',
+			],
+			[
+				'name'        => 'refreshingLabel',
+				'type'        => 'string',
+				'default'     => 'Updating',
+				'description' => 'The status while refreshing, beside an xs spinner. Livewire defaults it through __( \'Updating\' ).',
+			],
+			[
+				'name'        => 'loadingLabel',
+				'type'        => 'string',
+				'default'     => 'Loading',
+				'description' => 'Hidden text in the loading state, since the skeleton is hidden from screen readers. Livewire defaults it through __( \'Loading\' ).',
+			],
+			[
+				'name'        => 'staleLabel',
+				'type'        => 'string',
+				'default'     => 'Processing',
+				'description' => 'The stale badge\'s text, such as "Processing" while the last hour still counts, or "Out of date". Say why and since when in the footer. Livewire defaults it through __( \'Processing\' ).',
+			],
+			[
+				'name'        => 'emptyText',
+				'type'        => 'string',
+				'default'     => 'No data for this period.',
+				'description' => 'The empty state\'s text. Livewire defaults it through __( \'No data for this period.\' ).',
+			],
+			[
+				'name'        => 'error',
+				'type'        => 'string',
+				'description' => 'The error state\'s message, such as "Couldn\'t load top pages." Shown with state error; errorState replaces it.',
+			],
+			[
+				'name'        => 'actions',
+				'type'        => 'node',
+				'description' => 'Controls at the end of the header, such as a chart and table switch or a DropdownMenu.',
+			],
+			[
+				'name'        => 'footer',
+				'type'        => 'node',
+				'description' => 'The footer row, such as "Last hour still counting · 2 min ago" or a link to more rows.',
+			],
+			[
+				'name'        => 'loadingState',
+				'type'        => 'node',
+				'description' => 'The loading state: Skeletons in the content\'s final shape (label line, value block, chart area, table rows at row height), so nothing jumps when data lands. Unset, three text lines.',
+			],
+			[
+				'name'        => 'emptyState',
+				'type'        => 'node',
+				'description' => 'The empty state\'s content, such as an EmptyState. Replaces emptyText.',
+			],
+			[
+				'name'        => 'errorState',
+				'type'        => 'node',
+				'description' => 'The error state\'s content, such as an Alert with a Retry button. Replaces the error message.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { body: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The frame, a Card\'s surface and edge. It carries data-size and data-state, aria-labelledby the title, and aria-busy while loading or refreshing.',
+			],
+			[
+				'name'        => 'header',
+				'element'     => 'div',
+				'description' => 'The title group, the status and the actions.',
+			],
+			[
+				'name'        => 'titleGroup',
+				'element'     => 'div',
+				'description' => 'The title, description, scope and filter lines.',
+			],
+			[
+				'name'        => 'title',
+				'element'     => 'h3',
+				'description' => 'The widget\'s heading, at headingLevel.',
+			],
+			[
+				'name'        => 'description',
+				'element'     => 'p',
+				'description' => 'The line under the title.',
+			],
+			[
+				'name'        => 'scope',
+				'element'     => 'p',
+				'description' => 'Site, range and comparison, then the report link.',
+			],
+			[
+				'name'        => 'reportLink',
+				'element'     => 'a',
+				'description' => 'The link to the full report: a Link (.apui-link) with reportLabel.',
+			],
+			[
+				'name'        => 'filters',
+				'element'     => 'div',
+				'description' => 'The read-only filter line: the filter icon and the list.',
+			],
+			[
+				'name'        => 'filterIcon',
+				'element'     => 'span',
+				'description' => 'The filter icon, hidden from screen readers.',
+			],
+			[
+				'name'        => 'filterList',
+				'element'     => 'ul',
+				'description' => 'The filters as a list named with filtersLabel. The middle dots between items are generated and never read.',
+			],
+			[
+				'name'        => 'filter',
+				'element'     => 'li',
+				'description' => 'One filter, such as "Country is United States".',
+			],
+			[
+				'name'        => 'status',
+				'element'     => 'span',
+				'description' => 'Refreshing: an xs spinner and refreshingLabel. Stale: a soft info Badge with staleLabel.',
+			],
+			[
+				'name'        => 'actions',
+				'element'     => 'div',
+				'description' => 'The actions content at the end of the header.',
+			],
+			[
+				'name'        => 'progress',
+				'element'     => 'div',
+				'description' => 'The indeterminate 3px line over the body while refreshing. Hidden from screen readers; aria-busy and the status carry it. It stops, full width, under reduced motion.',
+			],
+			[
+				'name'        => 'body',
+				'element'     => 'div',
+				'description' => 'The content: a Stat, a Chart, a Table, a list. Dimmed while refreshing.',
+			],
+			[
+				'name'        => 'state',
+				'element'     => 'div',
+				'description' => 'Loading, empty or error in the body, in place of the content (data-state).',
+				'fixture'     => [
+					'state' => 'error',
+					'error' => 'Couldn\'t load top pages.',
+				],
+			],
+			[
+				'name'        => 'footer',
+				'element'     => 'div',
+				'description' => 'The footer row, separated by an edge.',
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'default',
+				'description' => 'The widget\'s content.',
+			],
+			[
+				'name'        => 'description',
+				'description' => 'Rich content for the line under the title.',
+			],
+			[
+				'name'        => 'scope',
+				'description' => 'Rich content for the scope line.',
+			],
+			[
+				'name'        => 'actions',
+				'description' => 'Replaces the actions prop.',
+			],
+			[
+				'name'        => 'footer',
+				'description' => 'Replaces the footer prop.',
+			],
+			[
+				'name'        => 'loadingState',
+				'description' => 'Replaces the loadingState prop.',
+			],
+			[
+				'name'        => 'emptyState',
+				'description' => 'Replaces the emptyState prop.',
+			],
+			[
+				'name'        => 'errorState',
+				'description' => 'Replaces the errorState prop.',
+			],
+		],
+		'events'      => [],
+		'a11y'        => [
+			'element'      => 'div',
+			'requirements' => [ 'The title is a real heading at headingLevel, and it names the root (aria-labelledby).', 'loading and refreshing set aria-busy on the root. The frame never announces: the page\'s Announcer says when new numbers land.', 'The loading skeleton is hidden from screen readers; loadingLabel is the state\'s hidden text.', 'Refreshing keeps the old content in place, dimmed, until the new content replaces it in one paint, so nothing moves; the dimmed values are a passing state, marked busy, and the status reads refreshingLabel.', 'The filter line is a list named with filtersLabel; its separators are never read. The scope and filters are text, never colour alone.', 'Empty and error are text; the error keeps 4.5:1 in --apui-color-error-text.', 'The progress line is hidden from screen readers, stops under reduced motion, and is Highlight in forced colors.' ],
+			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.2.2', '2.4.6', '4.1.2' ],
+		],
+		'tokens'      => [ '--apui-border-muted', '--apui-border-width', '--apui-card-padding', '--apui-card-radius', '--apui-color-error-text', '--apui-color-primary', '--apui-color-primary-soft', '--apui-elevation-raised', '--apui-font-family-sans', '--apui-font-weight-semibold', '--apui-icon-size-md', '--apui-icon-size-sm', '--apui-motion-duration-fast', '--apui-motion-ease-standard', '--apui-radius-full', '--apui-surface-default', '--apui-text-default', '--apui-text-muted', '--apui-type-body-md-font-size', '--apui-type-body-md-line-height', '--apui-type-body-sm-font-size', '--apui-type-body-sm-line-height', '--apui-type-caption-font-size', '--apui-type-caption-line-height', '--apui-type-heading-sm-font-size', '--apui-type-heading-sm-line-height' ],
+		'fixture'     => [
+			'content' => '10,584 sessions',
+			'props'   => [
+				'title' => 'Top pages',
+			],
+			'parts'   => [
+				'description' => 'Sessions by page',
+				'scope'       => 'acme.com · Last 28 days vs previous 28',
+				'reportHref'  => '#pages',
+				'filters'     => [ 'Country is United States' ],
+				'actions'     => 'Menu',
+				'footer'      => 'Updated 2 minutes ago',
+				'state'       => 'refreshing',
+			],
+			'states'  => [],
 		],
 	],
 ];

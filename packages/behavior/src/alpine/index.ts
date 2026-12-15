@@ -81,8 +81,10 @@ import { themeToggleComponent } from './theme';
 import { clipboardComponent, kbdComponent } from './clipboard';
 import { markdownComponent } from './markdown';
 import { saveStatusComponent } from './save-status';
+import { announcerComponent } from './announcer';
 import { outlineComponent } from './outline';
 import { filterChipComponent } from './filter-chip';
+import { globalBarComponent } from './global-bar';
 import { dashboardGridComponent } from './dashboard-grid';
 import { directionOf, type PositionOptions, zagPositioning } from '../positioning';
 
@@ -1052,8 +1054,10 @@ export default function apuiBehavior(Alpine: Alpine): void {
   Alpine.data('apuiKbd', kbdComponent as never);
   Alpine.data('apuiMarkdown', markdownComponent as never);
   Alpine.data('apuiSaveStatus', saveStatusComponent as never);
+  Alpine.data('apuiAnnouncer', announcerComponent as never);
   Alpine.data('apuiOutline', outlineComponent as never);
   Alpine.data('apuiFilterChip', filterChipComponent as never);
+  Alpine.data('apuiGlobalBar', globalBarComponent as never);
   Alpine.data('apuiDashboardGrid', dashboardGridComponent as never);
 
   Alpine.directive(

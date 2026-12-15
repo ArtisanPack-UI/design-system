@@ -1,0 +1,105 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "name": "Announcer",
+  "description": "The page's one live region, for filter changes, refreshed headline numbers and status changes. Anything on the page asks it to speak with a bubbling announce event, so no widget announces on its own; messages close together are read as one sentence. ReportShell includes one; render it on its own once per page elsewhere.",
+  "status": "draft",
+  "issue": 175,
+  "rootClass": "apui-announcer",
+  "stacks": {
+    "livewire": {
+      "name": "announcer",
+      "capabilities": [
+        "The apuiAnnouncer Alpine component attaches attachAnnouncer to the server-rendered regions; the root is wire:ignore, so a morph never empties a region mid-sentence",
+        "Speak from a Livewire component with $this->dispatch( 'announce', message: __( 'Report updated.' ) ), or from Alpine with $dispatch( 'announce', { message } )"
+      ]
+    },
+    "react": {
+      "name": "Announcer",
+      "capabilities": [
+        "Built on useAnnouncer from @artisanpack-ui/behavior/react; the regions render empty and the controller writes them",
+        "announceFrom( element, message ) from @artisanpack-ui/behavior speaks from anywhere on the page"
+      ]
+    },
+    "vue": {
+      "name": "Announcer",
+      "capabilities": [
+        "Built on useAnnouncer from @artisanpack-ui/behavior/vue; the regions render empty and the controller writes them",
+        "announceFrom( element, message ) from @artisanpack-ui/behavior speaks from anywhere on the page"
+      ]
+    }
+  },
+  "props": [
+    {
+      "name": "delay",
+      "type": "number",
+      "default": 150,
+      "description": "Messages arriving within this many ms of each other are read as one utterance, in order; a message repeated in that window is read once.",
+      "a11y": "\"Filter added: Country is United States.\" and \"Report updating.\" become one sentence, not two interruptions."
+    },
+    {
+      "name": "throttle",
+      "type": "number",
+      "default": 0,
+      "description": "The least time between two utterances of the same politeness, in ms. What arrives meanwhile is read together afterwards."
+    },
+    {
+      "name": "clearAfter",
+      "type": "number",
+      "default": 7000,
+      "description": "Empties the region this many ms after speaking, so reading the page later doesn't find a stale sentence. 0 keeps the text."
+    },
+    {
+      "name": "listen",
+      "type": "enum",
+      "values": ["window", "none"],
+      "default": "window",
+      "description": "window hears announce events from anywhere: bubbling from an element, teleported panels and drawers, and Livewire's dispatch(). none speaks only through announce() on the component."
+    },
+    {
+      "name": "classes",
+      "type": "object",
+      "description": "Extra classes per part, such as { polite: '…' }."
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "element": "div",
+      "description": "Holds the two regions, visually hidden. Rendered with the page, empty, so the regions exist before anything is said."
+    },
+    {
+      "name": "polite",
+      "element": "div",
+      "description": "The polite region: role=status, aria-live=polite, aria-atomic=true. Every message unless it asks for assertive."
+    },
+    {
+      "name": "assertive",
+      "element": "div",
+      "description": "The assertive region: aria-live=assertive, aria-atomic=true. Only for errors that need attention now."
+    }
+  ],
+  "slots": [],
+  "events": [],
+  "a11y": {
+    "element": "div",
+    "role": "status",
+    "requirements": [
+      "One announcer per page, owned by the shell; widgets dispatch announce events and never carry a live region of their own.",
+      "Anything on the page asks it to speak by dispatching a bubbling announce event with detail { message, politeness? } (announceFrom() in @artisanpack-ui/behavior; $dispatch or Livewire's dispatch() in Blade). With several announcers on a page, the first one attached reads each event once.",
+      "Both regions are in the page from the first render, empty, so the first message is read.",
+      "The polite region is role=status with aria-atomic=true; the assertive one is aria-live=assertive, and is only for errors.",
+      "Messages within delay ms are read as one utterance, each once; an identical message later is read again (the region empties first).",
+      "The region empties clearAfter ms after speaking.",
+      "The app decides what is worth saying: a filter change once, a ticking number only on a meaningful change and at most once a minute, a status change once each. A Read summary button gives the rest on request.",
+      "Every message is a whole translatable sentence."
+    ],
+    "wcag": ["1.3.1", "4.1.3"]
+  },
+  "tokens": [],
+  "fixture": {
+    "props": {
+      "listen": "none"
+    },
+    "states": []
+  }
+}

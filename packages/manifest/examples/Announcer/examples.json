@@ -1,0 +1,12 @@
+[
+  {
+    "id": "page",
+    "title": "One announcer for the page",
+    "description": "Render it once, near the end of the page (ReportShell already has one). Anything on the page asks it to speak with a bubbling announce event; messages close together are read as one sentence, so a filter change and the refresh that follows are heard once."
+  },
+  {
+    "id": "realtime",
+    "title": "Announcing a live number only when it matters",
+    "description": "The app decides what is worth saying: visitors right now only on a change of 20% and at least 5 visitors, at most once a minute, and each status change once. A Read summary button gives the rest on request. The number itself updates in place without a live region."
+  }
+]

@@ -20,8 +20,9 @@
  *     </div>
  *   </div>
  *
- * `value` (an ISO string, or an array of two in range mode) and `open` are
- * plain Alpine state, so `$wire.entangle()` binds them to Livewire. The
+ * `value` (an ISO string, or an array of two in range mode), `open` and the
+ * comparison range's `comparison` and `selecting` (D-072) are plain Alpine
+ * state, so `$wire.entangle()` binds them to Livewire. The
  * calendar's rows are client-rendered from `weeks` and `weekDays`, so keep
  * the positioner `wire:ignore`: the morph leaves it to the machine.
  */
@@ -33,6 +34,7 @@ import {
   datePicker,
   type DatePickerApi,
   type DatePickerProps,
+  type DatePickerSelecting,
   type DatePickerValue,
   fromIsoValue,
   parseIso,
@@ -55,7 +57,14 @@ export interface DayCell {
 
 export interface DatePickerAlpineOptions extends Omit<
   DatePickerOptions,
-  'value' | 'defaultValue' | 'onValueChange' | 'open' | 'defaultOpen' | 'onOpenChange' | 'ids'
+  | 'value'
+  | 'defaultValue'
+  | 'onValueChange'
+  | 'open'
+  | 'defaultOpen'
+  | 'onOpenChange'
+  | 'ids'
+  | 'onComparisonChange'
 > {
   /** Initial or entangled value. */
   value?: DatePickerValue;
@@ -76,6 +85,8 @@ interface AlpineMagics {
 interface State {
   value: DatePickerValue;
   open: boolean;
+  comparison: string[];
+  selecting: DatePickerSelecting;
   weeks: DayCell[][];
   weekDays: WeekdayLabel[];
   monthLabel: string;
@@ -193,6 +204,8 @@ export function datePickerComponent(options: DatePickerAlpineOptions = {}) {
   return {
     value: options.value ?? (mode === 'range' ? [] : null),
     open: options.open ?? false,
+    comparison: options.comparison ?? ([] as string[]),
+    selecting: options.selecting ?? ('range' as DatePickerSelecting),
     weeks: [] as DayCell[][],
     weekDays: [] as WeekdayLabel[],
     monthLabel: '',
@@ -204,11 +217,39 @@ export function datePickerComponent(options: DatePickerAlpineOptions = {}) {
       // first paint); the machine's month replaces it.
       removeServerMonth(el);
       const id = options.id ?? this.$id('apui-date-picker');
+      const onComparisonChange = ({ value }: { value: string[] }) => {
+        this.comparison = value;
+        el.dispatchEvent(
+          new CustomEvent('comparison-change', { detail: { value }, bubbles: true }),
+        );
+      };
+      /** The comparison range's props for the current state, cleared when it's unused. */
+      const comparisonProps = () => {
+        const props = toDatePickerProps(
+          {
+            ...options,
+            comparison: this.comparison,
+            selecting: this.selecting,
+            onComparisonChange,
+          },
+          id,
+        );
+        return {
+          apuiComparison: props.apuiComparison ?? [],
+          apuiSelecting: props.apuiSelecting ?? 'range',
+          apuiMatchLength: props.apuiMatchLength,
+          apuiComparisonLabel: props.apuiComparisonLabel,
+          apuiOnComparisonChange: props.apuiOnComparisonChange,
+        } as Partial<DatePickerProps>;
+      };
       const props = toDatePickerProps(
         {
           ...options,
           value: this.value,
           open: Boolean(this.open),
+          comparison: this.comparison,
+          selecting: this.selecting,
+          onComparisonChange,
           onValueChange: ({ value }) => {
             if (!sameIsoValue(this.value, value)) this.value = value;
             el.dispatchEvent(new CustomEvent('value-change', { detail: { value }, bubbles: true }));
@@ -233,6 +274,8 @@ export function datePickerComponent(options: DatePickerAlpineOptions = {}) {
         if (api && !api.open && dates[0]) api.setFocusedValue(dates[0]);
       });
       this.$watch('open', (open) => widget?.setProps({ open: Boolean(open) }));
+      this.$watch('comparison', () => widget?.setProps(comparisonProps()));
+      this.$watch('selecting', () => widget?.setProps(comparisonProps()));
     },
 
     destroy() {

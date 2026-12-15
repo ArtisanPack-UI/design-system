@@ -248,6 +248,7 @@ export {
   timeOptions,
   toIso,
   type DatePickerMode,
+  type DatePickerSelecting,
   type DatePickerValue,
   type TimeOption,
 } from '../widgets/date-picker';
@@ -539,6 +540,13 @@ export {
   type SaveStatusState,
   type SaveStatusTime,
 } from '../widgets/save-status';
+export { useAnnouncer, type AnnounceFunction } from './announcer';
+export {
+  announceFrom,
+  type AnnounceDetail,
+  type AnnouncerOptions,
+  type AnnouncerPoliteness,
+} from '../widgets/announcer';
 export { useOutline, type UseOutlineOptions, type UseOutlineResult } from './outline';
 export {
   OUTLINE_LABELS,
@@ -561,6 +569,7 @@ export {
   type FilterChipSummary,
   type FilterChipValue,
 } from '../widgets/filter-chip';
+export { useGlobalBar, type UseGlobalBarOptions } from './global-bar';
 export {
   dragContextAttrs,
   dragItemAttrs,
