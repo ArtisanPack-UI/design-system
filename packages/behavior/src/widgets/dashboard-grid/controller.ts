@@ -651,6 +651,9 @@ export function createDashboardGrid(
       return;
     }
     if (key === 'Delete' || key === 'Backspace') {
+      // Only a widget that shows its remove button is removable.
+      const button = part(el, 'remove');
+      if (!button || button.hidden) return;
       event.preventDefault();
       remove(id, 'keyboard');
       return;
@@ -1006,7 +1009,10 @@ export function createDashboardGrid(
       }
       if (next.layout !== undefined) {
         const normalized = dashboardNormalize(next.layout, wide(), sizes());
-        if (!dashboardSameLayout(normalized, layout)) layout = normalized;
+        if (!dashboardSameLayout(normalized, layout)) {
+          if (session) cancel(false);
+          layout = normalized;
+        }
       }
       if (wasEditing && !editing() && session) cancel(false);
       render();

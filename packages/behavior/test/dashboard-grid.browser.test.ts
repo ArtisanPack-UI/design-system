@@ -318,6 +318,23 @@ describe('keyboard', () => {
     await page.close();
   });
 
+  it("doesn't remove a widget with Delete when it has no remove button", async () => {
+    const { page } = await open(dashboard());
+    await page.evaluate(() =>
+      document.querySelector('[data-widget-id="orders"] [data-part="remove"]')!.remove(),
+    );
+    await page.focus('[data-widget-id="orders"] [data-part="grip"]');
+    await page.keyboard.press('Delete');
+    await settle(page);
+    expect((await data<Item[]>(page, '#dash', 'layout')).map((item) => item.id)).toEqual([
+      'revenue',
+      'orders',
+      'visitors',
+      'chart',
+    ]);
+    await page.close();
+  });
+
   it('does nothing outside edit mode', async () => {
     const { page } = await open(dashboard({ editing: false }));
     await page.focus('[data-widget-id="revenue"] [data-part="grip"]');

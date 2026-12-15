@@ -303,6 +303,8 @@ function autoPlace(
   cursor: { x: number; y: number } = { x: 0, y: 0 },
   occupied: readonly DashboardItem[] = [],
 ): DashboardItem[] {
+  // At least one column, or nothing would ever fit.
+  columns = Math.max(1, Math.round(columns) || 1);
   const placed: DashboardItem[] = [...occupied];
   const out: DashboardItem[] = [];
   let { x, y } = cursor;
@@ -341,7 +343,7 @@ export function dashboardProject(
 ): DashboardLayout {
   const ordered = dashboardReadingOrder(layout);
   if (columns >= wideColumns) return ordered.map(copy);
-  return autoPlace(ordered, Math.max(1, columns));
+  return autoPlace(ordered, columns);
 }
 
 /**

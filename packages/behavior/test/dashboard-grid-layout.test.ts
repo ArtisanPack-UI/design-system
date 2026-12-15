@@ -226,6 +226,13 @@ describe('projection', () => {
 });
 
 describe('pack-back', () => {
+  it('treats fewer than one column as one instead of looping', () => {
+    const order = dashboardOrder(sample()).reverse();
+    const packed = dashboardPackBack(sample(), order, 0);
+    expect(dashboardOrder(packed)).toEqual(order);
+    expect(packed.every((item) => item.x === 0 && item.w === 1)).toBe(true);
+  });
+
   it('changes nothing when the order is the same', () => {
     expect(cells(dashboardPackBack(sample(), dashboardOrder(sample())))).toEqual(cells(sample()));
   });

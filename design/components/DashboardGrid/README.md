@@ -42,7 +42,7 @@ The app stores `{ id, x, y, w, h, size }` per widget, for the widest grid, `x` f
 ## Accessibility
 
 - The grid is a list named by `label` ("Dashboard"); each widget a listitem named by its title. Widgets render in reading order, so the tab order follows the screen in every grid width.
-- Everything works without dragging. The grip is a button, "Move Revenue", described by the instructions. Space or Enter picks up and drops; the arrow keys move one cell (one place in a narrow grid); Shift and the arrow keys step through the sizes; Escape cancels; Delete removes. ArrowLeft and ArrowRight follow the text direction.
+- Everything works without dragging. The grip is a button, "Move Revenue", described by the instructions. Space or Enter picks up and drops; the arrow keys move one cell (one place in a narrow grid); Shift and the arrow keys step through the sizes; Escape cancels; Delete removes a removable widget (one that shows its remove button). ArrowLeft and ArrowRight follow the text direction.
 - Every step is announced through the shared polite live region: "Revenue picked up, row 1, column 1.", "Revenue, row 2, column 1.", "Revenue, Large, 6 by 4.", "Revenue dropped, row 2, column 1.", "Revenue can't go further.", "Revenue is back where it was.", "Revenue removed." A narrow grid says "position 3 of 8".
 - Focus stays on the grip of the widget that moved, and moves to the next widget's grip after a removal.
 - Touch: a long-press picks a widget up, so a swipe still scrolls; the page auto-scrolls near its edges while dragging.
