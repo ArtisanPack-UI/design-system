@@ -4169,7 +4169,7 @@ return [
 				],
 				[
 					'keys'   => 'Delete, Backspace',
-					'action' => 'On a grip in edit mode, removes the widget; focus moves to the next widget\'s grip.',
+					'action' => 'On a grip in edit mode, removes the widget when it\'s removable (it shows its remove button); focus moves to the next widget\'s grip.',
 				],
 			],
 			'requirements' => [ 'The grid is a list named by label, and each widget a listitem named by its title. Widgets render in reading order, so the tab order follows the screen in every grid width.', 'Every move works without dragging: the grip is a button named "Move {title}", described by the instructions, with aria-pressed while held.', 'Each step is announced through the shared polite live region (the drag-and-drop engine\'s): pick-up, each cell or place, each size, the edge, the drop, a cancel and a removal.', 'ArrowLeft and ArrowRight follow the text direction: in RTL, ArrowRight moves toward the start (D-004). Columns count from the inline start.', 'While editing, the widgets\' content is inert, so a drag never activates it and the tab order is only the edit tools.', 'On touch a long-press picks a widget up, so a swipe still scrolls; the page auto-scrolls near its edges during a drag.', 'The grip, remove button and resize handle are at least 24px (WCAG 2.5.8), and 44px in comfortable density.', 'With reduced motion the held widget doesn\'t lift or follow the pointer, and pushed widgets don\'t glide.', 'A held widget is marked by its edge and its pressed grip, not by color alone; in forced colors both are Highlight.' ],

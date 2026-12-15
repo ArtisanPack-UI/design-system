@@ -154,7 +154,7 @@
       },
       {
         "keys": "Delete, Backspace",
-        "action": "On a grip in edit mode, removes the widget; focus moves to the next widget's grip."
+        "action": "On a grip in edit mode, removes the widget when it's removable (it shows its remove button); focus moves to the next widget's grip."
       }
     ],
     "requirements": [
