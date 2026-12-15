@@ -1,0 +1,7 @@
+[
+  {
+    "id": "settings",
+    "title": "Settings the config file fixes",
+    "description": "Each setting the app's config fixes shows where it would be edited, read-only with a lock and a \"Set in config\" badge, and says what fixes it: the file and the key, or the key alone. A setting fixed by something else gets its own reason. The server still refuses a change to any of them."
+  }
+]

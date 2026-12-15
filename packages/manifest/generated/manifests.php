@@ -4531,6 +4531,258 @@ return [
 			'states' => [ 'hover', 'focus-visible', 'disabled', 'invalid', 'loading' ],
 		],
 	],
+	'ConditionBuilder'  => [
+		'name'        => 'ConditionBuilder',
+		'description' => 'Rows of property, operator and value with add and remove, limited to the properties a registry marks as filterable, such as an event goal\'s "plan is pro". The value control follows the property\'s type. Goal types and funnel steps use it.',
+		'status'      => 'draft',
+		'issue'       => 183,
+		'rootClass'   => 'apui-condition-builder',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'condition-builder',
+				'capabilities' => [ 'wire:model binds value through $wire.entangle(); the apuiConditionBuilder Alpine component adds, removes and edits rows with the shared helpers and dispatches value-change', 'Server validation errors per row come in through errors, keyed by row id; validate them with a PHP port of validateConditions' ],
+			],
+			'react'    => [
+				'name'         => 'ConditionBuilder',
+				'capabilities' => [ 'Built on useConditionBuilder from @artisanpack-ui/behavior/react; value and onValueChange, or defaultValue' ],
+			],
+			'vue'      => [
+				'name'         => 'ConditionBuilder',
+				'capabilities' => [ 'Built on useConditionBuilder from @artisanpack-ui/behavior/vue; v-model binds value' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'value',
+				'type'        => 'array',
+				'description' => 'The rows: { id, property, operator, value }, the value always a string. Livewire binds it with wire:model, Vue with v-model.',
+			],
+			[
+				'name'        => 'defaultValue',
+				'type'        => 'array',
+				'description' => 'The rows an uncontrolled builder starts with.',
+				'stacks'      => [ 'react' ],
+			],
+			[
+				'name'        => 'properties',
+				'type'        => 'array',
+				'required'    => true,
+				'description' => 'The registry\'s properties: { key, label, type (text, url, number, enum, boolean), operators, operatorLabels, values, group, filterable, package }. Only filterable ones are offered, the first registration of a key winning. text and url take is, is not, contains, does not contain and starts with; number takes the comparisons; enum and boolean take is (and is not).',
+			],
+			[
+				'name'        => 'min',
+				'type'        => 'number',
+				'default'     => 0,
+				'description' => 'The fewest rows. The builder starts with this many, and remove is hidden at this count.',
+			],
+			[
+				'name'        => 'max',
+				'type'        => 'number',
+				'description' => 'The most rows. At this count Add gives way to the limit text.',
+			],
+			[
+				'name'        => 'label',
+				'type'        => 'string',
+				'default'     => 'Conditions',
+				'description' => 'The fieldset\'s legend. Livewire translates the default with __().',
+			],
+			[
+				'name'        => 'hint',
+				'type'        => 'string',
+				'description' => 'A line under the rows, such as "Only properties the event registry marks as filterable.", linked to the fieldset with aria-describedby.',
+			],
+			[
+				'name'        => 'error',
+				'type'        => 'string',
+				'description' => 'A message for the whole builder, such as "Add at least one condition."',
+			],
+			[
+				'name'        => 'errors',
+				'type'        => 'object',
+				'description' => 'Per-row messages keyed by row id: { [id]: { property?, operator?, value? } }. Each marks its control invalid and shows under its row.',
+			],
+			[
+				'name'        => 'size',
+				'type'        => 'enum',
+				'values'      => [ 'sm', 'md' ],
+				'default'     => 'sm',
+				'description' => 'The controls\' size. Emitted as data-size.',
+			],
+			[
+				'name'        => 'disabled',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Disables every control. Emitted as data-disabled.',
+			],
+			[
+				'name'        => 'name',
+				'type'        => 'string',
+				'description' => 'Submits the rows in hidden inputs: name[0][property], name[0][operator], name[0][value], …',
+			],
+			[
+				'name'        => 'announce',
+				'type'        => 'boolean',
+				'default'     => true,
+				'description' => 'Announces "Condition added." and "Condition removed." through the page\'s Announcer (a bubbling announce event).',
+			],
+			[
+				'name'        => 'strings',
+				'type'        => 'object',
+				'description' => 'Replaces the built-in text (CONDITION_STRINGS): the field labels, Add condition, the row and remove names (with {index} and {condition}), the limit ({max}), Yes and No, the announcements, the errors and the operator labels. Livewire translates each through __().',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { row: \'…\' }.',
+			],
+		],
+		'sizes'       => [ 'sm', 'md' ],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'fieldset',
+				'description' => 'The builder: a fieldset named by its legend, described by the hint and the error. A size container: under 36rem the fields stack.',
+			],
+			[
+				'name'        => 'legend',
+				'element'     => 'legend',
+				'description' => 'The label.',
+			],
+			[
+				'name'        => 'list',
+				'element'     => 'div',
+				'description' => 'The rows.',
+			],
+			[
+				'name'        => 'row',
+				'element'     => 'div',
+				'description' => 'One condition: role=group named "Condition 2", with data-id. A grid of property, operator, value and remove.',
+			],
+			[
+				'name'        => 'property',
+				'element'     => 'div',
+				'description' => 'The property\'s field: a Select of the filterable properties (a Combobox when grouped or long).',
+			],
+			[
+				'name'        => 'operator',
+				'element'     => 'div',
+				'description' => 'The operator\'s field: a Select of the operators the property takes.',
+			],
+			[
+				'name'        => 'value',
+				'element'     => 'div',
+				'description' => 'The value\'s field: an Input (text, number, or url kept left to right), a Select for enum and boolean, or a Combobox for more than 12 values (conditionValueControl).',
+			],
+			[
+				'name'        => 'fieldLabel',
+				'element'     => 'label',
+				'description' => 'Property, Condition or Value. Shown on the first row only; later rows keep them for screen readers. Under 36rem every row shows them.',
+			],
+			[
+				'name'        => 'rowError',
+				'element'     => 'p',
+				'description' => 'The row\'s messages, linked to the invalid control with aria-describedby.',
+				'fixture'     => [
+					'errors' => [
+						'c1' => [
+							'value' => 'Enter a value.',
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'remove',
+				'element'     => 'button',
+				'description' => 'A ghost, neutral, small icon-only Button named "Remove condition 2: Plan is Pro". Hidden at min. Focus then moves to the next row\'s first control, else to Add, or to the previous row while Add is hidden or disabled.',
+			],
+			[
+				'name'        => 'add',
+				'element'     => 'button',
+				'description' => 'A ghost, primary, small Button with a plus: "Add condition". Focus then moves to the new row\'s property. Hidden at max.',
+			],
+			[
+				'name'        => 'limit',
+				'element'     => 'p',
+				'description' => '"Up to 5 conditions.", in place of Add at max.',
+				'fixture'     => [
+					'max' => 1,
+				],
+			],
+			[
+				'name'        => 'hint',
+				'element'     => 'p',
+				'description' => 'The hint.',
+			],
+			[
+				'name'        => 'error',
+				'element'     => 'p',
+				'description' => 'The builder\'s message, with an icon.',
+			],
+		],
+		'slots'       => [],
+		'events'      => [
+			[
+				'name'        => 'value-change',
+				'description' => 'A row was added, removed or edited. Reports every row; a changed property resets its operator (unless the new property takes it) and its value (unless the type and the listed values still fit).',
+				'payload'     => 'array',
+			],
+		],
+		'a11y'        => [
+			'element'      => 'fieldset',
+			'keyboard'     => [
+				[
+					'keys'   => 'Tab, Shift+Tab',
+					'action' => 'Through each row\'s property, operator, value and remove, then Add.',
+				],
+				[
+					'keys'   => 'Enter, Space',
+					'action' => 'On Add, adds a row and focuses its property. On remove, removes the row and focuses the next row\'s property, else Add, or the previous row while Add is hidden or disabled.',
+				],
+			],
+			'requirements' => [ 'A fieldset with a legend; each row is a group named "Condition N", and its controls keep their labels on every row (visually on the first).', 'Remove is named with the row\'s position and its condition ("Remove condition 2: Plan is Pro").', 'After a removal focus moves to the next row\'s first control, else to Add, or to the previous row while Add is hidden or disabled; after Add, to the new row\'s property. Focus never drops to the page.', 'Adds and removals are announced once through the page\'s Announcer; nothing is announced on load.', 'Errors are text linked with aria-describedby and mark their control aria-invalid; never color alone.', 'Only filterable properties are offered. Conditions come from a browser, so the server checks each property and operator against the registry and maps properties to columns through it, never using a key or value as SQL.', 'Every label, name, operator and message is a translatable string.' ],
+			'wcag'         => [ '1.3.1', '2.1.1', '2.4.3', '2.4.6', '3.3.1', '3.3.2', '4.1.2', '4.1.3' ],
+		],
+		'tokens'      => [ '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-color-error-text', '--apui-border-muted', '--apui-border-width', '--apui-control-height-sm', '--apui-control-height-md' ],
+		'fixture'     => [
+			'props'  => [
+				'value'      => [
+					[
+						'id'       => 'c1',
+						'property' => 'plan',
+						'operator' => 'is',
+						'value'    => 'pro',
+					],
+				],
+				'properties' => [
+					[
+						'key'    => 'plan',
+						'label'  => 'Plan',
+						'type'   => 'enum',
+						'values' => [
+							[
+								'value' => 'pro',
+								'label' => 'Pro',
+							],
+							[
+								'value' => 'team',
+								'label' => 'Team',
+							],
+						],
+					],
+					[
+						'key'   => 'seats',
+						'label' => 'Seats',
+						'type'  => 'number',
+					],
+				],
+			],
+			'parts'  => [
+				'hint'  => 'Only properties the event registry marks as filterable.',
+				'error' => 'Add at least one condition.',
+			],
+			'states' => [ 'disabled' ],
+		],
+	],
 	'DashboardGrid'     => [
 		'name'        => 'DashboardGrid',
 		'description' => 'A user-arranged dashboard: DashboardWidgets on a grid of columns and rows, moved and resized by the user with the mouse, touch or the keyboard, snapping to named sizes. The layout is stored once, for the widest grid; narrower grids show the widgets in reading order. Controlled: the layout comes in, and every change goes out for the app to save.',
@@ -6707,6 +6959,253 @@ return [
 				'numeral' => '503',
 				'actions' => 'Try again',
 			],
+		],
+	],
+	'EventLog'          => [
+		'name'        => 'EventLog',
+		'description' => 'A capped, newest-first log of live events that stays readable at any rate: new rows come in at most once a second, in batches, repeats are grouped when events come fast, and the log pauses while the pointer is over it or with its Pause button, holding new rows behind "N new events · Show".',
+		'status'      => 'draft',
+		'issue'       => 180,
+		'rootClass'   => 'apui-event-log',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'event-log',
+				'capabilities' => [ 'The apuiEventLog Alpine component (attachEventLog) owns the list\'s rows; the list is wire:ignore, so a morph never moves rows under the reader', 'Feed it with $this->dispatch( \'event-log-push\', entries: $events, id: \'live-events\' ); x-modelable binds paused' ],
+			],
+			'react'    => [
+				'name'         => 'EventLog',
+				'capabilities' => [ 'Built on useEventLog from @artisanpack-ui/behavior/react: the list renders empty and the controller owns its rows; pass the whole latest entries list on each render' ],
+			],
+			'vue'      => [
+				'name'         => 'EventLog',
+				'capabilities' => [ 'Built on useEventLog from @artisanpack-ui/behavior/vue; v-model:paused binds the user\'s pause' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'entries',
+				'type'        => 'array',
+				'description' => 'The events: { id, time, type, label, pluralLabel, target, meta, icon, key }. id is unique; time is ISO or epoch ms; label says what happened ("Page view"), pluralLabel names several ("page views", or { one, few, many, other }); target is the page or event name; meta short facts such as the country code and device class; key what counts as a repeat (type and target by default). Pass the whole latest list: ids already taken in are skipped. Rows hold no visitor ids, IP addresses or user agents.',
+			],
+			[
+				'name'        => 'cap',
+				'type'        => 'number',
+				'default'     => 50,
+				'description' => 'Rows kept. While paused, at most this many rows wait; the count of new events still counts every one.',
+			],
+			[
+				'name'        => 'interval',
+				'type'        => 'number',
+				'default'     => 1000,
+				'description' => 'The least ms between two inserts. New rows come in together, at most this often.',
+			],
+			[
+				'name'        => 'groupAbove',
+				'type'        => 'number',
+				'default'     => 60,
+				'description' => 'Events a minute over which repeats are grouped: repeats of the same key within groupWindow become one row, "+12 page views", that keeps gathering. Rows already shown are never rewritten into a group.',
+			],
+			[
+				'name'        => 'groupWindow',
+				'type'        => 'number',
+				'default'     => 10000,
+				'description' => 'How far apart repeats can be, in ms, and still group.',
+			],
+			[
+				'name'        => 'highlight',
+				'type'        => 'number',
+				'default'     => 1000,
+				'description' => 'How long a new row is marked new (data-new), in ms. Its tint fades; under reduced motion it simply ends.',
+			],
+			[
+				'name'        => 'paused',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'The user\'s pause, as the Pause button sets it. Livewire binds it with x-modelable, Vue with v-model:paused. Hovering the list also holds rows back, without changing paused. Emitted as data-paused on the root while anything holds it.',
+			],
+			[
+				'name'        => 'locale',
+				'type'        => 'string',
+				'description' => 'BCP 47 locale for times, counts and plurals.',
+			],
+			[
+				'name'        => 'timeZone',
+				'type'        => 'string',
+				'description' => 'The IANA time zone row times are in. Default: the browser\'s.',
+			],
+			[
+				'name'        => 'strings',
+				'type'        => 'object',
+				'default'     => [
+					'label'      => 'Recent events, newest first',
+					'pause'      => 'Pause updates',
+					'resume'     => 'Resume',
+					'rate'       => 'About {count} events a minute',
+					'rateOne'    => 'About {count} event a minute',
+					'waiting'    => 'Waiting for events',
+					'grouping'   => '{status} · grouping repeats',
+					'paused'     => 'Paused',
+					'pausedNew'  => 'Paused · {count} new',
+					'reading'    => 'Paused while you read',
+					'readingNew' => 'Paused while you read · {count} new',
+					'showNew'    => '{count} new events · Show',
+					'showNewOne' => '{count} new event · Show',
+					'group'      => '+{count} {label}',
+					'groupSpan'  => 'last {duration}',
+					'empty'      => 'No events yet. New ones appear here as they happen.',
+				],
+				'description' => 'Every built-in text. Counted ones (rate, pausedNew, readingNew, showNew, group) also take a plural form per Intl.PluralRules category: rateZero, rateOne, rateTwo, rateFew, rateMany. A translated base string is used for every count its forms don\'t cover. Livewire translates the defaults with __().',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { list: \'…\', item: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The log. Carries data-paused while new rows are held back.',
+			],
+			[
+				'name'        => 'toolbar',
+				'element'     => 'div',
+				'description' => 'The status and the Pause button, on one row.',
+			],
+			[
+				'name'        => 'status',
+				'element'     => 'p',
+				'description' => 'The rate ("About 24 events a minute · grouping repeats"), or why it\'s paused and how many are waiting. Plain text, not a live region.',
+			],
+			[
+				'name'        => 'pauseTrigger',
+				'element'     => 'button',
+				'description' => 'Pauses and resumes: an outline, neutral, extra-small Button whose text reads Pause updates or Resume. data-paused while the user paused it.',
+			],
+			[
+				'name'        => 'pauseIcon',
+				'element'     => 'span',
+				'description' => 'The pause icon, shown while running. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'resumeIcon',
+				'element'     => 'span',
+				'description' => 'The play icon, shown while the user paused it. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'pauseLabel',
+				'element'     => 'span',
+				'description' => 'The Pause button\'s text.',
+			],
+			[
+				'name'        => 'newTrigger',
+				'element'     => 'button',
+				'description' => '"8 new events · Show": a soft, primary, extra-small Button, there only while rows are waiting. It lets them all in and moves focus to the Pause button.',
+			],
+			[
+				'name'        => 'newLabel',
+				'element'     => 'span',
+				'description' => 'The new-events button\'s text.',
+			],
+			[
+				'name'        => 'list',
+				'element'     => 'ol',
+				'description' => 'The rows, newest first, named with strings.label. A list, never a live region: new rows aren\'t announced. The controller owns its children.',
+			],
+			[
+				'name'        => 'item',
+				'element'     => 'li',
+				'description' => 'One row: data-kind event or group, data-type the event\'s type, data-new for highlight ms after it arrives.',
+			],
+			[
+				'name'        => 'time',
+				'element'     => 'time',
+				'description' => 'When it happened, in the locale and time zone, with datetime. A group shows its newest event\'s time.',
+			],
+			[
+				'name'        => 'icon',
+				'element'     => 'span',
+				'description' => 'The entry\'s icon. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'what',
+				'element'     => 'span',
+				'description' => 'The label and target.',
+			],
+			[
+				'name'        => 'label',
+				'element'     => 'strong',
+				'description' => 'What happened, or a group\'s "+12 page views".',
+			],
+			[
+				'name'        => 'target',
+				'element'     => 'bdi',
+				'description' => 'The page or event name, isolated so a path stays left to right.',
+			],
+			[
+				'name'        => 'meta',
+				'element'     => 'span',
+				'description' => 'The meta facts, each in a bdi, or a group\'s span ("last 10s").',
+			],
+			[
+				'name'        => 'empty',
+				'element'     => 'p',
+				'description' => 'Shown while there are no rows.',
+			],
+		],
+		'events'      => [
+			[
+				'name'        => 'paused-change',
+				'description' => 'The Pause button or Show changed the user\'s pause. Setting paused doesn\'t fire it. Hovering never does.',
+				'payload'     => 'boolean',
+			],
+		],
+		'a11y'        => [
+			'element'      => 'div',
+			'keyboard'     => [
+				[
+					'keys'   => 'Tab',
+					'action' => 'Reaches the Pause button, then the new-events button while there is one. There are no single-key shortcuts.',
+				],
+				[
+					'keys'   => 'Enter, Space',
+					'action' => 'On the Pause button, pauses or resumes; on the new-events button, shows the waiting rows and moves focus to the Pause button.',
+				],
+			],
+			'requirements' => [ 'The rows are an ordered list named "Recent events, newest first"; it is not a live region and nothing is announced: the status line and the Pause button\'s name say when it\'s paused (D-073).', 'Nothing moves under the reader: the log pauses while the pointer (mouse or pen) is over the list or the new-events button, and new rows wait behind that button. The rows hold nothing to focus, so keyboard and screen-reader users pause with the Pause button.', 'Rows come in at most once per interval; their highlight is a tint, and under reduced motion it ends without a fade.', 'Focus never falls to the page: when the new-events button goes, focus moves to the Pause button.', 'Times use time elements; targets and meta facts are in bdi, so paths and codes stay left to right in RTL.', 'Every value is set as text; event names and pages come from visitors.', 'Text keeps 4.5:1 on the surface and on a new row\'s tint, in every theme; in forced colors a new row is outlined.' ],
+			'wcag'         => [ '1.3.1', '1.4.3', '2.1.1', '2.2.2', '2.4.3', '2.4.7', '4.1.2', '4.1.3' ],
+		],
+		'tokens'      => [ '--apui-text-default', '--apui-text-muted', '--apui-border-muted', '--apui-color-primary-soft', '--apui-focus-ring-color', '--apui-font-family-mono', '--apui-font-weight-medium', '--apui-font-weight-semibold', '--apui-icon-size-sm', '--apui-type-body-sm-font-size', '--apui-type-caption-font-size' ],
+		'fixture'     => [
+			'props'  => [
+				'locale'   => 'en-US',
+				'timeZone' => 'America/Chicago',
+				'entries'  => [
+					[
+						'id'     => 'e1',
+						'time'   => '2026-12-14T19:46:05Z',
+						'type'   => 'pageview',
+						'label'  => 'Page view',
+						'target' => '/pricing',
+						'meta'   => [ 'US', 'Desktop' ],
+						'icon'   => 'eye',
+					],
+					[
+						'id'     => 'e2',
+						'time'   => '2026-12-14T19:46:03Z',
+						'type'   => 'goal',
+						'label'  => 'Goal completed',
+						'target' => 'Signup',
+						'meta'   => [ 'DE', 'Mobile' ],
+						'icon'   => 'circle-check',
+					],
+				],
+			],
+			'parts'  => [
+				'paused' => true,
+			],
+			'states' => [],
 		],
 	],
 	'Fieldset'          => [
@@ -10444,6 +10943,123 @@ return [
 			],
 		],
 	],
+	'LiveIndicator'     => [
+		'name'        => 'LiveIndicator',
+		'description' => 'The status of a view that updates on its own, such as a realtime report: a dot and one line of text that say whether it\'s live, paused by the reader, paused because the tab is hidden, updating, or failing, with how old the numbers on screen are. It owns no live region: each pause, failure and resume is read once by the page\'s Announcer.',
+		'status'      => 'draft',
+		'issue'       => 179,
+		'rootClass'   => 'apui-live-indicator',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'live-indicator',
+				'capabilities' => [ 'The server renders the text for the state, and the state as data-state, data-updated-at and data-retry-in on the root; the apuiLiveIndicator Alpine component keeps the time current and announces when a re-render (wire:poll, a broadcast) changes them', 'Script on the page can call set( state, { updatedAt, retryIn } ) on the Alpine component, such as on visibilitychange, which Livewire can\'t see' ],
+			],
+			'react'    => [
+				'name'         => 'LiveIndicator',
+				'capabilities' => [ 'Built on useLiveIndicator from @artisanpack-ui/behavior/react', 'The first render (and the server\'s) shows the state without the time; the time shows after mount' ],
+			],
+			'vue'      => [
+				'name'         => 'LiveIndicator',
+				'capabilities' => [ 'Built on useLiveIndicator from @artisanpack-ui/behavior/vue', 'The first render (and the server\'s) shows the state without the time; the time shows after mount' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'state',
+				'type'        => 'enum',
+				'values'      => [ 'live', 'paused', 'hidden', 'updating', 'error' ],
+				'default'     => 'live',
+				'description' => 'live: updating on its own (the dot pulses). paused: paused by the reader, or after a long idle. hidden: paused because the tab is hidden, which a page should do to stop polling in the background. updating: an update is on its way, such as when the tab comes back. error: the last update failed and the numbers shown are the last good ones (warning color). Emitted as data-state.',
+				'a11y'        => 'paused and error are announced, and so is the return to live or updating after either. hidden and updating never are.',
+			],
+			[
+				'name'        => 'updatedAt',
+				'type'        => 'string',
+				'description' => 'When the data on screen was last updated: an ISO 8601 string or epoch milliseconds (a Date in React and Vue, a Carbon instance in Livewire). live, paused and error then read how long ago in the locale, short: "updated 3s ago", "last updated 45s ago" (seconds, minutes, hours, then days, in Intl\'s narrow style; "just now" under 2 seconds), refreshed every second under a minute and every 30 seconds after. React and Vue show it after mount, so a server render hydrates without a mismatch. Emitted as data-updated-at.',
+			],
+			[
+				'name'        => 'retryIn',
+				'type'        => 'number',
+				'description' => 'With error, the seconds until the next try, for the announcement: "Live updates failed. Retrying in 10 seconds." Emitted as data-retry-in.',
+			],
+			[
+				'name'        => 'size',
+				'type'        => 'enum',
+				'values'      => [ 'sm', 'md' ],
+				'default'     => 'md',
+				'description' => 'md in page headers and card headers, sm in dense rows and on small widgets. Emitted as data-size.',
+			],
+			[
+				'name'        => 'locale',
+				'type'        => 'string',
+				'description' => 'BCP 47 locale for the relative time and the retry count. Livewire defaults to the app locale, React and Vue to the browser\'s.',
+			],
+			[
+				'name'        => 'announce',
+				'type'        => 'boolean',
+				'default'     => true,
+				'description' => 'Sends each pause, failure and resume to the page\'s Announcer as a bubbling announce event. Turn it off when the page announces these itself, or for a second indicator of the same feed.',
+			],
+			[
+				'name'        => 'labels',
+				'type'        => 'object',
+				'default'     => [
+					'live'             => 'Live',
+					'liveAt'           => 'Live · updated {time}',
+					'paused'           => 'Paused',
+					'pausedAt'         => 'Paused · updated {time}',
+					'hidden'           => 'Live · paused while this tab is hidden',
+					'updating'         => 'Live · updating…',
+					'error'            => 'Couldn\'t update',
+					'errorAt'          => 'Live · last updated {time}',
+					'justNow'          => 'just now',
+					'announcePaused'   => 'Live updates paused.',
+					'announceResumed'  => 'Live updates resumed.',
+					'announceError'    => 'Live updates failed. Retrying in {seconds} seconds.',
+					'announceErrorNow' => 'Live updates failed.',
+				],
+				'description' => 'Built-in text: the visible text by state ({time} is the relative time; the keys without At are for no updatedAt), and what\'s announced ({seconds} is retryIn, formatted for the locale; announceErrorNow is used without it). Name the feed in the announcements when the page has more than one, such as "Realtime paused." Keys you leave out keep their defaults; Livewire translates them through __().',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { dot: \'…\', label: \'…\' }.',
+			],
+		],
+		'sizes'       => [ 'sm', 'md' ],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'span',
+				'description' => 'The indicator, with data-state, data-size, data-updated-at and data-retry-in. Not a live region.',
+			],
+			[
+				'name'        => 'dot',
+				'element'     => 'span',
+				'description' => 'The status dot, hidden from assistive technology: solid success and pulsing while live, solid info while updating, a hollow muted ring while paused or hidden, and warning on error. It never pulses under reduced motion.',
+			],
+			[
+				'name'        => 'label',
+				'element'     => 'span',
+				'description' => 'The state\'s text, with the time, truncated with an ellipsis when squeezed. Tabular figures, so the ticking time doesn\'t shift the row.',
+			],
+		],
+		'slots'       => [],
+		'events'      => [],
+		'a11y'        => [
+			'element'      => 'span',
+			'requirements' => [ 'The text always names the state; the dot\'s color and shape only reinforce it (live success, updating info, paused and hidden a hollow ring, error warning).', 'It owns no live region (D-073). Each pause, failure and resume is announced once through the page\'s Announcer: the root dispatches a bubbling announce event with { message, politeness: \'polite\' }. hidden, updating and the ticking time are never announced, and the state a component renders with isn\'t announced: it\'s already on the page.', 'hidden doesn\'t count as a change, so a failure the tab was hidden through still announces the resume.', 'The live dot\'s pulse stops under reduced motion and in forced colors; the dot stays.', 'There are no single-key shortcuts; pausing and resuming are buttons beside it.', 'Text keeps 4.5:1 on every surface in every theme (the muted and warning text tokens), and the dot 3:1.' ],
+			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.2.2', '4.1.3' ],
+		],
+		'tokens'      => [ '--apui-text-muted', '--apui-color-success-text', '--apui-color-info-text', '--apui-color-warning-text', '--apui-radius-full', '--apui-motion-ease-standard', '--apui-font-family-sans', '--apui-type-body-sm-font-size', '--apui-type-caption-font-size' ],
+		'fixture'     => [
+			'props'  => [
+				'state'    => 'live',
+				'announce' => false,
+			],
+			'states' => [],
+		],
+	],
 	'Loading'           => [
 		'name'        => 'Loading',
 		'description' => 'Shows that work is in progress: a spinner or three dots, inline with a label or as an overlay over the region that is loading. It waits a moment before showing, so fast loads don\'t flash.',
@@ -10547,6 +11163,163 @@ return [
 				'delay' => 0,
 			],
 			'states' => [],
+		],
+	],
+	'LockedField'       => [
+		'name'        => 'LockedField',
+		'description' => 'A setting the app\'s config file fixes, shown where it would be edited: the label, the value read-only with a lock and a "Set in config" badge, and why it can\'t be changed here, naming the file and the config key. It\'s focusable and read as read-only, never disabled, and never looks editable. The lock is presentation: the server must still refuse a change to a locked setting.',
+		'status'      => 'draft',
+		'issue'       => 181,
+		'rootClass'   => 'apui-locked-field',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'locked-field',
+				'capabilities' => [ 'reason is also a named slot; the default strings go through __( \'Set in config\' ) and the two reason sentences', 'Builds the reason with the PHP port of lockedFieldReason, escaping each segment' ],
+			],
+			'react'    => [
+				'name'         => 'LockedField',
+				'capabilities' => [ 'Builds the reason with lockedFieldReason from @artisanpack-ui/behavior, rendering each segment as text or a code element' ],
+			],
+			'vue'      => [
+				'name'         => 'LockedField',
+				'capabilities' => [ '#reason slot; builds the reason with lockedFieldReason from @artisanpack-ui/behavior' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'label',
+				'type'        => 'node',
+				'required'    => true,
+				'description' => 'The setting\'s name, the control\'s label, such as "Tenant resolver".',
+			],
+			[
+				'name'        => 'value',
+				'type'        => 'string',
+				'required'    => true,
+				'description' => 'What the config sets it to, as people read it, such as "Domain" or "13 months". Shown in the read-only control; a long value ends with an ellipsis and is still read in full.',
+			],
+			[
+				'name'        => 'source',
+				'type'        => 'string',
+				'description' => 'The config key that fixes it, such as analytics.tenancy.resolver. Shown as code, left to right, in the reason. Without it (and without reason) there\'s no reason line.',
+			],
+			[
+				'name'        => 'file',
+				'type'        => 'string',
+				'description' => 'The file the key lives in, such as config/analytics.php. With it, the reason names the file and the key.',
+			],
+			[
+				'name'        => 'reason',
+				'type'        => 'node',
+				'description' => 'Replaces the built reason, for a setting fixed by something other than a config key. Keep it to one sentence that says what fixes it and that it can\'t be changed here.',
+			],
+			[
+				'name'        => 'badge',
+				'type'        => 'boolean',
+				'default'     => true,
+				'description' => 'Shows the badge in the box. Turn it off where the whole group is fixed and says so once.',
+			],
+			[
+				'name'        => 'size',
+				'type'        => 'enum',
+				'values'      => [ 'sm', 'md' ],
+				'default'     => 'md',
+				'description' => 'The box\'s height, matching Input\'s sm and md. Emitted as data-size.',
+			],
+			[
+				'name'        => 'badgeLabel',
+				'type'        => 'string',
+				'default'     => 'Set in config',
+				'description' => 'The badge\'s text. Livewire defaults it through __( \'Set in config\' ).',
+			],
+			[
+				'name'        => 'reasonLabel',
+				'type'        => 'string',
+				'default'     => 'Fixed by {source}, so it can\'t be changed here.',
+				'description' => 'The reason with a key only; {source} is the key, shown as code. Livewire defaults it through __().',
+			],
+			[
+				'name'        => 'reasonWithFileLabel',
+				'type'        => 'string',
+				'default'     => 'Fixed in {file} ({source}), so it can\'t be changed here.',
+				'description' => 'The reason with a file; {file} and {source} are shown as code, in the order the translation puts them. Livewire defaults it through __().',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { box: \'…\', reason: \'…\' }.',
+			],
+		],
+		'sizes'       => [ 'sm', 'md' ],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The field: label, box and reason. Carries data-size.',
+			],
+			[
+				'name'        => 'label',
+				'element'     => 'label',
+				'description' => 'The setting\'s name, for the control.',
+			],
+			[
+				'name'        => 'box',
+				'element'     => 'div',
+				'description' => 'The box on the sunken surface with a muted edge and no hover: the lock, the control and the badge. Its focus ring shows when the control has keyboard focus.',
+			],
+			[
+				'name'        => 'icon',
+				'element'     => 'span',
+				'description' => 'The lock, hidden from screen readers.',
+			],
+			[
+				'name'        => 'control',
+				'element'     => 'input',
+				'description' => 'A native text input, readonly (never disabled), holding the value. It\'s in the tab order, read as read-only, and described by the badge and the reason. It has no name, so it isn\'t submitted. Attributes other than class land here.',
+			],
+			[
+				'name'        => 'badge',
+				'element'     => 'span',
+				'description' => '"Set in config", with a code icon hidden from screen readers. Part of the control\'s description.',
+			],
+			[
+				'name'        => 'reason',
+				'element'     => 'p',
+				'description' => 'Why it can\'t be changed here, naming the file and key. Part of the control\'s description.',
+			],
+			[
+				'name'        => 'source',
+				'element'     => 'code',
+				'description' => 'The file or the config key inside the reason: code, dir=ltr and isolated, so it reads the same in RTL.',
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'label',
+				'description' => 'Rich label content.',
+			],
+			[
+				'name'        => 'reason',
+				'description' => 'Replaces the built reason.',
+			],
+		],
+		'events'      => [],
+		'a11y'        => [
+			'element'      => 'div',
+			'requirements' => [ 'The value is a native input with readonly, not disabled, so it\'s focusable, keeps 4.5:1 and is read as read-only with its label.', 'The control is described by the badge and the reason (aria-describedby), so a screen reader hears why it can\'t be changed and what fixes it.', 'The lock and the badge\'s icon are hidden from screen readers; the badge\'s text says it in words, so the lock is never the only cue.', 'The box never looks editable: the sunken surface, a muted edge, no hover change, a default cursor; it keeps the focus ring on keyboard focus.', 'The file and the key are code, dir=ltr and isolated, so they read the same inside an RTL sentence.', 'The value, file and key are text: never rendered as HTML.', 'The lock is presentation only: the server must still refuse a change to a setting the config fixes.' ],
+			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.4.7', '3.3.2', '4.1.2' ],
+		],
+		'tokens'      => [ '--apui-control-height-sm', '--apui-control-height-md', '--apui-input-radius', '--apui-badge-radius', '--apui-radius-xs', '--apui-border-width', '--apui-border-muted', '--apui-border-default', '--apui-surface-sunken', '--apui-text-default', '--apui-text-muted', '--apui-font-family-mono', '--apui-type-code-sm-font-size', '--apui-focus-ring-color' ],
+		'fixture'     => [
+			'props'  => [
+				'label'  => 'Tenant resolver',
+				'value'  => 'Domain',
+				'source' => 'analytics.tenancy.resolver',
+			],
+			'parts'  => [
+				'file' => 'config/analytics.php',
+			],
+			'states' => [ 'focus-visible' ],
 		],
 	],
 	'Markdown'          => [
@@ -13624,6 +14397,85 @@ Bring **photo ID** and proof of income.
 				'mobileActions' => 'acme.com',
 				'footer'        => 'Olivia Rhye',
 				'collapsible'   => true,
+			],
+			'states'  => [],
+		],
+	],
+	'RestrictedValue'   => [
+		'name'        => 'RestrictedValue',
+		'description' => 'Says that something is hidden from this viewer and what would show it, such as "Name and email need the \'View user-level data\' ability": a lock and the text. It has no prop or slot for the hidden value, because the server never sends it. Use one per view, inline under a heading or as a notice above a table, never one per row or cell.',
+		'status'      => 'draft',
+		'issue'       => 181,
+		'rootClass'   => 'apui-restricted-value',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'restricted-value',
+				'capabilities' => [ 'The default slot is the text; text defaults through __( \'Hidden. You don\\\'t have access to this.\' )' ],
+			],
+			'react'    => [
+				'name'         => 'RestrictedValue',
+				'capabilities' => [ 'children is the text' ],
+			],
+			'vue'      => [
+				'name'         => 'RestrictedValue',
+				'capabilities' => [ 'The default slot is the text' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'text',
+				'type'        => 'string',
+				'default'     => 'Hidden. You don\'t have access to this.',
+				'description' => 'What is hidden and what would show it, such as "Names and emails are hidden. Viewing them needs the \'View user-level data\' ability; a site owner can grant it." The default slot replaces it. Livewire defaults it through __().',
+			],
+			[
+				'name'        => 'variant',
+				'type'        => 'enum',
+				'values'      => [ 'inline', 'notice' ],
+				'default'     => 'inline',
+				'description' => 'inline is a small pill with a dashed edge, under a name or in a summary; notice is a line above the table or list it applies to. Emitted as data-variant.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { text: \'…\' }.',
+			],
+		],
+		'variants'    => [ 'inline', 'notice' ],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'span',
+				'description' => 'The placeholder: a span inline, a p as a notice. Carries data-variant. It has no value attribute or data of any kind about what\'s hidden.',
+			],
+			[
+				'name'        => 'icon',
+				'element'     => 'span',
+				'description' => 'The lock, hidden from screen readers.',
+			],
+			[
+				'name'        => 'text',
+				'element'     => 'span',
+				'description' => 'What is hidden and what would show it.',
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'default',
+				'description' => 'The text, replacing text.',
+			],
+		],
+		'events'      => [],
+		'a11y'        => [
+			'element'      => 'span',
+			'requirements' => [ 'The text says what is hidden and what would show it; the lock is hidden from screen readers and is never the only cue.', 'It\'s plain text, not a control or a live region, and never takes focus.', 'One per view: a notice above a table names what the whole table hides, so screen readers don\'t hear it on every row.', 'It never carries the hidden value: no prop, slot, attribute, title or tooltip with it. The server must not send what the viewer can\'t see; the placeholder is presentation only.', 'Text keeps 4.5:1 on its fill in every theme; the inline pill\'s dashed edge is decoration, not information.' ],
+			'wcag'         => [ '1.1.1', '1.3.1', '1.4.1', '1.4.3' ],
+		],
+		'tokens'      => [ '--apui-surface-sunken', '--apui-border-default', '--apui-border-width', '--apui-radius-full', '--apui-text-muted', '--apui-type-caption-font-size', '--apui-type-body-sm-font-size', '--apui-icon-size-sm' ],
+		'fixture'     => [
+			'content' => 'Name and email need the \'View user-level data\' ability',
+			'props'   => [
+				'variant' => 'inline',
 			],
 			'states'  => [],
 		],
@@ -17387,22 +18239,22 @@ Bring **photo ID** and proof of income.
 	],
 	'Timeline'          => [
 		'name'        => 'Timeline',
-		'description' => 'Events in order, newest or oldest first, each with an icon or dot marker, a head, a time and optional body text or a card. Compose it from TimelineItem children, or pass the same events as items. For steps still to come, use Steps.',
+		'description' => 'Events in order, newest or oldest first, each with an icon or dot marker, a head, a time and optional body text or a card. Compose it from TimelineItem children, or pass the same events as items. With variant sessions, it shows one person\'s sessions grouped by day, then device, from days. For steps still to come, use Steps.',
 		'status'      => 'draft',
 		'issue'       => 61,
 		'rootClass'   => 'apui-timeline',
 		'stacks'      => [
 			'livewire' => [
 				'name'         => 'timeline',
-				'capabilities' => [ 'Children: timeline-item; items renders the same children, before them', 'A timeline-item\'s default slot is its head; its card slot holds rich card content', 'A 2.x timeline-item\'s subtitle still works, as time; first, last and pending are ignored' ],
+				'capabilities' => [ 'Children: timeline-item; items renders the same children, before them', 'A timeline-item\'s default slot is its head; its card slot holds rich card content', 'A 2.x timeline-item\'s subtitle still works, as time; first, last and pending are ignored', 'With variant="sessions", days renders the grouped sessions; build it with the PHP port of groupTimelineSessions' ],
 			],
 			'react'    => [
 				'name'         => 'Timeline',
-				'capabilities' => [ 'Children: TimelineItem, after items; children of an item are its head' ],
+				'capabilities' => [ 'Children: TimelineItem, after items; children of an item are its head', 'With variant="sessions", days renders the grouped sessions (groupTimelineSessions from @artisanpack-ui/behavior builds it)' ],
 			],
 			'vue'      => [
 				'name'         => 'Timeline',
-				'capabilities' => [ 'Children: TimelineItem, after items; an item\'s default slot is its head' ],
+				'capabilities' => [ 'Children: TimelineItem, after items; an item\'s default slot is its head', 'With variant="sessions", days renders the grouped sessions (groupTimelineSessions from @artisanpack-ui/behavior builds it)' ],
 			],
 		],
 		'props'       => [
@@ -17414,9 +18266,201 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'variant',
 				'type'        => 'enum',
-				'values'      => [ 'icon', 'dot' ],
+				'values'      => [ 'icon', 'dot', 'sessions' ],
 				'default'     => 'icon',
-				'description' => 'Icon markers in a soft circle, or small dots for a compact status history. Dots leave the icons out. Emitted as data-variant.',
+				'description' => 'Icon markers in a soft circle, small dots for a compact status history, or sessions: one person\'s sessions grouped by day, then device, from days (D-080). Dots leave the icons out. Emitted as data-variant.',
+			],
+			[
+				'name'        => 'days',
+				'type'        => 'array',
+				'description' => 'With variant sessions, the days to show, newest first: { key, label, devices: [{ key, label, icon, sessions: [{ id, time, datetime, badge, linked, meta, events }] }] }. groupTimelineSessions from @artisanpack-ui/behavior builds it from a flat list of sessions, in the locale and time zone. A session\'s meta is a list of { label?, value } (the value in a bdi, so paths stay left to right); its events are { id, time, datetime, title, icon }, oldest first. Every value is text.',
+				'fixture'     => [
+					'variant' => 'sessions',
+				],
+			],
+			[
+				'name'        => 'headingLevel',
+				'type'        => 'number',
+				'default'     => 3,
+				'description' => 'With variant sessions, the heading level of each day, 2 to 6.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'linkedLabel',
+				'type'        => 'string',
+				'default'     => 'Before sign-in · linked',
+				'description' => 'With variant sessions, the label on a session from before sign-in that was linked to the person. Livewire translates the default with __().',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
 			],
 			[
 				'name'        => 'label',
@@ -17429,7 +18473,7 @@ Bring **photo ID** and proof of income.
 				'description' => 'Extra classes per part, its items\' included, such as { marker: \'…\', time: \'…\' }.',
 			],
 		],
-		'variants'    => [ 'icon', 'dot' ],
+		'variants'    => [ 'icon', 'dot', 'sessions' ],
 		'parts'       => [
 			[
 				'name'        => 'root',
@@ -17466,14 +18510,1743 @@ Bring **photo ID** and proof of income.
 				'element'     => 'div',
 				'description' => 'A sunken box under the head, such as a comment.',
 			],
+			[
+				'name'        => 'day',
+				'element'     => 'li',
+				'description' => 'With variant sessions, one day: its heading and its devices.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'dayHead',
+				'element'     => 'h3',
+				'description' => 'The day, such as Monday, December 14, 2026, as a heading at headingLevel.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'deviceList',
+				'element'     => 'ul',
+				'description' => 'The day\'s devices, by their newest session.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'device',
+				'element'     => 'li',
+				'description' => 'One device\'s sessions that day, with a rail down from its icon.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'rail',
+				'element'     => 'span',
+				'description' => 'The device\'s icon in a soft circle; the line to its last session is drawn from the inline start, so it mirrors in RTL. Hidden from assistive technology.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'deviceLabel',
+				'element'     => 'p',
+				'description' => 'The device class, browser family and OS, such as Desktop · Chrome · macOS. Never a raw user agent.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'sessionList',
+				'element'     => 'ol',
+				'description' => 'The device\'s sessions, newest first.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'session',
+				'element'     => 'li',
+				'description' => 'One session as a small card. data-linked for a session from before sign-in, which has a dashed edge and the linked label.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'sessionHead',
+				'element'     => 'div',
+				'description' => 'The session\'s time, its badge and the linked label.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'sessionTime',
+				'element'     => 'time',
+				'description' => 'The start and end, such as 1:40 – 1:52 PM, with datetime.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'sessionBadge',
+				'element'     => 'span',
+				'description' => 'A goal or note on the session: a soft Badge, such as Signup · $240.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'linked',
+				'element'     => 'span',
+				'description' => '"Before sign-in · linked": an outline, neutral Badge with a link icon, on a linked session.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'sessionMeta',
+				'element'     => 'ul',
+				'description' => 'The session\'s facts: source, landing page and counts.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'metaItem',
+				'element'     => 'li',
+				'description' => 'One fact; a labelled value sits in a bdi.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'eventList',
+				'element'     => 'ol',
+				'description' => 'What happened in the session, oldest first.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'event',
+				'element'     => 'li',
+				'description' => 'One event: its time, icon and title.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'eventTime',
+				'element'     => 'time',
+				'description' => 'When it happened, with datetime.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'eventIcon',
+				'element'     => 'span',
+				'description' => 'The event\'s icon. Hidden from assistive technology.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'eventTitle',
+				'element'     => 'span',
+				'description' => 'What happened, such as Page view /pricing.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
 		],
 		'events'      => [],
 		'a11y'        => [
 			'element'      => 'ol',
-			'requirements' => [ 'An ordered list, so the count and position are announced.', 'Times use time elements, with datetime for the machine-readable value.', 'Markers are decorative and hidden: what happened is in the head, never only in an icon or color.', 'Times and body text keep 4.5:1 (--apui-text-muted).' ],
+			'requirements' => [ 'An ordered list, so the count and position are announced.', 'Times use time elements, with datetime for the machine-readable value.', 'Markers are decorative and hidden: what happened is in the head, never only in an icon or color.', 'Times and body text keep 4.5:1 (--apui-text-muted).', 'With variant sessions: days are headings at headingLevel, so a screen reader can move day by day; devices, sessions and events are nested lists, so counts and positions are announced.', 'A linked session is labelled "Before sign-in · linked", never only dashed.', 'Device and event icons are decorative and hidden; device labels name the class, browser family and OS, never a raw user agent.', 'Paths and other values sit in bdi, so they stay left to right in RTL.' ],
 			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3' ],
 		],
-		'tokens'      => [ '--apui-text-default', '--apui-text-muted', '--apui-border-muted', '--apui-border-default', '--apui-surface-sunken', '--apui-color-neutral-soft', '--apui-color-neutral-soft-foreground', '--apui-focus-ring-offset-color', '--apui-radius-full', '--apui-radius-md', '--apui-type-body-md-font-size', '--apui-type-body-sm-font-size', '--apui-type-caption-font-size', '--apui-icon-size-md' ],
+		'tokens'      => [ '--apui-text-default', '--apui-text-muted', '--apui-border-muted', '--apui-border-default', '--apui-surface-sunken', '--apui-color-neutral-soft', '--apui-color-neutral-soft-foreground', '--apui-focus-ring-offset-color', '--apui-radius-full', '--apui-radius-md', '--apui-type-body-md-font-size', '--apui-type-body-sm-font-size', '--apui-type-caption-font-size', '--apui-icon-size-md', '--apui-surface-default', '--apui-font-family-mono', '--apui-font-weight-medium', '--apui-font-weight-semibold', '--apui-icon-size-sm' ],
 		'fixture'     => [
 			'props' => [
 				'items' => [
@@ -17999,6 +20772,129 @@ Bring **photo ID** and proof of income.
 				'shortcut' => 'E',
 			],
 			'states'  => [],
+		],
+	],
+	'TruncateMiddle'    => [
+		'name'        => 'TruncateMiddle',
+		'description' => 'Cuts a long path or title in the middle, so its folder and its slug both stay readable, with the whole value in a Tooltip and in the accessible name. Paths are always left to right. The cut follows the column\'s width.',
+		'status'      => 'draft',
+		'issue'       => 182,
+		'rootClass'   => 'apui-truncate-middle',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'truncate-middle',
+				'capabilities' => [ 'Splits the value with a PHP port of truncateMiddleParts, so the server renders the start and end; the apuiTruncateMiddle Alpine component measures, shows the Tooltip and adds the tab stop, again after a morph' ],
+			],
+			'react'    => [
+				'name'         => 'TruncateMiddle',
+				'capabilities' => [ 'Splits the value with truncateMiddleParts and measures with useTruncateMiddle from @artisanpack-ui/behavior/react' ],
+			],
+			'vue'      => [
+				'name'         => 'TruncateMiddle',
+				'capabilities' => [ 'Splits the value with truncateMiddleParts and measures with useTruncateMiddle from @artisanpack-ui/behavior/vue' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'value',
+				'type'        => 'string',
+				'required'    => true,
+				'description' => 'The whole path or title. It\'s the accessible name and the Tooltip\'s text, and it\'s always rendered as text, never as markup.',
+			],
+			[
+				'name'        => 'kind',
+				'type'        => 'enum',
+				'values'      => [ 'path', 'text' ],
+				'default'     => 'path',
+				'description' => 'path keeps the last segment (with its slash) when it fits in end, and is always left to right and isolated (dir=ltr). text keeps the last words and follows its own direction (dir=auto). Emitted as data-kind.',
+			],
+			[
+				'name'        => 'end',
+				'type'        => 'number',
+				'default'     => 16,
+				'description' => 'The most characters the end keeps whole; the start gives way first, and only an end longer than the space is cut too.',
+			],
+			[
+				'name'        => 'tooltip',
+				'type'        => 'boolean',
+				'default'     => true,
+				'description' => 'Shows the whole value in a Tooltip while it\'s cut. Turn it off where the value already shows in full nearby.',
+			],
+			[
+				'name'        => 'placement',
+				'type'        => 'enum',
+				'values'      => [ 'top', 'bottom' ],
+				'default'     => 'top',
+				'description' => 'The side the Tooltip sits on.',
+			],
+			[
+				'name'        => 'delay',
+				'type'        => 'number',
+				'default'     => 400,
+				'description' => 'Milliseconds the pointer rests before the Tooltip shows. Keyboard focus shows it at once.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { start: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'span',
+				'description' => 'An inline flex box, never wider than its container. Carries data-kind and, once measured, data-truncated. While cut and not inside a link, button or widget cell (a grid cell, option or tab that takes focus), it gets tabindex=0 so the Tooltip can be reached by keyboard.',
+			],
+			[
+				'name'        => 'label',
+				'element'     => 'span',
+				'description' => 'The whole value, visually hidden and left out of a selection: the accessible name, once.',
+			],
+			[
+				'name'        => 'start',
+				'element'     => 'span',
+				'description' => 'The value up to the kept end, cut with an ellipsis when the space runs out. aria-hidden: the label is the name.',
+			],
+			[
+				'name'        => 'end',
+				'element'     => 'span',
+				'description' => 'The kept end (the slug, or the last words). aria-hidden. Empty, and not shown, when the value is short.',
+			],
+			[
+				'name'        => 'tooltip',
+				'element'     => 'span',
+				'description' => 'The whole value in Tooltip\'s look (.apui-tooltip), shown while the value is cut, on hover after delay and at once on keyboard focus; Escape hides it. aria-hidden and never linked with aria-describedby, so the value isn\'t read twice. Hidden until shown.',
+			],
+		],
+		'slots'       => [],
+		'events'      => [
+			[
+				'name'        => 'truncated-change',
+				'description' => 'The value started or stopped being cut: on the first measure when it\'s cut, and whenever the width changes that. A bubbling DOM event whose detail is { truncated }; React and Vue callbacks get the boolean.',
+				'payload'     => '{ truncated: boolean }',
+			],
+		],
+		'a11y'        => [
+			'element'      => 'span',
+			'keyboard'     => [
+				[
+					'keys'   => 'Tab',
+					'action' => 'While the value is cut and not inside a control, the root is a tab stop and shows the Tooltip. Inside a link, button or widget cell, focusing that control shows it. A container with tabindex=-1, such as main or a dialog, is never taken for the control.',
+				],
+				[
+					'keys'   => 'Escape',
+					'action' => 'Hides the Tooltip.',
+				],
+			],
+			'requirements' => [ 'The whole value is the accessible name exactly once: the visually hidden label carries it, and the visible start and end are aria-hidden (as flex items, a name computed from them would read a space at the cut).', 'The Tooltip shows the whole value only while it\'s cut, on hover and on keyboard focus, stays while the pointer is over it (WCAG 1.4.13) and hides on Escape. It\'s aria-hidden and never a description.', 'A path is left to right and isolated in any page direction; text follows its own direction.', 'Values are rendered as text only: paths and titles come from visitors and are never markup.', 'Not color alone: the ellipsis marks the cut.' ],
+			'wcag'         => [ '1.3.1', '1.4.10', '1.4.13', '2.1.1', '2.4.7', '4.1.2' ],
+		],
+		'tokens'      => [ '--apui-surface-inverse', '--apui-text-inverse', '--apui-tooltip-radius', '--apui-z-tooltip', '--apui-radius-xs', '--apui-focus-ring-color', '--apui-focus-ring-width', '--apui-focus-ring-offset', '--apui-focus-ring-offset-color' ],
+		'fixture'     => [
+			'props'  => [
+				'value' => '/blog/2026/11/how-we-measure-engaged-time-without-cookies',
+			],
+			'states' => [ 'focus-visible' ],
 		],
 	],
 	'UserMenu'          => [

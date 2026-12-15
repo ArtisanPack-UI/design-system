@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/component.schema.json",
   "name": "Timeline",
-  "description": "Events in order, newest or oldest first, each with an icon or dot marker, a head, a time and optional body text or a card. Compose it from TimelineItem children, or pass the same events as items. For steps still to come, use Steps.",
+  "description": "Events in order, newest or oldest first, each with an icon or dot marker, a head, a time and optional body text or a card. Compose it from TimelineItem children, or pass the same events as items. With variant sessions, it shows one person's sessions grouped by day, then device, from days. For steps still to come, use Steps.",
   "status": "draft",
   "issue": 61,
   "rootClass": "apui-timeline",
@@ -11,16 +11,23 @@
       "capabilities": [
         "Children: timeline-item; items renders the same children, before them",
         "A timeline-item's default slot is its head; its card slot holds rich card content",
-        "A 2.x timeline-item's subtitle still works, as time; first, last and pending are ignored"
+        "A 2.x timeline-item's subtitle still works, as time; first, last and pending are ignored",
+        "With variant=\"sessions\", days renders the grouped sessions; build it with the PHP port of groupTimelineSessions"
       ]
     },
     "react": {
       "name": "Timeline",
-      "capabilities": ["Children: TimelineItem, after items; children of an item are its head"]
+      "capabilities": [
+        "Children: TimelineItem, after items; children of an item are its head",
+        "With variant=\"sessions\", days renders the grouped sessions (groupTimelineSessions from @artisanpack-ui/behavior builds it)"
+      ]
     },
     "vue": {
       "name": "Timeline",
-      "capabilities": ["Children: TimelineItem, after items; an item's default slot is its head"]
+      "capabilities": [
+        "Children: TimelineItem, after items; an item's default slot is its head",
+        "With variant=\"sessions\", days renders the grouped sessions (groupTimelineSessions from @artisanpack-ui/behavior builds it)"
+      ]
     }
   },
   "props": [
@@ -32,9 +39,201 @@
     {
       "name": "variant",
       "type": "enum",
-      "values": ["icon", "dot"],
+      "values": ["icon", "dot", "sessions"],
       "default": "icon",
-      "description": "Icon markers in a soft circle, or small dots for a compact status history. Dots leave the icons out. Emitted as data-variant."
+      "description": "Icon markers in a soft circle, small dots for a compact status history, or sessions: one person's sessions grouped by day, then device, from days (D-080). Dots leave the icons out. Emitted as data-variant."
+    },
+    {
+      "name": "days",
+      "type": "array",
+      "description": "With variant sessions, the days to show, newest first: { key, label, devices: [{ key, label, icon, sessions: [{ id, time, datetime, badge, linked, meta, events }] }] }. groupTimelineSessions from @artisanpack-ui/behavior builds it from a flat list of sessions, in the locale and time zone. A session's meta is a list of { label?, value } (the value in a bdi, so paths stay left to right); its events are { id, time, datetime, title, icon }, oldest first. Every value is text.",
+      "fixture": {
+        "variant": "sessions"
+      }
+    },
+    {
+      "name": "headingLevel",
+      "type": "number",
+      "default": 3,
+      "description": "With variant sessions, the heading level of each day, 2 to 6.",
+      "fixture": {
+        "variant": "sessions",
+        "days": [
+          {
+            "key": "2026-12-14",
+            "label": "Monday, December 14, 2026",
+            "devices": [
+              {
+                "key": "desktop",
+                "label": "Desktop · Chrome · macOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s1",
+                    "time": "1:40 – 1:52 PM",
+                    "datetime": "2026-12-14T19:40:00.000Z",
+                    "badge": {
+                      "label": "Signup · $240",
+                      "icon": "circle-check",
+                      "color": "success"
+                    },
+                    "linked": false,
+                    "meta": [
+                      {
+                        "value": "Source: Email · newsletter"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/pricing"
+                      },
+                      {
+                        "value": "6 page views"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "id": "s1-0",
+                        "time": "1:40 PM",
+                        "datetime": "2026-12-14T19:40:00.000Z",
+                        "title": "Page view /pricing",
+                        "icon": "eye"
+                      },
+                      {
+                        "id": "s1-1",
+                        "time": "1:51 PM",
+                        "datetime": "2026-12-14T19:51:00.000Z",
+                        "title": "Goal completed: Signup ($240)",
+                        "icon": "circle-check"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "2026-12-12",
+            "label": "Saturday, December 12, 2026",
+            "devices": [
+              {
+                "key": "mobile",
+                "label": "Mobile · Safari · iOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s2",
+                    "time": "9:04 – 9:10 PM",
+                    "datetime": "2026-12-13T03:04:00.000Z",
+                    "linked": true,
+                    "meta": [
+                      {
+                        "value": "Source: Social · linkedin.com"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/blog/privacy-first-analytics"
+                      }
+                    ],
+                    "events": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "linkedLabel",
+      "type": "string",
+      "default": "Before sign-in · linked",
+      "description": "With variant sessions, the label on a session from before sign-in that was linked to the person. Livewire translates the default with __().",
+      "fixture": {
+        "variant": "sessions",
+        "days": [
+          {
+            "key": "2026-12-14",
+            "label": "Monday, December 14, 2026",
+            "devices": [
+              {
+                "key": "desktop",
+                "label": "Desktop · Chrome · macOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s1",
+                    "time": "1:40 – 1:52 PM",
+                    "datetime": "2026-12-14T19:40:00.000Z",
+                    "badge": {
+                      "label": "Signup · $240",
+                      "icon": "circle-check",
+                      "color": "success"
+                    },
+                    "linked": false,
+                    "meta": [
+                      {
+                        "value": "Source: Email · newsletter"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/pricing"
+                      },
+                      {
+                        "value": "6 page views"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "id": "s1-0",
+                        "time": "1:40 PM",
+                        "datetime": "2026-12-14T19:40:00.000Z",
+                        "title": "Page view /pricing",
+                        "icon": "eye"
+                      },
+                      {
+                        "id": "s1-1",
+                        "time": "1:51 PM",
+                        "datetime": "2026-12-14T19:51:00.000Z",
+                        "title": "Goal completed: Signup ($240)",
+                        "icon": "circle-check"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "2026-12-12",
+            "label": "Saturday, December 12, 2026",
+            "devices": [
+              {
+                "key": "mobile",
+                "label": "Mobile · Safari · iOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s2",
+                    "time": "9:04 – 9:10 PM",
+                    "datetime": "2026-12-13T03:04:00.000Z",
+                    "linked": true,
+                    "meta": [
+                      {
+                        "value": "Source: Social · linkedin.com"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/blog/privacy-first-analytics"
+                      }
+                    ],
+                    "events": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "label",
@@ -47,7 +246,7 @@
       "description": "Extra classes per part, its items' included, such as { marker: '…', time: '…' }."
     }
   ],
-  "variants": ["icon", "dot"],
+  "variants": ["icon", "dot", "sessions"],
   "parts": [
     {
       "name": "root",
@@ -83,6 +282,1735 @@
       "name": "card",
       "element": "div",
       "description": "A sunken box under the head, such as a comment."
+    },
+    {
+      "name": "day",
+      "element": "li",
+      "description": "With variant sessions, one day: its heading and its devices.",
+      "fixture": {
+        "variant": "sessions",
+        "days": [
+          {
+            "key": "2026-12-14",
+            "label": "Monday, December 14, 2026",
+            "devices": [
+              {
+                "key": "desktop",
+                "label": "Desktop · Chrome · macOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s1",
+                    "time": "1:40 – 1:52 PM",
+                    "datetime": "2026-12-14T19:40:00.000Z",
+                    "badge": {
+                      "label": "Signup · $240",
+                      "icon": "circle-check",
+                      "color": "success"
+                    },
+                    "linked": false,
+                    "meta": [
+                      {
+                        "value": "Source: Email · newsletter"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/pricing"
+                      },
+                      {
+                        "value": "6 page views"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "id": "s1-0",
+                        "time": "1:40 PM",
+                        "datetime": "2026-12-14T19:40:00.000Z",
+                        "title": "Page view /pricing",
+                        "icon": "eye"
+                      },
+                      {
+                        "id": "s1-1",
+                        "time": "1:51 PM",
+                        "datetime": "2026-12-14T19:51:00.000Z",
+                        "title": "Goal completed: Signup ($240)",
+                        "icon": "circle-check"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "2026-12-12",
+            "label": "Saturday, December 12, 2026",
+            "devices": [
+              {
+                "key": "mobile",
+                "label": "Mobile · Safari · iOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s2",
+                    "time": "9:04 – 9:10 PM",
+                    "datetime": "2026-12-13T03:04:00.000Z",
+                    "linked": true,
+                    "meta": [
+                      {
+                        "value": "Source: Social · linkedin.com"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/blog/privacy-first-analytics"
+                      }
+                    ],
+                    "events": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "dayHead",
+      "element": "h3",
+      "description": "The day, such as Monday, December 14, 2026, as a heading at headingLevel.",
+      "fixture": {
+        "variant": "sessions",
+        "days": [
+          {
+            "key": "2026-12-14",
+            "label": "Monday, December 14, 2026",
+            "devices": [
+              {
+                "key": "desktop",
+                "label": "Desktop · Chrome · macOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s1",
+                    "time": "1:40 – 1:52 PM",
+                    "datetime": "2026-12-14T19:40:00.000Z",
+                    "badge": {
+                      "label": "Signup · $240",
+                      "icon": "circle-check",
+                      "color": "success"
+                    },
+                    "linked": false,
+                    "meta": [
+                      {
+                        "value": "Source: Email · newsletter"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/pricing"
+                      },
+                      {
+                        "value": "6 page views"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "id": "s1-0",
+                        "time": "1:40 PM",
+                        "datetime": "2026-12-14T19:40:00.000Z",
+                        "title": "Page view /pricing",
+                        "icon": "eye"
+                      },
+                      {
+                        "id": "s1-1",
+                        "time": "1:51 PM",
+                        "datetime": "2026-12-14T19:51:00.000Z",
+                        "title": "Goal completed: Signup ($240)",
+                        "icon": "circle-check"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "2026-12-12",
+            "label": "Saturday, December 12, 2026",
+            "devices": [
+              {
+                "key": "mobile",
+                "label": "Mobile · Safari · iOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s2",
+                    "time": "9:04 – 9:10 PM",
+                    "datetime": "2026-12-13T03:04:00.000Z",
+                    "linked": true,
+                    "meta": [
+                      {
+                        "value": "Source: Social · linkedin.com"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/blog/privacy-first-analytics"
+                      }
+                    ],
+                    "events": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "deviceList",
+      "element": "ul",
+      "description": "The day's devices, by their newest session.",
+      "fixture": {
+        "variant": "sessions",
+        "days": [
+          {
+            "key": "2026-12-14",
+            "label": "Monday, December 14, 2026",
+            "devices": [
+              {
+                "key": "desktop",
+                "label": "Desktop · Chrome · macOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s1",
+                    "time": "1:40 – 1:52 PM",
+                    "datetime": "2026-12-14T19:40:00.000Z",
+                    "badge": {
+                      "label": "Signup · $240",
+                      "icon": "circle-check",
+                      "color": "success"
+                    },
+                    "linked": false,
+                    "meta": [
+                      {
+                        "value": "Source: Email · newsletter"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/pricing"
+                      },
+                      {
+                        "value": "6 page views"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "id": "s1-0",
+                        "time": "1:40 PM",
+                        "datetime": "2026-12-14T19:40:00.000Z",
+                        "title": "Page view /pricing",
+                        "icon": "eye"
+                      },
+                      {
+                        "id": "s1-1",
+                        "time": "1:51 PM",
+                        "datetime": "2026-12-14T19:51:00.000Z",
+                        "title": "Goal completed: Signup ($240)",
+                        "icon": "circle-check"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "2026-12-12",
+            "label": "Saturday, December 12, 2026",
+            "devices": [
+              {
+                "key": "mobile",
+                "label": "Mobile · Safari · iOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s2",
+                    "time": "9:04 – 9:10 PM",
+                    "datetime": "2026-12-13T03:04:00.000Z",
+                    "linked": true,
+                    "meta": [
+                      {
+                        "value": "Source: Social · linkedin.com"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/blog/privacy-first-analytics"
+                      }
+                    ],
+                    "events": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "device",
+      "element": "li",
+      "description": "One device's sessions that day, with a rail down from its icon.",
+      "fixture": {
+        "variant": "sessions",
+        "days": [
+          {
+            "key": "2026-12-14",
+            "label": "Monday, December 14, 2026",
+            "devices": [
+              {
+                "key": "desktop",
+                "label": "Desktop · Chrome · macOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s1",
+                    "time": "1:40 – 1:52 PM",
+                    "datetime": "2026-12-14T19:40:00.000Z",
+                    "badge": {
+                      "label": "Signup · $240",
+                      "icon": "circle-check",
+                      "color": "success"
+                    },
+                    "linked": false,
+                    "meta": [
+                      {
+                        "value": "Source: Email · newsletter"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/pricing"
+                      },
+                      {
+                        "value": "6 page views"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "id": "s1-0",
+                        "time": "1:40 PM",
+                        "datetime": "2026-12-14T19:40:00.000Z",
+                        "title": "Page view /pricing",
+                        "icon": "eye"
+                      },
+                      {
+                        "id": "s1-1",
+                        "time": "1:51 PM",
+                        "datetime": "2026-12-14T19:51:00.000Z",
+                        "title": "Goal completed: Signup ($240)",
+                        "icon": "circle-check"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "2026-12-12",
+            "label": "Saturday, December 12, 2026",
+            "devices": [
+              {
+                "key": "mobile",
+                "label": "Mobile · Safari · iOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s2",
+                    "time": "9:04 – 9:10 PM",
+                    "datetime": "2026-12-13T03:04:00.000Z",
+                    "linked": true,
+                    "meta": [
+                      {
+                        "value": "Source: Social · linkedin.com"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/blog/privacy-first-analytics"
+                      }
+                    ],
+                    "events": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "rail",
+      "element": "span",
+      "description": "The device's icon in a soft circle; the line to its last session is drawn from the inline start, so it mirrors in RTL. Hidden from assistive technology.",
+      "fixture": {
+        "variant": "sessions",
+        "days": [
+          {
+            "key": "2026-12-14",
+            "label": "Monday, December 14, 2026",
+            "devices": [
+              {
+                "key": "desktop",
+                "label": "Desktop · Chrome · macOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s1",
+                    "time": "1:40 – 1:52 PM",
+                    "datetime": "2026-12-14T19:40:00.000Z",
+                    "badge": {
+                      "label": "Signup · $240",
+                      "icon": "circle-check",
+                      "color": "success"
+                    },
+                    "linked": false,
+                    "meta": [
+                      {
+                        "value": "Source: Email · newsletter"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/pricing"
+                      },
+                      {
+                        "value": "6 page views"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "id": "s1-0",
+                        "time": "1:40 PM",
+                        "datetime": "2026-12-14T19:40:00.000Z",
+                        "title": "Page view /pricing",
+                        "icon": "eye"
+                      },
+                      {
+                        "id": "s1-1",
+                        "time": "1:51 PM",
+                        "datetime": "2026-12-14T19:51:00.000Z",
+                        "title": "Goal completed: Signup ($240)",
+                        "icon": "circle-check"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "2026-12-12",
+            "label": "Saturday, December 12, 2026",
+            "devices": [
+              {
+                "key": "mobile",
+                "label": "Mobile · Safari · iOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s2",
+                    "time": "9:04 – 9:10 PM",
+                    "datetime": "2026-12-13T03:04:00.000Z",
+                    "linked": true,
+                    "meta": [
+                      {
+                        "value": "Source: Social · linkedin.com"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/blog/privacy-first-analytics"
+                      }
+                    ],
+                    "events": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "deviceLabel",
+      "element": "p",
+      "description": "The device class, browser family and OS, such as Desktop · Chrome · macOS. Never a raw user agent.",
+      "fixture": {
+        "variant": "sessions",
+        "days": [
+          {
+            "key": "2026-12-14",
+            "label": "Monday, December 14, 2026",
+            "devices": [
+              {
+                "key": "desktop",
+                "label": "Desktop · Chrome · macOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s1",
+                    "time": "1:40 – 1:52 PM",
+                    "datetime": "2026-12-14T19:40:00.000Z",
+                    "badge": {
+                      "label": "Signup · $240",
+                      "icon": "circle-check",
+                      "color": "success"
+                    },
+                    "linked": false,
+                    "meta": [
+                      {
+                        "value": "Source: Email · newsletter"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/pricing"
+                      },
+                      {
+                        "value": "6 page views"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "id": "s1-0",
+                        "time": "1:40 PM",
+                        "datetime": "2026-12-14T19:40:00.000Z",
+                        "title": "Page view /pricing",
+                        "icon": "eye"
+                      },
+                      {
+                        "id": "s1-1",
+                        "time": "1:51 PM",
+                        "datetime": "2026-12-14T19:51:00.000Z",
+                        "title": "Goal completed: Signup ($240)",
+                        "icon": "circle-check"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "2026-12-12",
+            "label": "Saturday, December 12, 2026",
+            "devices": [
+              {
+                "key": "mobile",
+                "label": "Mobile · Safari · iOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s2",
+                    "time": "9:04 – 9:10 PM",
+                    "datetime": "2026-12-13T03:04:00.000Z",
+                    "linked": true,
+                    "meta": [
+                      {
+                        "value": "Source: Social · linkedin.com"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/blog/privacy-first-analytics"
+                      }
+                    ],
+                    "events": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "sessionList",
+      "element": "ol",
+      "description": "The device's sessions, newest first.",
+      "fixture": {
+        "variant": "sessions",
+        "days": [
+          {
+            "key": "2026-12-14",
+            "label": "Monday, December 14, 2026",
+            "devices": [
+              {
+                "key": "desktop",
+                "label": "Desktop · Chrome · macOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s1",
+                    "time": "1:40 – 1:52 PM",
+                    "datetime": "2026-12-14T19:40:00.000Z",
+                    "badge": {
+                      "label": "Signup · $240",
+                      "icon": "circle-check",
+                      "color": "success"
+                    },
+                    "linked": false,
+                    "meta": [
+                      {
+                        "value": "Source: Email · newsletter"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/pricing"
+                      },
+                      {
+                        "value": "6 page views"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "id": "s1-0",
+                        "time": "1:40 PM",
+                        "datetime": "2026-12-14T19:40:00.000Z",
+                        "title": "Page view /pricing",
+                        "icon": "eye"
+                      },
+                      {
+                        "id": "s1-1",
+                        "time": "1:51 PM",
+                        "datetime": "2026-12-14T19:51:00.000Z",
+                        "title": "Goal completed: Signup ($240)",
+                        "icon": "circle-check"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "2026-12-12",
+            "label": "Saturday, December 12, 2026",
+            "devices": [
+              {
+                "key": "mobile",
+                "label": "Mobile · Safari · iOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s2",
+                    "time": "9:04 – 9:10 PM",
+                    "datetime": "2026-12-13T03:04:00.000Z",
+                    "linked": true,
+                    "meta": [
+                      {
+                        "value": "Source: Social · linkedin.com"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/blog/privacy-first-analytics"
+                      }
+                    ],
+                    "events": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "session",
+      "element": "li",
+      "description": "One session as a small card. data-linked for a session from before sign-in, which has a dashed edge and the linked label.",
+      "fixture": {
+        "variant": "sessions",
+        "days": [
+          {
+            "key": "2026-12-14",
+            "label": "Monday, December 14, 2026",
+            "devices": [
+              {
+                "key": "desktop",
+                "label": "Desktop · Chrome · macOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s1",
+                    "time": "1:40 – 1:52 PM",
+                    "datetime": "2026-12-14T19:40:00.000Z",
+                    "badge": {
+                      "label": "Signup · $240",
+                      "icon": "circle-check",
+                      "color": "success"
+                    },
+                    "linked": false,
+                    "meta": [
+                      {
+                        "value": "Source: Email · newsletter"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/pricing"
+                      },
+                      {
+                        "value": "6 page views"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "id": "s1-0",
+                        "time": "1:40 PM",
+                        "datetime": "2026-12-14T19:40:00.000Z",
+                        "title": "Page view /pricing",
+                        "icon": "eye"
+                      },
+                      {
+                        "id": "s1-1",
+                        "time": "1:51 PM",
+                        "datetime": "2026-12-14T19:51:00.000Z",
+                        "title": "Goal completed: Signup ($240)",
+                        "icon": "circle-check"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "2026-12-12",
+            "label": "Saturday, December 12, 2026",
+            "devices": [
+              {
+                "key": "mobile",
+                "label": "Mobile · Safari · iOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s2",
+                    "time": "9:04 – 9:10 PM",
+                    "datetime": "2026-12-13T03:04:00.000Z",
+                    "linked": true,
+                    "meta": [
+                      {
+                        "value": "Source: Social · linkedin.com"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/blog/privacy-first-analytics"
+                      }
+                    ],
+                    "events": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "sessionHead",
+      "element": "div",
+      "description": "The session's time, its badge and the linked label.",
+      "fixture": {
+        "variant": "sessions",
+        "days": [
+          {
+            "key": "2026-12-14",
+            "label": "Monday, December 14, 2026",
+            "devices": [
+              {
+                "key": "desktop",
+                "label": "Desktop · Chrome · macOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s1",
+                    "time": "1:40 – 1:52 PM",
+                    "datetime": "2026-12-14T19:40:00.000Z",
+                    "badge": {
+                      "label": "Signup · $240",
+                      "icon": "circle-check",
+                      "color": "success"
+                    },
+                    "linked": false,
+                    "meta": [
+                      {
+                        "value": "Source: Email · newsletter"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/pricing"
+                      },
+                      {
+                        "value": "6 page views"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "id": "s1-0",
+                        "time": "1:40 PM",
+                        "datetime": "2026-12-14T19:40:00.000Z",
+                        "title": "Page view /pricing",
+                        "icon": "eye"
+                      },
+                      {
+                        "id": "s1-1",
+                        "time": "1:51 PM",
+                        "datetime": "2026-12-14T19:51:00.000Z",
+                        "title": "Goal completed: Signup ($240)",
+                        "icon": "circle-check"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "2026-12-12",
+            "label": "Saturday, December 12, 2026",
+            "devices": [
+              {
+                "key": "mobile",
+                "label": "Mobile · Safari · iOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s2",
+                    "time": "9:04 – 9:10 PM",
+                    "datetime": "2026-12-13T03:04:00.000Z",
+                    "linked": true,
+                    "meta": [
+                      {
+                        "value": "Source: Social · linkedin.com"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/blog/privacy-first-analytics"
+                      }
+                    ],
+                    "events": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "sessionTime",
+      "element": "time",
+      "description": "The start and end, such as 1:40 – 1:52 PM, with datetime.",
+      "fixture": {
+        "variant": "sessions",
+        "days": [
+          {
+            "key": "2026-12-14",
+            "label": "Monday, December 14, 2026",
+            "devices": [
+              {
+                "key": "desktop",
+                "label": "Desktop · Chrome · macOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s1",
+                    "time": "1:40 – 1:52 PM",
+                    "datetime": "2026-12-14T19:40:00.000Z",
+                    "badge": {
+                      "label": "Signup · $240",
+                      "icon": "circle-check",
+                      "color": "success"
+                    },
+                    "linked": false,
+                    "meta": [
+                      {
+                        "value": "Source: Email · newsletter"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/pricing"
+                      },
+                      {
+                        "value": "6 page views"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "id": "s1-0",
+                        "time": "1:40 PM",
+                        "datetime": "2026-12-14T19:40:00.000Z",
+                        "title": "Page view /pricing",
+                        "icon": "eye"
+                      },
+                      {
+                        "id": "s1-1",
+                        "time": "1:51 PM",
+                        "datetime": "2026-12-14T19:51:00.000Z",
+                        "title": "Goal completed: Signup ($240)",
+                        "icon": "circle-check"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "2026-12-12",
+            "label": "Saturday, December 12, 2026",
+            "devices": [
+              {
+                "key": "mobile",
+                "label": "Mobile · Safari · iOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s2",
+                    "time": "9:04 – 9:10 PM",
+                    "datetime": "2026-12-13T03:04:00.000Z",
+                    "linked": true,
+                    "meta": [
+                      {
+                        "value": "Source: Social · linkedin.com"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/blog/privacy-first-analytics"
+                      }
+                    ],
+                    "events": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "sessionBadge",
+      "element": "span",
+      "description": "A goal or note on the session: a soft Badge, such as Signup · $240.",
+      "fixture": {
+        "variant": "sessions",
+        "days": [
+          {
+            "key": "2026-12-14",
+            "label": "Monday, December 14, 2026",
+            "devices": [
+              {
+                "key": "desktop",
+                "label": "Desktop · Chrome · macOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s1",
+                    "time": "1:40 – 1:52 PM",
+                    "datetime": "2026-12-14T19:40:00.000Z",
+                    "badge": {
+                      "label": "Signup · $240",
+                      "icon": "circle-check",
+                      "color": "success"
+                    },
+                    "linked": false,
+                    "meta": [
+                      {
+                        "value": "Source: Email · newsletter"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/pricing"
+                      },
+                      {
+                        "value": "6 page views"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "id": "s1-0",
+                        "time": "1:40 PM",
+                        "datetime": "2026-12-14T19:40:00.000Z",
+                        "title": "Page view /pricing",
+                        "icon": "eye"
+                      },
+                      {
+                        "id": "s1-1",
+                        "time": "1:51 PM",
+                        "datetime": "2026-12-14T19:51:00.000Z",
+                        "title": "Goal completed: Signup ($240)",
+                        "icon": "circle-check"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "2026-12-12",
+            "label": "Saturday, December 12, 2026",
+            "devices": [
+              {
+                "key": "mobile",
+                "label": "Mobile · Safari · iOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s2",
+                    "time": "9:04 – 9:10 PM",
+                    "datetime": "2026-12-13T03:04:00.000Z",
+                    "linked": true,
+                    "meta": [
+                      {
+                        "value": "Source: Social · linkedin.com"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/blog/privacy-first-analytics"
+                      }
+                    ],
+                    "events": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "linked",
+      "element": "span",
+      "description": "\"Before sign-in · linked\": an outline, neutral Badge with a link icon, on a linked session.",
+      "fixture": {
+        "variant": "sessions",
+        "days": [
+          {
+            "key": "2026-12-14",
+            "label": "Monday, December 14, 2026",
+            "devices": [
+              {
+                "key": "desktop",
+                "label": "Desktop · Chrome · macOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s1",
+                    "time": "1:40 – 1:52 PM",
+                    "datetime": "2026-12-14T19:40:00.000Z",
+                    "badge": {
+                      "label": "Signup · $240",
+                      "icon": "circle-check",
+                      "color": "success"
+                    },
+                    "linked": false,
+                    "meta": [
+                      {
+                        "value": "Source: Email · newsletter"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/pricing"
+                      },
+                      {
+                        "value": "6 page views"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "id": "s1-0",
+                        "time": "1:40 PM",
+                        "datetime": "2026-12-14T19:40:00.000Z",
+                        "title": "Page view /pricing",
+                        "icon": "eye"
+                      },
+                      {
+                        "id": "s1-1",
+                        "time": "1:51 PM",
+                        "datetime": "2026-12-14T19:51:00.000Z",
+                        "title": "Goal completed: Signup ($240)",
+                        "icon": "circle-check"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "2026-12-12",
+            "label": "Saturday, December 12, 2026",
+            "devices": [
+              {
+                "key": "mobile",
+                "label": "Mobile · Safari · iOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s2",
+                    "time": "9:04 – 9:10 PM",
+                    "datetime": "2026-12-13T03:04:00.000Z",
+                    "linked": true,
+                    "meta": [
+                      {
+                        "value": "Source: Social · linkedin.com"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/blog/privacy-first-analytics"
+                      }
+                    ],
+                    "events": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "sessionMeta",
+      "element": "ul",
+      "description": "The session's facts: source, landing page and counts.",
+      "fixture": {
+        "variant": "sessions",
+        "days": [
+          {
+            "key": "2026-12-14",
+            "label": "Monday, December 14, 2026",
+            "devices": [
+              {
+                "key": "desktop",
+                "label": "Desktop · Chrome · macOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s1",
+                    "time": "1:40 – 1:52 PM",
+                    "datetime": "2026-12-14T19:40:00.000Z",
+                    "badge": {
+                      "label": "Signup · $240",
+                      "icon": "circle-check",
+                      "color": "success"
+                    },
+                    "linked": false,
+                    "meta": [
+                      {
+                        "value": "Source: Email · newsletter"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/pricing"
+                      },
+                      {
+                        "value": "6 page views"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "id": "s1-0",
+                        "time": "1:40 PM",
+                        "datetime": "2026-12-14T19:40:00.000Z",
+                        "title": "Page view /pricing",
+                        "icon": "eye"
+                      },
+                      {
+                        "id": "s1-1",
+                        "time": "1:51 PM",
+                        "datetime": "2026-12-14T19:51:00.000Z",
+                        "title": "Goal completed: Signup ($240)",
+                        "icon": "circle-check"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "2026-12-12",
+            "label": "Saturday, December 12, 2026",
+            "devices": [
+              {
+                "key": "mobile",
+                "label": "Mobile · Safari · iOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s2",
+                    "time": "9:04 – 9:10 PM",
+                    "datetime": "2026-12-13T03:04:00.000Z",
+                    "linked": true,
+                    "meta": [
+                      {
+                        "value": "Source: Social · linkedin.com"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/blog/privacy-first-analytics"
+                      }
+                    ],
+                    "events": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "metaItem",
+      "element": "li",
+      "description": "One fact; a labelled value sits in a bdi.",
+      "fixture": {
+        "variant": "sessions",
+        "days": [
+          {
+            "key": "2026-12-14",
+            "label": "Monday, December 14, 2026",
+            "devices": [
+              {
+                "key": "desktop",
+                "label": "Desktop · Chrome · macOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s1",
+                    "time": "1:40 – 1:52 PM",
+                    "datetime": "2026-12-14T19:40:00.000Z",
+                    "badge": {
+                      "label": "Signup · $240",
+                      "icon": "circle-check",
+                      "color": "success"
+                    },
+                    "linked": false,
+                    "meta": [
+                      {
+                        "value": "Source: Email · newsletter"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/pricing"
+                      },
+                      {
+                        "value": "6 page views"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "id": "s1-0",
+                        "time": "1:40 PM",
+                        "datetime": "2026-12-14T19:40:00.000Z",
+                        "title": "Page view /pricing",
+                        "icon": "eye"
+                      },
+                      {
+                        "id": "s1-1",
+                        "time": "1:51 PM",
+                        "datetime": "2026-12-14T19:51:00.000Z",
+                        "title": "Goal completed: Signup ($240)",
+                        "icon": "circle-check"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "2026-12-12",
+            "label": "Saturday, December 12, 2026",
+            "devices": [
+              {
+                "key": "mobile",
+                "label": "Mobile · Safari · iOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s2",
+                    "time": "9:04 – 9:10 PM",
+                    "datetime": "2026-12-13T03:04:00.000Z",
+                    "linked": true,
+                    "meta": [
+                      {
+                        "value": "Source: Social · linkedin.com"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/blog/privacy-first-analytics"
+                      }
+                    ],
+                    "events": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventList",
+      "element": "ol",
+      "description": "What happened in the session, oldest first.",
+      "fixture": {
+        "variant": "sessions",
+        "days": [
+          {
+            "key": "2026-12-14",
+            "label": "Monday, December 14, 2026",
+            "devices": [
+              {
+                "key": "desktop",
+                "label": "Desktop · Chrome · macOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s1",
+                    "time": "1:40 – 1:52 PM",
+                    "datetime": "2026-12-14T19:40:00.000Z",
+                    "badge": {
+                      "label": "Signup · $240",
+                      "icon": "circle-check",
+                      "color": "success"
+                    },
+                    "linked": false,
+                    "meta": [
+                      {
+                        "value": "Source: Email · newsletter"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/pricing"
+                      },
+                      {
+                        "value": "6 page views"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "id": "s1-0",
+                        "time": "1:40 PM",
+                        "datetime": "2026-12-14T19:40:00.000Z",
+                        "title": "Page view /pricing",
+                        "icon": "eye"
+                      },
+                      {
+                        "id": "s1-1",
+                        "time": "1:51 PM",
+                        "datetime": "2026-12-14T19:51:00.000Z",
+                        "title": "Goal completed: Signup ($240)",
+                        "icon": "circle-check"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "2026-12-12",
+            "label": "Saturday, December 12, 2026",
+            "devices": [
+              {
+                "key": "mobile",
+                "label": "Mobile · Safari · iOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s2",
+                    "time": "9:04 – 9:10 PM",
+                    "datetime": "2026-12-13T03:04:00.000Z",
+                    "linked": true,
+                    "meta": [
+                      {
+                        "value": "Source: Social · linkedin.com"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/blog/privacy-first-analytics"
+                      }
+                    ],
+                    "events": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "event",
+      "element": "li",
+      "description": "One event: its time, icon and title.",
+      "fixture": {
+        "variant": "sessions",
+        "days": [
+          {
+            "key": "2026-12-14",
+            "label": "Monday, December 14, 2026",
+            "devices": [
+              {
+                "key": "desktop",
+                "label": "Desktop · Chrome · macOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s1",
+                    "time": "1:40 – 1:52 PM",
+                    "datetime": "2026-12-14T19:40:00.000Z",
+                    "badge": {
+                      "label": "Signup · $240",
+                      "icon": "circle-check",
+                      "color": "success"
+                    },
+                    "linked": false,
+                    "meta": [
+                      {
+                        "value": "Source: Email · newsletter"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/pricing"
+                      },
+                      {
+                        "value": "6 page views"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "id": "s1-0",
+                        "time": "1:40 PM",
+                        "datetime": "2026-12-14T19:40:00.000Z",
+                        "title": "Page view /pricing",
+                        "icon": "eye"
+                      },
+                      {
+                        "id": "s1-1",
+                        "time": "1:51 PM",
+                        "datetime": "2026-12-14T19:51:00.000Z",
+                        "title": "Goal completed: Signup ($240)",
+                        "icon": "circle-check"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "2026-12-12",
+            "label": "Saturday, December 12, 2026",
+            "devices": [
+              {
+                "key": "mobile",
+                "label": "Mobile · Safari · iOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s2",
+                    "time": "9:04 – 9:10 PM",
+                    "datetime": "2026-12-13T03:04:00.000Z",
+                    "linked": true,
+                    "meta": [
+                      {
+                        "value": "Source: Social · linkedin.com"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/blog/privacy-first-analytics"
+                      }
+                    ],
+                    "events": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventTime",
+      "element": "time",
+      "description": "When it happened, with datetime.",
+      "fixture": {
+        "variant": "sessions",
+        "days": [
+          {
+            "key": "2026-12-14",
+            "label": "Monday, December 14, 2026",
+            "devices": [
+              {
+                "key": "desktop",
+                "label": "Desktop · Chrome · macOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s1",
+                    "time": "1:40 – 1:52 PM",
+                    "datetime": "2026-12-14T19:40:00.000Z",
+                    "badge": {
+                      "label": "Signup · $240",
+                      "icon": "circle-check",
+                      "color": "success"
+                    },
+                    "linked": false,
+                    "meta": [
+                      {
+                        "value": "Source: Email · newsletter"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/pricing"
+                      },
+                      {
+                        "value": "6 page views"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "id": "s1-0",
+                        "time": "1:40 PM",
+                        "datetime": "2026-12-14T19:40:00.000Z",
+                        "title": "Page view /pricing",
+                        "icon": "eye"
+                      },
+                      {
+                        "id": "s1-1",
+                        "time": "1:51 PM",
+                        "datetime": "2026-12-14T19:51:00.000Z",
+                        "title": "Goal completed: Signup ($240)",
+                        "icon": "circle-check"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "2026-12-12",
+            "label": "Saturday, December 12, 2026",
+            "devices": [
+              {
+                "key": "mobile",
+                "label": "Mobile · Safari · iOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s2",
+                    "time": "9:04 – 9:10 PM",
+                    "datetime": "2026-12-13T03:04:00.000Z",
+                    "linked": true,
+                    "meta": [
+                      {
+                        "value": "Source: Social · linkedin.com"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/blog/privacy-first-analytics"
+                      }
+                    ],
+                    "events": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventIcon",
+      "element": "span",
+      "description": "The event's icon. Hidden from assistive technology.",
+      "fixture": {
+        "variant": "sessions",
+        "days": [
+          {
+            "key": "2026-12-14",
+            "label": "Monday, December 14, 2026",
+            "devices": [
+              {
+                "key": "desktop",
+                "label": "Desktop · Chrome · macOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s1",
+                    "time": "1:40 – 1:52 PM",
+                    "datetime": "2026-12-14T19:40:00.000Z",
+                    "badge": {
+                      "label": "Signup · $240",
+                      "icon": "circle-check",
+                      "color": "success"
+                    },
+                    "linked": false,
+                    "meta": [
+                      {
+                        "value": "Source: Email · newsletter"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/pricing"
+                      },
+                      {
+                        "value": "6 page views"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "id": "s1-0",
+                        "time": "1:40 PM",
+                        "datetime": "2026-12-14T19:40:00.000Z",
+                        "title": "Page view /pricing",
+                        "icon": "eye"
+                      },
+                      {
+                        "id": "s1-1",
+                        "time": "1:51 PM",
+                        "datetime": "2026-12-14T19:51:00.000Z",
+                        "title": "Goal completed: Signup ($240)",
+                        "icon": "circle-check"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "2026-12-12",
+            "label": "Saturday, December 12, 2026",
+            "devices": [
+              {
+                "key": "mobile",
+                "label": "Mobile · Safari · iOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s2",
+                    "time": "9:04 – 9:10 PM",
+                    "datetime": "2026-12-13T03:04:00.000Z",
+                    "linked": true,
+                    "meta": [
+                      {
+                        "value": "Source: Social · linkedin.com"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/blog/privacy-first-analytics"
+                      }
+                    ],
+                    "events": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventTitle",
+      "element": "span",
+      "description": "What happened, such as Page view /pricing.",
+      "fixture": {
+        "variant": "sessions",
+        "days": [
+          {
+            "key": "2026-12-14",
+            "label": "Monday, December 14, 2026",
+            "devices": [
+              {
+                "key": "desktop",
+                "label": "Desktop · Chrome · macOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s1",
+                    "time": "1:40 – 1:52 PM",
+                    "datetime": "2026-12-14T19:40:00.000Z",
+                    "badge": {
+                      "label": "Signup · $240",
+                      "icon": "circle-check",
+                      "color": "success"
+                    },
+                    "linked": false,
+                    "meta": [
+                      {
+                        "value": "Source: Email · newsletter"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/pricing"
+                      },
+                      {
+                        "value": "6 page views"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "id": "s1-0",
+                        "time": "1:40 PM",
+                        "datetime": "2026-12-14T19:40:00.000Z",
+                        "title": "Page view /pricing",
+                        "icon": "eye"
+                      },
+                      {
+                        "id": "s1-1",
+                        "time": "1:51 PM",
+                        "datetime": "2026-12-14T19:51:00.000Z",
+                        "title": "Goal completed: Signup ($240)",
+                        "icon": "circle-check"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "2026-12-12",
+            "label": "Saturday, December 12, 2026",
+            "devices": [
+              {
+                "key": "mobile",
+                "label": "Mobile · Safari · iOS",
+                "icon": "monitor",
+                "sessions": [
+                  {
+                    "id": "s2",
+                    "time": "9:04 – 9:10 PM",
+                    "datetime": "2026-12-13T03:04:00.000Z",
+                    "linked": true,
+                    "meta": [
+                      {
+                        "value": "Source: Social · linkedin.com"
+                      },
+                      {
+                        "label": "Landing:",
+                        "value": "/blog/privacy-first-analytics"
+                      }
+                    ],
+                    "events": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "events": [],
@@ -92,7 +2020,11 @@
       "An ordered list, so the count and position are announced.",
       "Times use time elements, with datetime for the machine-readable value.",
       "Markers are decorative and hidden: what happened is in the head, never only in an icon or color.",
-      "Times and body text keep 4.5:1 (--apui-text-muted)."
+      "Times and body text keep 4.5:1 (--apui-text-muted).",
+      "With variant sessions: days are headings at headingLevel, so a screen reader can move day by day; devices, sessions and events are nested lists, so counts and positions are announced.",
+      "A linked session is labelled \"Before sign-in · linked\", never only dashed.",
+      "Device and event icons are decorative and hidden; device labels name the class, browser family and OS, never a raw user agent.",
+      "Paths and other values sit in bdi, so they stay left to right in RTL."
     ],
     "wcag": ["1.3.1", "1.4.1", "1.4.3"]
   },
@@ -110,7 +2042,12 @@
     "--apui-type-body-md-font-size",
     "--apui-type-body-sm-font-size",
     "--apui-type-caption-font-size",
-    "--apui-icon-size-md"
+    "--apui-icon-size-md",
+    "--apui-surface-default",
+    "--apui-font-family-mono",
+    "--apui-font-weight-medium",
+    "--apui-font-weight-semibold",
+    "--apui-icon-size-sm"
   ],
   "fixture": {
     "props": {

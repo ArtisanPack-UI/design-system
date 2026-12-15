@@ -32,11 +32,13 @@ Names follow each stack's conventions: `leadingIcon` in React and Vue is `leadin
 | [Fieldset](components/fieldset) | Groups related fields under a legend (title and description), as a panel, a divided section or plain. |
 | [Input](components/input) | Single-line text entry with a visible label, hint and error. |
 | [Password](components/password) | Password entry in Input's field anatomy, with a reveal toggle, an optional strength meter and live requirements. |
+| [LockedField](components/locked-field) | A setting the app's config file fixes, shown where it would be edited: the value read-only with a lock and a "Set in config" badge, and why it can't be changed here, naming the file and the config key. |
 | [Pin](components/pin) | A row of single-character cells for one-time codes. |
 | [Textarea](components/textarea) | Multi-line text entry. |
 | [Select](components/select) | Chooses one value from a short list with the native select element. |
 | [Combobox](components/combobox) | A text input that filters a listbox: pick one match, or several shown as removable chips, and optionally create a value that isn't listed. |
 | [FilterChip](components/filter-chip) | A compact pill in a filter bar over a table, board or list: it names a filter, shows its value and whether it's applied, opens a panel holding the filter's control, and has a clear button once it's applied. |
+| [ConditionBuilder](components/condition-builder) | Rows of property, operator and value with add and remove, limited to the properties a registry marks as filterable, such as an event goal's "plan is pro"; the value control follows each property's type. |
 | [Checkbox](components/checkbox) | Turns one option on or off, or selects items in a list or table. |
 | [CheckboxGroup](components/checkbox-group) | A labeled set of related checkboxes in a fieldset, with a shared hint and error, an optional select-all box, columns and a cards layout. |
 | [RadioGroup](components/radio-group) | Chooses exactly one option from a small set, with native radios in a fieldset. |
@@ -61,6 +63,7 @@ Names follow each stack's conventions: `leadingIcon` in React and Vue is `leadin
 | [Diff](components/diff) | Shows the changes between two versions of a text, unified or side by side, with hunks of context around each change and the changed words marked. |
 | [Heading](components/heading) | A title from the type scale. |
 | [Text](components/text) | Body text with a size, tone and weight, cut to one line with truncate or to a number of lines with clamp. |
+| [TruncateMiddle](components/truncate-middle) | Cuts a long path or title in the middle, so its folder and slug both stay readable, with the whole value in a Tooltip and as the accessible name; paths stay left to right. |
 | [Divider](components/divider) | Separates content with a muted rule: horizontal, vertical or with a label in the middle. |
 | [Icon](components/icon) | One Lucide icon from the registry at four sizes, or in a soft-colored tile. |
 
@@ -78,7 +81,8 @@ Names follow each stack's conventions: `leadingIcon` in React and Vue is `leadin
 | [Chart](components/chart) | A bar, line, area, donut or heatmap chart in a Card, drawn as inline SVG from tokens: series colors --apui-chart-1…6 in fixed order, a recessive grid, and a tooltip on hover and keyboard focus of each mark. A dashed comparison series, annotations, data gaps, unusual days, ranked horizontal bars with an Other row, pattern fills, direct labels, marks that filter the page, and a histogram's threshold and band. |
 | [FunnelChart](components/funnel-chart) | Where people drop off between the steps of a flow: stepped bars, a row per step with a focusable drop-off and aligned columns, or the same rows side by side for each value of a dimension. |
 | [GeoMap](components/geo-map) | Where visitors are, as equal tiles per country or region on the sequential ramp, beside the table that lists the same values. Tiles can filter the page, and the map greys out when there's no location data or no regions. |
-| [Timeline](components/timeline) | Events in order, newest or oldest first, each with an icon or dot marker, a head, a time and optional body text or a card. |
+| [Timeline](components/timeline) | Events in order, newest or oldest first, each with an icon or dot marker, a head, a time and optional body text or a card; or one person's sessions grouped by day, then device, with a dashed card for a session linked from before sign-in. |
+| [EventLog](components/event-log) | A capped, newest-first log of live events: new rows come in at most once a second, repeats are grouped when events come fast, and it holds still while you read it, with new rows waiting behind "N new events · Show". |
 | [ListItem](components/list-item) | A row with leading, title, description and trailing parts. |
 | [Calendar](components/calendar) | Events on a month grid, a week, a day or an agenda list, with Today, previous and next, view tabs and an optional New event button. |
 
@@ -89,7 +93,9 @@ Names follow each stack's conventions: `leadingIcon` in React and Vue is `leadin
 | [Alert](components/alert) | An inline message about the state of a page or section: what happened and what to do next. |
 | [Toast](components/toast) | A brief, non-blocking message about something that just happened. |
 | [SaveStatus](components/save-status) | Shows whether autosaved work is saved: saving, saved with how long ago, offline with changes waiting, error and conflict, each as an icon and text. Screen readers hear when the meaning changes, not every save. |
+| [LiveIndicator](components/live-indicator) | The status of a view that updates on its own: live with how long ago it updated, paused, paused while the tab is hidden, updating, or failing with the age of the numbers on screen. A dot reinforces the text; the page's Announcer reads each pause, failure and resume once. |
 | [Announcer](components/announcer) | The page's one live region: anything on the page dispatches an announce event, and messages that arrive together are read as one sentence, so filter changes and refreshed numbers are heard once and no widget announces on its own. |
+| [RestrictedValue](components/restricted-value) | Says that something is hidden from this viewer and what would show it, once per view: a lock and one line, inline or as a notice above a table. It never carries the hidden value. |
 | [Loading](components/loading) | Shows that work is in progress: a spinner or three dots, inline with a label or as an overlay over the region that is loading. |
 | [Progress](components/progress) | Linear progress: determinate, indeterminate or segmented into steps, with an optional label and value above the track. |
 | [ProgressRadial](components/progress-radial) | Circular progress with the value in the center, built from Progress: for a single headline percentage. |

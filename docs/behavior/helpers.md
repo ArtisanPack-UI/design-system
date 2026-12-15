@@ -99,6 +99,19 @@ Under a base of 100, `formatShare` writes counts so `1 of 2` never reads as 50%,
 
 `attachStatLive(root)` runs a Stat's or KpiCard's `live` value: the box keeps the width of its widest value, and a new value crossfades over the old one in 150 ms, instantly under reduced motion. It adds no live region. React and Vue call it in an effect; Livewire gets it through the `apuiStat` Alpine component. It returns a function that detaches it.
 
+## Live status
+
+`attachLiveIndicator(root, { locale, labels, announce })` keeps a LiveIndicator current: it reads `data-state`, `data-updated-at` and `data-retry-in` from the root (and sees a re-render change them), writes the label's text, refreshes the time every second under a minute and every 30 seconds after, and sends each pause, failure and resume once to the page's Announcer as a bubbling `announce` event. `update({ state, updatedAt, retryIn })` writes the same attributes from script; `destroy()` stops it. Livewire gets it through the `apuiLiveIndicator` Alpine component; React and Vue use `useLiveIndicator(ref, options)`, which returns the state and the text.
+
+| Helper | Does |
+|---|---|
+| `liveIndicatorLabel(state, options)` | The visible text: "Live · updated 3s ago", "Paused", "Live · paused while this tab is hidden", "Live · updating…", "Live · last updated 45s ago" |
+| `liveIndicatorTime(updatedAt, options)` | How long ago, short (`Intl.RelativeTimeFormat`, narrow): "just now" under 2 seconds, then seconds, minutes, hours, days |
+| `createLiveIndicatorAnnouncer()` | Decides what a change announces: `assume(state)`, then `update(state, { retryIn })` returns the message or `''` |
+| `liveIndicatorTicks`, `liveIndicatorRefresh` | Whether the text shows a time, and how long until it changes |
+
+`LIVE_INDICATOR_LABELS` holds the text; pass `labels` to translate it, and to name the feed ("Realtime paused.").
+
 ## Report state
 
 Exported from `@artisanpack-ui/behavior`. GlobalBar's state lives in the URL (D-074); these read, write and change it the same way in every stack.
@@ -121,6 +134,59 @@ Exported from `@artisanpack-ui/behavior`. GlobalBar's state lives in the URL (D-
 `REPORT_STATE_STRINGS` holds the text; pass `strings` to translate it.
 
 The parser keeps only well-formed parts, but the server sees whatever a request sends. Validate `dimension` and `operator` against the registered dimensions and map dimensions to columns through the registry, authorize `site` against the user's sites, accept only known time zones, and cap the number of filters and values.
+
+## Event log
+
+Exported from `@artisanpack-ui/behavior`. EventLog (D-079) runs on one store, so every stack batches, groups and pauses the same way.
+
+| Helper | Does |
+|---|---|
+| `createEventLog(options)` | The store: `push(entries)`, `seed(entries)` (the first rows, as rendered: never grouped or counted toward the rate), `pause(reason)`, `resume(reason)` (`user`, `pointer` or `focus`), `showNew()`, `subscribe(listener)`, `getState()` (`rows`, `pending`, `paused`, `pausedBy`, `rate`, `grouping`), `setOptions()`, `destroy()`. Rows come in at most once per `interval` (1000 ms), newest first, capped at `cap` (50); over `groupAbove` (60) events a minute, repeats within `groupWindow` (10 s) group. Ids are taken once |
+| `attachEventLog(root, options)` | The controller every stack uses: renders the rows into the shell as text, pauses while the pointer is over the list or the new-events button, wires the Pause and new-events buttons, takes `event-log-push` window events (`{ entries, id? }`) and fires `paused-change` |
+| `eventLogRows(entries, options)` | The rows a log starts with, for a server or first render; the controller takes them over by `data-id` |
+| `eventLogStatus(state, strings, locale)` | The line above the log: the rate, grouping, or why it's paused and how many wait |
+| `eventLogPlural(strings, name, count, locale)` | A counted string in the locale's plural form (`rateOne`, `showNewFew`, …), else its base |
+| `eventLogClock(time, locale, timeZone)` | A row's time, such as 1:46:05 PM |
+| `eventLogSpan(row, strings, locale)` | A group's span, "last 10s" |
+
+`EVENT_LOG_STRINGS` holds the text; pass `strings` to translate it. Event names and pages come from visitors: render every value as text. Send each event with the time the server received it, not the visitor's clock: events dated more than five minutes ahead (`EVENT_LOG_MAX_SKEW`) are dropped. Limit each push to a few hundred events; the store works through at most `cap × 20` of one push and only counts the rest.
+
+## Timeline sessions
+
+`groupTimelineSessions(sessions, { locale, timeZone })` turns a flat list of `{ id, start, end?, device: { key?, label, icon? }, badge?, linked?, meta?, events? }` into Timeline's `days` (D-080): days in the time zone and newest first, named in the locale; devices by their newest session; each session's time range from `formatRange`; events oldest first. Every value it returns is text.
+
+## Middle truncation
+
+Exported from `@artisanpack-ui/behavior`. TruncateMiddle (D-083) renders a value as a start the CSS cuts and an end it keeps; these decide where the end begins, the same way in every stack and in Livewire's PHP port.
+
+| Helper | Does |
+|---|---|
+| `truncateMiddleParts(value, { kind, end })` | `{ start, end }`, joined always the value. A path keeps its last segment with its slash when it fits in `end` (16) characters, else its last characters; `kind: 'text'` keeps the last words. A short value is all `start` |
+| `truncateMiddle(value, max, { kind, end, ellipsis })` | `{ text, truncated }`: the value cut to `max` characters with the ellipsis in the middle, for places without layout (emails, CSV, a title) |
+| `graphemes(value)` | The value's graphemes (`Intl.Segmenter`), so a cut never splits an emoji or a combining pair |
+| `attachTruncateMiddle(root, options)` | The controller: `data-truncated`, `truncated-change`, the Tooltip on hover and keyboard focus, and a tab stop while cut outside a control |
+
+## Conditions
+
+Exported from `@artisanpack-ui/behavior`. ConditionBuilder's rows (D-084): `{ id, property, operator, value }` against a registry of `{ key, label, type, operators, operatorLabels, values, group, filterable, package }`.
+
+| Helper | Does |
+|---|---|
+| `conditionProperties(...lists)` | The filterable properties with a valid key and a label, the first registration of a key winning |
+| `conditionOperators(property)` | The operators it takes: its own, else by type (`CONDITION_OPERATORS`) |
+| `conditionOperatorLabel(operator, property, strings)` | The operator's label |
+| `conditionValueControl(property, strings)` | `{ control, inputType, dir, options }`: an Input (number, or url left to right), a Select, or a Combobox over 12 values |
+| `createCondition`, `addCondition`, `removeCondition`, `updateCondition` | New rows within `min` and `max`; a changed property keeps its operator and value only when they still fit |
+| `sanitizeConditions(input, properties, { max, maxLength })` | Untrusted input as rows: at most `max` rows, values as strings cut to `maxLength` (1000), safe unique ids, unknown properties and operators emptied (not dropped) |
+| `validateConditions(conditions, properties, strings, { maxLength })` | Per-row messages keyed by id, in an object with no prototype; empty when every row is complete. A server rejects the request when it has any key |
+| `describeCondition`, `conditionRowLabel`, `conditionRemoveLabel`, `conditionLimitText` | "Plan is Pro", "Condition 2", "Remove condition 2: Plan is Pro", "Up to 5 conditions." |
+| `attachConditionBuilder(root, options)` | Moves focus after Add and after a removal, and announces both through the page's Announcer |
+
+`CONDITION_STRINGS` and `TRUNCATE_MIDDLE_ELLIPSIS` hold the text; pass `strings` to translate it. Conditions come from a browser: validate property and operator against the registry on the server and map properties to columns through it, never using a key or a value as SQL.
+
+## Locked fields
+
+Exported from `@artisanpack-ui/behavior`. `lockedFieldReason({ source, file, strings })` splits LockedField's reason ("Fixed in {file} ({source}), so it can't be changed here.") into `{ kind: 'text' | 'code', text }` segments, following the translation's placeholder order; each stack renders text segments as text and code segments as `code` with `dir="ltr"`, never as HTML. Without a source it returns no segments. `lockedFieldReasonText` joins them into one string. `LOCKED_FIELD_STRINGS` holds the default text; pass `strings` to translate it.
 
 ## Markdown toolbar
 

@@ -1,0 +1,65 @@
+/*
+ * RestrictedValue (#181, G27, D-081). Root `.apui-restricted-value` says that
+ * a value is hidden from this viewer and what would show it: a lock and the
+ * text. It carries no value: the server never sends what's hidden. The
+ * inline variant is a small pill under a heading or in a summary; notice is
+ * one line above a table or list ("Names and emails are hidden…"). Use one
+ * per view, never one per row. See design/components/RestrictedValue.
+ */
+@layer apui.components {
+  .apui-restricted-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    margin: 0;
+    color: var(--apui-text-muted);
+    font-family: var(--apui-font-family-sans);
+    font-size: var(--apui-type-caption-font-size);
+    line-height: var(--apui-type-caption-line-height);
+  }
+
+  .apui-restricted-value[data-variant='inline'] {
+    padding: 2px 8px;
+    border: var(--apui-border-width) dashed var(--apui-border-default);
+    border-radius: var(--apui-radius-full);
+    background: var(--apui-surface-sunken);
+  }
+
+  .apui-restricted-value[data-variant='notice'] {
+    display: flex;
+    align-items: flex-start;
+    font-size: var(--apui-type-body-sm-font-size);
+    line-height: var(--apui-type-body-sm-line-height);
+  }
+
+  [data-scope='restricted-value'][data-part='icon'] {
+    display: inline-flex;
+    flex: none;
+    inline-size: 12px;
+    block-size: 12px;
+  }
+
+  .apui-restricted-value[data-variant='notice'] [data-scope='restricted-value'][data-part='icon'] {
+    inline-size: var(--apui-icon-size-sm);
+    block-size: var(--apui-icon-size-sm);
+    margin-block-start: calc((var(--apui-type-body-sm-line-height) - var(--apui-icon-size-sm)) / 2);
+  }
+
+  [data-scope='restricted-value'][data-part='icon'] > svg {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  [data-scope='restricted-value'][data-part='text'] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @media (forced-colors: active) {
+    .apui-restricted-value[data-variant='inline'] {
+      border-color: CanvasText;
+    }
+  }
+}

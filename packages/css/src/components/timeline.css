@@ -4,6 +4,17 @@
  * head (the event and its time), time (a time element), body and card. The
  * line between markers is the item's ::before, drawn from the inline start,
  * so it mirrors in RTL. See design/components/Timeline.
+ *
+ * Grouped sessions (#180, G26, D-080): data-variant="sessions" renders the
+ * days prop instead of items. Each day (li) has its dayHead (a heading) and
+ * a deviceList; each device has a rail (its icon and a line down to its
+ * last session), a deviceLabel and a sessionList; each session is a small
+ * card: sessionHead (sessionTime, sessionBadge, the linked label), a
+ * sessionMeta list and an eventList of event rows (eventTime, eventIcon,
+ * eventTitle). A linked session (data-linked, before sign-in) has a dashed
+ * edge and its label, so the difference is never only the line style.
+ * None of these parts exist outside the variant, so other timelines render
+ * as before.
  */
 @layer apui.components {
   .apui-timeline {
@@ -170,6 +181,184 @@
     line-height: var(--apui-type-body-sm-line-height);
   }
 
+  /* Grouped sessions (#180, D-080). */
+  .apui-timeline[data-variant='sessions'] {
+    gap: 24px;
+  }
+
+  [data-scope='timeline'][data-part='day'] {
+    display: grid;
+    gap: 12px;
+    min-inline-size: 0;
+  }
+
+  [data-scope='timeline'][data-part='dayHead'] {
+    margin: 0;
+    padding-block-end: 6px;
+    border-block-end: var(--apui-border-width) solid var(--apui-border-muted);
+    color: var(--apui-text-default);
+    font-size: var(--apui-type-body-sm-font-size);
+    font-weight: var(--apui-font-weight-semibold);
+    line-height: var(--apui-type-body-sm-line-height);
+  }
+
+  [data-scope='timeline']:is(
+    [data-part='deviceList'],
+    [data-part='sessionList'],
+    [data-part='sessionMeta'],
+    [data-part='eventList']
+  ) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-scope='timeline'][data-part='deviceList'] {
+    display: grid;
+    gap: 16px;
+  }
+
+  [data-scope='timeline'][data-part='device'] {
+    position: relative;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 8px 12px;
+  }
+
+  /* The rail: the device's icon in a soft circle, and a line down past its sessions. */
+  [data-scope='timeline'][data-part='rail'] {
+    display: grid;
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    place-items: center;
+    align-self: start;
+    box-sizing: border-box;
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: var(--apui-radius-full);
+    background: var(--apui-color-neutral-soft);
+    box-shadow: 0 0 0 3px var(--apui-focus-ring-offset-color);
+    color: var(--apui-color-neutral-soft-foreground);
+  }
+
+  [data-scope='timeline'][data-part='rail'] > svg {
+    inline-size: var(--apui-icon-size-md);
+    block-size: var(--apui-icon-size-md);
+  }
+
+  [data-scope='timeline'][data-part='device']::before {
+    content: '';
+    position: absolute;
+    inset-block: 34px 0;
+    inset-inline-start: 15.5px;
+    inline-size: 1px;
+    background: var(--apui-border-muted);
+  }
+
+  [data-scope='timeline'][data-part='deviceLabel'] {
+    grid-column: 2;
+    margin: 0;
+    padding-block-start: 6px;
+    color: var(--apui-text-muted);
+    font-size: var(--apui-type-caption-font-size);
+    font-weight: var(--apui-font-weight-medium);
+    line-height: var(--apui-type-caption-line-height);
+  }
+
+  [data-scope='timeline'][data-part='sessionList'] {
+    display: grid;
+    grid-column: 2;
+    gap: 8px;
+    min-inline-size: 0;
+  }
+
+  [data-scope='timeline'][data-part='session'] {
+    display: grid;
+    gap: 6px;
+    min-inline-size: 0;
+    padding: 10px 12px;
+    border: var(--apui-border-width) solid var(--apui-border-muted);
+    border-radius: var(--apui-radius-md);
+    background: var(--apui-surface-default);
+  }
+
+  [data-scope='timeline'][data-part='session'][data-linked] {
+    border-style: dashed;
+    border-color: var(--apui-border-default);
+    background: transparent;
+  }
+
+  [data-scope='timeline'][data-part='sessionHead'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+  }
+
+  /* A time range stays left to right in RTL, as the canvas keeps it. */
+  [data-scope='timeline'][data-part='sessionTime'] {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-size: var(--apui-type-body-sm-font-size);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--apui-font-weight-semibold);
+    line-height: var(--apui-type-body-sm-line-height);
+  }
+
+  [data-scope='timeline'][data-part='sessionMeta'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    color: var(--apui-text-muted);
+    font-size: var(--apui-type-caption-font-size);
+    line-height: var(--apui-type-caption-line-height);
+  }
+
+  [data-scope='timeline'][data-part='metaItem'] > bdi {
+    font-family: var(--apui-font-family-mono);
+    overflow-wrap: anywhere;
+  }
+
+  [data-scope='timeline'][data-part='eventList'] {
+    display: grid;
+    gap: 4px;
+    margin-block-start: 2px;
+    padding-block-start: 6px;
+    border-block-start: var(--apui-border-width) solid var(--apui-border-muted);
+  }
+
+  [data-scope='timeline'][data-part='event'] {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 8px;
+    font-size: var(--apui-type-body-sm-font-size);
+    line-height: var(--apui-type-body-sm-line-height);
+  }
+
+  [data-scope='timeline'][data-part='eventTime'] {
+    color: var(--apui-text-muted);
+    font-size: var(--apui-type-caption-font-size);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  [data-scope='timeline'][data-part='eventIcon'] {
+    display: inline-flex;
+    align-self: center;
+    color: var(--apui-text-muted);
+  }
+
+  [data-scope='timeline'][data-part='eventIcon'] > svg {
+    inline-size: var(--apui-icon-size-sm);
+    block-size: var(--apui-icon-size-sm);
+  }
+
+  [data-scope='timeline'][data-part='eventTitle'] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
   @media (forced-colors: active) {
     [data-scope='timeline'][data-part='marker'] {
       border: 1px solid CanvasText;
@@ -185,6 +374,18 @@
 
     [data-scope='timeline'][data-part='card'] {
       border: 1px solid CanvasText;
+    }
+
+    [data-scope='timeline'][data-part='rail'] {
+      border: 1px solid CanvasText;
+    }
+
+    [data-scope='timeline'][data-part='device']::before {
+      background: CanvasText;
+    }
+
+    [data-scope='timeline'][data-part='session'] {
+      border-color: CanvasText;
     }
   }
 }

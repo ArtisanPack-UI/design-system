@@ -1,0 +1,275 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "name": "EventLog",
+  "description": "A capped, newest-first log of live events that stays readable at any rate: new rows come in at most once a second, in batches, repeats are grouped when events come fast, and the log pauses while the pointer is over it or with its Pause button, holding new rows behind \"N new events · Show\".",
+  "status": "draft",
+  "issue": 180,
+  "rootClass": "apui-event-log",
+  "stacks": {
+    "livewire": {
+      "name": "event-log",
+      "capabilities": [
+        "The apuiEventLog Alpine component (attachEventLog) owns the list's rows; the list is wire:ignore, so a morph never moves rows under the reader",
+        "Feed it with $this->dispatch( 'event-log-push', entries: $events, id: 'live-events' ); x-modelable binds paused"
+      ]
+    },
+    "react": {
+      "name": "EventLog",
+      "capabilities": [
+        "Built on useEventLog from @artisanpack-ui/behavior/react: the list renders empty and the controller owns its rows; pass the whole latest entries list on each render"
+      ]
+    },
+    "vue": {
+      "name": "EventLog",
+      "capabilities": [
+        "Built on useEventLog from @artisanpack-ui/behavior/vue; v-model:paused binds the user's pause"
+      ]
+    }
+  },
+  "props": [
+    {
+      "name": "entries",
+      "type": "array",
+      "description": "The events: { id, time, type, label, pluralLabel, target, meta, icon, key }. id is unique; time is ISO or epoch ms; label says what happened (\"Page view\"), pluralLabel names several (\"page views\", or { one, few, many, other }); target is the page or event name; meta short facts such as the country code and device class; key what counts as a repeat (type and target by default). Pass the whole latest list: ids already taken in are skipped. Rows hold no visitor ids, IP addresses or user agents."
+    },
+    {
+      "name": "cap",
+      "type": "number",
+      "default": 50,
+      "description": "Rows kept. While paused, at most this many rows wait; the count of new events still counts every one."
+    },
+    {
+      "name": "interval",
+      "type": "number",
+      "default": 1000,
+      "description": "The least ms between two inserts. New rows come in together, at most this often."
+    },
+    {
+      "name": "groupAbove",
+      "type": "number",
+      "default": 60,
+      "description": "Events a minute over which repeats are grouped: repeats of the same key within groupWindow become one row, \"+12 page views\", that keeps gathering. Rows already shown are never rewritten into a group."
+    },
+    {
+      "name": "groupWindow",
+      "type": "number",
+      "default": 10000,
+      "description": "How far apart repeats can be, in ms, and still group."
+    },
+    {
+      "name": "highlight",
+      "type": "number",
+      "default": 1000,
+      "description": "How long a new row is marked new (data-new), in ms. Its tint fades; under reduced motion it simply ends."
+    },
+    {
+      "name": "paused",
+      "type": "boolean",
+      "default": false,
+      "description": "The user's pause, as the Pause button sets it. Livewire binds it with x-modelable, Vue with v-model:paused. Hovering the list also holds rows back, without changing paused. Emitted as data-paused on the root while anything holds it."
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "description": "BCP 47 locale for times, counts and plurals."
+    },
+    {
+      "name": "timeZone",
+      "type": "string",
+      "description": "The IANA time zone row times are in. Default: the browser's."
+    },
+    {
+      "name": "strings",
+      "type": "object",
+      "default": {
+        "label": "Recent events, newest first",
+        "pause": "Pause updates",
+        "resume": "Resume",
+        "rate": "About {count} events a minute",
+        "rateOne": "About {count} event a minute",
+        "waiting": "Waiting for events",
+        "grouping": "{status} · grouping repeats",
+        "paused": "Paused",
+        "pausedNew": "Paused · {count} new",
+        "reading": "Paused while you read",
+        "readingNew": "Paused while you read · {count} new",
+        "showNew": "{count} new events · Show",
+        "showNewOne": "{count} new event · Show",
+        "group": "+{count} {label}",
+        "groupSpan": "last {duration}",
+        "empty": "No events yet. New ones appear here as they happen."
+      },
+      "description": "Every built-in text. Counted ones (rate, pausedNew, readingNew, showNew, group) also take a plural form per Intl.PluralRules category: rateZero, rateOne, rateTwo, rateFew, rateMany. A translated base string is used for every count its forms don't cover. Livewire translates the defaults with __()."
+    },
+    {
+      "name": "classes",
+      "type": "object",
+      "description": "Extra classes per part, such as { list: '…', item: '…' }."
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "element": "div",
+      "description": "The log. Carries data-paused while new rows are held back."
+    },
+    {
+      "name": "toolbar",
+      "element": "div",
+      "description": "The status and the Pause button, on one row."
+    },
+    {
+      "name": "status",
+      "element": "p",
+      "description": "The rate (\"About 24 events a minute · grouping repeats\"), or why it's paused and how many are waiting. Plain text, not a live region."
+    },
+    {
+      "name": "pauseTrigger",
+      "element": "button",
+      "description": "Pauses and resumes: an outline, neutral, extra-small Button whose text reads Pause updates or Resume. data-paused while the user paused it."
+    },
+    {
+      "name": "pauseIcon",
+      "element": "span",
+      "description": "The pause icon, shown while running. Hidden from assistive technology."
+    },
+    {
+      "name": "resumeIcon",
+      "element": "span",
+      "description": "The play icon, shown while the user paused it. Hidden from assistive technology."
+    },
+    {
+      "name": "pauseLabel",
+      "element": "span",
+      "description": "The Pause button's text."
+    },
+    {
+      "name": "newTrigger",
+      "element": "button",
+      "description": "\"8 new events · Show\": a soft, primary, extra-small Button, there only while rows are waiting. It lets them all in and moves focus to the Pause button."
+    },
+    {
+      "name": "newLabel",
+      "element": "span",
+      "description": "The new-events button's text."
+    },
+    {
+      "name": "list",
+      "element": "ol",
+      "description": "The rows, newest first, named with strings.label. A list, never a live region: new rows aren't announced. The controller owns its children."
+    },
+    {
+      "name": "item",
+      "element": "li",
+      "description": "One row: data-kind event or group, data-type the event's type, data-new for highlight ms after it arrives."
+    },
+    {
+      "name": "time",
+      "element": "time",
+      "description": "When it happened, in the locale and time zone, with datetime. A group shows its newest event's time."
+    },
+    {
+      "name": "icon",
+      "element": "span",
+      "description": "The entry's icon. Hidden from assistive technology."
+    },
+    {
+      "name": "what",
+      "element": "span",
+      "description": "The label and target."
+    },
+    {
+      "name": "label",
+      "element": "strong",
+      "description": "What happened, or a group's \"+12 page views\"."
+    },
+    {
+      "name": "target",
+      "element": "bdi",
+      "description": "The page or event name, isolated so a path stays left to right."
+    },
+    {
+      "name": "meta",
+      "element": "span",
+      "description": "The meta facts, each in a bdi, or a group's span (\"last 10s\")."
+    },
+    {
+      "name": "empty",
+      "element": "p",
+      "description": "Shown while there are no rows."
+    }
+  ],
+  "events": [
+    {
+      "name": "paused-change",
+      "description": "The Pause button or Show changed the user's pause. Setting paused doesn't fire it. Hovering never does.",
+      "payload": "boolean"
+    }
+  ],
+  "a11y": {
+    "element": "div",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Reaches the Pause button, then the new-events button while there is one. There are no single-key shortcuts."
+      },
+      {
+        "keys": "Enter, Space",
+        "action": "On the Pause button, pauses or resumes; on the new-events button, shows the waiting rows and moves focus to the Pause button."
+      }
+    ],
+    "requirements": [
+      "The rows are an ordered list named \"Recent events, newest first\"; it is not a live region and nothing is announced: the status line and the Pause button's name say when it's paused (D-073).",
+      "Nothing moves under the reader: the log pauses while the pointer (mouse or pen) is over the list or the new-events button, and new rows wait behind that button. The rows hold nothing to focus, so keyboard and screen-reader users pause with the Pause button.",
+      "Rows come in at most once per interval; their highlight is a tint, and under reduced motion it ends without a fade.",
+      "Focus never falls to the page: when the new-events button goes, focus moves to the Pause button.",
+      "Times use time elements; targets and meta facts are in bdi, so paths and codes stay left to right in RTL.",
+      "Every value is set as text; event names and pages come from visitors.",
+      "Text keeps 4.5:1 on the surface and on a new row's tint, in every theme; in forced colors a new row is outlined."
+    ],
+    "wcag": ["1.3.1", "1.4.3", "2.1.1", "2.2.2", "2.4.3", "2.4.7", "4.1.2", "4.1.3"]
+  },
+  "tokens": [
+    "--apui-text-default",
+    "--apui-text-muted",
+    "--apui-border-muted",
+    "--apui-color-primary-soft",
+    "--apui-focus-ring-color",
+    "--apui-font-family-mono",
+    "--apui-font-weight-medium",
+    "--apui-font-weight-semibold",
+    "--apui-icon-size-sm",
+    "--apui-type-body-sm-font-size",
+    "--apui-type-caption-font-size"
+  ],
+  "fixture": {
+    "props": {
+      "locale": "en-US",
+      "timeZone": "America/Chicago",
+      "entries": [
+        {
+          "id": "e1",
+          "time": "2026-12-14T19:46:05Z",
+          "type": "pageview",
+          "label": "Page view",
+          "target": "/pricing",
+          "meta": ["US", "Desktop"],
+          "icon": "eye"
+        },
+        {
+          "id": "e2",
+          "time": "2026-12-14T19:46:03Z",
+          "type": "goal",
+          "label": "Goal completed",
+          "target": "Signup",
+          "meta": ["DE", "Mobile"],
+          "icon": "circle-check"
+        }
+      ]
+    },
+    "parts": {
+      "paused": true
+    },
+    "states": []
+  }
+}

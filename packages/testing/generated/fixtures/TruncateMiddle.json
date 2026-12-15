@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "component": "TruncateMiddle",
+  "rootClass": "apui-truncate-middle",
+  "stacks": [
+    "livewire",
+    "react",
+    "vue"
+  ],
+  "names": {
+    "livewire": "truncate-middle",
+    "react": "TruncateMiddle",
+    "vue": "TruncateMiddle"
+  },
+  "cases": [
+    {
+      "id": "state=default",
+      "props": {
+        "value": "/blog/2026/11/how-we-measure-engaged-time-without-cookies"
+      },
+      "state": "default",
+      "content": null
+    },
+    {
+      "id": "state=focus-visible",
+      "props": {
+        "value": "/blog/2026/11/how-we-measure-engaged-time-without-cookies"
+      },
+      "state": "focus-visible",
+      "content": null
+    }
+  ],
+  "sheets": [
+    {
+      "id": "light",
+      "theme": "light",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "dark",
+      "theme": "dark",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "high-contrast",
+      "theme": "high-contrast",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "rtl",
+      "theme": "light",
+      "density": "default",
+      "dir": "rtl"
+    }
+  ]
+}
