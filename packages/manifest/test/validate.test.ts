@@ -203,6 +203,37 @@ describe('validateManifests', () => {
   });
 });
 
+describe('part fixtures', () => {
+  it('takes props that make a part render, and rejects names that are not props', () => {
+    const m = button();
+    m.parts[1] = { ...m.parts[1]!, fixture: { size: 'lg' } };
+    expect(validateManifest(m)).toEqual({ valid: true, errors: [] });
+    m.parts[1] = { ...m.parts[1]!, fixture: { glow: true } };
+    expect(messages(m)).toContain(`/parts/1/fixture/glow: "glow" is not a prop of Button`);
+  });
+
+  it('takes props a prop only takes effect with, and rejects names that are not props', () => {
+    const m = button();
+    m.props[0] = { ...m.props[0]!, fixture: { size: 'lg' } };
+    expect(validateManifest(m).valid).toBe(true);
+    m.props[0] = { ...m.props[0]!, fixture: { glow: true } };
+    expect(messages(m)).toContain(`/props/0/fixture/glow: "glow" is not a prop of Button`);
+  });
+
+  it('checks prop and part fixtures when the manifest has no fixture of its own', () => {
+    const m = button();
+    delete m.fixture;
+    m.props[0] = { ...m.props[0]!, fixture: { glow: true } };
+    m.parts[1] = { ...m.parts[1]!, fixture: { shine: true } };
+    expect(messages(m)).toEqual(
+      expect.arrayContaining([
+        `/props/0/fixture/glow: "glow" is not a prop of Button`,
+        `/parts/1/fixture/shine: "shine" is not a prop of Button`,
+      ]),
+    );
+  });
+});
+
 describe('external manifests (#144)', () => {
   /** A satellite's price: its own prefix, no Vue yet, and its own prop names. */
   const price = (): ComponentManifest => {

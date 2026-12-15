@@ -479,6 +479,149 @@ return [
 						'high-contrast' => '#3b413d',
 					],
 				],
+				'chart.comparison'              => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-600)',
+						'dark'          => 'var(--apui-gray-400)',
+						'high-contrast' => 'var(--apui-gray-700)',
+					],
+					'resolved' => [
+						'light'         => '#646664',
+						'dark'          => '#9d9f9d',
+						'high-contrast' => '#4b514d',
+					],
+				],
+				'chart.other'                   => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-500)',
+						'dark'          => 'var(--apui-gray-500)',
+						'high-contrast' => 'var(--apui-gray-600)',
+					],
+					'resolved' => [
+						'light'         => '#7d817d',
+						'dark'          => '#7d817d',
+						'high-contrast' => '#646664',
+					],
+				],
+				'chart.hatch'                   => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-500)',
+						'dark'          => 'var(--apui-gray-500)',
+						'high-contrast' => 'var(--apui-gray-700)',
+					],
+					'resolved' => [
+						'light'         => '#7d817d',
+						'dark'          => '#7d817d',
+						'high-contrast' => '#4b514d',
+					],
+				],
+				'chart.sequential.1'            => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-steel-100)',
+						'dark'          => 'var(--apui-steel-900)',
+						'high-contrast' => 'var(--apui-steel-100)',
+					],
+					'resolved' => [
+						'light'         => '#deeee0',
+						'dark'          => '#05381a',
+						'high-contrast' => '#deeee0',
+					],
+				],
+				'chart.sequential.2'            => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-steel-300)',
+						'dark'          => 'var(--apui-steel-700)',
+						'high-contrast' => 'var(--apui-steel-300)',
+					],
+					'resolved' => [
+						'light'         => '#97cea5',
+						'dark'          => '#1f6f3d',
+						'high-contrast' => '#97cea5',
+					],
+				],
+				'chart.sequential.3'            => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-steel-500)',
+						'dark'          => 'var(--apui-steel-500)',
+						'high-contrast' => 'var(--apui-steel-500)',
+					],
+					'resolved' => [
+						'light'         => '#4d9864',
+						'dark'          => '#4d9864',
+						'high-contrast' => '#4d9864',
+					],
+				],
+				'chart.sequential.4'            => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-steel-700)',
+						'dark'          => 'var(--apui-steel-300)',
+						'high-contrast' => 'var(--apui-steel-700)',
+					],
+					'resolved' => [
+						'light'         => '#1f6f3d',
+						'dark'          => '#97cea5',
+						'high-contrast' => '#1f6f3d',
+					],
+				],
+				'chart.sequential.5'            => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-steel-900)',
+						'dark'          => 'var(--apui-steel-100)',
+						'high-contrast' => 'var(--apui-steel-900)',
+					],
+					'resolved' => [
+						'light'         => '#05381a',
+						'dark'          => '#deeee0',
+						'high-contrast' => '#05381a',
+					],
+				],
+				'chart.diverging.3'             => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-150)',
+						'dark'          => 'var(--apui-gray-800)',
+						'high-contrast' => 'var(--apui-gray-150)',
+					],
+					'resolved' => [
+						'light'         => '#e3e5e3',
+						'dark'          => '#3b413d',
+						'high-contrast' => '#e3e5e3',
+					],
+				],
+				'chart.diverging.4'             => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-steel-300)',
+						'dark'          => 'var(--apui-steel-700)',
+						'high-contrast' => 'var(--apui-steel-300)',
+					],
+					'resolved' => [
+						'light'         => '#97cea5',
+						'dark'          => '#1f6f3d',
+						'high-contrast' => '#97cea5',
+					],
+				],
+				'chart.diverging.5'             => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-steel-700)',
+						'dark'          => 'var(--apui-steel-300)',
+						'high-contrast' => 'var(--apui-steel-800)',
+					],
+					'resolved' => [
+						'light'         => '#1f6f3d',
+						'dark'          => '#97cea5',
+						'high-contrast' => '#0d5029',
+					],
+				],
 				'syntax.keyword'                => [
 					'changed'  => false,
 					'value'    => [
@@ -2042,6 +2185,58 @@ return [
 						'light'         => '#666666',
 						'dark'          => '#bebebe',
 						'high-contrast' => '#404040',
+					],
+				],
+				'chart.comparison'              => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-600)',
+						'dark'          => 'var(--apui-gray-400)',
+						'high-contrast' => 'var(--apui-gray-700)',
+					],
+					'resolved' => [
+						'light'         => '#666666',
+						'dark'          => '#9f9f9f',
+						'high-contrast' => '#505050',
+					],
+				],
+				'chart.other'                   => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-500)',
+						'dark'          => 'var(--apui-gray-500)',
+						'high-contrast' => 'var(--apui-gray-600)',
+					],
+					'resolved' => [
+						'light'         => '#808080',
+						'dark'          => '#808080',
+						'high-contrast' => '#666666',
+					],
+				],
+				'chart.hatch'                   => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-500)',
+						'dark'          => 'var(--apui-gray-500)',
+						'high-contrast' => 'var(--apui-gray-700)',
+					],
+					'resolved' => [
+						'light'         => '#808080',
+						'dark'          => '#808080',
+						'high-contrast' => '#505050',
+					],
+				],
+				'chart.diverging.3'             => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-150)',
+						'dark'          => 'var(--apui-gray-800)',
+						'high-contrast' => 'var(--apui-gray-150)',
+					],
+					'resolved' => [
+						'light'         => '#e4e4e4',
+						'dark'          => '#404040',
+						'high-contrast' => '#e4e4e4',
 					],
 				],
 				'syntax.comment'                => [

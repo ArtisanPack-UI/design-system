@@ -37,12 +37,22 @@ export interface ManifestProp {
   /** Set only when the prop exists in some stacks. */
   stacks?: Stack[];
   a11y?: string;
+  /**
+   * Props the prop only takes effect with, such as a horizontal bar chart's
+   * limit. The parity checks look for its effect against a render with these.
+   */
+  fixture?: Record<string, unknown>;
 }
 
 export interface ManifestPart {
   name: string;
   element?: string;
   description: string;
+  /**
+   * Props that make this part render when the fixture's `parts` props can't,
+   * such as a chart type's own parts. The parity checks render with both.
+   */
+  fixture?: Record<string, unknown>;
 }
 
 export interface ManifestSlot {

@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "component": "FunnelChart",
+  "rootClass": "apui-funnel-chart",
+  "stacks": [
+    "livewire",
+    "react",
+    "vue"
+  ],
+  "names": {
+    "livewire": "funnel-chart",
+    "react": "FunnelChart",
+    "vue": "FunnelChart"
+  },
+  "cases": [
+    {
+      "id": "state=default",
+      "props": {
+        "title": "Signup funnel",
+        "description": "Visitors who reached each step within 7 days of step 1",
+        "steps": [
+          {
+            "label": "Viewed pricing",
+            "value": 4820,
+            "description": "Page view",
+            "time": "4 min"
+          },
+          {
+            "label": "Started signup",
+            "value": 1930,
+            "description": "Event",
+            "time": "18 min",
+            "coverage": "62%",
+            "coverageLabel": "Steps on different days count only for full-consent visitors (62% of traffic). Show details"
+          },
+          {
+            "label": "Verified email",
+            "value": 1210,
+            "description": "Event",
+            "time": "1 d 2 h"
+          },
+          {
+            "label": "Signup",
+            "value": 604,
+            "description": "Event"
+          }
+        ]
+      },
+      "state": "default",
+      "content": null
+    }
+  ],
+  "sheets": [
+    {
+      "id": "light",
+      "theme": "light",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "dark",
+      "theme": "dark",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "high-contrast",
+      "theme": "high-contrast",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "rtl",
+      "theme": "light",
+      "density": "default",
+      "dir": "rtl"
+    }
+  ]
+}

@@ -1,0 +1,422 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "name": "FunnelChart",
+  "description": "Where people drop off between the steps of a flow (#167): stepped bars with a hatched cap for those lost (bars, G4, up to four steps), or a row per step with who continued, a focusable drop-off segment and aligned columns (rows, G48), or the same rows side by side for each value of one dimension (groups, G51). Drawn as HTML from funnelGeometry in every stack, in a Card, with a legend and a table view. Steps run from the inline start, so it mirrors in RTL (D-065).",
+  "status": "draft",
+  "issue": 167,
+  "rootClass": "apui-funnel-chart",
+  "stacks": {
+    "livewire": {
+      "name": "funnel-chart",
+      "capabilities": [
+        "Rendered on the server: the drop-off, coverage and group buttons dispatch drop-off-select, coverage-select and group-select, so wire: and x-on: listeners open the app's panel or filter the page",
+        "The actions slot holds header controls, such as the Chart/Table Tabs"
+      ]
+    },
+    "react": {
+      "name": "FunnelChart",
+      "capabilities": [
+        "actions takes a node",
+        "onDropOffSelect, onCoverageSelect and onGroupSelect"
+      ]
+    },
+    "vue": {
+      "name": "FunnelChart",
+      "capabilities": [
+        "The actions slot holds header controls",
+        "drop-off-select, coverage-select and group-select emits"
+      ]
+    }
+  },
+  "props": [
+    {
+      "name": "steps",
+      "type": "array",
+      "required": true,
+      "description": "The steps in order: [{ label, value, description, coverage, coverageLabel, time }]. value is how many reached the step; anything that isn't a finite number is missing. description shows under the name in rows (the step's type). coverage is a marker beside the count, such as \"62%\" for how much traffic a multi-day step can follow, named by coverageLabel. time is the app's formatted median time to the next step."
+    },
+    {
+      "name": "layout",
+      "type": "enum",
+      "values": ["bars", "rows"],
+      "default": "rows",
+      "description": "rows: a row per step, against step 1: the step's number, name and description, a track (continued solid, then the hatched drop-off, a button), the count with its coverage marker, conversion from the previous step and from step 1, who dropped off, and the time to the next step. bars: a column per step with a hatched cap for those lost since the step before, for compact places with up to four steps. Emitted as data-layout."
+    },
+    {
+      "name": "groups",
+      "type": "array",
+      "description": "Small multiples (G51): [{ name, values }], one per value of one dimension, values lined up with steps. Each is a column of rows against its own step 1, headed by a button that fires group-select (click to filter) and its conversion and entries. Rows layout only; adds data-groups."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "description": "The chart's heading, and the accessible name of its rows and table.",
+      "a11y": "Names the rows table and the table view."
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "description": "Supporting text under the title, such as the funnel's window."
+    },
+    {
+      "name": "actions",
+      "type": "node",
+      "description": "Controls at the end of the header, such as Tabs that switch to the table."
+    },
+    {
+      "name": "tabular",
+      "type": "boolean",
+      "default": false,
+      "description": "Bars: shows the data as a table under the chart. Rows are already a table.",
+      "fixture": {
+        "layout": "bars"
+      }
+    },
+    {
+      "name": "prefix",
+      "type": "string",
+      "description": "Printed before every count, such as $."
+    },
+    {
+      "name": "suffix",
+      "type": "string",
+      "description": "Printed after every count."
+    },
+    {
+      "name": "notation",
+      "type": "enum",
+      "values": ["standard", "compact"],
+      "default": "standard",
+      "description": "standard prints counts with thousands separators; compact shortens them to k, M and B, as Chart does."
+    },
+    {
+      "name": "labels",
+      "type": "object",
+      "description": "Replacement strings for translation, by name: start, fromPreviousStep, continued, droppedOff, step, value (the count column, such as \"Visitors\"), fromPrevious, fromStart, dropped, time, stepName, stepLabel, dropOff, group, groupSummary, groupCell, missing. Placeholders such as {count} and {label} are filled in."
+    },
+    {
+      "name": "classes",
+      "type": "object",
+      "description": "Extra classes per part, such as { rows: '…', track: '…' }."
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "element": "div",
+      "description": "The card: .apui-card.apui-funnel-chart, with data-layout and data-groups."
+    },
+    {
+      "name": "header",
+      "element": "div",
+      "description": "The heading and the actions."
+    },
+    {
+      "name": "title",
+      "element": "h3",
+      "description": "The chart's heading."
+    },
+    {
+      "name": "description",
+      "element": "p | span",
+      "description": "The supporting text, and in rows a step's description under its name."
+    },
+    {
+      "name": "actions",
+      "element": "div",
+      "description": "The header controls."
+    },
+    {
+      "name": "legend",
+      "element": "ul",
+      "description": "Continued and Dropped off. Mirrors in RTL."
+    },
+    {
+      "name": "swatch",
+      "element": "span",
+      "description": "A legend key: solid, or hatched with data-dropped. Hidden from assistive technology."
+    },
+    {
+      "name": "body",
+      "element": "div",
+      "description": "Holds the steps, rows or groups."
+    },
+    {
+      "name": "steps",
+      "element": "ol",
+      "description": "Bars: a column per step, from the inline start.",
+      "fixture": {
+        "layout": "bars"
+      }
+    },
+    {
+      "name": "step",
+      "element": "li",
+      "description": "Bars: a step.",
+      "fixture": {
+        "layout": "bars"
+      }
+    },
+    {
+      "name": "column",
+      "element": "div",
+      "description": "Bars: role=img named by the step, its count and its share of step 1. Holds lost over bar.",
+      "fixture": {
+        "layout": "bars"
+      }
+    },
+    {
+      "name": "lost",
+      "element": "span",
+      "description": "Bars: the hatched cap, those lost since the step before, --apui-_size of the column.",
+      "fixture": {
+        "layout": "bars"
+      }
+    },
+    {
+      "name": "bar",
+      "element": "span",
+      "description": "Bars: the step's bar in --apui-chart-1, --apui-_size of the column.",
+      "fixture": {
+        "layout": "bars"
+      }
+    },
+    {
+      "name": "name",
+      "element": "span",
+      "description": "A step's name."
+    },
+    {
+      "name": "value",
+      "element": "span",
+      "description": "Bars: a step's count.",
+      "fixture": {
+        "layout": "bars"
+      }
+    },
+    {
+      "name": "conversion",
+      "element": "span",
+      "description": "Bars: Start, or the share of the step before.",
+      "fixture": {
+        "layout": "bars"
+      }
+    },
+    {
+      "name": "rows",
+      "element": "table",
+      "description": "Rows: a row per step, named by the title. Stacks under 36rem: name, count, track, then each number with its column name."
+    },
+    {
+      "name": "number",
+      "element": "span",
+      "description": "Rows: the step's number. Hidden from assistive technology: the name follows."
+    },
+    {
+      "name": "track",
+      "element": "span",
+      "description": "Rows: the track holding continued and dropoff."
+    },
+    {
+      "name": "continued",
+      "element": "span",
+      "description": "Rows: who continued to the next step (the last step: who reached it), --apui-_size of the track, in --apui-chart-1. Hidden from assistive technology."
+    },
+    {
+      "name": "dropoff",
+      "element": "button | span",
+      "description": "Rows: who dropped off after the step, hatched, at least 24px tall: a button named by its count, step and name that fires drop-off-select. A span in groups and when nobody dropped off."
+    },
+    {
+      "name": "cell",
+      "element": "td | span",
+      "description": "A number cell, with data-label for the stacked layout; in groups, the percentage and count under the track. Its value is in a bdi, so signs, units and durations read right in RTL."
+    },
+    {
+      "name": "coverage",
+      "element": "button",
+      "description": "A step's coverage marker: a small outline Badge beside its count, named by coverageLabel, that fires coverage-select."
+    },
+    {
+      "name": "groups",
+      "element": "table",
+      "description": "Groups: the small multiples, a column per group, named by the title.",
+      "fixture": {
+        "groups": [
+          {
+            "name": "Desktop",
+            "values": [2650, 1190, 790, 430]
+          },
+          {
+            "name": "Mobile",
+            "values": [1960, 660, 370, 150]
+          }
+        ]
+      }
+    },
+    {
+      "name": "group",
+      "element": "button",
+      "description": "Groups: a column's header button, named \"Filter by …\", that fires group-select.",
+      "fixture": {
+        "groups": [
+          {
+            "name": "Desktop",
+            "values": [2650, 1190, 790, 430]
+          },
+          {
+            "name": "Mobile",
+            "values": [1960, 660, 370, 150]
+          }
+        ]
+      }
+    },
+    {
+      "name": "summary",
+      "element": "span",
+      "description": "Groups: a column's conversion to the last step and its entries, in a bdi.",
+      "fixture": {
+        "groups": [
+          {
+            "name": "Desktop",
+            "values": [2650, 1190, 790, 430]
+          },
+          {
+            "name": "Mobile",
+            "values": [1960, 660, 370, 150]
+          }
+        ]
+      }
+    },
+    {
+      "name": "table",
+      "element": "table",
+      "description": "The data table view (bars with tabular), named by the title.",
+      "fixture": {
+        "layout": "bars",
+        "tabular": true
+      }
+    }
+  ],
+  "slots": [
+    {
+      "name": "actions",
+      "description": "Controls at the end of the header, such as Tabs."
+    }
+  ],
+  "events": [
+    {
+      "name": "drop-off-select",
+      "description": "A step's drop-off segment was chosen: open \"where they went instead\" for that step.",
+      "payload": "{ index: number }"
+    },
+    {
+      "name": "coverage-select",
+      "description": "A step's coverage marker was chosen: show what it means.",
+      "payload": "{ index: number }"
+    },
+    {
+      "name": "group-select",
+      "description": "A group's header was chosen: filter the page by its value.",
+      "payload": "{ name: string, index: number }"
+    }
+  ],
+  "a11y": {
+    "element": "div",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves to each drop-off, coverage marker and group button."
+      },
+      {
+        "keys": "Enter, Space",
+        "action": "Chooses it."
+      }
+    ],
+    "requirements": [
+      "The chart has a title that names its rows or table; rows are a real table with column headers, and bars have a table view (tabular).",
+      "Every number is text in the row (or under the bar); the bars, tracks and hatching are drawn from them and hidden or named, never the only way to read a value.",
+      "The drop-off is a button at least 24px tall, named by how many dropped off after which step; the hatching has an edge and a pattern, never color alone.",
+      "Steps run from the inline start and bars grow from it, so the funnel mirrors in RTL.",
+      "Under 36rem the rows stack and each number keeps its column name."
+    ],
+    "wcag": ["1.1.1", "1.3.1", "1.4.1", "1.4.3", "1.4.10", "1.4.11", "2.1.1", "2.4.7", "2.5.8"]
+  },
+  "tokens": [
+    "--apui-chart-1",
+    "--apui-chart-hatch",
+    "--apui-surface-sunken",
+    "--apui-border-default",
+    "--apui-border-strong",
+    "--apui-border-muted",
+    "--apui-card-padding",
+    "--apui-text-muted",
+    "--apui-focus-ring-color"
+  ],
+  "fixture": {
+    "props": {
+      "title": "Signup funnel",
+      "description": "Visitors who reached each step within 7 days of step 1",
+      "steps": [
+        {
+          "label": "Viewed pricing",
+          "value": 4820,
+          "description": "Page view",
+          "time": "4 min"
+        },
+        {
+          "label": "Started signup",
+          "value": 1930,
+          "description": "Event",
+          "time": "18 min",
+          "coverage": "62%",
+          "coverageLabel": "Steps on different days count only for full-consent visitors (62% of traffic). Show details"
+        },
+        {
+          "label": "Verified email",
+          "value": 1210,
+          "description": "Event",
+          "time": "1 d 2 h"
+        },
+        {
+          "label": "Signup",
+          "value": 604,
+          "description": "Event"
+        }
+      ]
+    },
+    "parts": {
+      "title": "Signup funnel",
+      "description": "Visitors who reached each step within 7 days of step 1",
+      "steps": [
+        {
+          "label": "Viewed pricing",
+          "value": 4820,
+          "description": "Page view",
+          "time": "4 min"
+        },
+        {
+          "label": "Started signup",
+          "value": 1930,
+          "description": "Event",
+          "time": "18 min",
+          "coverage": "62%",
+          "coverageLabel": "Steps on different days count only for full-consent visitors (62% of traffic). Show details"
+        },
+        {
+          "label": "Verified email",
+          "value": 1210,
+          "description": "Event",
+          "time": "1 d 2 h"
+        },
+        {
+          "label": "Signup",
+          "value": 604,
+          "description": "Event"
+        }
+      ],
+      "actions": "Export"
+    }
+  }
+}

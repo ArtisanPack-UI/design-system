@@ -1,0 +1,17 @@
+[
+  {
+    "id": "rows",
+    "title": "Step rows",
+    "description": "A row per step against step 1: who continued, a hatched drop-off button (drop-off-select), the count with its coverage marker (coverage-select), and aligned conversion, drop-off and time columns. Under 36rem the rows stack."
+  },
+  {
+    "id": "bars",
+    "title": "Stepped bars",
+    "description": "layout=\"bars\" for compact places with up to four steps: each bar against step 1 with a hatched cap for those lost since the step before. tabular adds the table view."
+  },
+  {
+    "id": "groups",
+    "title": "Small multiples",
+    "description": "groups draw the same funnel side by side for each value of one dimension, rows lined up by step. Each header is a button that fires group-select, to filter the page."
+  }
+]

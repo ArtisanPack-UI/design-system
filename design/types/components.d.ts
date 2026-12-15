@@ -341,12 +341,43 @@ export interface PageHeaderProps {
 }
 
 export interface ChartProps {
-  type?: 'bar' | 'line' | 'area' | 'donut';
-  series?: Array<{ name: string; data: number[] }>;
+  type?: 'bar' | 'line' | 'area' | 'donut' | 'heatmap';
+  /** Mark one { comparison: true } to draw the previous period dashed (#164); its labels are its own dates. */
+  series?: Array<{ name: string; data: number[]; comparison?: boolean; labels?: string[] }>;
   labels?: string[];
   /** Default: false. */
   showTable?: boolean;
+  /** Bars only. Default: vertical. Horizontal rows mirror in RTL (#166). */
+  orientation?: 'vertical' | 'horizontal';
+  /** Horizontal bars: rows past it are summed into an Other row. */
+  limit?: number;
+  /** Horizontal bars: the last category is your own Other bucket. Default: false. */
+  other?: boolean;
+  /** Markers and ranges on the category axis (#165); at and end are an index or a label. */
+  annotations?: Array<{ id?: string; at: number | string; end?: number | string; title: string; kind?: string }>;
+  gaps?: Array<{ start: number | string; end?: number | string }>;
+  /** An index, or a category label; a numeric string is a label. */
+  processing?: number | string;
+  anomalies?: Array<{ id?: string; at: number | string; end?: number | string; label?: string }>;
+  expected?: { low: number[]; high: number[] };
+  /** Replacement strings for translation (labels holds the categories). */
+  strings?: Partial<Record<string, string>>;
   /** Extra classes per part, e.g. { root: "...", label: "..." }. */
+  classes?: Partial<Record<string, string>>;
+}
+
+export interface FunnelChartProps {
+  steps?: Array<{ label: string; value: number; description?: string; coverage?: string; coverageLabel?: string; time?: string }>;
+  /** Default: rows. bars is for up to four steps (#167). */
+  layout?: 'bars' | 'rows';
+  /** Small multiples: one column per value of a dimension. */
+  groups?: Array<{ name: string; values: number[] }>;
+  title?: string;
+  description?: string;
+  /** Bars: adds the table view. Default: false. */
+  tabular?: boolean;
+  /** Replacement strings for translation. */
+  labels?: Partial<Record<string, string>>;
   classes?: Partial<Record<string, string>>;
 }
 

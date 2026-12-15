@@ -316,9 +316,13 @@ final class ManifestParity
 			if ( null === $sample ) {
 				continue;
 			}
-			[ $html ]    = $renderRoot( [ $prop['name'] => $sample ] );
+			// A prop that only takes effect with others (its fixture) is compared
+			// against a render with them.
+			$context     = isset( $prop['fixture'] ) && is_array( $prop['fixture'] ) ? $prop['fixture'] : [];
+			[ $before ]  = [] === $context ? [ $initialHtml ] : $renderRoot( $context );
+			[ $html ]    = $renderRoot( array_merge( $context, [ $prop['name'] => $sample ] ) );
 			$fallthrough = [ [ 'names' => [ strtolower( $prop['name'] ), ComponentManifest::kebab( $prop['name'] ) ], 'value' => self::sampleAttribute( $sample ), 'rootClass' => $manifest->rootClass ] ];
-			if ( $this->normalize( $html, $fallthrough ) === $this->normalize( $initialHtml, $fallthrough ) ) {
+			if ( $this->normalize( $html, $fallthrough ) === $this->normalize( $before, $fallthrough ) ) {
 				$problems[] = sprintf( 'prop %s: has no effect on the markup', $prop['name'] );
 			}
 		}
@@ -346,10 +350,23 @@ final class ManifestParity
 			// the manifest's camelCase ones (`closeTrigger`), so compare both as kebab (D-019).
 			$renderedKebab = array_map( [ ComponentManifest::class, 'kebab' ], $rendered );
 			$partsKebab    = array_map( [ ComponentManifest::class, 'kebab' ], $parts );
-			foreach ( $parts as $part ) {
-				if ( 'root' !== $part && ! in_array( ComponentManifest::kebab( $part ), $renderedKebab, true ) ) {
-					$problems[] = sprintf( 'part %s: missing [data-scope="%s"][data-part="%s"]', $part, $scope, $part );
+			foreach ( $manifest->parts as $entry ) {
+				$part = $entry['name'];
+				if ( 'root' === $part || in_array( ComponentManifest::kebab( $part ), $renderedKebab, true ) ) {
+					continue;
 				}
+				// A part only some props render (a chart type's own) gets its own render.
+				if ( isset( $entry['fixture'] ) && is_array( $entry['fixture'] ) ) {
+					[ , $own ] = $renderRoot( array_merge( $manifest->fixture['parts'] ?? [], $entry['fixture'] ) );
+					// Its presence counts only from the shared render or its own; other
+					// names it renders feed the unknown-part check alone.
+					$names    = null === $own ? [] : self::partsIn( $own, $scope );
+					$rendered = array_values( array_unique( array_merge( $rendered, $names ) ) );
+					if ( in_array( ComponentManifest::kebab( $part ), array_map( [ ComponentManifest::class, 'kebab' ], $names ), true ) ) {
+						continue;
+					}
+				}
+				$problems[] = sprintf( 'part %s: missing [data-scope="%s"][data-part="%s"]', $part, $scope, $part );
 			}
 			sort( $rendered );
 			foreach ( $rendered as $part ) {
@@ -594,6 +611,33 @@ final class ManifestParity
 			'function' => null,
 			default    => 'apui-parity-sample',
 		};
+	}
+
+	/**
+	 * The part names of a scope's elements in a render, the root's included.
+	 * Mirrors `partsIn()` in src/parity.ts.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param  DOMElement $root  The rendered root.
+	 * @param  string     $scope The component's data-scope.
+	 *
+	 * @return list<string> The part names.
+	 */
+	private static function partsIn( DOMElement $root, string $scope ): array
+	{
+		$names = [];
+		if ( $root->getAttribute( 'data-scope' ) === $scope && $root->hasAttribute( 'data-part' ) ) {
+			$names[] = $root->getAttribute( 'data-part' );
+		}
+		$xpath = new DOMXPath( $root->ownerDocument );
+		foreach ( $xpath->query( sprintf( '//*[@data-scope="%s"][@data-part]', $scope ) ) ?: [] as $element ) {
+			if ( $element instanceof DOMElement ) {
+				$names[] = $element->getAttribute( 'data-part' );
+			}
+		}
+
+		return array_values( array_unique( $names ) );
 	}
 
 	/**

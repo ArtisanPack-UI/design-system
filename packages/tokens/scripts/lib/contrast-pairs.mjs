@@ -31,6 +31,16 @@ export const COLORS = [
 
 export const SYNTAX = ['keyword', 'string', 'number', 'function', 'property', 'comment'];
 
+/** Chart tokens that must reach 3:1 on every surface. */
+export const CHART_MARKS = [
+  'comparison',
+  'other',
+  'hatch',
+  'sequential.5',
+  'diverging.1',
+  'diverging.5',
+];
+
 export const BACKDROPS = {
   black: [0, 0, 0, 1],
   white: [1, 1, 1, 1],
@@ -59,6 +69,11 @@ export function contrastPairs() {
     list.push([`color.${color}-soft-foreground`, `color.${color}-soft`, 4.5]);
   }
   for (const token of SYNTAX) list.push([`syntax.${token}`, 'surface.sunken', 4.5]);
+  // Chart marks that carry meaning on their own (WCAG 1.4.11): the comparison
+  // line, the Other bar, hatching, and the strong end of each ramp.
+  for (const surface of SURFACES) {
+    for (const token of CHART_MARKS) list.push([`chart.${token}`, surface, 3]);
+  }
   return list;
 }
 

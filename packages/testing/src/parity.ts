@@ -155,6 +155,15 @@ export function stackPropName(name: string, stack: Stack, declared?: readonly st
   return declared?.includes('value') ? 'value' : 'modelValue';
 }
 
+/** The part names of a scope's elements in a render. */
+function partsIn(container: Element, scope: string): Set<string> {
+  return new Set(
+    [...container.querySelectorAll(`[data-scope="${scope}"][data-part]`)].map((el) =>
+      el.getAttribute('data-part')!,
+    ),
+  );
+}
+
 const hasEvidence = (root: Element, evidence: string): boolean => {
   const [name, value] = evidence.split('=') as [string, string | undefined];
   const matches = (el: Element) =>
@@ -237,7 +246,11 @@ export async function checkParity(
     if (base[prop.name] !== undefined) continue;
     const sample = sampleValue(prop, manifest);
     if (sample === undefined) continue;
-    const { html } = await renderRoot({ [prop.name]: sample });
+    // A prop that only takes effect with others (prop.fixture) is compared
+    // against a render with them.
+    const context = prop.fixture ?? {};
+    const before = prop.fixture ? (await renderRoot(context)).html : initial.html;
+    const { html } = await renderRoot({ ...context, [prop.name]: sample });
     const fallthrough = [
       {
         names: [prop.name.toLowerCase(), kebab(prop.name)],
@@ -245,7 +258,7 @@ export async function checkParity(
         rootClass: manifest.rootClass,
       },
     ];
-    if (normalizeMarkup(html, fallthrough) === normalizeMarkup(initial.html, fallthrough)) {
+    if (normalizeMarkup(html, fallthrough) === normalizeMarkup(before, fallthrough)) {
       problems.push(`prop ${prop.name}: has no effect on the markup`);
     }
   }
@@ -269,6 +282,15 @@ export async function checkParity(
     const renderedKebab = new Set([...rendered].map(kebab));
     for (const part of manifest.parts) {
       if (part.name === 'root' || renderedKebab.has(kebab(part.name))) continue;
+      // A part only some props render (a chart type's own) gets its own render.
+      // Its presence counts only from the shared render or its own; other
+      // names it renders feed the unknown-part check alone.
+      if (part.fixture) {
+        const own = await renderRoot({ ...(manifest.fixture?.parts ?? {}), ...part.fixture });
+        const names = own.root ? partsIn(own.container, scope) : new Set<string>();
+        for (const name of names) rendered.add(name);
+        if ([...names].some((name) => kebab(name) === kebab(part.name))) continue;
+      }
       problems.push(`part ${part.name}: missing [data-scope="${scope}"][data-part="${part.name}"]`);
     }
     for (const name of [...rendered].sort()) {

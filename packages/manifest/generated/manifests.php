@@ -1843,14 +1843,14 @@ return [
 	],
 	'Chart'             => [
 		'name'        => 'Chart',
-		'description' => 'A bar, line, area or donut chart in a Card, drawn as inline SVG from tokens: series colors --apui-chart-1…6 in fixed order, a recessive grid, and a tooltip on hover and keyboard focus of each mark. Every stack computes the same geometry, so there is no chart library. Every chart has a title, a legend for two or more series, and a data table view.',
+		'description' => 'A bar, line, area, donut or heatmap chart in a Card, drawn as inline SVG from tokens: series colors --apui-chart-1…6 in fixed order, a recessive grid, and a tooltip on hover and keyboard focus of each mark. Every stack computes the same geometry, so there is no chart library. Every chart has a title, a legend for two or more series, and a data table view. 1.1 adds a comparison series for the previous period, annotations, data gaps and the still-processing tail, unusual days with their usual range, ranked horizontal bars with an Other row, and the hour-by-weekday heatmap (D-064).',
 		'status'      => 'draft',
 		'issue'       => 63,
 		'rootClass'   => 'apui-chart',
 		'stacks'      => [
 			'livewire' => [
 				'name'         => 'chart',
-				'capabilities' => [ 'Rendered on the server: wire:poll and Livewire updates redraw it, and the tooltip (apuiChart) keeps working through the morph', 'The actions slot holds header controls, such as a range switch bound with wire:model.live', '2.x series in ApexCharts\' shape still work: [{ name, data }] or a plain array of values, with labels' ],
+				'capabilities' => [ 'Rendered on the server: wire:poll and Livewire updates redraw it, and the tooltip (apuiChart) keeps working through the morph', 'The actions slot holds header controls, such as a range switch bound with wire:model.live', '2.x series in ApexCharts\' shape still work: [{ name, data }] or a plain array of values, with labels', 'The 1.1 additions (comparison, annotations, gaps, processing, unusual days, horizontal bars and the heatmap) wait for ChartGeometry\'s PHP port to take them on; until then Livewire draws the charts it drew before' ],
 			],
 			'react'    => [
 				'name'         => 'Chart',
@@ -1865,15 +1865,15 @@ return [
 			[
 				'name'        => 'type',
 				'type'        => 'enum',
-				'values'      => [ 'bar', 'line', 'area', 'donut' ],
+				'values'      => [ 'bar', 'line', 'area', 'donut', 'heatmap' ],
 				'default'     => 'bar',
-				'description' => 'Bars from zero (one series: the first), lines, lines with a soft fill below, or a donut of the first series\' values. Emitted as data-type.',
+				'description' => 'Bars from zero (one series: the first), lines, lines with a soft fill below, a donut of the first series\' values, or a heatmap: a row per series and a column per label, each cell a step of --apui-chart-sequential-1…5. Emitted as data-type.',
 			],
 			[
 				'name'        => 'series',
 				'type'        => 'array',
 				'required'    => true,
-				'description' => 'The data: [{ name, data: number[] }], or a plain array of values for one series named by title. data lines up with labels. Anything that isn\'t a finite number is a gap. Series take --apui-chart-1…6 in order; keep the order stable when filters change.',
+				'description' => 'The data: [{ name, data: number[] }], or a plain array of values for one series named by title. data lines up with labels. Anything that isn\'t a finite number is a gap. Series take --apui-chart-1…6 in order; keep the order stable when filters change. Mark one series { comparison: true } to draw it as the previous period: dashed in --apui-chart-comparison with no area (a dashed outline on bars), lined up by index (day offset), not date, with its own legend key, tooltip rows and a change row. Its labels name its own dates in the tooltip and the table. The donut and heatmap ignore it.',
 			],
 			[
 				'name'        => 'labels',
@@ -1934,6 +1934,90 @@ return [
 				'description' => 'The plot\'s viewBox height.',
 			],
 			[
+				'name'        => 'orientation',
+				'type'        => 'enum',
+				'values'      => [ 'vertical', 'horizontal' ],
+				'default'     => 'vertical',
+				'description' => 'Bars only. horizontal draws ranked rows: the category at the inline start, the bar growing from it, its value as a direct label at the end. Rows aren\'t a time axis, so they mirror in RTL (D-064). Emitted as data-orientation.',
+			],
+			[
+				'name'        => 'limit',
+				'type'        => 'number',
+				'description' => 'Horizontal bars: the most rows shown. Categories past it are summed into an Other row, last and in --apui-chart-other, labeled "Other (n)". Pass categories largest first.',
+				'fixture'     => [
+					'type'        => 'bar',
+					'orientation' => 'horizontal',
+					'labels'      => [ 'google.com', 'Direct', 'newsletter', 'linkedin.com', 'github.com' ],
+					'series'      => [
+						[
+							'name' => 'Visitors',
+							'data' => [ 6912, 4105, 2388, 1640, 1204 ],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'other',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Horizontal bars: the last category is an Other bucket you grouped yourself, drawn grey and last.',
+				'fixture'     => [
+					'type'        => 'bar',
+					'orientation' => 'horizontal',
+					'labels'      => [ 'google.com', 'Direct', 'newsletter', 'linkedin.com', 'github.com' ],
+					'series'      => [
+						[
+							'name' => 'Visitors',
+							'data' => [ 6912, 4105, 2388, 1640, 1204 ],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'annotations',
+				'type'        => 'array',
+				'description' => 'Markers on the category axis, for line, area and vertical bar charts: [{ id, at, end, title, kind }]. at and end are an index or a label; a range (end) is shaded across the plot. Markers sit in a row above the plot, numbered in date order, with a dashed line down to the axis; each marker has a 24-unit target and markers closer than 24 units cluster into one badge with their count. Each is a button: hover or focus shows its title, a click, Enter or Space fires annotation-select for the app\'s panel. The table view gets an Annotations column with the numbers.',
+				'a11y'        => 'Markers are focusable buttons named by their number and title; clusters by their count and titles.',
+			],
+			[
+				'name'        => 'gaps',
+				'type'        => 'array',
+				'description' => 'Runs of missing data: [{ start, end }] by index or label. The line breaks across them (no zero is drawn) and a hatched band (--apui-chart-hatch) spans from the last point before to the first after.',
+			],
+			[
+				'name'        => 'processing',
+				'type'        => 'string',
+				'description' => 'Where still-processing data starts: an index (a number) or a category label (a string), as at does in annotations; a numeric string is a label, not an index. From there each series draws as a dotted tail over a hatched band to the end of the plot. The manifest types it string; the stacks take number | string.',
+			],
+			[
+				'name'        => 'anomalies',
+				'type'        => 'array',
+				'description' => 'Unusual days: [{ id, at, end, label }]. A warning diamond with "!" sits above the day (the middle of a run of days) with a ring on each point, distinct from numbered annotations. Each is a button named by label, or by "Unusual: value on date" with the usual range when expected has one; a click, Enter or Space fires anomaly-select. The table view gets an Unusual column.',
+				'a11y'        => 'The marker is a shape and a glyph, never color alone, and a focusable button with the value and usual range in its name.',
+			],
+			[
+				'name'        => 'expected',
+				'type'        => 'object',
+				'description' => 'The usual range per category, { low: number[], high: number[] }, shaded behind the series and counted on the axis.',
+			],
+			[
+				'name'        => 'strings',
+				'type'        => 'object',
+				'description' => 'Replacement strings for translation, by name: change, new, missing, other, position, annotation, annotations, annotationsColumn, anomaly, anomalyRange, unusual, fewer, more. Placeholders such as {count} and {title} are filled in. (labels holds the categories, so Chart\'s strings are here.)',
+				'fixture'     => [
+					'type'        => 'bar',
+					'orientation' => 'horizontal',
+					'labels'      => [ 'google.com', 'Direct', 'newsletter' ],
+					'series'      => [
+						[
+							'name' => 'Visitors',
+							'data' => [ 6912, 4105, 2388 ],
+						],
+					],
+					'limit'       => 2,
+				],
+			],
+			[
 				'name'        => 'classes',
 				'type'        => 'object',
 				'description' => 'Extra classes per part, such as { plot: \'…\', tooltip: \'…\' }.',
@@ -1973,7 +2057,7 @@ return [
 			[
 				'name'        => 'swatch',
 				'element'     => 'span',
-				'description' => 'A legend entry\'s color, with data-series 1–6. Hidden from assistive technology.',
+				'description' => 'A legend entry\'s color, with data-series 1–6, or data-comparison for the dashed comparison key. Hidden from assistive technology.',
 			],
 			[
 				'name'        => 'body',
@@ -1993,12 +2077,12 @@ return [
 			[
 				'name'        => 'axis',
 				'element'     => 'text',
-				'description' => 'A y-axis value or x-axis category label. Hidden from assistive technology.',
+				'description' => 'A y-axis value, an x-axis category label, or a heatmap\'s row or column label. Hidden from assistive technology.',
 			],
 			[
 				'name'        => 'mark',
 				'element'     => 'path | rect',
-				'description' => 'A bar, a donut slice, or a line or area chart\'s category column: focusable (tabindex=0), role=img with the category and its values as its name, data-series and data-index. Hover or focus opens the tooltip and sets data-state="active".',
+				'description' => 'A bar, a donut slice, a line or area chart\'s category column, a heatmap cell or a horizontal bar: focusable, role=img with the category and its values as its name, data-series and data-index. Hover or focus opens the tooltip and sets data-state="active". With a comparison it carries data-tooltip-rows (JSON). Heatmap cells also carry data-row and data-step (0 for no value); only the first cell has tabindex=0 and the arrow keys, Home and End move the tab stop. A vertical bar\'s category with only a comparison value is a transparent rect with data-empty over its outline, so its tooltip is reachable. A horizontal row\'s mark is the whole track, holding the bar.',
 			],
 			[
 				'name'        => 'line',
@@ -2023,22 +2107,143 @@ return [
 			[
 				'name'        => 'dot',
 				'element'     => 'circle',
-				'description' => 'A series\' value at the active category.',
+				'description' => 'A series\' value at the active category; hollow with data-comparison.',
 			],
 			[
 				'name'        => 'value',
 				'element'     => 'text | span',
-				'description' => 'The one labeled value (the first series\' maximum) in the plot, and each slice\'s share in the donut\'s legend.',
+				'description' => 'The one labeled value (the first series\' maximum) in the plot, each slice\'s share in the donut\'s legend, and a horizontal bar\'s direct label.',
+			],
+			[
+				'name'        => 'comparison',
+				'element'     => 'path | rect | span',
+				'description' => 'The comparison series: its dashed line (line and area), a dashed outline per bar (vertical bars), or a dashed outline in a horizontal bar\'s track. data-comparison on its swatch and dots.',
+			],
+			[
+				'name'        => 'tail',
+				'element'     => 'path',
+				'description' => 'A series\' dotted line over still-processing data, with data-series.',
+			],
+			[
+				'name'        => 'hatch',
+				'element'     => 'pattern',
+				'description' => 'The hatching pattern in the plot\'s defs, with an id unique to the chart; gaps and the processing band fill from it.',
+			],
+			[
+				'name'        => 'gap',
+				'element'     => 'rect',
+				'description' => 'A data gap\'s hatched band. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'processing',
+				'element'     => 'rect',
+				'description' => 'The still-processing band, hatched. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'range',
+				'element'     => 'rect',
+				'description' => 'A range annotation\'s shaded band. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'annotationLine',
+				'element'     => 'line',
+				'description' => 'The dashed line from an annotation marker to the axis. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'annotation',
+				'element'     => 'g',
+				'description' => 'An annotation marker above the plot: role=button, tabindex=0, a hit circle, a circle and its number (or a cluster\'s count, with data-cluster), data-ids (a JSON list, so an id may hold a space), data-kind and the tooltip attributes.',
+			],
+			[
+				'name'        => 'expected',
+				'element'     => 'path',
+				'description' => 'The usual range, shaded. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'anomaly',
+				'element'     => 'g',
+				'description' => 'An unusual day\'s marker: role=button, tabindex=0, a hit circle, a diamond and "!", data-id, data-index and the tooltip attributes.',
+			],
+			[
+				'name'        => 'hit',
+				'element'     => 'circle',
+				'description' => 'A marker\'s transparent 24-unit target, first in an annotation or anomaly, so the 18-unit shape is easy to hit.',
+			],
+			[
+				'name'        => 'ring',
+				'element'     => 'circle',
+				'description' => 'The ring on an unusual day\'s point. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'rows',
+				'element'     => 'ul',
+				'description' => 'Horizontal bars: the list of rows. Mirrors in RTL.',
+				'fixture'     => [
+					'type'        => 'bar',
+					'orientation' => 'horizontal',
+				],
+			],
+			[
+				'name'        => 'row',
+				'element'     => 'li',
+				'description' => 'A horizontal bar\'s row, data-other on the Other row.',
+				'fixture'     => [
+					'type'        => 'bar',
+					'orientation' => 'horizontal',
+				],
+			],
+			[
+				'name'        => 'rowLabel',
+				'element'     => 'span',
+				'description' => 'The row\'s category, at the inline start.',
+				'fixture'     => [
+					'type'        => 'bar',
+					'orientation' => 'horizontal',
+				],
+			],
+			[
+				'name'        => 'track',
+				'element'     => 'span',
+				'description' => 'The bar\'s track. The mark inside it fills the track (focusable, role=img, the tooltip target) and holds the bar.',
+				'fixture'     => [
+					'type'        => 'bar',
+					'orientation' => 'horizontal',
+				],
+			],
+			[
+				'name'        => 'bar',
+				'element'     => 'span',
+				'description' => 'A horizontal row\'s bar, --apui-_size of the track, in the mark. Hidden from assistive technology: the mark carries the value.',
+				'fixture'     => [
+					'type'        => 'bar',
+					'orientation' => 'horizontal',
+				],
+			],
+			[
+				'name'        => 'scale',
+				'element'     => 'div',
+				'description' => 'The heatmap\'s legend scale: the fewer label, a scaleStep per step and the more label. Hidden from assistive technology: the cells and the table carry the values.',
+				'fixture'     => [
+					'type' => 'heatmap',
+				],
+			],
+			[
+				'name'        => 'scaleStep',
+				'element'     => 'span',
+				'description' => 'A step of the heatmap\'s scale, with data-step 1–5.',
+				'fixture'     => [
+					'type' => 'heatmap',
+				],
 			],
 			[
 				'name'        => 'tooltip',
 				'element'     => 'div',
-				'description' => 'The active mark\'s category and values, on the overlay surface. aria-hidden: the mark\'s name says the same.',
+				'description' => 'The active mark\'s category and values, on the overlay surface. aria-hidden: the mark\'s name says the same. With a comparison the controller fills it with rows (data-part="tooltipRow": a swatch key, the name and data-part="tooltipValue"; data-change on the change row).',
 			],
 			[
 				'name'        => 'table',
 				'element'     => 'table',
-				'description' => 'The data table view (tabular), named by the title.',
+				'description' => 'The data table view (tabular), named by the title. Each value cell holds its value in a bdi, so a sign or unit (+18.4%, -500) reads right in RTL.',
 			],
 		],
 		'slots'       => [
@@ -2047,13 +2252,42 @@ return [
 				'description' => 'Controls at the end of the header, such as Tabs.',
 			],
 		],
-		'events'      => [],
+		'events'      => [
+			[
+				'name'        => 'annotation-select',
+				'description' => 'An annotation marker was clicked or chosen with Enter or Space: its ids (a cluster\'s, in date order), for the app to open its details, edit or delete. A bubbling DOM event from the root in Livewire.',
+				'payload'     => '{ ids: string[] }',
+			],
+			[
+				'name'        => 'anomaly-select',
+				'description' => 'An unusual-day marker was clicked or chosen with Enter or Space: open its panel under the chart. A bubbling DOM event from the root in Livewire.',
+				'payload'     => '{ id: string, index: number }',
+			],
+		],
 		'a11y'        => [
 			'element'      => 'div',
-			'requirements' => [ 'Every chart has a title that names the plot (role=group) and the table, a legend for two or more series, and a table view (tabular).', 'Every mark is focusable, with its category and values as its accessible name; the tooltip opens on hover and on keyboard focus, and Escape closes it.', 'The grid, axis labels, lines, areas and the labeled value are hidden from assistive technology: the marks and the table carry the data.', 'Series colors follow --apui-chart-1…6 in fixed order. Light-mode --apui-chart-2, -4 and -6 sit under 3:1, so values are always reachable as labels, in the tooltip or in the table, never by color alone.', 'The plot stays LTR in every direction; the header and legend mirror.' ],
-			'wcag'         => [ '1.1.1', '1.3.1', '1.4.1', '1.4.11', '1.4.13', '2.1.1', '2.4.7' ],
+			'requirements' => [ 'Every chart has a title that names the plot (role=group) and the table, a legend for two or more series, and a table view (tabular).', 'Every mark is focusable, with its category and values as its accessible name; the tooltip opens on hover and on keyboard focus, and Escape closes it.', 'The grid, axis labels, lines, areas and the labeled value are hidden from assistive technology: the marks and the table carry the data.', 'Series colors follow --apui-chart-1…6 in fixed order. Light-mode --apui-chart-2, -4 and -6 sit under 3:1, so values are always reachable as labels, in the tooltip or in the table, never by color alone.', 'The plot stays LTR in every direction; the header and legend mirror.', 'A comparison series is dashed, keyed with a dashed swatch and named in its tooltip rows and table columns, so it is never told apart by color alone.', 'Annotation and unusual-day markers are buttons in the tab order with their meaning in their names; ranges, gaps, the processing band and the usual range are hidden from assistive technology and listed in the table view\'s columns where they carry data.', 'Horizontal bars mirror in RTL: they rank categories rather than plot time.', 'A heatmap has one tab stop; the arrow keys, Home and End move between cells, each named by its row, column and value.' ],
+			'wcag'         => [ '1.1.1', '1.3.1', '1.4.1', '1.4.3', '1.4.11', '1.4.13', '2.1.1', '2.4.7' ],
+			'keyboard'     => [
+				[
+					'keys'   => 'Tab',
+					'action' => 'Moves to each mark (one cell in a heatmap), annotation and unusual-day marker.',
+				],
+				[
+					'keys'   => 'Enter, Space',
+					'action' => 'On a marker: fires annotation-select or anomaly-select.',
+				],
+				[
+					'keys'   => 'Arrow keys, Home, End',
+					'action' => 'In a heatmap: moves to the next cell, or the first or last in the row.',
+				],
+				[
+					'keys'   => 'Escape',
+					'action' => 'Closes the tooltip.',
+				],
+			],
 		],
-		'tokens'      => [ '--apui-chart-1', '--apui-chart-2', '--apui-chart-3', '--apui-chart-4', '--apui-chart-5', '--apui-chart-6', '--apui-chart-grid', '--apui-chart-axis', '--apui-surface-overlay', '--apui-elevation-overlay', '--apui-border-strong', '--apui-card-padding', '--apui-text-muted' ],
+		'tokens'      => [ '--apui-chart-1', '--apui-chart-2', '--apui-chart-3', '--apui-chart-4', '--apui-chart-5', '--apui-chart-6', '--apui-chart-grid', '--apui-chart-axis', '--apui-surface-overlay', '--apui-elevation-overlay', '--apui-border-strong', '--apui-card-padding', '--apui-text-muted', '--apui-chart-comparison', '--apui-chart-other', '--apui-chart-hatch', '--apui-chart-sequential-1', '--apui-chart-sequential-2', '--apui-chart-sequential-3', '--apui-chart-sequential-4', '--apui-chart-sequential-5', '--apui-color-accent-soft', '--apui-color-warning', '--apui-color-warning-border', '--apui-color-warning-foreground', '--apui-surface-sunken', '--apui-focus-ring-color' ],
 		'fixture'     => [
 			'props' => [
 				'type'        => 'bar',
@@ -2073,7 +2307,7 @@ return [
 				'type'        => 'area',
 				'title'       => 'Analytic',
 				'description' => 'Sales estimation vs target',
-				'labels'      => [ 'Q1', 'Q2', 'Q3', 'Q4', 'Q1', 'Q2', 'Q3', 'Q4' ],
+				'labels'      => [ 'Q1 2025', 'Q2 2025', 'Q3 2025', 'Q4 2025', 'Q1 2026', 'Q2 2026', 'Q3 2026', 'Q4 2026' ],
 				'series'      => [
 					[
 						'name' => 'Sales',
@@ -2083,6 +2317,11 @@ return [
 						'name' => 'Target',
 						'data' => [ 3200000, 4400000, 3800000, 5200000, 6100000, 6600000, 7000000, 6400000 ],
 					],
+					[
+						'name'       => 'Last year',
+						'data'       => [ 500000, 1400000, 2100000, 2900000, 3100000, 3900000, 5200000, 6000000 ],
+						'comparison' => true,
+					],
 				],
 				'prefix'      => '$',
 				'notation'    => 'compact',
@@ -2090,6 +2329,39 @@ return [
 				'height'      => 260,
 				'tabular'     => true,
 				'actions'     => 'Export',
+				'annotations' => [
+					[
+						'at'    => 1,
+						'end'   => 2,
+						'title' => 'Campaign',
+						'kind'  => 'campaign',
+					],
+					[
+						'at'    => 5,
+						'title' => 'Deploy',
+						'kind'  => 'deploy',
+					],
+				],
+				'gaps'        => [
+					[
+						'start' => 3,
+					],
+				],
+				'processing'  => 'Q4 2026',
+				'anomalies'   => [
+					[
+						'at' => 6,
+					],
+				],
+				'expected'    => [
+					'low'  => [ 400000, 1300000, 2000000, 2700000, 3000000, 3700000, 4800000, 5600000 ],
+					'high' => [ 900000, 2000000, 2900000, 3600000, 4000000, 4900000, 5900000, 7000000 ],
+				],
+				'limit'       => 3,
+				'other'       => true,
+				'strings'     => [
+					'other' => 'Others ({count})',
+				],
 			],
 		],
 	],
@@ -6790,6 +7062,402 @@ return [
 				'actions' => 'Save listing',
 			],
 			'states'  => [],
+		],
+	],
+	'FunnelChart'       => [
+		'name'        => 'FunnelChart',
+		'description' => 'Where people drop off between the steps of a flow (#167): stepped bars with a hatched cap for those lost (bars, G4, up to four steps), or a row per step with who continued, a focusable drop-off segment and aligned columns (rows, G48), or the same rows side by side for each value of one dimension (groups, G51). Drawn as HTML from funnelGeometry in every stack, in a Card, with a legend and a table view. Steps run from the inline start, so it mirrors in RTL (D-065).',
+		'status'      => 'draft',
+		'issue'       => 167,
+		'rootClass'   => 'apui-funnel-chart',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'funnel-chart',
+				'capabilities' => [ 'Rendered on the server: the drop-off, coverage and group buttons dispatch drop-off-select, coverage-select and group-select, so wire: and x-on: listeners open the app\'s panel or filter the page', 'The actions slot holds header controls, such as the Chart/Table Tabs' ],
+			],
+			'react'    => [
+				'name'         => 'FunnelChart',
+				'capabilities' => [ 'actions takes a node', 'onDropOffSelect, onCoverageSelect and onGroupSelect' ],
+			],
+			'vue'      => [
+				'name'         => 'FunnelChart',
+				'capabilities' => [ 'The actions slot holds header controls', 'drop-off-select, coverage-select and group-select emits' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'steps',
+				'type'        => 'array',
+				'required'    => true,
+				'description' => 'The steps in order: [{ label, value, description, coverage, coverageLabel, time }]. value is how many reached the step; anything that isn\'t a finite number is missing. description shows under the name in rows (the step\'s type). coverage is a marker beside the count, such as "62%" for how much traffic a multi-day step can follow, named by coverageLabel. time is the app\'s formatted median time to the next step.',
+			],
+			[
+				'name'        => 'layout',
+				'type'        => 'enum',
+				'values'      => [ 'bars', 'rows' ],
+				'default'     => 'rows',
+				'description' => 'rows: a row per step, against step 1: the step\'s number, name and description, a track (continued solid, then the hatched drop-off, a button), the count with its coverage marker, conversion from the previous step and from step 1, who dropped off, and the time to the next step. bars: a column per step with a hatched cap for those lost since the step before, for compact places with up to four steps. Emitted as data-layout.',
+			],
+			[
+				'name'        => 'groups',
+				'type'        => 'array',
+				'description' => 'Small multiples (G51): [{ name, values }], one per value of one dimension, values lined up with steps. Each is a column of rows against its own step 1, headed by a button that fires group-select (click to filter) and its conversion and entries. Rows layout only; adds data-groups.',
+			],
+			[
+				'name'        => 'title',
+				'type'        => 'string',
+				'required'    => true,
+				'description' => 'The chart\'s heading, and the accessible name of its rows and table.',
+				'a11y'        => 'Names the rows table and the table view.',
+			],
+			[
+				'name'        => 'description',
+				'type'        => 'string',
+				'description' => 'Supporting text under the title, such as the funnel\'s window.',
+			],
+			[
+				'name'        => 'actions',
+				'type'        => 'node',
+				'description' => 'Controls at the end of the header, such as Tabs that switch to the table.',
+			],
+			[
+				'name'        => 'tabular',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Bars: shows the data as a table under the chart. Rows are already a table.',
+				'fixture'     => [
+					'layout' => 'bars',
+				],
+			],
+			[
+				'name'        => 'prefix',
+				'type'        => 'string',
+				'description' => 'Printed before every count, such as $.',
+			],
+			[
+				'name'        => 'suffix',
+				'type'        => 'string',
+				'description' => 'Printed after every count.',
+			],
+			[
+				'name'        => 'notation',
+				'type'        => 'enum',
+				'values'      => [ 'standard', 'compact' ],
+				'default'     => 'standard',
+				'description' => 'standard prints counts with thousands separators; compact shortens them to k, M and B, as Chart does.',
+			],
+			[
+				'name'        => 'labels',
+				'type'        => 'object',
+				'description' => 'Replacement strings for translation, by name: start, fromPreviousStep, continued, droppedOff, step, value (the count column, such as "Visitors"), fromPrevious, fromStart, dropped, time, stepName, stepLabel, dropOff, group, groupSummary, groupCell, missing. Placeholders such as {count} and {label} are filled in.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { rows: \'…\', track: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The card: .apui-card.apui-funnel-chart, with data-layout and data-groups.',
+			],
+			[
+				'name'        => 'header',
+				'element'     => 'div',
+				'description' => 'The heading and the actions.',
+			],
+			[
+				'name'        => 'title',
+				'element'     => 'h3',
+				'description' => 'The chart\'s heading.',
+			],
+			[
+				'name'        => 'description',
+				'element'     => 'p | span',
+				'description' => 'The supporting text, and in rows a step\'s description under its name.',
+			],
+			[
+				'name'        => 'actions',
+				'element'     => 'div',
+				'description' => 'The header controls.',
+			],
+			[
+				'name'        => 'legend',
+				'element'     => 'ul',
+				'description' => 'Continued and Dropped off. Mirrors in RTL.',
+			],
+			[
+				'name'        => 'swatch',
+				'element'     => 'span',
+				'description' => 'A legend key: solid, or hatched with data-dropped. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'body',
+				'element'     => 'div',
+				'description' => 'Holds the steps, rows or groups.',
+			],
+			[
+				'name'        => 'steps',
+				'element'     => 'ol',
+				'description' => 'Bars: a column per step, from the inline start.',
+				'fixture'     => [
+					'layout' => 'bars',
+				],
+			],
+			[
+				'name'        => 'step',
+				'element'     => 'li',
+				'description' => 'Bars: a step.',
+				'fixture'     => [
+					'layout' => 'bars',
+				],
+			],
+			[
+				'name'        => 'column',
+				'element'     => 'div',
+				'description' => 'Bars: role=img named by the step, its count and its share of step 1. Holds lost over bar.',
+				'fixture'     => [
+					'layout' => 'bars',
+				],
+			],
+			[
+				'name'        => 'lost',
+				'element'     => 'span',
+				'description' => 'Bars: the hatched cap, those lost since the step before, --apui-_size of the column.',
+				'fixture'     => [
+					'layout' => 'bars',
+				],
+			],
+			[
+				'name'        => 'bar',
+				'element'     => 'span',
+				'description' => 'Bars: the step\'s bar in --apui-chart-1, --apui-_size of the column.',
+				'fixture'     => [
+					'layout' => 'bars',
+				],
+			],
+			[
+				'name'        => 'name',
+				'element'     => 'span',
+				'description' => 'A step\'s name.',
+			],
+			[
+				'name'        => 'value',
+				'element'     => 'span',
+				'description' => 'Bars: a step\'s count.',
+				'fixture'     => [
+					'layout' => 'bars',
+				],
+			],
+			[
+				'name'        => 'conversion',
+				'element'     => 'span',
+				'description' => 'Bars: Start, or the share of the step before.',
+				'fixture'     => [
+					'layout' => 'bars',
+				],
+			],
+			[
+				'name'        => 'rows',
+				'element'     => 'table',
+				'description' => 'Rows: a row per step, named by the title. Stacks under 36rem: name, count, track, then each number with its column name.',
+			],
+			[
+				'name'        => 'number',
+				'element'     => 'span',
+				'description' => 'Rows: the step\'s number. Hidden from assistive technology: the name follows.',
+			],
+			[
+				'name'        => 'track',
+				'element'     => 'span',
+				'description' => 'Rows: the track holding continued and dropoff.',
+			],
+			[
+				'name'        => 'continued',
+				'element'     => 'span',
+				'description' => 'Rows: who continued to the next step (the last step: who reached it), --apui-_size of the track, in --apui-chart-1. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'dropoff',
+				'element'     => 'button | span',
+				'description' => 'Rows: who dropped off after the step, hatched, at least 24px tall: a button named by its count, step and name that fires drop-off-select. A span in groups and when nobody dropped off.',
+			],
+			[
+				'name'        => 'cell',
+				'element'     => 'td | span',
+				'description' => 'A number cell, with data-label for the stacked layout; in groups, the percentage and count under the track. Its value is in a bdi, so signs, units and durations read right in RTL.',
+			],
+			[
+				'name'        => 'coverage',
+				'element'     => 'button',
+				'description' => 'A step\'s coverage marker: a small outline Badge beside its count, named by coverageLabel, that fires coverage-select.',
+			],
+			[
+				'name'        => 'groups',
+				'element'     => 'table',
+				'description' => 'Groups: the small multiples, a column per group, named by the title.',
+				'fixture'     => [
+					'groups' => [
+						[
+							'name'   => 'Desktop',
+							'values' => [ 2650, 1190, 790, 430 ],
+						],
+						[
+							'name'   => 'Mobile',
+							'values' => [ 1960, 660, 370, 150 ],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'group',
+				'element'     => 'button',
+				'description' => 'Groups: a column\'s header button, named "Filter by …", that fires group-select.',
+				'fixture'     => [
+					'groups' => [
+						[
+							'name'   => 'Desktop',
+							'values' => [ 2650, 1190, 790, 430 ],
+						],
+						[
+							'name'   => 'Mobile',
+							'values' => [ 1960, 660, 370, 150 ],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'summary',
+				'element'     => 'span',
+				'description' => 'Groups: a column\'s conversion to the last step and its entries, in a bdi.',
+				'fixture'     => [
+					'groups' => [
+						[
+							'name'   => 'Desktop',
+							'values' => [ 2650, 1190, 790, 430 ],
+						],
+						[
+							'name'   => 'Mobile',
+							'values' => [ 1960, 660, 370, 150 ],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'table',
+				'element'     => 'table',
+				'description' => 'The data table view (bars with tabular), named by the title.',
+				'fixture'     => [
+					'layout'  => 'bars',
+					'tabular' => true,
+				],
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'actions',
+				'description' => 'Controls at the end of the header, such as Tabs.',
+			],
+		],
+		'events'      => [
+			[
+				'name'        => 'drop-off-select',
+				'description' => 'A step\'s drop-off segment was chosen: open "where they went instead" for that step.',
+				'payload'     => '{ index: number }',
+			],
+			[
+				'name'        => 'coverage-select',
+				'description' => 'A step\'s coverage marker was chosen: show what it means.',
+				'payload'     => '{ index: number }',
+			],
+			[
+				'name'        => 'group-select',
+				'description' => 'A group\'s header was chosen: filter the page by its value.',
+				'payload'     => '{ name: string, index: number }',
+			],
+		],
+		'a11y'        => [
+			'element'      => 'div',
+			'keyboard'     => [
+				[
+					'keys'   => 'Tab',
+					'action' => 'Moves to each drop-off, coverage marker and group button.',
+				],
+				[
+					'keys'   => 'Enter, Space',
+					'action' => 'Chooses it.',
+				],
+			],
+			'requirements' => [ 'The chart has a title that names its rows or table; rows are a real table with column headers, and bars have a table view (tabular).', 'Every number is text in the row (or under the bar); the bars, tracks and hatching are drawn from them and hidden or named, never the only way to read a value.', 'The drop-off is a button at least 24px tall, named by how many dropped off after which step; the hatching has an edge and a pattern, never color alone.', 'Steps run from the inline start and bars grow from it, so the funnel mirrors in RTL.', 'Under 36rem the rows stack and each number keeps its column name.' ],
+			'wcag'         => [ '1.1.1', '1.3.1', '1.4.1', '1.4.3', '1.4.10', '1.4.11', '2.1.1', '2.4.7', '2.5.8' ],
+		],
+		'tokens'      => [ '--apui-chart-1', '--apui-chart-hatch', '--apui-surface-sunken', '--apui-border-default', '--apui-border-strong', '--apui-border-muted', '--apui-card-padding', '--apui-text-muted', '--apui-focus-ring-color' ],
+		'fixture'     => [
+			'props' => [
+				'title'       => 'Signup funnel',
+				'description' => 'Visitors who reached each step within 7 days of step 1',
+				'steps'       => [
+					[
+						'label'       => 'Viewed pricing',
+						'value'       => 4820,
+						'description' => 'Page view',
+						'time'        => '4 min',
+					],
+					[
+						'label'         => 'Started signup',
+						'value'         => 1930,
+						'description'   => 'Event',
+						'time'          => '18 min',
+						'coverage'      => '62%',
+						'coverageLabel' => 'Steps on different days count only for full-consent visitors (62% of traffic). Show details',
+					],
+					[
+						'label'       => 'Verified email',
+						'value'       => 1210,
+						'description' => 'Event',
+						'time'        => '1 d 2 h',
+					],
+					[
+						'label'       => 'Signup',
+						'value'       => 604,
+						'description' => 'Event',
+					],
+				],
+			],
+			'parts' => [
+				'title'       => 'Signup funnel',
+				'description' => 'Visitors who reached each step within 7 days of step 1',
+				'steps'       => [
+					[
+						'label'       => 'Viewed pricing',
+						'value'       => 4820,
+						'description' => 'Page view',
+						'time'        => '4 min',
+					],
+					[
+						'label'         => 'Started signup',
+						'value'         => 1930,
+						'description'   => 'Event',
+						'time'          => '18 min',
+						'coverage'      => '62%',
+						'coverageLabel' => 'Steps on different days count only for full-consent visitors (62% of traffic). Show details',
+					],
+					[
+						'label'       => 'Verified email',
+						'value'       => 1210,
+						'description' => 'Event',
+						'time'        => '1 d 2 h',
+					],
+					[
+						'label'       => 'Signup',
+						'value'       => 604,
+						'description' => 'Event',
+					],
+				],
+				'actions'     => 'Export',
+			],
 		],
 	],
 	'Grid'              => [

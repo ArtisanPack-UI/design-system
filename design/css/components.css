@@ -1380,3 +1380,1034 @@
     color: CanvasText;
   }
 }
+
+/* Chart (#63, #164 to #168): the shipped stylesheet, for the previews' generated cards. */
+.apui-chart {
+  --apui-_chart-color: var(--apui-chart-1);
+
+  display: grid;
+  gap: 12px;
+  padding: var(--apui-card-padding);
+}
+
+[data-scope='chart'][data-series='1'] {
+  --apui-_chart-color: var(--apui-chart-1);
+}
+
+[data-scope='chart'][data-series='2'] {
+  --apui-_chart-color: var(--apui-chart-2);
+}
+
+[data-scope='chart'][data-series='3'] {
+  --apui-_chart-color: var(--apui-chart-3);
+}
+
+[data-scope='chart'][data-series='4'] {
+  --apui-_chart-color: var(--apui-chart-4);
+}
+
+[data-scope='chart'][data-series='5'] {
+  --apui-_chart-color: var(--apui-chart-5);
+}
+
+[data-scope='chart'][data-series='6'] {
+  --apui-_chart-color: var(--apui-chart-6);
+}
+
+[data-scope='chart'][data-comparison] {
+  --apui-_chart-color: var(--apui-chart-comparison);
+}
+
+/* The heatmap's cells, and its scale, on the sequential ramp. */
+[data-scope='chart'][data-step='1'] {
+  --apui-_chart-color: var(--apui-chart-sequential-1);
+  --apui-_step: 1;
+}
+
+[data-scope='chart'][data-step='2'] {
+  --apui-_chart-color: var(--apui-chart-sequential-2);
+  --apui-_step: 2;
+}
+
+[data-scope='chart'][data-step='3'] {
+  --apui-_chart-color: var(--apui-chart-sequential-3);
+  --apui-_step: 3;
+}
+
+[data-scope='chart'][data-step='4'] {
+  --apui-_chart-color: var(--apui-chart-sequential-4);
+  --apui-_step: 4;
+}
+
+[data-scope='chart'][data-step='5'] {
+  --apui-_chart-color: var(--apui-chart-sequential-5);
+  --apui-_step: 5;
+}
+
+[data-scope='chart'][data-part='header'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+[data-scope='chart'][data-part='header'] > div:first-child {
+  min-inline-size: 0;
+}
+
+[data-scope='chart'][data-part='title'] {
+  margin: 0;
+  font-size: var(--apui-type-body-lg-font-size);
+  font-weight: var(--apui-font-weight-semibold);
+  line-height: var(--apui-type-body-lg-line-height);
+}
+
+[data-scope='chart'][data-part='description'] {
+  margin: 2px 0 0;
+  color: var(--apui-text-muted);
+  font-size: var(--apui-type-body-sm-font-size);
+  line-height: var(--apui-type-body-sm-line-height);
+}
+
+[data-scope='chart'][data-part='actions'] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+/* The legend sits at the end of the header, before the actions. */
+[data-scope='chart'][data-part='header'] > [data-scope='chart'][data-part='legend'] {
+  margin-inline-start: auto;
+  padding-block-start: 4px;
+}
+
+[data-scope='chart'][data-part='legend'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  color: var(--apui-text-muted);
+  font-size: var(--apui-type-caption-font-size);
+  line-height: var(--apui-type-caption-line-height);
+  list-style: none;
+}
+
+[data-scope='chart'][data-part='legend'] > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+[data-scope='chart'][data-part='swatch'] {
+  flex: none;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 3px;
+  background: var(--apui-_chart-color);
+}
+
+/* The comparison's key repeats its dashed line, not only its color. */
+[data-scope='chart'][data-part='swatch'][data-comparison] {
+  box-sizing: border-box;
+  border: 1.5px dashed var(--apui-_chart-color);
+  background: transparent;
+}
+
+[data-scope='chart'][data-part='body'] {
+  position: relative;
+  min-inline-size: 0;
+}
+
+/* The donut sits beside its legend, which lists every slice's share. */
+.apui-chart[data-type='donut'] > [data-scope='chart'][data-part='body'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.apui-chart[data-type='donut'] [data-scope='chart'][data-part='legend'] {
+  display: grid;
+  flex: 1 1 160px;
+  gap: 10px;
+  font-size: var(--apui-type-body-sm-font-size);
+  line-height: var(--apui-type-body-sm-line-height);
+}
+
+.apui-chart[data-type='donut'] [data-scope='chart'][data-part='legend'] > li {
+  gap: 8px;
+}
+
+[data-scope='chart'][data-part='legend'] [data-scope='chart'][data-part='value'] {
+  margin-inline-start: auto;
+  color: var(--apui-text-default);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--apui-font-weight-medium);
+}
+
+[data-scope='chart'][data-part='plot'] {
+  display: block;
+  overflow: visible;
+  inline-size: 100%;
+  block-size: auto;
+  direction: ltr;
+}
+
+.apui-chart[data-type='donut'] [data-scope='chart'][data-part='plot'] {
+  flex: none;
+  inline-size: 160px;
+}
+
+[data-scope='chart'][data-part='grid'] {
+  stroke: var(--apui-chart-grid);
+  stroke-width: 1;
+}
+
+[data-scope='chart'][data-part='axis'] {
+  fill: var(--apui-chart-axis);
+  font-family: var(--apui-font-family-sans);
+  font-size: 11px;
+}
+
+[data-scope='chart'][data-part='mark'] {
+  fill: var(--apui-_chart-color);
+  outline: none;
+  transition: opacity var(--apui-motion-duration-fast) var(--apui-motion-ease-standard);
+}
+
+.apui-chart[data-type='donut'] [data-scope='chart'][data-part='mark'] {
+  stroke: var(--apui-surface-default);
+  stroke-width: 2;
+}
+
+/* A line or area chart's mark is the category's hit column: only its focus ring shows. */
+.apui-chart:is([data-type='line'], [data-type='area']) [data-scope='chart'][data-part='mark'] {
+  fill: transparent;
+}
+
+.apui-chart:is([data-type='bar'], [data-type='donut'])
+  [data-scope='chart'][data-part='mark']:is(:hover, [data-state='active']) {
+  opacity: 0.8;
+}
+
+[data-scope='chart'][data-part='mark']:focus-visible {
+  outline: var(--apui-focus-ring-width) solid var(--apui-focus-ring-color);
+  outline-offset: var(--apui-focus-ring-offset);
+}
+
+/* A bar's category with only a comparison value: a target, not a bar. */
+[data-scope='chart'][data-part='mark'][data-empty] {
+  fill: transparent;
+}
+
+[data-scope='chart'][data-part='line'] {
+  fill: none;
+  stroke: var(--apui-_chart-color);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+[data-scope='chart'][data-part='area'] {
+  fill: var(--apui-_chart-color);
+  opacity: 0.12;
+}
+
+[data-scope='chart'][data-part='point'] {
+  pointer-events: none;
+}
+
+[data-scope='chart'][data-part='crosshair'] {
+  stroke: var(--apui-border-strong);
+  stroke-dasharray: 3 3;
+  stroke-width: 1;
+}
+
+[data-scope='chart'][data-part='dot'] {
+  fill: var(--apui-_chart-color);
+  stroke: var(--apui-surface-default);
+  stroke-width: 2;
+}
+
+[data-scope='chart'][data-part='plot'] [data-scope='chart'][data-part='value'] {
+  fill: var(--apui-text-default);
+  font-family: var(--apui-font-family-sans);
+  font-size: 12px;
+  font-weight: var(--apui-font-weight-semibold);
+}
+
+[data-scope='chart'][data-part='tooltip'] {
+  position: absolute;
+  z-index: 1;
+  padding: 8px 10px;
+  border: var(--apui-border-width) solid var(--apui-border-muted);
+  border-radius: var(--apui-radius-md);
+  background: var(--apui-surface-overlay);
+  box-shadow: var(--apui-elevation-overlay);
+  color: var(--apui-text-default);
+  font-size: var(--apui-type-caption-font-size);
+  line-height: var(--apui-type-caption-line-height);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+[data-scope='chart'][data-part='tooltip'] > strong {
+  display: block;
+  font-size: var(--apui-type-body-sm-font-size);
+  font-weight: var(--apui-font-weight-semibold);
+}
+
+/* Rows: a key, the name, and the value at the end in tabular figures. */
+[data-scope='chart'][data-part='tooltipRow'] {
+  display: grid;
+  grid-template-columns: 10px auto;
+  grid-auto-flow: column;
+  align-items: center;
+  justify-content: start;
+  gap: 6px;
+  margin-block-start: 2px;
+}
+
+[data-scope='chart'][data-part='tooltipRow'][data-change] {
+  grid-template-columns: auto;
+  padding-block-start: 2px;
+  border-block-start: var(--apui-border-width) solid var(--apui-border-muted);
+}
+
+/* Values isolate their own direction, so a sign or unit reads right in RTL. */
+[data-scope='chart'][data-part='tooltipValue'] {
+  unicode-bidi: plaintext;
+  min-inline-size: 4ch;
+  margin-inline-start: 8px;
+  color: var(--apui-text-default);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--apui-font-weight-medium);
+  text-align: end;
+}
+
+/* The comparison: dashed, thinner, no fill, so it reads as context. */
+[data-scope='chart'][data-part='comparison'] {
+  fill: none;
+  stroke: var(--apui-chart-comparison);
+  stroke-dasharray: 4 3;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+[data-scope='chart'][data-part='dot'][data-comparison] {
+  fill: var(--apui-surface-default);
+  stroke: var(--apui-chart-comparison);
+  stroke-width: 1.5;
+}
+
+/* Still-processing data: the series' line goes dotted. */
+[data-scope='chart'][data-part='tail'] {
+  fill: none;
+  stroke: var(--apui-_chart-color);
+  stroke-dasharray: 1 4;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+/* Hatching: the pattern's lines, for gaps and the processing band. */
+[data-scope='chart'][data-part='hatch'] line {
+  stroke: var(--apui-chart-hatch);
+  stroke-width: 1;
+}
+
+[data-scope='chart']:is([data-part='gap'], [data-part='processing']) {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+[data-scope='chart'][data-part='range'] {
+  fill: var(--apui-color-accent-soft);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+[data-scope='chart'][data-part='expected'] {
+  fill: var(--apui-chart-comparison);
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+[data-scope='chart'][data-part='annotationLine'] {
+  stroke: var(--apui-border-strong);
+  stroke-dasharray: 2 3;
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+/* Annotation markers: numbered circles above the plot; a cluster is filled. */
+[data-scope='chart']:is([data-part='annotation'], [data-part='anomaly']) {
+  cursor: pointer;
+  outline: none;
+}
+
+/* A transparent 24-unit target around each marker's 18-unit shape. */
+[data-scope='chart'][data-part='hit'] {
+  fill: transparent;
+  stroke: none;
+}
+
+[data-scope='chart'][data-part='annotation'] > circle:not([data-part='hit']) {
+  fill: var(--apui-surface-default);
+  stroke: var(--apui-border-strong);
+  stroke-width: 1.5;
+}
+
+[data-scope='chart'][data-part='annotation'] > text {
+  fill: var(--apui-text-default);
+  font-family: var(--apui-font-family-sans);
+  font-size: 11px;
+  font-weight: var(--apui-font-weight-semibold);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+[data-scope='chart'][data-part='annotation'][data-cluster] > circle:not([data-part='hit']) {
+  fill: var(--apui-text-default);
+  stroke: var(--apui-text-default);
+}
+
+[data-scope='chart'][data-part='annotation'][data-cluster] > text {
+  fill: var(--apui-surface-default);
+}
+
+/* Unusual days: a warning diamond with "!", never colour alone. */
+[data-scope='chart'][data-part='anomaly'] > path {
+  fill: var(--apui-color-warning);
+  stroke: var(--apui-color-warning-border);
+  stroke-width: 1.5;
+}
+
+[data-scope='chart'][data-part='anomaly'] > text {
+  fill: var(--apui-color-warning-foreground);
+  font-family: var(--apui-font-family-sans);
+  font-size: 12px;
+  font-weight: var(--apui-font-weight-semibold);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+[data-scope='chart'][data-part='ring'] {
+  fill: none;
+  stroke: var(--apui-color-warning-border);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+[data-scope='chart']:is([data-part='annotation'], [data-part='anomaly']):focus-visible
+  > :is(circle:not([data-part='hit']), path) {
+  stroke: var(--apui-focus-ring-color);
+  stroke-width: 3;
+}
+
+/* Horizontal bars: ranked rows, not a plot, so they mirror in RTL (D-064). */
+[data-scope='chart'][data-part='rows'] {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-scope='chart'][data-part='row'] {
+  display: grid;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--apui-type-body-sm-font-size);
+  line-height: var(--apui-type-body-sm-line-height);
+}
+
+[data-scope='chart'][data-part='rowLabel'] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-scope='chart'][data-part='track'] {
+  position: relative;
+  display: block;
+  block-size: 12px;
+}
+
+/* The mark is the whole track, so a short or empty bar still has a target. */
+[data-scope='chart'][data-part='track'] > [data-scope='chart'][data-part='mark'] {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+[data-scope='chart'][data-part='mark'] > [data-scope='chart'][data-part='bar'] {
+  display: block;
+  inline-size: var(--apui-_size, 0%);
+  block-size: 100%;
+  border-start-end-radius: 3px;
+  border-end-end-radius: 3px;
+  background: var(--apui-_chart-color);
+}
+
+[data-scope='chart'][data-part='track'] > [data-scope='chart'][data-part='comparison'] {
+  position: absolute;
+  inset-block: -2px;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  inline-size: var(--apui-_size, 0%);
+  border: 1.5px dashed var(--apui-chart-comparison);
+  border-inline-start: 0;
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+  pointer-events: none;
+}
+
+[data-scope='chart'][data-part='row'][data-other] [data-scope='chart'][data-part='mark'] {
+  --apui-_chart-color: var(--apui-chart-other);
+}
+
+[data-scope='chart'][data-part='row'] > [data-scope='chart'][data-part='value'] {
+  unicode-bidi: plaintext;
+  color: var(--apui-text-default);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--apui-font-weight-medium);
+  text-align: end;
+}
+
+/* The heatmap: cells on the ramp; a cell with no value is the sunken surface. */
+.apui-chart[data-type='heatmap'] [data-scope='chart'][data-part='mark'] {
+  rx: 2px;
+}
+
+.apui-chart[data-type='heatmap'] [data-scope='chart'][data-part='mark'][data-step='0'] {
+  fill: var(--apui-surface-sunken);
+}
+
+.apui-chart[data-type='heatmap']
+  [data-scope='chart'][data-part='mark']:is(:hover, [data-state='active']) {
+  stroke: var(--apui-text-default);
+  stroke-width: 1.5;
+}
+
+[data-scope='chart'][data-part='scale'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  color: var(--apui-text-muted);
+  font-size: var(--apui-type-caption-font-size);
+  line-height: var(--apui-type-caption-line-height);
+}
+
+[data-scope='chart'][data-part='scaleStep'] {
+  inline-size: 20px;
+  block-size: 10px;
+  border-radius: 2px;
+  background: var(--apui-_chart-color);
+  box-shadow: inset 0 0 0 1px var(--apui-border-muted);
+}
+
+[data-scope='chart'][data-part='scale'] > :first-child {
+  margin-inline-end: 4px;
+}
+
+[data-scope='chart'][data-part='scale'] > :last-child {
+  margin-inline-start: 4px;
+}
+
+[data-scope='chart'][data-part='table'] {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--apui-type-body-sm-font-size);
+  line-height: var(--apui-type-body-sm-line-height);
+}
+
+[data-scope='chart'][data-part='table'] :is(th, td) {
+  padding-block: 6px;
+  padding-inline: 8px;
+  border-block-end: var(--apui-border-width) solid var(--apui-border-muted);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-scope='chart'][data-part='table'] :is(th, td):first-child {
+  padding-inline-start: 0;
+  text-align: start;
+}
+
+[data-scope='chart'][data-part='table'] thead th {
+  color: var(--apui-text-muted);
+  font-weight: var(--apui-font-weight-medium);
+}
+
+[data-scope='chart'][data-part='table'] tbody th {
+  font-weight: var(--apui-font-weight-regular);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-scope='chart'][data-part='mark'] {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-scope='chart']:is([data-part='swatch'], [data-part='dot']) {
+    forced-color-adjust: none;
+    background: CanvasText;
+    fill: CanvasText;
+  }
+
+  .apui-chart:is([data-type='bar'], [data-type='donut']) [data-scope='chart'][data-part='mark'] {
+    fill: CanvasText;
+    stroke: Canvas;
+  }
+
+  [data-scope='chart'][data-part='line'] {
+    stroke: CanvasText;
+  }
+
+  [data-scope='chart'][data-part='area'] {
+    fill: none;
+  }
+
+  [data-scope='chart']:is([data-part='grid'], [data-part='crosshair']) {
+    stroke: GrayText;
+  }
+
+  [data-scope='chart']:is([data-part='axis'], [data-part='value']) {
+    fill: CanvasText;
+  }
+
+  [data-scope='chart'][data-part='mark']:focus-visible {
+    outline-color: Highlight;
+  }
+
+  [data-scope='chart']:is(
+    [data-part='comparison'],
+    [data-part='annotationLine'],
+    [data-part='ring'],
+    [data-part='tail']
+  ) {
+    stroke: CanvasText;
+  }
+
+  [data-scope='chart'][data-part='swatch'][data-comparison],
+  [data-scope='chart'][data-part='track'] > [data-scope='chart'][data-part='comparison'] {
+    border-color: CanvasText;
+    background: transparent;
+  }
+
+  [data-scope='chart'][data-part='hatch'] line {
+    stroke: GrayText;
+  }
+
+  [data-scope='chart'][data-part='dot'][data-comparison] {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  [data-scope='chart']:is([data-part='range'], [data-part='expected']) {
+    fill: GrayText;
+  }
+
+  [data-scope='chart']:is([data-part='annotation'], [data-part='anomaly'])
+    > :is(circle:not([data-part='hit']), path) {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  [data-scope='chart']:is([data-part='annotation'], [data-part='anomaly']) > text {
+    fill: CanvasText;
+  }
+
+  [data-scope='chart']:is([data-part='annotation'], [data-part='anomaly']):focus-visible
+    > :is(circle:not([data-part='hit']), path) {
+    stroke: Highlight;
+  }
+
+  [data-scope='chart'][data-part='mark'] > [data-scope='chart'][data-part='bar'],
+  [data-scope='chart'][data-part='scaleStep'] {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  /* The scale keeps the cells' order as opacity too, so they still match. */
+  [data-scope='chart'][data-part='scaleStep'] {
+    opacity: calc(0.2 + var(--apui-_step, 0) * 0.16);
+  }
+
+  /* The ramp can't survive forced colors: the cells keep their order as opacity. */
+  .apui-chart[data-type='heatmap'] [data-scope='chart'][data-part='mark'] {
+    forced-color-adjust: none;
+    fill: CanvasText;
+    opacity: calc(0.2 + var(--apui-_step, 0) * 0.16);
+  }
+
+  .apui-chart[data-type='heatmap'] [data-scope='chart'][data-part='mark'][data-step='0'] {
+    opacity: 1;
+    fill: Canvas;
+    stroke: GrayText;
+  }
+}
+
+/* FunnelChart (#167): the shipped stylesheet, for the previews. */
+.apui-funnel-chart {
+  --apui-_funnel-hatch: repeating-linear-gradient(
+    135deg,
+    var(--apui-chart-hatch) 0 1px,
+    transparent 1px 5px
+  );
+
+  container: apui-funnel / inline-size;
+  display: grid;
+  gap: 12px;
+  padding: var(--apui-card-padding);
+  color: var(--apui-text-default);
+}
+
+[data-scope='funnel-chart'][data-part='header'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+[data-scope='funnel-chart'][data-part='header'] > div:first-child {
+  min-inline-size: 0;
+}
+
+[data-scope='funnel-chart'][data-part='title'] {
+  margin: 0;
+  font-size: var(--apui-type-body-lg-font-size);
+  font-weight: var(--apui-font-weight-semibold);
+  line-height: var(--apui-type-body-lg-line-height);
+}
+
+[data-scope='funnel-chart'][data-part='description'] {
+  margin: 2px 0 0;
+  color: var(--apui-text-muted);
+  font-size: var(--apui-type-body-sm-font-size);
+  line-height: var(--apui-type-body-sm-line-height);
+}
+
+[data-scope='funnel-chart'][data-part='actions'] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+[data-scope='funnel-chart'][data-part='legend'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  color: var(--apui-text-muted);
+  font-size: var(--apui-type-caption-font-size);
+  line-height: var(--apui-type-caption-line-height);
+  list-style: none;
+}
+
+[data-scope='funnel-chart'][data-part='legend'] > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+[data-scope='funnel-chart'][data-part='swatch'] {
+  flex: none;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 3px;
+  background: var(--apui-chart-1);
+}
+
+/* Hatching for who dropped off, with an edge so it reads on any surface. */
+[data-scope='funnel-chart']:is(
+  [data-part='swatch'][data-dropped],
+  [data-part='lost'],
+  [data-part='dropoff']
+) {
+  background: var(--apui-_funnel-hatch);
+  box-shadow: inset 0 0 0 1px var(--apui-border-default);
+}
+
+/* Stepped bars (G4). */
+[data-scope='funnel-chart'][data-part='steps'] {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-scope='funnel-chart'][data-part='step'] {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-inline-size: 0;
+  font-size: var(--apui-type-body-sm-font-size);
+  line-height: var(--apui-type-body-sm-line-height);
+}
+
+[data-scope='funnel-chart'][data-part='column'] {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  block-size: 160px;
+  margin-block-end: 8px;
+}
+
+[data-scope='funnel-chart']:is([data-part='bar'], [data-part='lost']) {
+  flex: none;
+  block-size: var(--apui-_size, 0%);
+}
+
+[data-scope='funnel-chart'][data-part='bar'] {
+  background: var(--apui-chart-1);
+}
+
+[data-scope='funnel-chart'][data-part='lost'] {
+  border-start-start-radius: 4px;
+  border-start-end-radius: 4px;
+}
+
+[data-scope='funnel-chart'][data-part='step'] > [data-scope='funnel-chart'][data-part='name'] {
+  overflow: hidden;
+  font-weight: var(--apui-font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-scope='funnel-chart']:is([data-part='value'], [data-part='cell']) {
+  font-variant-numeric: tabular-nums;
+}
+
+[data-scope='funnel-chart']:is([data-part='conversion'], [data-part='summary']) {
+  color: var(--apui-text-muted);
+}
+
+/* Step rows (G48) and small multiples (G51): tables with a track column. */
+[data-scope='funnel-chart']:is([data-part='rows'], [data-part='groups'], [data-part='table']) {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--apui-type-body-sm-font-size);
+  line-height: var(--apui-type-body-sm-line-height);
+}
+
+[data-scope='funnel-chart']:is([data-part='rows'], [data-part='groups'], [data-part='table'])
+  :is(th, td) {
+  padding-block: 8px;
+  padding-inline: 8px;
+  border-block-end: var(--apui-border-width) solid var(--apui-border-muted);
+  text-align: start;
+  vertical-align: middle;
+}
+
+[data-scope='funnel-chart']:is([data-part='rows'], [data-part='groups'], [data-part='table'])
+  thead
+  th {
+  color: var(--apui-text-muted);
+  font-weight: var(--apui-font-weight-medium);
+}
+
+[data-scope='funnel-chart'][data-part='rows'] tbody th,
+[data-scope='funnel-chart'][data-part='groups'] tbody th {
+  font-weight: var(--apui-font-weight-medium);
+}
+
+/* Numbers line up at the inline end, under their headers. */
+td[data-scope='funnel-chart'][data-part='cell'],
+[data-scope='funnel-chart'][data-part='rows'] thead th:nth-child(n + 3),
+[data-scope='funnel-chart'][data-part='table'] :is(th, td):not(:first-child) {
+  text-align: end;
+  white-space: nowrap;
+}
+
+[data-scope='funnel-chart'][data-part='number'] {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 20px;
+  block-size: 20px;
+  margin-inline-end: 6px;
+  border-radius: var(--apui-radius-full);
+  background: var(--apui-surface-sunken);
+  color: var(--apui-text-default);
+  font-size: var(--apui-type-caption-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-scope='funnel-chart'][data-part='rows']
+  [data-scope='funnel-chart'][data-part='description'] {
+  display: block;
+  margin: 0;
+  font-weight: var(--apui-font-weight-regular);
+}
+
+[data-scope='funnel-chart'][data-part='track'] {
+  display: flex;
+  min-inline-size: 120px;
+  block-size: 24px;
+  border-radius: 4px;
+  background: var(--apui-surface-sunken);
+}
+
+[data-scope='funnel-chart'][data-part='continued'] {
+  flex: none;
+  inline-size: var(--apui-_size, 0%);
+  background: var(--apui-chart-1);
+}
+
+[data-scope='funnel-chart'][data-part='dropoff'] {
+  flex: none;
+  inline-size: var(--apui-_size, 0%);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+}
+
+button[data-scope='funnel-chart'][data-part='dropoff'] {
+  position: relative;
+  cursor: pointer;
+}
+
+/* A target past the segment's ends, so a drop-off too small to draw is still selectable. */
+button[data-scope='funnel-chart'][data-part='dropoff']::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: -6px;
+  content: '';
+}
+
+button[data-scope='funnel-chart'][data-part='dropoff']:hover {
+  box-shadow: inset 0 0 0 2px var(--apui-border-strong);
+}
+
+[data-scope='funnel-chart']:is([data-part='dropoff'], [data-part='group']):focus-visible {
+  outline: var(--apui-focus-ring-width) solid var(--apui-focus-ring-color);
+  outline-offset: var(--apui-focus-ring-offset);
+}
+
+[data-scope='funnel-chart'][data-part='coverage'] {
+  margin-inline-end: 6px;
+  cursor: pointer;
+}
+
+/* A group's header: a button that filters the page by its value. */
+[data-scope='funnel-chart'][data-part='group'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: var(--apui-radius-sm);
+  background: none;
+  color: var(--apui-text-default);
+  font: inherit;
+  font-weight: var(--apui-font-weight-semibold);
+  cursor: pointer;
+}
+
+[data-scope='funnel-chart'][data-part='group']:hover {
+  background: var(--apui-surface-sunken);
+}
+
+[data-scope='funnel-chart'][data-part='summary'] {
+  display: block;
+  padding-inline: 4px;
+  font-weight: var(--apui-font-weight-regular);
+}
+
+[data-scope='funnel-chart'][data-part='groups'] td {
+  display: table-cell;
+}
+
+[data-scope='funnel-chart'][data-part='groups'] [data-scope='funnel-chart'][data-part='cell'] {
+  display: block;
+  margin-block-start: 4px;
+  text-align: start;
+}
+
+[data-scope='funnel-chart'][data-part='groups'] [data-scope='funnel-chart'][data-part='track'] {
+  min-inline-size: 80px;
+  block-size: 12px;
+}
+
+/* Under 36rem, step rows stack: name, count, track, then the numbers. */
+@container apui-funnel (width < 36rem) {
+  [data-scope='funnel-chart'][data-part='rows'] thead {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    white-space: nowrap;
+  }
+
+  [data-scope='funnel-chart'][data-part='rows'] tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 12px;
+    padding-block: 10px;
+    border-block-end: var(--apui-border-width) solid var(--apui-border-muted);
+  }
+
+  [data-scope='funnel-chart'][data-part='rows'] tbody :is(th, td) {
+    padding: 0;
+    border: 0;
+  }
+
+  [data-scope='funnel-chart'][data-part='rows'] tbody th,
+  [data-scope='funnel-chart'][data-part='rows'] tbody td:has([data-part='track']) {
+    grid-column: 1 / -1;
+  }
+
+  [data-scope='funnel-chart'][data-part='rows'] [data-scope='funnel-chart'][data-part='cell'] {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  [data-scope='funnel-chart'][data-part='rows']
+    [data-scope='funnel-chart'][data-part='cell']::before {
+    content: attr(data-label);
+    color: var(--apui-text-muted);
+  }
+}
+
+@media (forced-colors: active) {
+  [data-scope='funnel-chart']:is(
+    [data-part='bar'],
+    [data-part='continued'],
+    [data-part='swatch']:not([data-dropped])
+  ) {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  [data-scope='funnel-chart']:is(
+    [data-part='swatch'][data-dropped],
+    [data-part='lost'],
+    [data-part='dropoff']
+  ) {
+    forced-color-adjust: none;
+    background: repeating-linear-gradient(135deg, CanvasText 0 1px, Canvas 1px 5px);
+    box-shadow: inset 0 0 0 1px CanvasText;
+  }
+
+  [data-scope='funnel-chart']:is([data-part='dropoff'], [data-part='group']):focus-visible {
+    outline-color: Highlight;
+  }
+}
