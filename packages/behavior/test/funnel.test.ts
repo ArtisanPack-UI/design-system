@@ -176,4 +176,25 @@ describe('funnel geometry', () => {
     ]);
     expect(steps[0]!.fromStart).toBe('—');
   });
+
+  it('keeps each pair of drawn segments within the track, giving way second', () => {
+    const { steps } = funnelGeometry([
+      { label: 'A', value: 100 },
+      { label: 'B', value: 150 },
+      { label: 'C', value: 50 },
+    ]);
+    expect(steps[1]).toMatchObject({ continued: '50.0', dropoff: '50.0' });
+    expect(steps[2]).toMatchObject({ size: '50.0', lost: '50.0' });
+    const groups = funnelGeometry(
+      [
+        { label: 'A', value: 1 },
+        { label: 'B', value: 1 },
+        { label: 'C', value: 1 },
+      ],
+      {
+        groups: [{ name: 'G', values: [100, 150, 50] }],
+      },
+    ).groups[0]!.cells[1]!;
+    expect(Number(groups.continued) + Number(groups.dropoff)).toBeLessThanOrEqual(100);
+  });
 });

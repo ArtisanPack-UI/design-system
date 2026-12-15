@@ -85,6 +85,14 @@ describe('comparison tooltip rows (#164)', () => {
     expect(errors).toEqual([]);
   });
 
+  it('falls back to the body when no row is usable', async () => {
+    const { page: p } = await page(chartMarkup([1, 2], { title: 'T' }));
+    await p.$eval('[data-part="mark"]', (el) => el.setAttribute('data-tooltip-rows', '[null]'));
+    await p.focus('[data-part="mark"]');
+    await settle(p);
+    expect((await tooltip(p)).text).toBe('1');
+  });
+
   it('falls back to the body when the rows are not a list', async () => {
     const { page: p } = await page(chartMarkup([1, 2], { title: 'T' }));
     await p.$eval('[data-part="mark"]', (el) => el.setAttribute('data-tooltip-rows', '{"bad":'));

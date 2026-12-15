@@ -90,11 +90,6 @@ function plot(geometry: ChartGeometry, id: string, title: string): string {
       `<path ${part('area')} data-series="${area.series}" d="${area.d}" aria-hidden="true"></path>`,
     );
   }
-  for (const bar of geometry.comparison?.bars ?? []) {
-    out.push(
-      `<rect ${part('comparison')} data-index="${bar.index}" x="${bar.x}" y="${bar.y}" width="${bar.width}" height="${bar.height}" aria-hidden="true"></rect>`,
-    );
-  }
   if (geometry.comparison?.line) {
     out.push(
       `<path ${part('comparison')} d="${geometry.comparison.line}" aria-hidden="true"></path>`,
@@ -117,16 +112,24 @@ function plot(geometry: ChartGeometry, id: string, title: string): string {
   }
   geometry.marks.forEach((mark, position) => {
     const common = `${part('mark')} data-index="${mark.index}" data-series="${mark.series}" role="img" aria-label="${esc(mark.label)}" ${tip(mark)}`;
+    const empty = mark.empty ? ' data-empty' : '';
     const heat =
-      mark.step !== undefined
+      empty +
+      (mark.step !== undefined
         ? ` data-row="${mark.row}" data-step="${mark.step}" tabindex="${position === 0 ? 0 : -1}"`
-        : ' tabindex="0"';
+        : ' tabindex="0"');
     out.push(
       mark.shape === 'path'
         ? `<path ${common}${heat} d="${mark.d}"></path>`
         : `<rect ${common}${heat} x="${mark.x}" y="${mark.y}" width="${mark.width}" height="${mark.height}"></rect>`,
     );
   });
+  // Over the bars, so a lower previous value's top edge still shows.
+  for (const bar of geometry.comparison?.bars ?? []) {
+    out.push(
+      `<rect ${part('comparison')} data-index="${bar.index}" x="${bar.x}" y="${bar.y}" width="${bar.width}" height="${bar.height}" aria-hidden="true"></rect>`,
+    );
+  }
   for (const line of geometry.annotations?.lines ?? []) {
     out.push(
       `<line ${part('annotationLine')} x1="${line.x}" x2="${line.x}" y1="${line.top}" y2="${line.bottom}" aria-hidden="true"></line>`,
@@ -155,14 +158,14 @@ function plot(geometry: ChartGeometry, id: string, title: string): string {
   }
   for (const marker of geometry.annotations?.markers ?? []) {
     out.push(
-      `<g ${part('annotation')} role="button" tabindex="0" aria-label="${esc(marker.label)}" data-ids="${esc(JSON.stringify(marker.ids))}"${marker.kind ? ` data-kind="${esc(marker.kind)}"` : ''}${marker.cluster ? ' data-cluster' : ''} ${tip(marker)}><circle cx="${marker.cx}" cy="${marker.cy}" r="9"></circle><text x="${marker.cx}" y="${Number(marker.cy) + 4}">${esc(marker.text)}</text></g>`,
+      `<g ${part('annotation')} role="button" tabindex="0" aria-label="${esc(marker.label)}" data-ids="${esc(JSON.stringify(marker.ids))}"${marker.kind ? ` data-kind="${esc(marker.kind)}"` : ''}${marker.cluster ? ' data-cluster' : ''} ${tip(marker)}><circle ${part('hit')} cx="${marker.cx}" cy="${marker.cy}" r="12"></circle><circle cx="${marker.cx}" cy="${marker.cy}" r="9"></circle><text x="${marker.cx}" y="${Number(marker.cy) + 4}">${esc(marker.text)}</text></g>`,
     );
   }
   for (const anomaly of geometry.anomalies ?? []) {
     const cx = Number(anomaly.cx);
     const cy = Number(anomaly.cy);
     out.push(
-      `<g ${part('anomaly')} role="button" tabindex="0" aria-label="${esc(anomaly.label)}" data-id="${esc(anomaly.id)}" data-index="${anomaly.index}" ${tip(anomaly)}><path d="M${cx} ${cy - 9} l9 9 l-9 9 l-9 -9 Z"></path><text x="${cx}" y="${cy + 4}">!</text></g>`,
+      `<g ${part('anomaly')} role="button" tabindex="0" aria-label="${esc(anomaly.label)}" data-id="${esc(anomaly.id)}" data-index="${anomaly.index}" ${tip(anomaly)}><circle ${part('hit')} cx="${cx}" cy="${cy}" r="12"></circle><path d="M${cx} ${cy - 9} l9 9 l-9 9 l-9 -9 Z"></path><text x="${cx}" y="${cy + 4}">!</text></g>`,
     );
   }
   return `<svg ${part('plot')} viewBox="0 0 ${geometry.width} ${geometry.height}" role="group" aria-label="${esc(title)}">${out.join('')}</svg>`;
@@ -174,7 +177,7 @@ function rows(geometry: ChartGeometry): string {
       row.comparisonSize !== undefined
         ? `<span ${part('comparison')} style="--apui-_size: ${row.comparisonSize}%" aria-hidden="true"></span>`
         : '';
-    return `<li ${part('row')}${row.other ? ' data-other' : ''}><span ${part('rowLabel')} dir="auto">${esc(row.title)}</span><span ${part('track')}><span ${part('mark')} data-index="${row.index}" data-series="${row.series}" role="img" tabindex="0" aria-label="${esc(row.label)}" style="--apui-_size: ${row.size}%" ${tip(row)}></span>${comparison}</span><span ${part('value')} aria-hidden="true">${esc(row.value)}</span></li>`;
+    return `<li ${part('row')}${row.other ? ' data-other' : ''}><span ${part('rowLabel')} dir="auto">${esc(row.title)}</span><span ${part('track')}><span ${part('mark')} data-index="${row.index}" data-series="${row.series}" role="img" tabindex="0" aria-label="${esc(row.label)}" ${tip(row)}><span ${part('bar')} style="--apui-_size: ${row.size}%" aria-hidden="true"></span></span>${comparison}</span><span ${part('value')} aria-hidden="true">${esc(row.value)}</span></li>`;
   });
   return `<ul ${part('rows')}>${items.join('')}</ul>`;
 }

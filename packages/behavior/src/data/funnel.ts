@@ -181,9 +181,20 @@ const fixed = (value: number): string => {
 const share = (part: number | null, whole: number | null): string =>
   fixed(part !== null && whole !== null && whole > 0 ? Math.max(0, (part / whole) * 100) : 0);
 
-/** A drawn size: the share, no more than the whole track or column. */
-const size = (part: number | null, whole: number | null): string =>
-  fixed(Math.min(100, Number(share(part, whole))));
+/**
+ * Two segments drawn end to end (a bar and its lost cap, or continued and
+ * dropped off): each a share of `whole`, together no more than the whole track
+ * or column. The second gives way first.
+ */
+const pair = (
+  first: number | null,
+  second: number | null,
+  whole: number | null,
+): [string, string] => {
+  const a = Math.min(100, Number(share(first, whole)));
+  const b = Math.min(100 - a, Number(share(second, whole)));
+  return [fixed(a), fixed(b)];
+};
 
 /** The geometry for `steps`. */
 export function funnelGeometry(
@@ -224,10 +235,10 @@ export function funnelGeometry(
           ? text('start')
           : formatChartLabel(text('fromPreviousStep'), { percent: percent(count, before) }),
       dropped: dropped === null ? text('missing') : show(dropped),
-      size: size(count, first),
-      lost: size(lost, first),
-      continued: size(kept, first),
-      dropoff: last ? null : size(dropped, first),
+      size: pair(count, lost, first)[0],
+      lost: pair(count, lost, first)[1],
+      continued: pair(kept, dropped, first)[0],
+      dropoff: last ? null : pair(kept, dropped, first)[1],
       label: formatChartLabel(text('stepLabel'), { label: name, value, percent: fromStart }),
       dropLabel:
         dropped !== null && dropped > 0
@@ -265,8 +276,8 @@ export function funnelGeometry(
             percent: step === 0 && count !== null && count > 0 ? '100.0%' : percent(count, entered),
             value: show(count),
           }),
-          continued: size(kept, entered),
-          dropoff: last ? null : size(dropped, entered),
+          continued: pair(kept, dropped, entered)[0],
+          dropoff: last ? null : pair(kept, dropped, entered)[1],
         };
       }),
     };

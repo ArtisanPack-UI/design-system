@@ -31,6 +31,8 @@ export type ChartOrientation = 'vertical' | 'horizontal';
 export const CHART_STRINGS = {
   /** The comparison tooltip's and table's change row or column. */
   change: 'Change',
+  /** The table column naming the comparison's own dates, when it has them. */
+  comparisonDate: 'Compared with',
   /** The change when the comparison value is 0. */
   new: 'New',
   /** The change, or a cell, when a value is missing. */
@@ -244,6 +246,11 @@ export interface ChartMark {
   /** A heatmap cell's row (series) and its ramp step, 1 to 5, or 0 for no value. */
   row?: number;
   step?: number;
+  /**
+   * A vertical bar's category with only a comparison value: a transparent
+   * target over the outline, so its tooltip is reachable (`data-empty`).
+   */
+  empty?: true;
 }
 
 /** A series' line or area path. */
@@ -420,10 +427,15 @@ export const CHART_TYPES: readonly ChartType[] = ['bar', 'line', 'area', 'donut'
 /** The sequential ramp's steps, `--apui-chart-sequential-1…5`. */
 export const CHART_SCALE_STEPS = 5;
 /**
- * Annotation markers closer than this, in viewBox units, cluster into one
- * badge: a marker's diameter, so drawn markers never overlap.
+ * A marker's hit radius, in viewBox units: annotation and unusual-day markers
+ * take a 24-unit target around their 18-unit shape.
  */
-export const CHART_CLUSTER_DISTANCE = 18;
+export const CHART_MARKER_HIT = 12;
+/**
+ * Markers closer than this, in viewBox units, cluster into one badge (or, for
+ * unusual days, are moved apart): a hit target's diameter, so targets never overlap.
+ */
+export const CHART_CLUSTER_DISTANCE = 2 * CHART_MARKER_HIT;
 /**
  * The largest magnitude the y axis spans. Values beyond it (up to
  * `Number.MAX_VALUE`) draw at the limit, so the axis math never overflows to
@@ -441,8 +453,8 @@ const PAD_LEFT = 40;
 const PAD_RIGHT = 8;
 const PAD_TOP = 12;
 const PAD_BOTTOM = 24;
-/** The row above the plot that annotation and unusual-day markers sit in. */
-const MARKER_ROW = 22;
+/** A row above the plot that annotation or unusual-day markers sit in: one hit target tall. */
+const MARKER_ROW = 24;
 /** A marker's radius (the diamond's half-width). */
 const MARKER_RADIUS = 9;
 /** The heatmap's column-label row, row-label column, cell gap and cell height range. */
@@ -765,7 +777,13 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
   const previous =
     type === 'donut' || type === 'heatmap' ? undefined : parsed.find((entry) => entry.comparison);
   const given =
-    options.labels && options.labels.length > 0 ? options.labels : chartPointLabels(series);
+    options.labels && options.labels.length > 0
+      ? options.labels
+      : chartPointLabels(
+          Array.isArray(series)
+            ? series.filter((entry) => !(isRecord(entry) && entry.comparison === true))
+            : series,
+        );
   const labels = given.map(labelText);
 
   if (type === 'donut') return donutGeometry(all, labels, format);
@@ -824,7 +842,11 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
   const values = [
     ...drawn.flatMap((entry) => entry.data.filter((v): v is number => v !== null)),
     ...(previous?.data.filter((v): v is number => v !== null) ?? []),
-    ...[...expectedLow, ...expectedHigh].filter((v): v is number => v !== null),
+    // Only categories with both bounds, the ones the band draws.
+    ...expectedLow.flatMap((lowValue, index) => {
+      const highValue = expectedHigh[index] ?? null;
+      return lowValue !== null && highValue !== null ? [lowValue, highValue] : [];
+    }),
   ];
   const ticks = chartTicks(Math.min(0, ...values), Math.max(0, ...values));
   const tickLabels = formatChartTicks(ticks, format);
@@ -919,8 +941,8 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
       width: fixed(Math.max(0, to - from)),
       height: fixed(bottom - top),
     });
-    const anomalyY = PAD_TOP + MARKER_RADIUS;
-    const markerY = PAD_TOP + (anomalies.length > 0 ? MARKER_ROW : 0) + MARKER_RADIUS;
+    const anomalyY = PAD_TOP + MARKER_ROW / 2;
+    const markerY = PAD_TOP + (anomalies.length > 0 ? MARKER_ROW : 0) + MARKER_ROW / 2;
     const dateOf = ([from, to]: [number, number]) =>
       from === to ? label(from) : `${label(from)} – ${label(to)}`;
 
@@ -965,7 +987,7 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
           title: cluster
             ? dateOf([
                 group.entries[0]!.range[0],
-                group.entries[group.entries.length - 1]!.range[1],
+                Math.max(...group.entries.map((entry) => entry.range[1])),
               ])
             : dateOf(only.range),
           body: titles.join('; '),
@@ -1014,6 +1036,13 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
       if (run.length) runs.push(run);
       const d = runs
         .map((indexes) => {
+          // A lone category has no width between points: shade its slot.
+          if (indexes.length === 1) {
+            const index = indexes[0]!;
+            const upperY = fixed(toY(Math.max(expectedLow[index]!, expectedHigh[index]!)));
+            const lowerY = fixed(toY(Math.min(expectedLow[index]!, expectedHigh[index]!)));
+            return `M${fixed(at.start(index))},${upperY} L${fixed(at.end(index))},${upperY} L${fixed(at.end(index))},${lowerY} L${fixed(at.start(index))},${lowerY} Z`;
+          }
           const upper = indexes.map(
             (index, i) =>
               `${i === 0 ? 'M' : 'L'}${fixed(at.center(index))},${fixed(toY(Math.max(expectedLow[index]!, expectedHigh[index]!)))}`,
@@ -1064,6 +1093,16 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
           anchorY: fixed(anomalyY - MARKER_RADIUS),
         };
       });
+      // Diamonds at the same place would hide each other: move each one at
+      // least a hit target's width past the one before it.
+      const placed = [...geometry.anomalies].sort((a, b) => Number(a.cx) - Number(b.cx));
+      for (let i = 1; i < placed.length; i += 1) {
+        const before = Number(placed[i - 1]!.cx);
+        if (Number(placed[i]!.cx) - before < CHART_CLUSTER_DISTANCE) {
+          placed[i]!.cx = fixed(before + CHART_CLUSTER_DISTANCE);
+          placed[i]!.anchorX = placed[i]!.cx;
+        }
+      }
     }
   };
 
@@ -1088,6 +1127,35 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
       const center = left + index * slot + slot / 2;
       geometry.categories.push({ x: fixed(center), label: label(index) });
       const value = first?.data[index] ?? null;
+      const prior = previous?.data[index] ?? null;
+      if (value === null && prior !== null) {
+        // Only the comparison: a transparent target over its outline.
+        const outlineY = toY(prior);
+        const mark: ChartMark = {
+          index,
+          series: chartColor(0),
+          shape: 'rect',
+          d: '',
+          x: fixed(left + index * slot + slot * BAR_OFFSET),
+          y: fixed(Math.min(outlineY, zero)),
+          width: fixed(slot * BAR_WIDTH),
+          height: fixed(Math.abs(zero - outlineY)),
+          title: label(index),
+          body: '',
+          label: '',
+          anchorX: fixed(center),
+          anchorY: fixed(Math.min(outlineY, zero)),
+          empty: true,
+        };
+        Object.assign(
+          mark,
+          tooltip(index, [
+            { name: first?.name ?? '', value: text('missing'), series: chartColor(0) },
+          ]),
+        );
+        geometry.marks.push(mark);
+        continue;
+      }
       if (value === null) continue;
       const x = left + index * slot + slot * BAR_OFFSET;
       const barWidth = slot * BAR_WIDTH;
@@ -1300,7 +1368,11 @@ function chartTable(
   const annotations = extra.annotations ?? [];
   const unusual = extra.unusual ?? [];
   const columns = ['', ...drawn.map((entry) => entry.name)];
-  if (previous) columns.push(previous.name, text('change'));
+  const priorDates = previous?.labels;
+  if (previous) {
+    if (priorDates) columns.push(text('comparisonDate'));
+    columns.push(previous.name, text('change'));
+  }
   if (annotations.length) columns.push(text('annotationsColumn'));
   if (unusual.length) columns.push(text('unusual'));
   const cell = (value: number | null) => (value === null ? '' : formatChartValue(value, format));
@@ -1310,6 +1382,7 @@ function chartTable(
       const cells = drawn.map((entry) => cell(entry.data[index] ?? null));
       if (previous) {
         const prior = previous.data[index] ?? null;
+        if (priorDates) cells.push(priorDates[index] ?? '');
         cells.push(
           cell(prior),
           chartChange(drawn[0]?.data[index] ?? null, prior, {
@@ -1369,7 +1442,9 @@ function rowsGeometry(
       : null;
   // The app's own Other bucket stays last and out of the limit; what's past
   // the limit joins it.
-  const own = options.other === true && items.length > 0 ? items.pop()! : null;
+  // The bucket is the last current category; rows past it are the comparison's alone.
+  const current = Math.max(labels.length, entry.data.length);
+  const own = options.other === true && current > 0 ? items.splice(current - 1, 1)[0]! : null;
   if (limit !== null && items.length > limit) {
     const rest = items.slice(limit);
     const merged = own ? [...rest, own] : rest;
@@ -1428,6 +1503,7 @@ function rowsGeometry(
   const tablePrevious: ChartSeries | undefined = previous && {
     name: previous.name,
     data: items.map((item) => item.prior),
+    ...(previous.labels ? { labels: items.map((item) => item.priorLabel ?? '') } : {}),
   };
   return {
     type: 'bar',
@@ -1477,12 +1553,20 @@ function heatmapGeometry(
   format: Format,
   text: Strings,
 ): ChartGeometry {
-  const width = dimension(options.width, PAD_LEFT + PAD_RIGHT, CHART_WIDTH);
-  const columns = Math.max(labels.length, ...all.map((entry) => entry.data.length), 0);
+  let columns = 0;
+  for (const entry of all) columns = Math.max(columns, entry.data.length);
+  columns = Math.max(columns, labels.length);
+  // At least 2 units a column, so no cell rounds away to nothing.
+  const width = Math.max(
+    dimension(options.width, PAD_LEFT + PAD_RIGHT, CHART_WIDTH),
+    PAD_LEFT + PAD_RIGHT + columns * 2,
+  );
   const left = PAD_LEFT;
   const right = width - PAD_RIGHT;
-  const pitch = columns > 0 ? (right - left + HEAT_GAP) / columns : 0;
-  const cellWidth = Math.max(0, pitch - HEAT_GAP);
+  // The gap shrinks with narrow columns, so a cell keeps at least 80% of its pitch.
+  const gap = columns > 0 ? Math.min(HEAT_GAP, ((right - left) / columns) * 0.2) : HEAT_GAP;
+  const pitch = columns > 0 ? (right - left + gap) / columns : 0;
+  const cellWidth = Math.max(0, pitch - gap);
   const cellHeight = Math.min(HEAT_MAX_CELL, Math.max(HEAT_MIN_CELL, cellWidth));
   const rowPitch = cellHeight + HEAT_GAP;
   const height = HEAT_TOP + Math.max(0, all.length * rowPitch - HEAT_GAP) + 4;

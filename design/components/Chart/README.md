@@ -30,7 +30,7 @@ The previous period is a second series marked `comparison`: a dashed 1.5px line 
 
 ## Annotations and unusual days (G2, G78)
 
-Markers sit in one row above the plot, numbered in date order, with a dashed line to the axis; a range shades the plot. Markers closer than 16 units cluster into one badge with a count. Each marker is a button: hover or focus shows its title, and a click, Enter or Space fires `annotation-select`, so the app opens its details Popover. Adding an annotation is the app's form (DatePicker, Select, Input) in the header's actions. Data gaps are hatched and break the line with no zero drawn; the still-processing tail is dotted over a hatched band.
+Markers sit in one row above the plot, numbered in date order, with a dashed line to the axis; a range shades the plot. Each marker has a 24-unit target; markers closer than 24 units cluster into one badge with a count. Each marker is a button: hover or focus shows its title, and a click, Enter or Space fires `annotation-select`, so the app opens its details Popover. Adding an annotation is the app's form (DatePicker, Select, Input) in the header's actions. Data gaps are hatched and break the line with no zero drawn; the still-processing tail is dotted over a hatched band.
 
 An unusual day is a warning diamond with "!" above the day and a ring on its point, over the shaded usual range: a shape and a glyph, distinct from the numbered circles. It is a button named by its value and usual range, and fires `anomaly-select` to open a panel under the chart.
 

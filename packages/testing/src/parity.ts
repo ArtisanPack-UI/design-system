@@ -283,16 +283,13 @@ export async function checkParity(
     for (const part of manifest.parts) {
       if (part.name === 'root' || renderedKebab.has(kebab(part.name))) continue;
       // A part only some props render (a chart type's own) gets its own render.
+      // Its presence counts only from the shared render or its own; other
+      // names it renders feed the unknown-part check alone.
       if (part.fixture) {
         const own = await renderRoot({ ...(manifest.fixture?.parts ?? {}), ...part.fixture });
-        const names = partsIn(own.container, scope);
-        for (const name of names) {
-          rendered.add(name);
-          renderedKebab.add(kebab(name));
-        }
-        if (names.has(part.name) || [...names].some((name) => kebab(name) === kebab(part.name))) {
-          continue;
-        }
+        const names = own.root ? partsIn(own.container, scope) : new Set<string>();
+        for (const name of names) rendered.add(name);
+        if ([...names].some((name) => kebab(name) === kebab(part.name))) continue;
       }
       problems.push(`part ${part.name}: missing [data-scope="${scope}"][data-part="${part.name}"]`);
     }

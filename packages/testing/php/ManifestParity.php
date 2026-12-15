@@ -358,9 +358,10 @@ final class ManifestParity
 				// A part only some props render (a chart type's own) gets its own render.
 				if ( isset( $entry['fixture'] ) && is_array( $entry['fixture'] ) ) {
 					[ , $own ] = $renderRoot( array_merge( $manifest->fixture['parts'] ?? [], $entry['fixture'] ) );
-					$names     = null === $own ? [] : self::partsIn( $own, $scope );
-					$rendered      = array_values( array_unique( array_merge( $rendered, $names ) ) );
-					$renderedKebab = array_map( [ ComponentManifest::class, 'kebab' ], $rendered );
+					// Its presence counts only from the shared render or its own; other
+					// names it renders feed the unknown-part check alone.
+					$names    = null === $own ? [] : self::partsIn( $own, $scope );
+					$rendered = array_values( array_unique( array_merge( $rendered, $names ) ) );
 					if ( in_array( ComponentManifest::kebab( $part ), array_map( [ ComponentManifest::class, 'kebab' ], $names ), true ) ) {
 						continue;
 					}

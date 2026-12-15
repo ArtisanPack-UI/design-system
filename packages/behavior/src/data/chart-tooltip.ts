@@ -53,13 +53,15 @@ function tooltipRows(mark: Element): TooltipRow[] | null {
   try {
     const rows: unknown = JSON.parse(raw);
     if (!Array.isArray(rows)) return null;
-    return rows.filter(
+    const usable = rows.filter(
       (row): row is TooltipRow =>
         typeof row === 'object' &&
         row !== null &&
         typeof (row as TooltipRow).name === 'string' &&
         typeof (row as TooltipRow).value === 'string',
     );
+    // No usable row: the plain title and body instead.
+    return usable.length > 0 ? usable : null;
   } catch {
     return null;
   }

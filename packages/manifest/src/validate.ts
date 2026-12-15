@@ -330,9 +330,10 @@ function a11yErrors(manifest: ComponentManifest): ManifestError[] {
 function fixtureErrors(manifest: ComponentManifest): ManifestError[] {
   const errors: ManifestError[] = [];
   const { fixture } = manifest;
-  if (!fixture) return errors;
+  // Every check runs with or without a top-level fixture: a prop's or part's
+  // own fixture is checked either way.
   for (const key of ['props', 'parts'] as const) {
-    for (const [name, value] of Object.entries(fixture[key] ?? {})) {
+    for (const [name, value] of Object.entries(fixture?.[key] ?? {})) {
       const path = `/fixture/${key}/${name}`;
       const prop = manifest.props.find((p) => p.name === name);
       if (!prop) {
@@ -364,7 +365,7 @@ function fixtureErrors(manifest: ComponentManifest): ManifestError[] {
       }
     }
   });
-  fixture.states?.forEach((state, i) => {
+  fixture?.states?.forEach((state, i) => {
     const pseudo = (PSEUDO_STATES as readonly string[]).includes(state);
     const prop = manifest.props.some((p) => p.name === state && p.type === 'boolean');
     if (!pseudo && !prop) {

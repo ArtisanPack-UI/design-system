@@ -242,7 +242,16 @@
   }
 
   button[data-scope='funnel-chart'][data-part='dropoff'] {
+    position: relative;
     cursor: pointer;
+  }
+
+  /* A target past the segment's ends, so a drop-off too small to draw is still selectable. */
+  button[data-scope='funnel-chart'][data-part='dropoff']::after {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: -6px;
+    content: '';
   }
 
   button[data-scope='funnel-chart'][data-part='dropoff']:hover {

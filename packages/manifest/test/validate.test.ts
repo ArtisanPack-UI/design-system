@@ -219,6 +219,19 @@ describe('part fixtures', () => {
     m.props[0] = { ...m.props[0]!, fixture: { glow: true } };
     expect(messages(m)).toContain(`/props/0/fixture/glow: "glow" is not a prop of Button`);
   });
+
+  it('checks prop and part fixtures when the manifest has no fixture of its own', () => {
+    const m = button();
+    delete m.fixture;
+    m.props[0] = { ...m.props[0]!, fixture: { glow: true } };
+    m.parts[1] = { ...m.parts[1]!, fixture: { shine: true } };
+    expect(messages(m)).toEqual(
+      expect.arrayContaining([
+        `/props/0/fixture/glow: "glow" is not a prop of Button`,
+        `/parts/1/fixture/shine: "shine" is not a prop of Button`,
+      ]),
+    );
+  });
 });
 
 describe('external manifests (#144)', () => {

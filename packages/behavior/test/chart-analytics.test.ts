@@ -136,10 +136,16 @@ describe('comparison series (#164)', () => {
     });
   });
 
-  it('adds the comparison and change columns to the table', () => {
+  it('adds the comparison, its dates and the change to the table', () => {
     const geometry = chartGeometry([current, previous], { type: 'line', labels: DAYS });
-    expect(geometry.table.columns).toEqual(['', '1 – 5 Dec', '24 – 28 Nov', 'Change']);
-    expect(geometry.table.rows[1]).toEqual({ label: 'Tue 2', cells: ['20', '0', 'New'] });
+    expect(geometry.table.columns).toEqual([
+      '',
+      '1 – 5 Dec',
+      'Compared with',
+      '24 – 28 Nov',
+      'Change',
+    ]);
+    expect(geometry.table.rows[1]).toEqual({ label: 'Tue 2', cells: ['20', 'Tue 25', '0', 'New'] });
   });
 
   it('draws a dashed outline per category on vertical bars', () => {
@@ -196,7 +202,7 @@ describe('annotations (#165)', () => {
 
   it('numbers markers in date order above the plot, and moves the plot down for them', () => {
     const geometry = chartGeometry([{ name: 'V', data: [1, 2, 3, 4, 5] }], options);
-    expect(geometry.ticks.at(-1)!.y).toBe('34.0');
+    expect(geometry.ticks.at(-1)!.y).toBe('36.0');
     expect(geometry.annotations!.markers).toEqual([
       expect.objectContaining({
         ids: ['1'],
@@ -204,7 +210,7 @@ describe('annotations (#165)', () => {
         cluster: false,
         kind: 'campaign',
         cx: '40.0',
-        cy: '21.0',
+        cy: '24.0',
         title: 'Mon 1 – Tue 2',
         body: 'Newsletter',
         label: 'Annotation 1: Newsletter',
@@ -214,7 +220,7 @@ describe('annotations (#165)', () => {
     ]);
     expect(geometry.annotations!.lines.map((line) => line.x)).toEqual(['40.0', '276.0', '512.0']);
     expect(geometry.annotations!.ranges).toEqual([
-      { x: '40.0', y: '34.0', width: '118.0', height: '162.0' },
+      { x: '40.0', y: '36.0', width: '118.0', height: '160.0' },
     ]);
     expect(geometry.table.columns.at(-1)).toBe('Annotations');
     expect(geometry.table.rows.map((row) => row.cells.at(-1))).toEqual(['1', '', '2', '', '3']);
@@ -251,9 +257,9 @@ describe('annotations (#165)', () => {
     // From the first slot's start to the last slot's end.
     expect(geometry.annotations!.ranges[0]).toEqual({
       x: '158.0',
-      y: '34.0',
+      y: '36.0',
       width: '236.0',
-      height: '162.0',
+      height: '160.0',
     });
     expect(geometry.annotations!.markers[0]!.label).toBe('Nota 1: Sale');
     expect(geometry.table.columns.at(-1)).toBe('Notas');
@@ -303,7 +309,7 @@ describe('the labeled value under a marker row', () => {
       anomalies: [{ at: 1 }],
     });
     const peak = Number(marked.points[1]!.dots[0]!.cy);
-    expect(peak).toBe(34);
+    expect(peak).toBe(36);
     expect(Number(marked.value!.y)).toBe(peak + 18);
     const low = chartGeometry([{ name: 'V', data: [1, 43, 2] }], {
       type: 'bar',
@@ -330,7 +336,7 @@ describe('unusual days and the usual range (#165)', () => {
       id: 'spike',
       index: 2,
       cx: '276.0',
-      cy: '21.0',
+      cy: '24.0',
       rings: [{ cx: '276.0', cy: geometry.points[2]!.dots[0]!.cy }],
       title: 'Unusual',
       label: 'Unusual: 1,412 on Wed 3. The usual range is 780 to 960.',
@@ -549,9 +555,9 @@ describe('review fixes', () => {
       annotations: [{ at: 0, title: 'A' }],
       anomalies: [{ at: 0, label: 7 as unknown as string }],
     });
-    expect(geometry.anomalies![0]!.cy).toBe('21.0');
-    expect(geometry.annotations!.markers[0]!.cy).toBe('43.0');
-    expect(geometry.ticks.at(-1)!.y).toBe('56.0');
+    expect(geometry.anomalies![0]!.cy).toBe('24.0');
+    expect(geometry.annotations!.markers[0]!.cy).toBe('48.0');
+    expect(geometry.ticks.at(-1)!.y).toBe('60.0');
     // A label that isn't a string falls back to the built one.
     expect(geometry.anomalies![0]!.label).toBe('Unusual: 1 on .');
   });
@@ -602,5 +608,155 @@ describe('review fixes', () => {
 
   it('ignores inherited keys in placeholders', () => {
     expect(formatChartLabel('{constructor} {count}', { count: 2 })).toBe('{constructor} 2');
+  });
+});
+
+describe('CodeRabbit review fixes', () => {
+  it('clusters markers under one hit target (24 units) apart, and keeps them apart past it', () => {
+    // 41 points across 472 units are 11.8 apart, so markers two points apart sit 23.6 apart;
+    // with 39 points they sit 24.8 apart.
+    const near = chartGeometry([{ name: 'V', data: Array.from({ length: 41 }, () => 1) }], {
+      type: 'line',
+      annotations: [
+        { at: 0, title: 'A' },
+        { at: 2, title: 'B' },
+      ],
+    });
+    expect(near.annotations!.markers).toHaveLength(1);
+    const far = chartGeometry([{ name: 'V', data: Array.from({ length: 39 }, () => 1) }], {
+      type: 'line',
+      annotations: [
+        { at: 0, title: 'A' },
+        { at: 2, title: 'B' },
+      ],
+    });
+    expect(far.annotations!.markers).toHaveLength(2);
+  });
+
+  it('labels the axis from the current series, not a comparison given as points', () => {
+    const geometry = chartGeometry(
+      [
+        {
+          name: 'Before',
+          comparison: true,
+          data: [
+            { x: 'Nov 1', y: 1 },
+            { x: 'Nov 2', y: 2 },
+          ],
+        },
+        {
+          name: 'Now',
+          data: [
+            { x: 'Dec 1', y: 3 },
+            { x: 'Dec 2', y: 4 },
+          ],
+        },
+      ],
+      { type: 'line', annotations: [{ at: 'Dec 2', title: 'Deploy' }] },
+    );
+    expect(geometry.categories.map((category) => category.label)).toEqual(['Dec 1', 'Dec 2']);
+    expect(geometry.annotations!.markers).toHaveLength(1);
+  });
+
+  it('counts only complete usual-range pairs on the axis', () => {
+    const geometry = chartGeometry([{ name: 'V', data: [1, 1, 1] }], {
+      type: 'line',
+      expected: { low: [0, null, 0], high: [2, 900, 2] },
+    });
+    expect(geometry.ticks.at(-1)!.label).toBe('2');
+  });
+
+  it('shades a lone usual-range category across its slot', () => {
+    const geometry = chartGeometry([{ name: 'V', data: [1, 1, 1] }], {
+      type: 'line',
+      expected: { low: [null, 0, null], high: [null, 2, null] },
+    });
+    const xs = [...geometry.expected!.matchAll(/[ML]([\d.]+),/g)].map((m) => Number(m[1]));
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(0);
+  });
+
+  it('titles a cluster through its latest end', () => {
+    const geometry = chartGeometry([{ name: 'V', data: Array.from({ length: 60 }, () => 1) }], {
+      type: 'line',
+      labels: Array.from({ length: 60 }, (_, i) => `d${i}`),
+      annotations: [
+        { at: 0, end: 5, title: 'Long' },
+        { at: 1, title: 'Short' },
+      ],
+    });
+    expect(geometry.annotations!.markers[0]!.title).toBe('d0 – d5');
+  });
+
+  it('moves coincident unusual-day diamonds apart so both stay reachable', () => {
+    const geometry = chartGeometry([{ name: 'V', data: [1, 2, 3] }], {
+      type: 'line',
+      anomalies: [
+        { id: 'run', at: 0, end: 2 },
+        { id: 'day', at: 1 },
+      ],
+    });
+    const [run, day] = geometry.anomalies!.map((anomaly) => Number(anomaly.cx));
+    expect(Math.abs(run! - day!)).toBeGreaterThanOrEqual(24);
+  });
+
+  it('gives a vertical bar with only a comparison value an empty tooltip target', () => {
+    const geometry = chartGeometry(
+      [
+        { name: 'Now', data: [null, 5] },
+        { name: 'Before', data: [20, 4], comparison: true },
+      ],
+      { type: 'bar', labels: ['A', 'B'] },
+    );
+    expect(geometry.marks[0]).toMatchObject({
+      index: 0,
+      empty: true,
+      shape: 'rect',
+      rows: [
+        { name: 'Now', value: '—' },
+        { name: 'Before', value: '20' },
+        { name: 'Change', value: '—' },
+      ],
+    });
+    expect(geometry.marks[1]).not.toHaveProperty('empty');
+  });
+
+  it("keeps the comparison's dates in a horizontal table", () => {
+    const geometry = chartGeometry(
+      [
+        { name: 'Now', data: [5, 3] },
+        { name: 'Before', data: [4, 2], comparison: true, labels: ['Nov 1', 'Nov 2'] },
+      ],
+      { type: 'bar', orientation: 'horizontal', labels: ['a', 'b'] },
+    );
+    expect(geometry.table.columns).toEqual(['', 'Now', 'Compared with', 'Before', 'Change']);
+    expect(geometry.table.rows[1]!.cells).toEqual(['3', 'Nov 2', '2', '+50.0%']);
+  });
+
+  it('finds your Other bucket by the current categories, even when the comparison has more', () => {
+    const geometry = chartGeometry(
+      [
+        { name: 'Now', data: [10, 2] },
+        { name: 'Before', data: [8, 1, 4], comparison: true },
+      ],
+      { type: 'bar', orientation: 'horizontal', labels: ['A', 'Other'], other: true, limit: 1 },
+    );
+    expect(geometry.rows!.map((row) => [row.title, row.other ?? false])).toEqual([
+      ['A', false],
+      ['Other', true],
+    ]);
+    expect(geometry.rows![1]!.rows![1]!.value).toBe('5');
+  });
+
+  it('keeps heatmap cells drawn when the columns are narrow', () => {
+    for (const [width, columns] of [
+      [50, 2],
+      [520, 300],
+    ]) {
+      const geometry = chartGeometry([{ name: 'Mon', data: Array(columns).fill(1) }], {
+        type: 'heatmap',
+        width,
+      });
+      for (const cell of geometry.marks) expect(Number(cell.width)).toBeGreaterThan(0);
+    }
   });
 });

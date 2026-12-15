@@ -12,7 +12,7 @@
         "Rendered on the server: wire:poll and Livewire updates redraw it, and the tooltip (apuiChart) keeps working through the morph",
         "The actions slot holds header controls, such as a range switch bound with wire:model.live",
         "2.x series in ApexCharts' shape still work: [{ name, data }] or a plain array of values, with labels",
-        "ChartGeometry draws the 1.1 additions on the server too; the markers' annotation-select and anomaly-select bubble from the root, for x-on: or wire: listeners"
+        "The 1.1 additions (comparison, annotations, gaps, processing, unusual days, horizontal bars and the heatmap) wait for ChartGeometry's PHP port to take them on; until then Livewire draws the charts it drew before"
       ]
     },
     "react": {
@@ -139,7 +139,7 @@
     {
       "name": "annotations",
       "type": "array",
-      "description": "Markers on the category axis, for line, area and vertical bar charts: [{ id, at, end, title, kind }]. at and end are an index or a label; a range (end) is shaded across the plot. Markers sit in a row above the plot, numbered in date order, with a dashed line down to the axis; markers closer than 16 units cluster into one badge with their count. Each is a button: hover or focus shows its title, a click, Enter or Space fires annotation-select for the app's panel. The table view gets an Annotations column with the numbers.",
+      "description": "Markers on the category axis, for line, area and vertical bar charts: [{ id, at, end, title, kind }]. at and end are an index or a label; a range (end) is shaded across the plot. Markers sit in a row above the plot, numbered in date order, with a dashed line down to the axis; each marker has a 24-unit target and markers closer than 24 units cluster into one badge with their count. Each is a button: hover or focus shows its title, a click, Enter or Space fires annotation-select for the app's panel. The table view gets an Annotations column with the numbers.",
       "a11y": "Markers are focusable buttons named by their number and title; clusters by their count and titles."
     },
     {
@@ -150,7 +150,7 @@
     {
       "name": "processing",
       "type": "string",
-      "description": "The index or label where still-processing data starts: from there each series draws as a dotted tail over a hatched band to the end of the plot."
+      "description": "Where still-processing data starts: an index (a number) or a category label (a string), as at does in annotations; a numeric string is a label, not an index. From there each series draws as a dotted tail over a hatched band to the end of the plot. The manifest types it string; the stacks take number | string."
     },
     {
       "name": "anomalies",
@@ -245,7 +245,7 @@
     {
       "name": "mark",
       "element": "path | rect",
-      "description": "A bar, a donut slice, a line or area chart's category column, a heatmap cell or a horizontal bar: focusable, role=img with the category and its values as its name, data-series and data-index. Hover or focus opens the tooltip and sets data-state=\"active\". With a comparison it carries data-tooltip-rows (JSON). Heatmap cells also carry data-row and data-step (0 for no value); only the first cell has tabindex=0 and the arrow keys, Home and End move the tab stop."
+      "description": "A bar, a donut slice, a line or area chart's category column, a heatmap cell or a horizontal bar: focusable, role=img with the category and its values as its name, data-series and data-index. Hover or focus opens the tooltip and sets data-state=\"active\". With a comparison it carries data-tooltip-rows (JSON). Heatmap cells also carry data-row and data-step (0 for no value); only the first cell has tabindex=0 and the arrow keys, Home and End move the tab stop. A vertical bar's category with only a comparison value is a transparent rect with data-empty over its outline, so its tooltip is reachable. A horizontal row's mark is the whole track, holding the bar."
     },
     {
       "name": "line",
@@ -315,7 +315,7 @@
     {
       "name": "annotation",
       "element": "g",
-      "description": "An annotation marker above the plot: role=button, tabindex=0, a circle and its number (or a cluster's count, with data-cluster), data-ids (a JSON list, so an id may hold a space), data-kind and the tooltip attributes."
+      "description": "An annotation marker above the plot: role=button, tabindex=0, a hit circle, a circle and its number (or a cluster's count, with data-cluster), data-ids (a JSON list, so an id may hold a space), data-kind and the tooltip attributes."
     },
     {
       "name": "expected",
@@ -325,7 +325,12 @@
     {
       "name": "anomaly",
       "element": "g",
-      "description": "An unusual day's marker: role=button, tabindex=0, a diamond and \"!\", data-id, data-index and the tooltip attributes."
+      "description": "An unusual day's marker: role=button, tabindex=0, a hit circle, a diamond and \"!\", data-id, data-index and the tooltip attributes."
+    },
+    {
+      "name": "hit",
+      "element": "circle",
+      "description": "A marker's transparent 24-unit target, first in an annotation or anomaly, so the 18-unit shape is easy to hit."
     },
     {
       "name": "ring",
@@ -362,7 +367,16 @@
     {
       "name": "track",
       "element": "span",
-      "description": "The bar's track. The mark inside it is the bar: focusable, role=img, its length --apui-_size.",
+      "description": "The bar's track. The mark inside it fills the track (focusable, role=img, the tooltip target) and holds the bar.",
+      "fixture": {
+        "type": "bar",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "name": "bar",
+      "element": "span",
+      "description": "A horizontal row's bar, --apui-_size of the track, in the mark. Hidden from assistive technology: the mark carries the value.",
       "fixture": {
         "type": "bar",
         "orientation": "horizontal"
@@ -494,7 +508,16 @@
       "type": "area",
       "title": "Analytic",
       "description": "Sales estimation vs target",
-      "labels": ["Q1", "Q2", "Q3", "Q4", "Q1", "Q2", "Q3", "Q4"],
+      "labels": [
+        "Q1 2025",
+        "Q2 2025",
+        "Q3 2025",
+        "Q4 2025",
+        "Q1 2026",
+        "Q2 2026",
+        "Q3 2026",
+        "Q4 2026"
+      ],
       "series": [
         {
           "name": "Sales",
@@ -534,7 +557,7 @@
           "start": 3
         }
       ],
-      "processing": 7,
+      "processing": "Q4 2026",
       "anomalies": [
         {
           "at": 6

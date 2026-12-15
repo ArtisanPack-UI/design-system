@@ -356,6 +356,7 @@ export interface ChartProps {
   /** Markers and ranges on the category axis (#165); at and end are an index or a label. */
   annotations?: Array<{ id?: string; at: number | string; end?: number | string; title: string; kind?: string }>;
   gaps?: Array<{ start: number | string; end?: number | string }>;
+  /** An index, or a category label; a numeric string is a label. */
   processing?: number | string;
   anomalies?: Array<{ id?: string; at: number | string; end?: number | string; label?: string }>;
   expected?: { low: number[]; high: number[] };

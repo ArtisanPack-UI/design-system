@@ -181,6 +181,31 @@ it( 'renders a part with its own fixture when the parts props do not render it',
 	expect( ManifestParity::forBlade( ComponentManifest::fromArray( $data ) ) )->toBe( [] );
 } );
 
+it( 'judges each part by its own fixture, whatever another part fixture renders', function (): void {
+	$dir = sys_get_temp_dir() . '/apui-parity-' . bin2hex( random_bytes( 4 ) );
+	mkdir( $dir );
+	// Broken: the spinner needs the icon too.
+	file_put_contents( $dir . '/probe.blade.php', <<<'BLADE'
+@props( [ 'leadingIcon' => null, 'loading' => false, 'variant' => 'solid', 'color' => 'primary', 'size' => 'md', 'disabled' => false ] )
+<button class="apui-probe"><span data-scope="probe" data-part="label">{{ $slot }}</span>@if ( $leadingIcon )<span data-scope="probe" data-part="icon"></span>@endif @if ( $leadingIcon && $loading )<span data-scope="probe" data-part="spinner"></span>@endif</button>
+BLADE );
+	Blade::anonymousComponentPath( $dir, 'broken' );
+	$data                     = $this->probe()->toArray();
+	$data['fixture']['parts'] = [];
+	foreach ( $data['parts'] as $index => $part ) {
+		if ( 'icon' === $part['name'] ) {
+			$data['parts'][ $index ]['fixture'] = [ 'leadingIcon' => 'star', 'loading' => true ];
+		}
+		if ( 'spinner' === $part['name'] ) {
+			$data['parts'][ $index ]['fixture'] = [ 'loading' => true ];
+		}
+	}
+	$problems = ManifestParity::forBlade( ComponentManifest::fromArray( $data ), [ 'tag' => 'x-broken::probe', 'declared' => false ] );
+
+	expect( array_values( array_filter( $problems, fn ( string $p ): bool => str_starts_with( $p, 'part ' ) ) ) )
+		->toBe( [ 'part spinner: missing [data-scope="probe"][data-part="spinner"]' ] );
+} );
+
 it( 'checks a satellite class component registered by namespace (#144)', function (): void {
 	Blade::componentNamespace( 'ArtisanPackUI\\DesignSystem\\Testing\\Tests\\Reference\\Components', 'ecommerce-storefront' );
 	$data     = json_decode( (string) file_get_contents( TestCase::REFERENCE . '/satellite/manifests/Price.json' ), true );

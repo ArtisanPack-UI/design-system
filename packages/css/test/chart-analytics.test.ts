@@ -116,15 +116,15 @@ describe('horizontal bars (#166)', () => {
   it('grows bars from the inline start, with the value at the end, and mirrors in RTL', async () => {
     const ltr = await open(wrap(markup));
     const track = await box(ltr, '[data-part="row"] [data-part="track"]');
-    const bar = await box(ltr, '[data-part="row"] [data-part="mark"]');
+    const bar = await box(ltr, '[data-part="row"] [data-part="bar"]');
     expect(bar.left).toBeCloseTo(track.left, 0);
     expect(bar.width).toBeCloseTo(track.width, 0);
-    const second = await box(ltr, '[data-part="row"]:nth-child(2) [data-part="mark"]');
+    const second = await box(ltr, '[data-part="row"]:nth-child(2) [data-part="bar"]');
     expect(second.width / track.width).toBeCloseTo(4105 / 6912, 2);
 
     const rtl = await open(wrap(markup), 'data-theme="light" dir="rtl"');
     const rtlTrack = await box(rtl, '[data-part="row"]:nth-child(2) [data-part="track"]');
-    const rtlBar = await box(rtl, '[data-part="row"]:nth-child(2) [data-part="mark"]');
+    const rtlBar = await box(rtl, '[data-part="row"]:nth-child(2) [data-part="bar"]');
     const rtlLabel = await box(rtl, '[data-part="row"]:nth-child(2) [data-part="rowLabel"]');
     const rtlValue = await box(rtl, '[data-part="row"]:nth-child(2) [data-part="value"]');
     expect(rtlBar.right).toBeCloseTo(rtlTrack.right, 0);
@@ -134,10 +134,10 @@ describe('horizontal bars (#166)', () => {
 
   it('greys the Other row and outlines the comparison dashed in the same track', async () => {
     const page = await open(wrap(markup));
-    expect(await style(page, '[data-other] [data-part="mark"]', 'background-color')).toBe(
+    expect(await style(page, '[data-other] [data-part="bar"]', 'background-color')).toBe(
       await rgb(page, '--apui-chart-other'),
     );
-    expect(await style(page, '[data-part="row"] [data-part="mark"]', 'background-color')).toBe(
+    expect(await style(page, '[data-part="row"] [data-part="bar"]', 'background-color')).toBe(
       await rgb(page, '--apui-chart-1'),
     );
     const outline = '[data-part="row"] [data-part="comparison"]';
@@ -176,9 +176,9 @@ describe('annotations, gaps and unusual days (#165)', () => {
 
   it('draws numbered circles, a warning diamond with "!" and its ring', async () => {
     const page = await open(wrap(markup));
-    expect(await style(page, '[data-part="annotation"] > circle', 'fill')).toBe(
-      await rgb(page, '--apui-surface-default'),
-    );
+    expect(
+      await style(page, '[data-part="annotation"] > circle:not([data-part="hit"])', 'fill'),
+    ).toBe(await rgb(page, '--apui-surface-default'));
     expect(await style(page, '[data-part="anomaly"] > path', 'fill')).toBe(
       await rgb(page, '--apui-color-warning'),
     );
@@ -416,5 +416,89 @@ describe('forced colors', () => {
     expect(await style(page, dot, 'fill')).toBe(await system('Canvas'));
     expect(await style(page, dot, 'stroke')).toBe(await system('CanvasText'));
     expect(await style(page, '#heat [data-part="mark"][data-step="0"]', 'opacity')).toBe('1');
+  });
+});
+
+describe('targets', () => {
+  it('gives markers a 24-unit target and comparison-only bars a transparent one', async () => {
+    const page = await open(
+      wrap(
+        chartMarkup(
+          [
+            { name: 'Now', data: [null, 5] },
+            { name: 'Before', data: [20, 4], comparison: true },
+          ],
+          {
+            type: 'bar',
+            labels: ['A', 'B'],
+            title: 'T',
+            annotations: [{ at: 1, title: 'Deploy' }],
+            alpine: false,
+          },
+        ),
+      ),
+    );
+    expect(await page.getAttribute('[data-part="annotation"] [data-part="hit"]', 'r')).toBe('12');
+    expect(await style(page, '[data-part="hit"]', 'fill')).toBe('rgba(0, 0, 0, 0)');
+    expect(await style(page, '[data-part="mark"][data-empty]', 'fill')).toBe('rgba(0, 0, 0, 0)');
+  });
+
+  it('keeps a whole-track target on a horizontal row whose bar is empty', async () => {
+    const page = await open(
+      wrap(
+        chartMarkup(
+          [
+            { name: 'Now', data: [10, 0] },
+            { name: 'Before', data: [8, 6], comparison: true },
+          ],
+          { type: 'bar', orientation: 'horizontal', labels: ['a', 'b'], title: 'T', alpine: false },
+        ),
+      ),
+    );
+    const track = await box(page, '[data-part="row"]:nth-child(2) [data-part="track"]');
+    const mark = await box(page, '[data-part="row"]:nth-child(2) [data-part="mark"]');
+    expect(mark.width).toBeCloseTo(track.width, 0);
+    expect((await box(page, '[data-part="row"]:nth-child(2) [data-part="bar"]')).width).toBe(0);
+    expect(await style(page, '[data-part="row"] [data-part="comparison"]', 'pointer-events')).toBe(
+      'none',
+    );
+  });
+
+  it('keeps a drop-off too small to draw selectable', async () => {
+    const page = await open(
+      wrap(
+        funnelMarkup(
+          [
+            { label: 'A', value: 10000 },
+            { label: 'B', value: 9999 },
+          ],
+          { title: 'F' },
+        ),
+        900,
+      ),
+    );
+    const width = await page.$eval('button[data-part="dropoff"]', (el) =>
+      parseFloat(getComputedStyle(el, '::after').width),
+    );
+    expect(width).toBeGreaterThanOrEqual(12);
+  });
+
+  it('matches the forced-colors scale to the cells by opacity', async () => {
+    const page = await open(
+      wrap(
+        chartMarkup([{ name: 'Mon', data: [1, 5] }], {
+          type: 'heatmap',
+          labels: ['0', '1'],
+          title: 'H',
+          alpine: false,
+        }),
+      ),
+    );
+    await page.emulateMedia({ forcedColors: 'active' });
+    // Marks ease their opacity; let the switch settle.
+    await page.waitForTimeout(400);
+    expect(await style(page, '[data-part="scaleStep"][data-step="1"]', 'opacity')).toBe(
+      await style(page, '[data-part="mark"][data-step="1"]', 'opacity'),
+    );
   });
 });

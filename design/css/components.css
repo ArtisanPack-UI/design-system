@@ -1598,6 +1598,11 @@
   outline-offset: var(--apui-focus-ring-offset);
 }
 
+/* A bar's category with only a comparison value: a target, not a bar. */
+[data-scope='chart'][data-part='mark'][data-empty] {
+  fill: transparent;
+}
+
 [data-scope='chart'][data-part='line'] {
   fill: none;
   stroke: var(--apui-_chart-color);
@@ -1744,7 +1749,13 @@
   outline: none;
 }
 
-[data-scope='chart'][data-part='annotation'] > circle {
+/* A transparent 24-unit target around each marker's 18-unit shape. */
+[data-scope='chart'][data-part='hit'] {
+  fill: transparent;
+  stroke: none;
+}
+
+[data-scope='chart'][data-part='annotation'] > circle:not([data-part='hit']) {
   fill: var(--apui-surface-default);
   stroke: var(--apui-border-strong);
   stroke-width: 1.5;
@@ -1759,7 +1770,7 @@
   pointer-events: none;
 }
 
-[data-scope='chart'][data-part='annotation'][data-cluster] > circle {
+[data-scope='chart'][data-part='annotation'][data-cluster] > circle:not([data-part='hit']) {
   fill: var(--apui-text-default);
   stroke: var(--apui-text-default);
 }
@@ -1792,7 +1803,7 @@
 }
 
 [data-scope='chart']:is([data-part='annotation'], [data-part='anomaly']):focus-visible
-  > :is(circle, path) {
+  > :is(circle:not([data-part='hit']), path) {
   stroke: var(--apui-focus-ring-color);
   stroke-width: 3;
 }
@@ -1827,7 +1838,14 @@
   block-size: 12px;
 }
 
+/* The mark is the whole track, so a short or empty bar still has a target. */
 [data-scope='chart'][data-part='track'] > [data-scope='chart'][data-part='mark'] {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+[data-scope='chart'][data-part='mark'] > [data-scope='chart'][data-part='bar'] {
   display: block;
   inline-size: var(--apui-_size, 0%);
   block-size: 100%;
@@ -1846,6 +1864,7 @@
   border-inline-start: 0;
   border-start-end-radius: 4px;
   border-end-end-radius: 4px;
+  pointer-events: none;
 }
 
 [data-scope='chart'][data-part='row'][data-other] [data-scope='chart'][data-part='mark'] {
@@ -1996,7 +2015,8 @@
     fill: GrayText;
   }
 
-  [data-scope='chart']:is([data-part='annotation'], [data-part='anomaly']) > :is(circle, path) {
+  [data-scope='chart']:is([data-part='annotation'], [data-part='anomaly'])
+    > :is(circle:not([data-part='hit']), path) {
     fill: Canvas;
     stroke: CanvasText;
   }
@@ -2006,14 +2026,19 @@
   }
 
   [data-scope='chart']:is([data-part='annotation'], [data-part='anomaly']):focus-visible
-    > :is(circle, path) {
+    > :is(circle:not([data-part='hit']), path) {
     stroke: Highlight;
   }
 
-  [data-scope='chart'][data-part='track'] > [data-scope='chart'][data-part='mark'],
+  [data-scope='chart'][data-part='mark'] > [data-scope='chart'][data-part='bar'],
   [data-scope='chart'][data-part='scaleStep'] {
     forced-color-adjust: none;
     background: CanvasText;
+  }
+
+  /* The scale keeps the cells' order as opacity too, so they still match. */
+  [data-scope='chart'][data-part='scaleStep'] {
+    opacity: calc(0.2 + var(--apui-_step, 0) * 0.16);
   }
 
   /* The ramp can't survive forced colors: the cells keep their order as opacity. */
@@ -2252,7 +2277,16 @@ td[data-scope='funnel-chart'][data-part='cell'],
 }
 
 button[data-scope='funnel-chart'][data-part='dropoff'] {
+  position: relative;
   cursor: pointer;
+}
+
+/* A target past the segment's ends, so a drop-off too small to draw is still selectable. */
+button[data-scope='funnel-chart'][data-part='dropoff']::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: -6px;
+  content: '';
 }
 
 button[data-scope='funnel-chart'][data-part='dropoff']:hover {
