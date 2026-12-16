@@ -358,3 +358,19 @@ describe('matchesMarkdownShortcut', () => {
     ).toBe('focusToolbar');
   });
 });
+
+describe('markdownEdit: long selections', () => {
+  it('trims whitespace and unwraps code in linear time', () => {
+    const spaces = ' '.repeat(200000) + 'x';
+    let started = performance.now();
+    const bold = markdownEdit(spaces, 0, spaces.length, 'bold');
+    expect(performance.now() - started).toBeLessThan(200);
+    expect(bold.text).toBe(' '.repeat(200000) + '**x**');
+
+    const code = '` ' + 'a'.repeat(200000) + 'x`';
+    started = performance.now();
+    const unwrapped = markdownEdit(code, 0, code.length, 'code');
+    expect(performance.now() - started).toBeLessThan(200);
+    expect(unwrapped.text).toBe(' ' + 'a'.repeat(200000) + 'x');
+  });
+});

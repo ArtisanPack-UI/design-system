@@ -472,8 +472,7 @@ function multiLineInlineEdit(
   const segments = parts.map((segment, i) => {
     const prefix = i > 0 || atLineStart ? (BLOCK_PREFIX.exec(segment)?.[0] ?? '') : '';
     const rest = segment.slice(prefix.length);
-    const lead = /^\s*/.exec(rest)![0];
-    const trail = rest.length > lead.length ? /\s*$/.exec(rest)![0] : '';
+    const { lead, trail } = trimSelection(rest);
     // Only the selection's two ends touch text outside it.
     const before = i === 0 && prefix === '' && lead === '' ? (value[start - 1] ?? '') : '';
     const after = i === parts.length - 1 && trail === '' ? (value[end] ?? '') : '';
@@ -535,9 +534,16 @@ function inlineEdit(value: string, start: number, end: number, wrap: InlineWrap)
 
 /** A selection split into its leading whitespace, its text and its trailing whitespace. */
 function trimSelection(selected: string): { lead: string; inner: string; trail: string } {
-  const lead = /^\s*/.exec(selected)![0];
-  const trail = selected.length > lead.length ? /\s*$/.exec(selected)![0] : '';
-  return { lead, inner: selected.slice(lead.length, selected.length - trail.length), trail };
+  // A linear scan: `/\s*$/` retries from every space in a long run (quadratic).
+  let from = 0;
+  let to = selected.length;
+  while (from < to && /\s/.test(selected[from]!)) from++;
+  while (to > from && /\s/.test(selected[to - 1]!)) to--;
+  return {
+    lead: selected.slice(0, from),
+    inner: selected.slice(from, to),
+    trail: selected.slice(to),
+  };
 }
 
 /**
@@ -569,7 +575,9 @@ function codeSpanEdit(value: string, start: number, end: number): MarkdownEdit {
   if (size > 0 && size < selected.length && runOf('`', selected, selected.length, -1) === size) {
     let text = selected.slice(size, selected.length - size);
     if (!hasBacktickRun(text, size)) {
-      if (/^ .*\S.* $/s.test(text)) text = text.slice(1, -1);
+      if (text.length >= 2 && text[0] === ' ' && text[text.length - 1] === ' ' && /\S/.test(text)) {
+        text = text.slice(1, -1);
+      }
       return {
         from: start,
         to: end,
