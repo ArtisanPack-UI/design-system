@@ -3,6 +3,7 @@
  * api-differences.json, parity-matrix.md, api-differences.md, codemod-scope.md.
  */
 import { alignComponent, attributeOutcome, STACKS, tally } from './lib/diff.mjs';
+import { newComponents, readManifests } from './lib/manifests.mjs';
 import { readJson, writeDoc, writeJson } from './lib/paths.mjs';
 
 const map = readJson( 'component-map.json' ).components;
@@ -78,6 +79,28 @@ function parityMatrix() {
 			] ),
 		), '' );
 	}
+
+	const added = newComponents( map, readManifests() );
+
+	lines.push(
+		'## New in the design system',
+		'',
+		`Components added after the Phase 0 snapshot have no legacy export, so they come from their manifests in \`packages/manifest/components\` (${ added.length } of them). Each manifest's \`stacks\` is the source; this table is regenerated from it.`,
+		'',
+		table(
+			[ 'Canonical', 'Issue', 'Status', 'Livewire', 'React', 'Vue', 'Notes' ],
+			added.map( ( entry ) => [
+				`**${ entry.canonical }**`,
+				entry.issue ? `#${ entry.issue }` : '**none**',
+				entry.status ?? '—',
+				presence( entry.livewire ),
+				presence( entry.react ),
+				presence( entry.vue ),
+				entry.note.replaceAll( '|', '\\|' ),
+			] ),
+		),
+		'',
+	);
 
 	lines.push(
 		'## Launch exceptions',

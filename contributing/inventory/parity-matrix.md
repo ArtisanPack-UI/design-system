@@ -132,6 +132,35 @@ React and Vue match each other almost everywhere; the only exports that differ a
 | **Carousel** | #65 | `carousel` | `Carousel` | `Carousel` | Runs on the D-041 carousel widget (D-053). |
 | **Clipboard** | #65 | — | `Clipboard` | `Clipboard` | New to Livewire (D-050). |
 
+## New in the design system
+
+Components added after the Phase 0 snapshot have no legacy export, so they come from their manifests in `packages/manifest/components` (22 of them). Each manifest's `stacks` is the source; this table is regenerated from it.
+
+| Canonical | Issue | Status | Livewire | React | Vue | Notes |
+|---|---|---|---|---|---|---|
+| **Announcer** | #175 | draft | `announcer` | `Announcer` | `Announcer` |  |
+| **ConditionBuilder** | #183 | draft | `condition-builder` | `ConditionBuilder` | `ConditionBuilder` |  |
+| **DashboardGrid** | #153 | draft | `dashboard-grid` | `DashboardGrid` | `DashboardGrid` |  |
+| **DashboardWidget** | #153 | draft | `dashboard-widget` | `DashboardWidget` | `DashboardWidget` |  |
+| **Email** | #185 | draft | `email` | `Email` | `Email` | livewire: Rendered on the server into a mail view, never as a Livewire component: there is nothing interactive in an email. |
+| **EventLog** | #180 | draft | `event-log` | `EventLog` | `EventLog` |  |
+| **FilterChip** | #154 | draft | `filter-chip` | `FilterChip` | `FilterChip` |  |
+| **FunnelChart** | #167 | draft | `funnel-chart` | `FunnelChart` | `FunnelChart` |  |
+| **GeoMap** | #171 | draft | `geo-map` | `GeoMap` | `GeoMap` |  |
+| **GlobalBar** | #176 | draft | `global-bar` | `GlobalBar` | `GlobalBar` |  |
+| **LiveIndicator** | #179 | draft | `live-indicator` | `LiveIndicator` | `LiveIndicator` |  |
+| **LockedField** | #181 | draft | `locked-field` | `LockedField` | `LockedField` |  |
+| **Outline** | #155 | draft | `outline` | `Outline` | `Outline` |  |
+| **ReportShell** | #177 | draft | `report-shell` | `ReportShell` | `ReportShell` |  |
+| **RestrictedValue** | #181 | draft | `restricted-value` | `RestrictedValue` | `RestrictedValue` |  |
+| **SaveStatus** | #156 | draft | `save-status` | `SaveStatus` | `SaveStatus` |  |
+| **SegmentedControl** | #152 | draft | `segmented-control` | `SegmentedControl` | `SegmentedControl` |  |
+| **SettingsLayout** | #184 | draft | `settings-layout` | `SettingsLayout` | `SettingsLayout` |  |
+| **SettingsSection** | #184 | draft | `settings-section` | `SettingsSection` | `SettingsSection` |  |
+| **SummaryCallout** | #178 | draft | `summary-callout` | `SummaryCallout` | `SummaryCallout` |  |
+| **TruncateMiddle** | #182 | draft | `truncate-middle` | `TruncateMiddle` | `TruncateMiddle` |  |
+| **WidgetFrame** | #178 | draft | `widget-frame` | `WidgetFrame` | `WidgetFrame` |  |
+
 ## Launch exceptions
 
 Every component ships in all three stacks at launch except these ([D-003](../decisions.md#d-003-full-parity-at-launch-with-four-exceptions)).

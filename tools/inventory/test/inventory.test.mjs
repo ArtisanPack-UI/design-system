@@ -4,7 +4,10 @@ import { classifyClass, classTokens, tallyClasses, tallyPhpStrings, themeVariabl
 import { alignComponent, attributeOutcome, canonicalEvent, normalizeType, resolveAlias, STACKS } from '../lib/diff.mjs';
 import { constructorParams, registryEntries } from '../lib/php.mjs';
 import { jsxUsages, parseBladeTags, parseVueUsages } from '../lib/usage.mjs';
-import { readJson } from '../lib/paths.mjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { newComponents, readManifests } from '../lib/manifests.mjs';
+import { docsDir, readJson } from '../lib/paths.mjs';
 
 test( 'classifies DaisyUI classes and leaves Tailwind utilities alone', () => {
 	assert.equal( classifyClass( 'btn-primary' ).kind, 'component' );
@@ -197,4 +200,20 @@ test( 'component map uses known waves and unique canonical names', () => {
 	for ( const component of components ) {
 		assert.ok( waves.has( component.wave ), component.canonical );
 	}
+} );
+
+test( 'lists components without a legacy export from their manifests', () => {
+	const entries = newComponents( [ { canonical: 'Button' } ], [
+		{ name: 'Button', stacks: { livewire: { name: 'button' }, react: { name: 'Button' }, vue: { name: 'Button' } } },
+		{ name: 'Email', issue: 185, status: 'draft', stacks: { livewire: { name: 'email', differences: [ 'A mail view.' ] }, react: { name: 'Email' }, vue: false } },
+	] );
+
+	assert.deepEqual( entries, [ { canonical: 'Email', issue: 185, status: 'draft', livewire: [ 'email' ], react: [ 'Email' ], vue: [], note: 'livewire: A mail view.' } ] );
+} );
+
+test( 'the parity matrix has a row for every manifest', () => {
+	const matrix = readFileSync( join( docsDir, 'parity-matrix.md' ), 'utf8' );
+	const missing = readManifests().map( ( manifest ) => manifest.name ).filter( ( name ) => ! matrix.includes( `| **${ name }** |` ) );
+
+	assert.deepEqual( missing, [] );
 } );
