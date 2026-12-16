@@ -148,6 +148,29 @@ describe('attachAnnouncer', () => {
     await page.close();
   });
 
+  it('tells announceFrom whether an announcer heard the message', async () => {
+    const { page } = await open(regions('a'), '');
+    const heard = () =>
+      page.evaluate(() => {
+        const w = window as unknown as {
+          Announcer: { announceFrom(t: EventTarget, m: string): boolean };
+        };
+        return w.Announcer.announceFrom(document.getElementById('widget')!, 'Saved.');
+      });
+    expect(await heard()).toBe(false);
+    await page.evaluate(() => {
+      const w = window as unknown as {
+        Announcer: { attachAnnouncer(root: Element, o: object): { destroy(): void } };
+        ctl: { destroy(): void };
+      };
+      w.ctl = w.Announcer.attachAnnouncer(document.getElementById('a')!, { clearAfter: 0 });
+    });
+    expect(await heard()).toBe(true);
+    await page.evaluate(() => (window as unknown as { ctl: { destroy(): void } }).ctl.destroy());
+    expect(await heard()).toBe(false);
+    await page.close();
+  });
+
   it('speaks assertive messages in their own region', async () => {
     const { page } = await open(
       regions('a'),

@@ -69,4 +69,18 @@ describe('apuiSaveStatus (Alpine)', () => {
     expect(errors).toEqual([]);
     await page.close();
   });
+
+  it("speaks through the page's Announcer and keeps its own region empty", async () => {
+    const { page } = await open(
+      `<div x-data="apuiAnnouncer({ delay: 10, clearAfter: 0 })" data-scope="announcer" data-part="root">
+        <div id="polite" data-scope="announcer" data-part="polite" role="status" aria-live="polite" aria-atomic="true"></div>
+        <div data-scope="announcer" data-part="assertive" aria-live="assertive" aria-atomic="true"></div>
+      </div>` + markup('saved', 'Saved'),
+    );
+    await morph(page, '#save', markup('error', "Couldn't save"));
+    await page.waitForTimeout(60);
+    expect(await text(page, '#polite')).toBe("Couldn't save");
+    expect(await text(page, '#announcer')).toBe('');
+    await page.close();
+  });
 });

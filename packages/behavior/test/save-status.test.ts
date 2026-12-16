@@ -650,3 +650,52 @@ describe('CodeRabbit fixes', () => {
     component.destroy();
   });
 });
+
+describe('through the page Announcer (D-073)', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("dispatches each message from the root and leaves its own region empty when it's heard", () => {
+    vi.useFakeTimers();
+    const root = document.createElement('span');
+    document.body.append(root);
+    const heard: unknown[] = [];
+    const listener = (event: Event) => {
+      heard.push((event as CustomEvent).detail);
+      event.preventDefault();
+    };
+    window.addEventListener('announce', listener);
+    const said: string[] = [];
+    const announcer = createSaveStatusAnnouncer({
+      throttle: 0,
+      announceFrom: root,
+      onMessage: (text) => said.push(text),
+    });
+    try {
+      announcer.assume('saved', 'Saved');
+      announcer.update('error', "Couldn't save");
+      expect(heard).toEqual([{ message: "Couldn't save", politeness: 'polite' }]);
+      expect(said.filter(Boolean)).toEqual([]);
+      // The rules still apply: the same message isn't said twice in a row.
+      announcer.update('error', "Couldn't save");
+      expect(heard).toHaveLength(1);
+    } finally {
+      window.removeEventListener('announce', listener);
+      announcer.destroy();
+      root.remove();
+    }
+  });
+
+  it('falls back to its own region when no Announcer heard it', () => {
+    vi.useFakeTimers();
+    const root = document.createElement('span');
+    const said: string[] = [];
+    const announcer = createSaveStatusAnnouncer({
+      throttle: 0,
+      announceFrom: () => root,
+      onMessage: (text) => said.push(text),
+    });
+    announcer.update('offline', 'Offline');
+    expect(said).toEqual(['Offline']);
+    announcer.destroy();
+  });
+});

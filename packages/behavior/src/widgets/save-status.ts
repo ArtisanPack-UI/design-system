@@ -5,9 +5,11 @@
  * hears.
  *
  * The status is `idle`, `saving`, `saved`, `offline`, `error` or `conflict`.
- * A component shows it as `data-state`, with the state's icon and text, and
- * puts the announcer's message in a visually hidden live region (role=status).
- * The visible text is never the live region: it changes every few seconds
+ * A component shows it as `data-state`, with the state's icon and text. The
+ * announcer's message goes to the page's Announcer (D-073), as a bubbling
+ * `announce` event from the root; only when no Announcer heard it does it go
+ * into the component's own visually hidden live region (role=status), the
+ * fallback for pages without one. The visible text is never the live region: it changes every few seconds
  * while someone types ("Saving…", "Saved", the time), and reading all of
  * that out would drown the typing.
  *
@@ -25,12 +27,14 @@
  * - The region empties `clearAfter` ms later (default 5000), so reading the
  *   page doesn't find a stale message.
  *
- *   const announcer = createSaveStatusAnnouncer({ onMessage: (text) => render(text) });
+ *   const announcer = createSaveStatusAnnouncer({ announceFrom: root, onMessage: (text) => render(text) });
  *   announcer.update('saved', saveStatusMessage('saved'));
  *   announcer.destroy();
  *
  * The Alpine component is `apuiSaveStatus`; React and Vue have `useSaveStatus`.
  */
+
+import { announceFrom } from './announcer';
 
 /** The `data-scope` SaveStatus's parts carry. */
 export const SAVE_STATUS_SCOPE = 'save-status';
@@ -310,7 +314,17 @@ export interface SaveStatusAnnouncerOptions {
   throttle?: number;
   /** How long a message stays in the live region, in ms. @defaultValue 5000 */
   clearAfter?: number;
-  /** Called with the live region's new text: a message, or `''` to empty it. */
+  /**
+   * Where each message is dispatched from as a bubbling `announce` event,
+   * for the page's Announcer (D-073): the root element, or a getter for it.
+   * When an Announcer hears it, the component's own region stays empty.
+   * Unset, every message goes to `onMessage`.
+   */
+  announceFrom?: EventTarget | null | (() => EventTarget | null | undefined);
+  /**
+   * Called with the component's own live region's new text: a message no
+   * Announcer heard, or `''` to empty it.
+   */
   onMessage: (message: string) => void;
   /** The clock, for tests. Defaults to `Date.now`. */
   now?: () => number;
@@ -318,7 +332,7 @@ export interface SaveStatusAnnouncerOptions {
 
 /** The announcer {@link createSaveStatusAnnouncer} returns. */
 export interface SaveStatusAnnouncer {
-  /** What the live region holds now. */
+  /** The message said last and not yet cleared (through the Announcer or the own region). */
   readonly message: string;
   /** Takes a new state and its message (from {@link saveStatusMessage}). */
   update(state: unknown, message: string): void;
@@ -355,10 +369,17 @@ export function createSaveStatusAnnouncer(
   const throttle = () => saveStatusDelay(options.throttle, SAVE_STATUS_THROTTLE);
   const clearAfter = () => saveStatusDelay(options.clearAfter, SAVE_STATUS_CLEAR_AFTER);
 
+  /** Whether the page's Announcer heard `text`. */
+  const heard = (text: string): boolean => {
+    const source = options.announceFrom;
+    const target = typeof source === 'function' ? source() : source;
+    return target ? announceFrom(target, text) : false;
+  };
   const set = (text: string) => {
     if (text === message) return;
     message = text;
-    options.onMessage(text);
+    // The Announcer speaks it; the own region is only the fallback.
+    options.onMessage(text !== '' && heard(text) ? '' : text);
   };
   const stop = (timer: ReturnType<typeof setTimeout> | undefined) => {
     if (timer !== undefined) clearTimeout(timer);
