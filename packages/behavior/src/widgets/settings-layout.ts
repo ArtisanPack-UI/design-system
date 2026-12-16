@@ -15,8 +15,18 @@
  *     </div>
  *   </div>
  *
+ * A clean bar is rendered with `hidden` (`data-state="clean" hidden`), so
+ * the markup carries the state in headless mode too (D-012); the controller
+ * keeps `hidden` in step with `data-state`.
+ *
  * What it does:
- * - Mirrors the bar on the root: `data-dirty` while anything is unsaved.
+ * - Mirrors the bar on the root: `data-dirty` while anything is unsaved,
+ *   and sets the bar's `hidden` while it's clean.
+ * - While the bar shows and sticks, reserves its height at the bottom of the
+ *   page's scroll container (`scroll-padding-block-end` on the scrolling
+ *   element), so a field that gets focus is scrolled clear of the bar
+ *   rather than under it (WCAG 2.4.11). The CSS reserves an estimate
+ *   without JavaScript; this is exact, and follows the bar as it wraps.
  * - The first time the bar appears (clean to anything else, never on load),
  *   asks the page's Announcer (D-073) to read "2 unsaved changes. Save or
  *   discard them with the bar at the bottom of the page." Later counts
@@ -232,6 +242,9 @@ export function attachSettingsLayout(
       leftWith = null;
     }
     root.toggleAttribute('data-dirty', dirty(next));
+    const el = bar();
+    if (el && el.hidden !== !dirty(next)) el.hidden = !dirty(next);
+    reserve();
     if (!initial && !dirty(was) && dirty(next) && options.announce !== false) {
       const message = settingsAnnouncement({
         changes: next.changes || 1,
@@ -308,6 +321,37 @@ export function attachSettingsLayout(
     // Older browsers show the prompt only when returnValue is set.
     event.returnValue = '';
   };
+
+  /* The stuck bar's room at the bottom of the scroll container (WCAG 2.4.11) */
+
+  const scroller = (doc.scrollingElement ?? doc.documentElement) as HTMLElement | null;
+  let padded = false;
+  let watched: HTMLElement | null = null;
+  const ResizeObserverCtor = doc.defaultView?.ResizeObserver;
+  const resizes = ResizeObserverCtor ? new ResizeObserverCtor(() => reserve()) : null;
+
+  function unreserve(): void {
+    if (!padded) return;
+    scroller?.style.removeProperty('scroll-padding-block-end');
+    padded = false;
+  }
+
+  function reserve(): void {
+    const el = destroyed ? null : bar();
+    if (el !== watched) {
+      if (watched) resizes?.unobserve(watched);
+      watched = el;
+      if (el) resizes?.observe(el);
+    }
+    if (!el || !win || !scroller || !dirty()) return unreserve();
+    const style = win.getComputedStyle(el);
+    if (style.position !== 'sticky' && style.position !== 'fixed') return unreserve();
+    const height = el.getBoundingClientRect().height;
+    if (!height) return unreserve();
+    const offset = parseFloat(style.getPropertyValue('inset-block-end')) || 0;
+    scroller.style.setProperty('scroll-padding-block-end', `${Math.ceil(height + offset)}px`);
+    padded = true;
+  }
 
   update(true);
   const observer = new MutationObserver(() => update());
@@ -386,6 +430,9 @@ export function attachSettingsLayout(
       held = null;
       clearTimeout(passingTimer);
       observer.disconnect();
+      resizes?.disconnect();
+      watched = null;
+      unreserve();
       doc.removeEventListener('click', onClick, true);
       doc.removeEventListener('livewire:navigate', onLivewireNavigate);
       win?.removeEventListener('beforeunload', onBeforeUnload);

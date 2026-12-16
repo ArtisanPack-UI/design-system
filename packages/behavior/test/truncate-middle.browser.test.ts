@@ -230,6 +230,28 @@ describe('TruncateMiddle controller', () => {
     await page.close();
   });
 
+  it('puts the tooltip at the trigger for text in an RTL page', async () => {
+    const { page } = await open(
+      `<div style="inline-size: 180px">${truncate('t', 'كيف نقيس وقت التفاعل دون', ' ملفات تعريف الارتباط').replace('data-kind="path" dir="ltr"', 'data-kind="text"')}</div>`,
+      'rtl',
+    );
+    await page.hover('#t');
+    await page.waitForTimeout(80);
+    const tip = '#t [data-part="tooltip"]';
+    expect(await page.$eval(tip, (el) => (el as HTMLElement).hidden)).toBe(false);
+    const viewport = page.viewportSize()!;
+    const [root, box] = await Promise.all([
+      page.$eval('#t', (el) => el.getBoundingClientRect().toJSON()),
+      page.$eval(tip, (el) => el.getBoundingClientRect().toJSON()),
+    ]);
+    // On screen, and beside the trigger rather than pushed off the right edge.
+    expect(box.left).toBeGreaterThanOrEqual(0);
+    expect(box.right).toBeLessThanOrEqual(viewport.width);
+    expect(box.left).toBeLessThan(root.right);
+    expect(box.right).toBeGreaterThan(root.left);
+    await page.close();
+  });
+
   it('removes its tab stop, tooltip and listeners on destroy', async () => {
     const { page } = await open(
       `<div id="box" style="inline-size: 180px">${truncate('t', START, END)}</div>`,

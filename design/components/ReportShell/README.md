@@ -56,7 +56,7 @@ The app and every installed package register pages; the shell orders them with `
 - The current page carries `aria-current=page` wherever the navigation shows. The embedded navigation is links, not tabs: each opens a page.
 - The mobile Drawer is modal: focus moves in and returns to the menu button on close.
 - The page's one Announcer lives here; widgets dispatch `announce` events and never announce on their own.
-- Loading and refreshing set `aria-busy` on the content; the busy line is named "Report updating".
+- Loading and refreshing set `aria-busy` on the content; the busy line is named "Report updating". It is rendered with `hidden` in every state but refreshing, so headless mode drops it too (D-012).
 - Logical properties throughout: the sidebar moves to the inline end and the embedded links mirror in RTL.
 
 ## Do

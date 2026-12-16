@@ -124,6 +124,37 @@
     background: transparent;
   }
 
+  /* A stuck header on glass is a pane of its own, so rows scrolling under it don't show through. */
+  .apui-table[data-surface^='glass'][data-sticky-header]
+    [data-scope='table'][data-part='table']
+    > thead
+    > tr
+    > :is(th, td) {
+    background: var(--apui-_glass);
+    backdrop-filter: blur(var(--apui-_glass-blur)) saturate(var(--apui-surface-glass-saturation));
+  }
+
+  @supports not (backdrop-filter: blur(1px)) {
+    .apui-table[data-surface^='glass'][data-sticky-header]
+      [data-scope='table'][data-part='table']
+      > thead
+      > tr
+      > :is(th, td) {
+      background: var(--apui-surface-raised);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .apui-table[data-surface^='glass'][data-sticky-header]
+      [data-scope='table'][data-part='table']
+      > thead
+      > tr
+      > :is(th, td) {
+      background: var(--apui-surface-raised);
+      backdrop-filter: none;
+    }
+  }
+
   [data-scope='table'][data-part='head-cell'][aria-sort] {
     color: var(--apui-text-default);
   }
@@ -349,6 +380,15 @@
 
   @media (forced-colors: active) {
     .apui-table[data-surface^='glass'] {
+      background: Canvas;
+      backdrop-filter: none;
+    }
+
+    .apui-table[data-surface^='glass'][data-sticky-header]
+      [data-scope='table'][data-part='table']
+      > thead
+      > tr
+      > :is(th, td) {
       background: Canvas;
       backdrop-filter: none;
     }

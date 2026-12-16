@@ -49,14 +49,14 @@
   }
 
   [data-scope='dashboard-grid'][data-part='grid'] {
-    --apui-_cols: var(--apui-dashboard-columns, 12);
+    --apui-_cols: var(--apui-dashboard-columns);
 
     position: relative;
     display: grid;
     grid-auto-flow: row;
-    grid-auto-rows: var(--apui-dashboard-row, calc(4rem * var(--apui-density, 1)));
+    grid-auto-rows: var(--apui-dashboard-row);
     grid-template-columns: repeat(var(--apui-_cols), minmax(0, 1fr));
-    gap: var(--apui-dashboard-gap, var(--apui-panel-gap));
+    gap: var(--apui-dashboard-gap);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -65,7 +65,7 @@
   @container apui-dashboard (width < 64rem) {
     [data-scope='dashboard-grid'][data-part='grid'] {
       /* Never more columns than the widest grid, so the tracks match the controller. */
-      --apui-_cols: min(var(--apui-dashboard-columns-md, 6), var(--apui-dashboard-columns, 12));
+      --apui-_cols: min(var(--apui-dashboard-columns-md), var(--apui-dashboard-columns));
       /* Under the widest breakpoint widgets flow, even with as many columns. */
       --apui-_flow: 1;
     }
@@ -73,7 +73,7 @@
 
   @container apui-dashboard (width < 36rem) {
     [data-scope='dashboard-grid'][data-part='grid'] {
-      --apui-_cols: min(var(--apui-dashboard-columns-sm, 1), var(--apui-dashboard-columns, 12));
+      --apui-_cols: min(var(--apui-dashboard-columns-sm), var(--apui-dashboard-columns));
     }
   }
 

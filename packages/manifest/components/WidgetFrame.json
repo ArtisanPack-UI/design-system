@@ -168,7 +168,12 @@
     {
       "name": "scope",
       "element": "p",
-      "description": "Site, range and comparison, then the report link."
+      "description": "Site, range and comparison (scopeText), then the report link. In a compact widget it is one line: only scopeText is cut with an ellipsis, so the link keeps its whole label and focus ring."
+    },
+    {
+      "name": "scopeText",
+      "element": "span",
+      "description": "The scope line's text, before the report link: site, range and comparison."
     },
     {
       "name": "reportLink",

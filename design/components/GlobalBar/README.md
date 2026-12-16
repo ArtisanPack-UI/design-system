@@ -62,7 +62,7 @@ Events: `value-change` ({ state, reason, filter }), `mode-exit`, `link-copy` ({ 
 |---|---|
 | resting | Card: `--apui-surface-default`, `--apui-border-muted` edge, raised elevation; the filters row under a muted edge |
 | no filters | Row two shows Filters and Add filter; Clear all is gone |
-| folded (`more[data-count]`) | Chips past one row hide (`data-overflow`); "+N more" shows at the row's end |
+| folded (`more[data-count]`) | Chips past one row hide (`data-overflow` and `hidden`); "+N more" shows at the row's end. The link panel, the more chip and each overflow item are rendered with `hidden`, which the controller toggles, so headless mode hides the same things (D-012) |
 | chip added (`filter[data-added]`) | A `--apui-color-primary-border` ring for 2 s; focus on the chip |
 | copied (`copyLink[data-copied]`) | "Copied" in `--apui-color-success-text` for 2 s |
 | link panel (`linkPanel[data-state=open]`) | An overlay panel under Copy link with the URL selected |

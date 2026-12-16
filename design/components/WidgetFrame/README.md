@@ -4,7 +4,7 @@ The frame every report widget shares, wherever it sits: on a report page, on an 
 
 ## Anatomy
 
-Root `.apui-widget-frame`: a Card's surface, edge and radius. Each part carries `data-part`, scoped by `data-scope="widget-frame"`, and each package also exposes it through `classes`. Parts: header (titleGroup, status, actions), titleGroup (title, description, scope, filters), scope (its text, then reportLink, a Link), filters (filterIcon, then filterList, a list of filter items), progress (refreshing only), body, state (loading, empty or error, inside the body) and footer.
+Root `.apui-widget-frame`: a Card's surface, edge and radius. Each part carries `data-part`, scoped by `data-scope="widget-frame"`, and each package also exposes it through `classes`. Parts: header (titleGroup, status, actions), titleGroup (title, description, scope, filters), scope (scopeText, its text, then reportLink, a Link; compact cuts only scopeText, so the link stays whole and its focus ring shows), filters (filterIcon, then filterList, a list of filter items), progress (refreshing only), body, state (loading, empty or error, inside the body) and footer.
 
 ```
 ┌──────────────────────────────────────────────────────┐

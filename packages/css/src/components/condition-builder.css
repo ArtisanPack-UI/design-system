@@ -61,7 +61,7 @@
     min-inline-size: 0;
   }
 
-  .apui-condition-builder[data-size='md'] [data-part='row'] {
+  .apui-condition-builder[data-size='md'] [data-scope='condition-builder'][data-part='row'] {
     grid-template-columns:
       minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.4fr)
       var(--apui-control-height-md);
@@ -120,13 +120,14 @@
     justify-self: start;
   }
 
-  .apui-condition-builder[data-disabled] :is([data-part='label'], [data-part='fieldLabel']) {
+  .apui-condition-builder[data-disabled]
+    [data-scope='condition-builder']:is([data-part='label'], [data-part='fieldLabel']) {
     color: var(--apui-text-disabled);
   }
 
   @container apui-condition-builder (width < 36rem) {
     [data-scope='condition-builder'][data-part='row'],
-    .apui-condition-builder[data-size='md'] [data-part='row'] {
+    .apui-condition-builder[data-size='md'] [data-scope='condition-builder'][data-part='row'] {
       grid-template-columns: minmax(0, 1fr) auto;
       padding-block-end: 8px;
       border-block-end: var(--apui-border-width) solid var(--apui-border-muted);

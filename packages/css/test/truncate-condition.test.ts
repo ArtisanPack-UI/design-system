@@ -169,6 +169,21 @@ describe('ConditionBuilder', () => {
     await page.close();
   });
 
+  it("leaves another component's row and label parts inside a value field alone", async () => {
+    const nested =
+      '<div id="nested-row" data-scope="other" data-part="row"><span id="nested-label" data-scope="other" data-part="fieldLabel">Nested</span></div>';
+    const page = await open(
+      BUILDER(720)
+        .replace('data-size="sm"', 'data-size="md" data-disabled')
+        .replace('<input value="pro"></label>', `<input value="pro">${nested}</label>`),
+    );
+    expect(await style(page, '#nested-row', 'display')).not.toBe('grid');
+    expect(await style(page, '#nested-label', 'color')).not.toBe(
+      await style(page, '#label-a', 'color'),
+    );
+    await page.close();
+  });
+
   it("keeps the first row's labels visible when a template element comes first (Alpine x-for)", async () => {
     const page = await open(
       BUILDER(720).replace(

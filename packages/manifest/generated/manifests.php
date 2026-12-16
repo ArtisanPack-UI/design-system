@@ -8959,7 +8959,7 @@ return [
 			[
 				'name'        => 'linkPanel',
 				'element'     => 'div',
-				'description' => 'Copy link\'s fallback when the clipboard can\'t be used: a panel under the button with the URL in a read-only field, selected. data-state is open or closed.',
+				'description' => 'Copy link\'s fallback when the clipboard can\'t be used: a panel under the button with the URL in a read-only field, selected. data-state is open or closed; rendered with hidden while closed, which the controller toggles with data-state.',
 			],
 			[
 				'name'        => 'linkInput',
@@ -8984,7 +8984,7 @@ return [
 			[
 				'name'        => 'filter',
 				'element'     => 'div',
-				'description' => 'One filter, with data-key: a FilterChip (always active) whose trigger reads dimension, operator and value and edits the filter, and whose clear button is named "Remove filter: Country is United States". data-overflow while it\'s folded into the more chip; data-added for 2 seconds after it\'s added.',
+				'description' => 'One filter, with data-key: a FilterChip (always active) whose trigger reads dimension, operator and value and edits the filter, and whose clear button is named "Remove filter: Country is United States". data-overflow and hidden while it\'s folded into the more chip (the controller sets both); data-added for 2 seconds after it\'s added.',
 			],
 			[
 				'name'        => 'filterDimension',
@@ -9004,7 +9004,7 @@ return [
 			[
 				'name'        => 'more',
 				'element'     => 'div',
-				'description' => 'The "+N more" chip, shown while chips are folded into it (data-count).',
+				'description' => 'The "+N more" chip, shown while chips are folded into it (data-count). Rendered with hidden; the controller removes it while data-count is set.',
 			],
 			[
 				'name'        => 'moreTrigger',
@@ -9024,7 +9024,7 @@ return [
 			[
 				'name'        => 'overflowItem',
 				'element'     => 'li',
-				'description' => 'A filter\'s chip in the Popover, still removable, with the same data-key as its filter. Shown only while that filter is folded (data-overflow).',
+				'description' => 'A filter\'s chip in the Popover, still removable, with the same data-key as its filter. Shown only while that filter is folded (data-overflow): rendered with hidden, which the controller removes while it\'s folded.',
 			],
 			[
 				'name'        => 'addFilter',
@@ -14463,7 +14463,7 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'busy',
 				'element'     => 'div',
-				'description' => 'While refreshing: an indeterminate Progress, 3px, named with busyLabel, inside the globalBar part after the bar. It hangs in the middle of the gap under the bar, so it takes no room and nothing moves when it shows.',
+				'description' => 'While refreshing: an indeterminate Progress, 3px, named with busyLabel, inside the globalBar part after the bar. Rendered with hidden in every other state (or left out), so headless mode drops it too. It hangs in the middle of the gap under the bar, so it takes no room and nothing moves when it shows.',
 				'fixture'     => [
 					'state' => 'refreshing',
 				],
@@ -15837,7 +15837,7 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'saveBar',
 				'element'     => 'div',
-				'description' => 'The save bar: role=region named with saveBarLabel. data-state is clean (hidden), dirty, invalid or saving; data-changes and data-errors hold the counts the controller reads. It sticks 16px above the bottom of the viewport, or flush with it under 48rem.',
+				'description' => 'The save bar: role=region named with saveBarLabel. data-state is clean, dirty, invalid or saving; rendered with hidden while clean (the controller keeps hidden in step with data-state, so headless mode hides it too); data-changes and data-errors hold the counts the controller reads. It sticks 16px above the bottom of the viewport, or flush with it under 48rem.',
 			],
 			[
 				'name'        => 'saveBarIcon',
@@ -21730,7 +21730,7 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'label',
 				'element'     => 'span',
-				'description' => 'The whole value, visually hidden and left out of a selection: the accessible name, once.',
+				'description' => 'The whole value, visually hidden and left out of a selection: the accessible name, once. Carries the apui-sr-only class, so it stays hidden in headless mode too (D-012).',
 			],
 			[
 				'name'        => 'start',
@@ -22349,7 +22349,12 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'scope',
 				'element'     => 'p',
-				'description' => 'Site, range and comparison, then the report link.',
+				'description' => 'Site, range and comparison (scopeText), then the report link. In a compact widget it is one line: only scopeText is cut with an ellipsis, so the link keeps its whole label and focus ring.',
+			],
+			[
+				'name'        => 'scopeText',
+				'element'     => 'span',
+				'description' => 'The scope line\'s text, before the report link: site, range and comparison.',
 			],
 			[
 				'name'        => 'reportLink',

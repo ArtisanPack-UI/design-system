@@ -79,7 +79,7 @@ function bar(
   const overflow = filters
     .map(
       ([key, dimension, value]) =>
-        `<li data-scope="global-bar" data-part="overflowItem" data-key="${key}" id="o-${key}">${chip(`o-${key}`, dimension, value)}</li>`,
+        `<li data-scope="global-bar" data-part="overflowItem" data-key="${key}" id="o-${key}" hidden>${chip(`o-${key}`, dimension, value)}</li>`,
     )
     .join('');
   return `
@@ -89,7 +89,7 @@ function bar(
         <button type="button" id="site">acme.com</button>
         <span data-scope="global-bar" data-part="timeZone"><span data-scope="global-bar" data-part="timeZoneText">America/Chicago · UTC−06:00</span></span>
         <button type="button" id="copy" data-scope="global-bar" data-part="copyLink" aria-controls="panel" aria-expanded="false"><span data-scope="global-bar" data-part="copyLabel">Copy link</span></button>
-        <div id="panel" data-scope="global-bar" data-part="linkPanel" data-state="closed">
+        <div id="panel" data-scope="global-bar" data-part="linkPanel" data-state="closed" hidden>
           <input id="link" data-scope="global-bar" data-part="linkInput" readonly aria-label="Link to this view">
         </div>
       </div>
@@ -97,7 +97,7 @@ function bar(
         <span data-scope="global-bar" data-part="filtersLabel">Filters</span>
         <div id="list" data-scope="global-bar" data-part="filterList">
           ${items}
-          <div id="more" data-scope="global-bar" data-part="more">
+          <div id="more" data-scope="global-bar" data-part="more" hidden>
             <button type="button" id="more-trigger" data-scope="global-bar" data-part="moreTrigger"${portal ? ' aria-controls="more-panel"' : ''}><span data-scope="global-bar" data-part="moreLabel"></span></button>
           </div>
         </div>
@@ -136,11 +136,12 @@ async function open(
   body: string,
   width = 1100,
   dir = 'ltr',
+  styles = css,
 ): Promise<{ page: Page; errors: string[] }> {
   const page = await browser.newPage();
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.setContent(`<!doctype html><html dir="${dir}" lang="en" data-theme="light"><head><style>${css}</style></head><body style="margin: 0">
+  await page.setContent(`<!doctype html><html dir="${dir}" lang="en" data-theme="light"><head><style>${styles}</style></head><body style="margin: 0">
 <div id="frame" style="inline-size: ${width}px">${body}</div>
 <script>${PAGE_SCRIPT}</script>
 <script>${script}</script>
@@ -190,6 +191,43 @@ describe('GlobalBar', () => {
     expect(await page.getAttribute('#more-trigger', 'aria-label')).toBe(
       `Show ${hidden.length} more filters`,
     );
+    await page.close();
+  });
+
+  it('carries the fold in `hidden`: folded row chips, unfolded overflow items, an empty more chip (D-012)', async () => {
+    const { page } = await open(bar(), 760);
+    const hidden = await folded(page);
+    expect(hidden.length).toBeGreaterThan(0);
+    const state = () =>
+      page.evaluate(() => ({
+        row: Array.from(document.querySelectorAll<HTMLElement>('#list > [data-part="filter"]'))
+          .filter((el) => el.hidden)
+          .map((el) => el.dataset.key),
+        overflow: Array.from(document.querySelectorAll<HTMLElement>('[data-part="overflowItem"]'))
+          .filter((el) => !el.hidden)
+          .map((el) => el.dataset.key),
+        more: (document.getElementById('more') as HTMLElement).hidden,
+      }));
+    expect(await state()).toEqual({ row: hidden, overflow: hidden, more: false });
+    await page.$eval('#frame', (el) => (el.style.inlineSize = '1600px'));
+    await page.waitForTimeout(100);
+    expect(await state()).toEqual({ row: [], overflow: [], more: true });
+    await page.close();
+  });
+
+  it('folds nothing in headless mode, where the list is not a row, and keeps the more chip hidden', async () => {
+    const tokens = readFileSync(join(__dirname, '../../tokens/generated/tokens.css'), 'utf8');
+    const { page, errors } = await open(bar(), 760, 'ltr', tokens);
+    expect(await folded(page)).toEqual([]);
+    expect(await page.$eval('#more', (el) => (el as HTMLElement).hidden)).toBe(true);
+    expect(await page.$eval('#more', (el) => getComputedStyle(el).display)).toBe('none');
+    expect(await page.$eval('#panel', (el) => getComputedStyle(el).display)).toBe('none');
+    expect(
+      await page.$$eval('[data-part="overflowItem"]', (els) =>
+        els.every((el) => getComputedStyle(el).display === 'none'),
+      ),
+    ).toBe(true);
+    expect(errors).toEqual([]);
     await page.close();
   });
 
@@ -327,8 +365,10 @@ describe('GlobalBar', () => {
         return [input.value, input.selectionStart, input.selectionEnd];
       }),
     ).toEqual(['about:blank', 0, 'about:blank'.length]);
+    expect(await page.$eval('#panel', (el) => (el as HTMLElement).hidden)).toBe(false);
     await page.keyboard.press('Escape');
     expect(await page.getAttribute('#panel', 'data-state')).toBe('closed');
+    expect(await page.$eval('#panel', (el) => (el as HTMLElement).hidden)).toBe(true);
     expect(await focused(page)).toBe('copy');
     await page.close();
   });

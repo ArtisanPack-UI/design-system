@@ -4,7 +4,7 @@ The page's one live region. Filter changes, refreshed headline numbers and statu
 
 ## Anatomy
 
-Root `.apui-announcer`, visually hidden. Each part carries `data-part`, scoped by `data-scope`, and each package also exposes it through `classes`. Parts: polite (role=status, aria-live=polite, aria-atomic=true) and assertive (aria-live=assertive, aria-atomic=true). Both render empty with the page, so the first message is read.
+Root `.apui-announcer`, visually hidden by the utilities layer, so it stays hidden in headless mode too (D-012). Each part carries `data-part`, scoped by `data-scope`, and each package also exposes it through `classes`. Parts: polite (role=status, aria-live=polite, aria-atomic=true) and assertive (aria-live=assertive, aria-atomic=true). Both render empty with the page, so the first message is read.
 
 ## Props
 

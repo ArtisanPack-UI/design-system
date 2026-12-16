@@ -107,6 +107,24 @@ describe('attachSettingsLayout: the save bar', () => {
     controller.destroy();
   });
 
+  it('hides a clean bar with `hidden`, so headless mode hides it too (D-012)', async () => {
+    const { controller } = attach();
+    const bar = document.getElementById('bar')!;
+    expect(bar.hidden).toBe(true);
+
+    setBar('dirty', 1);
+    await flush();
+    expect(bar.hidden).toBe(false);
+    setBar('saving', 1);
+    await flush();
+    expect(bar.hidden).toBe(false);
+
+    setBar('clean', 0);
+    await flush();
+    expect(bar.hidden).toBe(true);
+    controller.destroy();
+  });
+
   it('works out the state when the bar has none, and ignores an unknown one', async () => {
     const { controller } = attach();
     const bar = document.getElementById('bar')!;

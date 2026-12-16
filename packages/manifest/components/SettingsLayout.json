@@ -158,7 +158,7 @@
     {
       "name": "saveBar",
       "element": "div",
-      "description": "The save bar: role=region named with saveBarLabel. data-state is clean (hidden), dirty, invalid or saving; data-changes and data-errors hold the counts the controller reads. It sticks 16px above the bottom of the viewport, or flush with it under 48rem."
+      "description": "The save bar: role=region named with saveBarLabel. data-state is clean, dirty, invalid or saving; rendered with hidden while clean (the controller keeps hidden in step with data-state, so headless mode hides it too); data-changes and data-errors hold the counts the controller reads. It sticks 16px above the bottom of the viewport, or flush with it under 48rem."
     },
     {
       "name": "saveBarIcon",

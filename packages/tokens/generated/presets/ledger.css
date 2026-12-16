@@ -277,6 +277,7 @@
     --apui-row-height: 36px;
     --apui-nav-item-height: var(--apui-control-height-md);
     --apui-card-padding: var(--apui-panel-padding);
+    --apui-dashboard-gap: var(--apui-panel-gap);
     --apui-menu-item-height: var(--apui-row-height);
     --apui-table-row-height: var(--apui-row-height);
   }
@@ -289,6 +290,7 @@
     --apui-row-height: var(--apui-row-height-compact);
     --apui-nav-item-height: var(--apui-nav-item-height-compact);
     --apui-card-padding: var(--apui-panel-padding);
+    --apui-dashboard-gap: var(--apui-panel-gap);
     --apui-menu-item-height: var(--apui-row-height);
     --apui-table-row-height: var(--apui-row-height);
   }
@@ -301,6 +303,7 @@
     --apui-row-height: var(--apui-row-height-comfortable);
     --apui-nav-item-height: var(--apui-nav-item-height-comfortable);
     --apui-card-padding: var(--apui-panel-padding);
+    --apui-dashboard-gap: var(--apui-panel-gap);
     --apui-menu-item-height: var(--apui-row-height);
     --apui-table-row-height: var(--apui-row-height);
   }

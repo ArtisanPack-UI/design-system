@@ -15,6 +15,11 @@
       "$value": "{duration.300}",
       "$description": "Larger movements: drawers, dialogs, progress bars."
     },
+    "duration-highlight": {
+      "$type": "duration",
+      "$value": "{duration.1000}",
+      "$description": "How long a just-arrived item's highlight takes to fade (EventLog's new rows, D-079)."
+    },
     "ease-standard": {
       "$type": "cubicBezier",
       "$value": "{ease.in-out}",

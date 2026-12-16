@@ -82,6 +82,7 @@
     border-radius: inherit;
     background-color: var(--apui-_dot);
     content: '';
+    /* A loop, not a transition: it keeps its own period, as Progress's and Loading's loops do (the motion tokens time transitions). */
     animation: apui-live-indicator-pulse 2s var(--apui-motion-ease-standard) infinite;
     pointer-events: none;
   }

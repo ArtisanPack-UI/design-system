@@ -12,9 +12,13 @@
  * sheetTrigger and sheet are the narrow layout's bottom Drawer; mode,
  * modeIcon, modeText and modeAction are the strip.
  *
- * The controller (`attachGlobalBar`) folds chips that would wrap:
- * data-overflow hides a row item and shows its overflow item, and the more
- * chip shows while it has data-count. data-added rings a new chip.
+ * The controller (`attachGlobalBar`) folds chips that would wrap: a folded
+ * row item gets data-overflow and `hidden`, its overflow item data-overflow
+ * without `hidden`, and the more chip loses `hidden` while it has
+ * data-count. The link panel carries `hidden` while closed. State is in the
+ * markup, so headless mode hides the same things (D-012); this file only
+ * makes sure `hidden` wins over the parts' own display. data-added rings a
+ * new chip.
  *
  * Narrow bars (under 40rem of their own width, a container query) keep row
  * one's pickers, hide the filters row, the time zone, the resolved dates
@@ -120,7 +124,8 @@
     box-shadow: var(--apui-elevation-overlay);
   }
 
-  [data-scope='global-bar'][data-part='linkPanel']:not([data-state='open']) {
+  /* Closed link panel, folded chips, unfolded overflow items, an empty more chip. */
+  [data-scope='global-bar'][data-part][hidden] {
     display: none;
   }
 
@@ -166,11 +171,6 @@
     border-radius: var(--apui-chip-radius);
   }
 
-  [data-scope='global-bar'][data-part='filter'][data-overflow],
-  [data-scope='global-bar'][data-part='overflowItem']:not([data-overflow]) {
-    display: none;
-  }
-
   /* A chip just added keeps a ring for a moment. */
   [data-scope='global-bar'][data-part='filter'][data-added] {
     outline: var(--apui-focus-ring-width) solid var(--apui-color-primary-border);
@@ -191,11 +191,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     unicode-bidi: isolate;
-  }
-
-  /* The more chip: shown only while chips are folded into it. */
-  [data-scope='global-bar'][data-part='more']:not([data-count]) {
-    display: none;
   }
 
   [data-scope='global-bar'][data-part='moreTrigger'] {
