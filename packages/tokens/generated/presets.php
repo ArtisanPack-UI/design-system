@@ -1028,6 +1028,16 @@ return [
 					'value'    => '56px',
 					'resolved' => '56px',
 				],
+				'nav.item-height-compact'       => [
+					'changed'  => false,
+					'value'    => 'var(--apui-control-height-sm)',
+					'resolved' => '32px',
+				],
+				'nav.item-height-comfortable'   => [
+					'changed'  => false,
+					'value'    => 'var(--apui-control-height-lg)',
+					'resolved' => '48px',
+				],
 				'font-family.sans'              => [
 					'changed'  => true,
 					'value'    => '"Hanken Grotesk", ui-sans-serif, system-ui, sans-serif',
@@ -1342,6 +1352,19 @@ return [
 						'compact'     => '36px',
 						'default'     => '48px',
 						'comfortable' => '56px',
+					],
+				],
+				'nav.item-height'               => [
+					'changed'  => false,
+					'value'    => [
+						'compact'     => 'var(--apui-nav-item-height-compact)',
+						'default'     => 'var(--apui-control-height-md)',
+						'comfortable' => 'var(--apui-nav-item-height-comfortable)',
+					],
+					'resolved' => [
+						'compact'     => '32px',
+						'default'     => '40px',
+						'comfortable' => '48px',
 					],
 				],
 				'surface.page'                  => [
@@ -1702,6 +1725,16 @@ return [
 					'value'    => '44px',
 					'resolved' => '44px',
 				],
+				'nav.item-height-compact'       => [
+					'changed'  => false,
+					'value'    => 'var(--apui-control-height-sm)',
+					'resolved' => '26px',
+				],
+				'nav.item-height-comfortable'   => [
+					'changed'  => false,
+					'value'    => 'var(--apui-control-height-lg)',
+					'resolved' => '38px',
+				],
 				'font-family.sans'              => [
 					'changed'  => true,
 					'value'    => '"IBM Plex Sans", ui-sans-serif, system-ui, sans-serif',
@@ -2016,6 +2049,19 @@ return [
 						'compact'     => '28px',
 						'default'     => '36px',
 						'comfortable' => '44px',
+					],
+				],
+				'nav.item-height'               => [
+					'changed'  => false,
+					'value'    => [
+						'compact'     => 'var(--apui-nav-item-height-compact)',
+						'default'     => 'var(--apui-control-height-md)',
+						'comfortable' => 'var(--apui-nav-item-height-comfortable)',
+					],
+					'resolved' => [
+						'compact'     => '26px',
+						'default'     => '32px',
+						'comfortable' => '38px',
 					],
 				],
 				'surface.sunken'                => [

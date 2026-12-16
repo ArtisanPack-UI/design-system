@@ -97,6 +97,38 @@ describe('Table', () => {
     await page.close();
   });
 
+  it('gives a body row header (`th scope="row"`) the body cell box, rules and states (#137)', async () => {
+    const rows = `
+      <tr id="th-selected" data-scope="table" data-part="row" aria-selected="true"><th id="th-sel" scope="row" data-scope="table" data-part="cell">Orders</th><td id="td-sel" data-scope="table" data-part="cell">On</td></tr>
+      <tr id="th-row" data-scope="table" data-part="row" aria-selected="false"><th id="th-cell" scope="row" data-scope="table" data-part="cell">Shipping updates</th><td id="td-cell" data-scope="table" data-part="cell">On</td></tr>
+      <tr data-scope="table" data-part="row"><th id="th-last" scope="row" data-scope="table" data-part="cell">Refunds</th><td data-scope="table" data-part="cell">Off</td></tr>`;
+    const page = await open(table('', rows));
+    for (const property of [
+      'height',
+      'padding-inline-start',
+      'border-block-end-width',
+      'font-size',
+    ]) {
+      expect(await style(page, '#th-cell', property)).toBe(await style(page, '#td-cell', property));
+    }
+    expect(await style(page, '#th-cell', 'padding-inline-start')).not.toBe('0px');
+    expect(await style(page, '#th-cell', 'border-block-end-width')).toBe('1px');
+    expect(await style(page, '#th-cell', 'font-weight')).toBe(
+      await style(page, '#td-cell', 'font-weight'),
+    );
+    expect(await style(page, '#th-cell', 'text-align')).toBe('start');
+    expect(await style(page, '#th-last', 'border-block-end-width')).toBe('0px');
+    expect(await style(page, '#th-sel', 'background-color')).toBe(
+      await style(page, '#td-sel', 'background-color'),
+    );
+    await page.hover('#td-cell');
+    expect(await style(page, '#th-cell', 'background-image')).toBe(
+      await style(page, '#td-cell', 'background-image'),
+    );
+    expect(await style(page, '#th-cell', 'background-image')).not.toBe('none');
+    await page.close();
+  });
+
   it('turns the open chevron down, mirrored in RTL', async () => {
     const ltr = await open(table());
     expect(await style(ltr, '#expand svg', 'rotate')).toBe('90deg');

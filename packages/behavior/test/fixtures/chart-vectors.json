@@ -2742,6 +2742,5881 @@
           ]
         }
       }
+    },
+    {
+      "name": "line, 28 days: the x axis labels every 3rd day, and the last (#188)",
+      "series": [
+        {
+          "name": "Visitors",
+          "data": [
+            100, 170, 240, 310, 380, 450, 150, 220, 290, 360, 430, 130, 200, 270, 340, 410, 110,
+            180, 250, 320, 390, 460, 160, 230, 300, 370, 440, 140
+          ]
+        }
+      ],
+      "options": {
+        "type": "line",
+        "labels": [
+          "17 Nov",
+          "18 Nov",
+          "19 Nov",
+          "20 Nov",
+          "21 Nov",
+          "22 Nov",
+          "23 Nov",
+          "24 Nov",
+          "25 Nov",
+          "26 Nov",
+          "27 Nov",
+          "28 Nov",
+          "29 Nov",
+          "30 Nov",
+          "1 Dec",
+          "2 Dec",
+          "3 Dec",
+          "4 Dec",
+          "5 Dec",
+          "6 Dec",
+          "7 Dec",
+          "8 Dec",
+          "9 Dec",
+          "10 Dec",
+          "11 Dec",
+          "12 Dec",
+          "13 Dec",
+          "14 Dec"
+        ]
+      },
+      "expected": {
+        "type": "line",
+        "width": 520,
+        "height": 220,
+        "left": "40.0",
+        "right": "512.0",
+        "tickX": "32.0",
+        "labelY": "214.0",
+        "ticks": [
+          {
+            "y": "196.0",
+            "textY": "200.0",
+            "label": "0"
+          },
+          {
+            "y": "159.2",
+            "textY": "163.2",
+            "label": "100"
+          },
+          {
+            "y": "122.4",
+            "textY": "126.4",
+            "label": "200"
+          },
+          {
+            "y": "85.6",
+            "textY": "89.6",
+            "label": "300"
+          },
+          {
+            "y": "48.8",
+            "textY": "52.8",
+            "label": "400"
+          },
+          {
+            "y": "12.0",
+            "textY": "16.0",
+            "label": "500"
+          }
+        ],
+        "categories": [
+          {
+            "x": "40.0",
+            "label": "17 Nov"
+          },
+          {
+            "x": "92.4",
+            "label": "20 Nov"
+          },
+          {
+            "x": "144.9",
+            "label": "23 Nov"
+          },
+          {
+            "x": "197.3",
+            "label": "26 Nov"
+          },
+          {
+            "x": "249.8",
+            "label": "29 Nov"
+          },
+          {
+            "x": "302.2",
+            "label": "2 Dec"
+          },
+          {
+            "x": "354.7",
+            "label": "5 Dec"
+          },
+          {
+            "x": "407.1",
+            "label": "8 Dec"
+          },
+          {
+            "x": "459.6",
+            "label": "11 Dec"
+          },
+          {
+            "x": "512.0",
+            "label": "14 Dec"
+          }
+        ],
+        "legend": [],
+        "marks": [
+          {
+            "index": 0,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "40.0",
+            "y": "12.0",
+            "width": "8.7",
+            "height": "184.0",
+            "title": "17 Nov",
+            "body": "100",
+            "label": "17 Nov: 100",
+            "anchorX": "40.0",
+            "anchorY": "159.2"
+          },
+          {
+            "index": 1,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "48.7",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "18 Nov",
+            "body": "170",
+            "label": "18 Nov: 170",
+            "anchorX": "57.5",
+            "anchorY": "133.4"
+          },
+          {
+            "index": 2,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "66.2",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "19 Nov",
+            "body": "240",
+            "label": "19 Nov: 240",
+            "anchorX": "75.0",
+            "anchorY": "107.7"
+          },
+          {
+            "index": 3,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "83.7",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "20 Nov",
+            "body": "310",
+            "label": "20 Nov: 310",
+            "anchorX": "92.4",
+            "anchorY": "81.9"
+          },
+          {
+            "index": 4,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "101.2",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "21 Nov",
+            "body": "380",
+            "label": "21 Nov: 380",
+            "anchorX": "109.9",
+            "anchorY": "56.2"
+          },
+          {
+            "index": 5,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "118.7",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "22 Nov",
+            "body": "450",
+            "label": "22 Nov: 450",
+            "anchorX": "127.4",
+            "anchorY": "30.4"
+          },
+          {
+            "index": 6,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "136.1",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "23 Nov",
+            "body": "150",
+            "label": "23 Nov: 150",
+            "anchorX": "144.9",
+            "anchorY": "140.8"
+          },
+          {
+            "index": 7,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "153.6",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "24 Nov",
+            "body": "220",
+            "label": "24 Nov: 220",
+            "anchorX": "162.4",
+            "anchorY": "115.0"
+          },
+          {
+            "index": 8,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "171.1",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "25 Nov",
+            "body": "290",
+            "label": "25 Nov: 290",
+            "anchorX": "179.9",
+            "anchorY": "89.3"
+          },
+          {
+            "index": 9,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "188.6",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "26 Nov",
+            "body": "360",
+            "label": "26 Nov: 360",
+            "anchorX": "197.3",
+            "anchorY": "63.5"
+          },
+          {
+            "index": 10,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "206.1",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "27 Nov",
+            "body": "430",
+            "label": "27 Nov: 430",
+            "anchorX": "214.8",
+            "anchorY": "37.8"
+          },
+          {
+            "index": 11,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "223.6",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "28 Nov",
+            "body": "130",
+            "label": "28 Nov: 130",
+            "anchorX": "232.3",
+            "anchorY": "148.2"
+          },
+          {
+            "index": 12,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "241.0",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "29 Nov",
+            "body": "200",
+            "label": "29 Nov: 200",
+            "anchorX": "249.8",
+            "anchorY": "122.4"
+          },
+          {
+            "index": 13,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "258.5",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "30 Nov",
+            "body": "270",
+            "label": "30 Nov: 270",
+            "anchorX": "267.3",
+            "anchorY": "96.6"
+          },
+          {
+            "index": 14,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "276.0",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "1 Dec",
+            "body": "340",
+            "label": "1 Dec: 340",
+            "anchorX": "284.7",
+            "anchorY": "70.9"
+          },
+          {
+            "index": 15,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "293.5",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "2 Dec",
+            "body": "410",
+            "label": "2 Dec: 410",
+            "anchorX": "302.2",
+            "anchorY": "45.1"
+          },
+          {
+            "index": 16,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "311.0",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "3 Dec",
+            "body": "110",
+            "label": "3 Dec: 110",
+            "anchorX": "319.7",
+            "anchorY": "155.5"
+          },
+          {
+            "index": 17,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "328.4",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "4 Dec",
+            "body": "180",
+            "label": "4 Dec: 180",
+            "anchorX": "337.2",
+            "anchorY": "129.8"
+          },
+          {
+            "index": 18,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "345.9",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "5 Dec",
+            "body": "250",
+            "label": "5 Dec: 250",
+            "anchorX": "354.7",
+            "anchorY": "104.0"
+          },
+          {
+            "index": 19,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "363.4",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "6 Dec",
+            "body": "320",
+            "label": "6 Dec: 320",
+            "anchorX": "372.1",
+            "anchorY": "78.2"
+          },
+          {
+            "index": 20,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "380.9",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "7 Dec",
+            "body": "390",
+            "label": "7 Dec: 390",
+            "anchorX": "389.6",
+            "anchorY": "52.5"
+          },
+          {
+            "index": 21,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "398.4",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "8 Dec",
+            "body": "460",
+            "label": "8 Dec: 460",
+            "anchorX": "407.1",
+            "anchorY": "26.7"
+          },
+          {
+            "index": 22,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "415.9",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "9 Dec",
+            "body": "160",
+            "label": "9 Dec: 160",
+            "anchorX": "424.6",
+            "anchorY": "137.1"
+          },
+          {
+            "index": 23,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "433.3",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "10 Dec",
+            "body": "230",
+            "label": "10 Dec: 230",
+            "anchorX": "442.1",
+            "anchorY": "111.4"
+          },
+          {
+            "index": 24,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "450.8",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "11 Dec",
+            "body": "300",
+            "label": "11 Dec: 300",
+            "anchorX": "459.6",
+            "anchorY": "85.6"
+          },
+          {
+            "index": 25,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "468.3",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "12 Dec",
+            "body": "370",
+            "label": "12 Dec: 370",
+            "anchorX": "477.0",
+            "anchorY": "59.8"
+          },
+          {
+            "index": 26,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "485.8",
+            "y": "12.0",
+            "width": "17.5",
+            "height": "184.0",
+            "title": "13 Dec",
+            "body": "440",
+            "label": "13 Dec: 440",
+            "anchorX": "494.5",
+            "anchorY": "34.1"
+          },
+          {
+            "index": 27,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "503.3",
+            "y": "12.0",
+            "width": "8.7",
+            "height": "184.0",
+            "title": "14 Dec",
+            "body": "140",
+            "label": "14 Dec: 140",
+            "anchorX": "512.0",
+            "anchorY": "144.5"
+          }
+        ],
+        "lines": [
+          {
+            "series": 1,
+            "d": "M40.0,159.2 L57.5,133.4 L75.0,107.7 L92.4,81.9 L109.9,56.2 L127.4,30.4 L144.9,140.8 L162.4,115.0 L179.9,89.3 L197.3,63.5 L214.8,37.8 L232.3,148.2 L249.8,122.4 L267.3,96.6 L284.7,70.9 L302.2,45.1 L319.7,155.5 L337.2,129.8 L354.7,104.0 L372.1,78.2 L389.6,52.5 L407.1,26.7 L424.6,137.1 L442.1,111.4 L459.6,85.6 L477.0,59.8 L494.5,34.1 L512.0,144.5"
+          }
+        ],
+        "areas": [],
+        "points": [
+          {
+            "index": 0,
+            "x": "40.0",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "40.0",
+                "cy": "159.2"
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "x": "57.5",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "57.5",
+                "cy": "133.4"
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "x": "75.0",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "75.0",
+                "cy": "107.7"
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "x": "92.4",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "92.4",
+                "cy": "81.9"
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "x": "109.9",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "109.9",
+                "cy": "56.2"
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "x": "127.4",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "127.4",
+                "cy": "30.4"
+              }
+            ]
+          },
+          {
+            "index": 6,
+            "x": "144.9",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "144.9",
+                "cy": "140.8"
+              }
+            ]
+          },
+          {
+            "index": 7,
+            "x": "162.4",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "162.4",
+                "cy": "115.0"
+              }
+            ]
+          },
+          {
+            "index": 8,
+            "x": "179.9",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "179.9",
+                "cy": "89.3"
+              }
+            ]
+          },
+          {
+            "index": 9,
+            "x": "197.3",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "197.3",
+                "cy": "63.5"
+              }
+            ]
+          },
+          {
+            "index": 10,
+            "x": "214.8",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "214.8",
+                "cy": "37.8"
+              }
+            ]
+          },
+          {
+            "index": 11,
+            "x": "232.3",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "232.3",
+                "cy": "148.2"
+              }
+            ]
+          },
+          {
+            "index": 12,
+            "x": "249.8",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "249.8",
+                "cy": "122.4"
+              }
+            ]
+          },
+          {
+            "index": 13,
+            "x": "267.3",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "267.3",
+                "cy": "96.6"
+              }
+            ]
+          },
+          {
+            "index": 14,
+            "x": "284.7",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "284.7",
+                "cy": "70.9"
+              }
+            ]
+          },
+          {
+            "index": 15,
+            "x": "302.2",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "302.2",
+                "cy": "45.1"
+              }
+            ]
+          },
+          {
+            "index": 16,
+            "x": "319.7",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "319.7",
+                "cy": "155.5"
+              }
+            ]
+          },
+          {
+            "index": 17,
+            "x": "337.2",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "337.2",
+                "cy": "129.8"
+              }
+            ]
+          },
+          {
+            "index": 18,
+            "x": "354.7",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "354.7",
+                "cy": "104.0"
+              }
+            ]
+          },
+          {
+            "index": 19,
+            "x": "372.1",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "372.1",
+                "cy": "78.2"
+              }
+            ]
+          },
+          {
+            "index": 20,
+            "x": "389.6",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "389.6",
+                "cy": "52.5"
+              }
+            ]
+          },
+          {
+            "index": 21,
+            "x": "407.1",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "407.1",
+                "cy": "26.7"
+              }
+            ]
+          },
+          {
+            "index": 22,
+            "x": "424.6",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "424.6",
+                "cy": "137.1"
+              }
+            ]
+          },
+          {
+            "index": 23,
+            "x": "442.1",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "442.1",
+                "cy": "111.4"
+              }
+            ]
+          },
+          {
+            "index": 24,
+            "x": "459.6",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "459.6",
+                "cy": "85.6"
+              }
+            ]
+          },
+          {
+            "index": 25,
+            "x": "477.0",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "477.0",
+                "cy": "59.8"
+              }
+            ]
+          },
+          {
+            "index": 26,
+            "x": "494.5",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "494.5",
+                "cy": "34.1"
+              }
+            ]
+          },
+          {
+            "index": 27,
+            "x": "512.0",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "512.0",
+                "cy": "144.5"
+              }
+            ]
+          }
+        ],
+        "value": {
+          "x": "407.1",
+          "y": "16.7",
+          "text": "460"
+        },
+        "table": {
+          "columns": ["", "Visitors"],
+          "rows": [
+            {
+              "label": "17 Nov",
+              "cells": ["100"]
+            },
+            {
+              "label": "18 Nov",
+              "cells": ["170"]
+            },
+            {
+              "label": "19 Nov",
+              "cells": ["240"]
+            },
+            {
+              "label": "20 Nov",
+              "cells": ["310"]
+            },
+            {
+              "label": "21 Nov",
+              "cells": ["380"]
+            },
+            {
+              "label": "22 Nov",
+              "cells": ["450"]
+            },
+            {
+              "label": "23 Nov",
+              "cells": ["150"]
+            },
+            {
+              "label": "24 Nov",
+              "cells": ["220"]
+            },
+            {
+              "label": "25 Nov",
+              "cells": ["290"]
+            },
+            {
+              "label": "26 Nov",
+              "cells": ["360"]
+            },
+            {
+              "label": "27 Nov",
+              "cells": ["430"]
+            },
+            {
+              "label": "28 Nov",
+              "cells": ["130"]
+            },
+            {
+              "label": "29 Nov",
+              "cells": ["200"]
+            },
+            {
+              "label": "30 Nov",
+              "cells": ["270"]
+            },
+            {
+              "label": "1 Dec",
+              "cells": ["340"]
+            },
+            {
+              "label": "2 Dec",
+              "cells": ["410"]
+            },
+            {
+              "label": "3 Dec",
+              "cells": ["110"]
+            },
+            {
+              "label": "4 Dec",
+              "cells": ["180"]
+            },
+            {
+              "label": "5 Dec",
+              "cells": ["250"]
+            },
+            {
+              "label": "6 Dec",
+              "cells": ["320"]
+            },
+            {
+              "label": "7 Dec",
+              "cells": ["390"]
+            },
+            {
+              "label": "8 Dec",
+              "cells": ["460"]
+            },
+            {
+              "label": "9 Dec",
+              "cells": ["160"]
+            },
+            {
+              "label": "10 Dec",
+              "cells": ["230"]
+            },
+            {
+              "label": "11 Dec",
+              "cells": ["300"]
+            },
+            {
+              "label": "12 Dec",
+              "cells": ["370"]
+            },
+            {
+              "label": "13 Dec",
+              "cells": ["440"]
+            },
+            {
+              "label": "14 Dec",
+              "cells": ["140"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "area, 90 days: the x axis labels every 9th day, and the last (#188)",
+      "series": [
+        {
+          "name": "Sessions",
+          "data": [
+            100, 210, 320, 430, 170, 280, 390, 130, 240, 350, 460, 200, 310, 420, 160, 270, 380,
+            120, 230, 340, 450, 190, 300, 410, 150, 260, 370, 110, 220, 330, 440, 180, 290, 400,
+            140, 250, 360, 100, 210, 320, 430, 170, 280, 390, 130, 240, 350, 460, 200, 310, 420,
+            160, 270, 380, 120, 230, 340, 450, 190, 300, 410, 150, 260, 370, 110, 220, 330, 440,
+            180, 290, 400, 140, 250, 360, 100, 210, 320, 430, 170, 280, 390, 130, 240, 350, 460,
+            200, 310, 420, 160, 270
+          ]
+        }
+      ],
+      "options": {
+        "type": "area",
+        "labels": [
+          "16 Sep",
+          "17 Sep",
+          "18 Sep",
+          "19 Sep",
+          "20 Sep",
+          "21 Sep",
+          "22 Sep",
+          "23 Sep",
+          "24 Sep",
+          "25 Sep",
+          "26 Sep",
+          "27 Sep",
+          "28 Sep",
+          "29 Sep",
+          "30 Sep",
+          "1 Oct",
+          "2 Oct",
+          "3 Oct",
+          "4 Oct",
+          "5 Oct",
+          "6 Oct",
+          "7 Oct",
+          "8 Oct",
+          "9 Oct",
+          "10 Oct",
+          "11 Oct",
+          "12 Oct",
+          "13 Oct",
+          "14 Oct",
+          "15 Oct",
+          "16 Oct",
+          "17 Oct",
+          "18 Oct",
+          "19 Oct",
+          "20 Oct",
+          "21 Oct",
+          "22 Oct",
+          "23 Oct",
+          "24 Oct",
+          "25 Oct",
+          "26 Oct",
+          "27 Oct",
+          "28 Oct",
+          "29 Oct",
+          "30 Oct",
+          "31 Oct",
+          "1 Nov",
+          "2 Nov",
+          "3 Nov",
+          "4 Nov",
+          "5 Nov",
+          "6 Nov",
+          "7 Nov",
+          "8 Nov",
+          "9 Nov",
+          "10 Nov",
+          "11 Nov",
+          "12 Nov",
+          "13 Nov",
+          "14 Nov",
+          "15 Nov",
+          "16 Nov",
+          "17 Nov",
+          "18 Nov",
+          "19 Nov",
+          "20 Nov",
+          "21 Nov",
+          "22 Nov",
+          "23 Nov",
+          "24 Nov",
+          "25 Nov",
+          "26 Nov",
+          "27 Nov",
+          "28 Nov",
+          "29 Nov",
+          "30 Nov",
+          "1 Dec",
+          "2 Dec",
+          "3 Dec",
+          "4 Dec",
+          "5 Dec",
+          "6 Dec",
+          "7 Dec",
+          "8 Dec",
+          "9 Dec",
+          "10 Dec",
+          "11 Dec",
+          "12 Dec",
+          "13 Dec",
+          "14 Dec"
+        ]
+      },
+      "expected": {
+        "type": "area",
+        "width": 520,
+        "height": 220,
+        "left": "40.0",
+        "right": "512.0",
+        "tickX": "32.0",
+        "labelY": "214.0",
+        "ticks": [
+          {
+            "y": "196.0",
+            "textY": "200.0",
+            "label": "0"
+          },
+          {
+            "y": "159.2",
+            "textY": "163.2",
+            "label": "100"
+          },
+          {
+            "y": "122.4",
+            "textY": "126.4",
+            "label": "200"
+          },
+          {
+            "y": "85.6",
+            "textY": "89.6",
+            "label": "300"
+          },
+          {
+            "y": "48.8",
+            "textY": "52.8",
+            "label": "400"
+          },
+          {
+            "y": "12.0",
+            "textY": "16.0",
+            "label": "500"
+          }
+        ],
+        "categories": [
+          {
+            "x": "40.0",
+            "label": "16 Sep"
+          },
+          {
+            "x": "87.7",
+            "label": "25 Sep"
+          },
+          {
+            "x": "135.5",
+            "label": "4 Oct"
+          },
+          {
+            "x": "183.2",
+            "label": "13 Oct"
+          },
+          {
+            "x": "230.9",
+            "label": "22 Oct"
+          },
+          {
+            "x": "278.7",
+            "label": "31 Oct"
+          },
+          {
+            "x": "326.4",
+            "label": "9 Nov"
+          },
+          {
+            "x": "374.1",
+            "label": "18 Nov"
+          },
+          {
+            "x": "421.8",
+            "label": "27 Nov"
+          },
+          {
+            "x": "512.0",
+            "label": "14 Dec"
+          }
+        ],
+        "legend": [],
+        "marks": [
+          {
+            "index": 0,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "40.0",
+            "y": "12.0",
+            "width": "2.7",
+            "height": "184.0",
+            "title": "16 Sep",
+            "body": "100",
+            "label": "16 Sep: 100",
+            "anchorX": "40.0",
+            "anchorY": "159.2"
+          },
+          {
+            "index": 1,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "42.7",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "17 Sep",
+            "body": "210",
+            "label": "17 Sep: 210",
+            "anchorX": "45.3",
+            "anchorY": "118.7"
+          },
+          {
+            "index": 2,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "48.0",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "18 Sep",
+            "body": "320",
+            "label": "18 Sep: 320",
+            "anchorX": "50.6",
+            "anchorY": "78.2"
+          },
+          {
+            "index": 3,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "53.3",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "19 Sep",
+            "body": "430",
+            "label": "19 Sep: 430",
+            "anchorX": "55.9",
+            "anchorY": "37.8"
+          },
+          {
+            "index": 4,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "58.6",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "20 Sep",
+            "body": "170",
+            "label": "20 Sep: 170",
+            "anchorX": "61.2",
+            "anchorY": "133.4"
+          },
+          {
+            "index": 5,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "63.9",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "21 Sep",
+            "body": "280",
+            "label": "21 Sep: 280",
+            "anchorX": "66.5",
+            "anchorY": "93.0"
+          },
+          {
+            "index": 6,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "69.2",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "22 Sep",
+            "body": "390",
+            "label": "22 Sep: 390",
+            "anchorX": "71.8",
+            "anchorY": "52.5"
+          },
+          {
+            "index": 7,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "74.5",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "23 Sep",
+            "body": "130",
+            "label": "23 Sep: 130",
+            "anchorX": "77.1",
+            "anchorY": "148.2"
+          },
+          {
+            "index": 8,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "79.8",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "24 Sep",
+            "body": "240",
+            "label": "24 Sep: 240",
+            "anchorX": "82.4",
+            "anchorY": "107.7"
+          },
+          {
+            "index": 9,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "85.1",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "25 Sep",
+            "body": "350",
+            "label": "25 Sep: 350",
+            "anchorX": "87.7",
+            "anchorY": "67.2"
+          },
+          {
+            "index": 10,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "90.4",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "26 Sep",
+            "body": "460",
+            "label": "26 Sep: 460",
+            "anchorX": "93.0",
+            "anchorY": "26.7"
+          },
+          {
+            "index": 11,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "95.7",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "27 Sep",
+            "body": "200",
+            "label": "27 Sep: 200",
+            "anchorX": "98.3",
+            "anchorY": "122.4"
+          },
+          {
+            "index": 12,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "101.0",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "28 Sep",
+            "body": "310",
+            "label": "28 Sep: 310",
+            "anchorX": "103.6",
+            "anchorY": "81.9"
+          },
+          {
+            "index": 13,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "106.3",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "29 Sep",
+            "body": "420",
+            "label": "29 Sep: 420",
+            "anchorX": "108.9",
+            "anchorY": "41.4"
+          },
+          {
+            "index": 14,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "111.6",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "30 Sep",
+            "body": "160",
+            "label": "30 Sep: 160",
+            "anchorX": "114.2",
+            "anchorY": "137.1"
+          },
+          {
+            "index": 15,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "116.9",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "1 Oct",
+            "body": "270",
+            "label": "1 Oct: 270",
+            "anchorX": "119.6",
+            "anchorY": "96.6"
+          },
+          {
+            "index": 16,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "122.2",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "2 Oct",
+            "body": "380",
+            "label": "2 Oct: 380",
+            "anchorX": "124.9",
+            "anchorY": "56.2"
+          },
+          {
+            "index": 17,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "127.5",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "3 Oct",
+            "body": "120",
+            "label": "3 Oct: 120",
+            "anchorX": "130.2",
+            "anchorY": "151.8"
+          },
+          {
+            "index": 18,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "132.8",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "4 Oct",
+            "body": "230",
+            "label": "4 Oct: 230",
+            "anchorX": "135.5",
+            "anchorY": "111.4"
+          },
+          {
+            "index": 19,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "138.1",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "5 Oct",
+            "body": "340",
+            "label": "5 Oct: 340",
+            "anchorX": "140.8",
+            "anchorY": "70.9"
+          },
+          {
+            "index": 20,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "143.4",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "6 Oct",
+            "body": "450",
+            "label": "6 Oct: 450",
+            "anchorX": "146.1",
+            "anchorY": "30.4"
+          },
+          {
+            "index": 21,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "148.7",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "7 Oct",
+            "body": "190",
+            "label": "7 Oct: 190",
+            "anchorX": "151.4",
+            "anchorY": "126.1"
+          },
+          {
+            "index": 22,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "154.0",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "8 Oct",
+            "body": "300",
+            "label": "8 Oct: 300",
+            "anchorX": "156.7",
+            "anchorY": "85.6"
+          },
+          {
+            "index": 23,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "159.3",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "9 Oct",
+            "body": "410",
+            "label": "9 Oct: 410",
+            "anchorX": "162.0",
+            "anchorY": "45.1"
+          },
+          {
+            "index": 24,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "164.6",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "10 Oct",
+            "body": "150",
+            "label": "10 Oct: 150",
+            "anchorX": "167.3",
+            "anchorY": "140.8"
+          },
+          {
+            "index": 25,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "169.9",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "11 Oct",
+            "body": "260",
+            "label": "11 Oct: 260",
+            "anchorX": "172.6",
+            "anchorY": "100.3"
+          },
+          {
+            "index": 26,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "175.2",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "12 Oct",
+            "body": "370",
+            "label": "12 Oct: 370",
+            "anchorX": "177.9",
+            "anchorY": "59.8"
+          },
+          {
+            "index": 27,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "180.5",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "13 Oct",
+            "body": "110",
+            "label": "13 Oct: 110",
+            "anchorX": "183.2",
+            "anchorY": "155.5"
+          },
+          {
+            "index": 28,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "185.8",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "14 Oct",
+            "body": "220",
+            "label": "14 Oct: 220",
+            "anchorX": "188.5",
+            "anchorY": "115.0"
+          },
+          {
+            "index": 29,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "191.1",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "15 Oct",
+            "body": "330",
+            "label": "15 Oct: 330",
+            "anchorX": "193.8",
+            "anchorY": "74.6"
+          },
+          {
+            "index": 30,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "196.4",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "16 Oct",
+            "body": "440",
+            "label": "16 Oct: 440",
+            "anchorX": "199.1",
+            "anchorY": "34.1"
+          },
+          {
+            "index": 31,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "201.8",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "17 Oct",
+            "body": "180",
+            "label": "17 Oct: 180",
+            "anchorX": "204.4",
+            "anchorY": "129.8"
+          },
+          {
+            "index": 32,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "207.1",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "18 Oct",
+            "body": "290",
+            "label": "18 Oct: 290",
+            "anchorX": "209.7",
+            "anchorY": "89.3"
+          },
+          {
+            "index": 33,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "212.4",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "19 Oct",
+            "body": "400",
+            "label": "19 Oct: 400",
+            "anchorX": "215.0",
+            "anchorY": "48.8"
+          },
+          {
+            "index": 34,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "217.7",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "20 Oct",
+            "body": "140",
+            "label": "20 Oct: 140",
+            "anchorX": "220.3",
+            "anchorY": "144.5"
+          },
+          {
+            "index": 35,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "223.0",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "21 Oct",
+            "body": "250",
+            "label": "21 Oct: 250",
+            "anchorX": "225.6",
+            "anchorY": "104.0"
+          },
+          {
+            "index": 36,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "228.3",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "22 Oct",
+            "body": "360",
+            "label": "22 Oct: 360",
+            "anchorX": "230.9",
+            "anchorY": "63.5"
+          },
+          {
+            "index": 37,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "233.6",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "23 Oct",
+            "body": "100",
+            "label": "23 Oct: 100",
+            "anchorX": "236.2",
+            "anchorY": "159.2"
+          },
+          {
+            "index": 38,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "238.9",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "24 Oct",
+            "body": "210",
+            "label": "24 Oct: 210",
+            "anchorX": "241.5",
+            "anchorY": "118.7"
+          },
+          {
+            "index": 39,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "244.2",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "25 Oct",
+            "body": "320",
+            "label": "25 Oct: 320",
+            "anchorX": "246.8",
+            "anchorY": "78.2"
+          },
+          {
+            "index": 40,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "249.5",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "26 Oct",
+            "body": "430",
+            "label": "26 Oct: 430",
+            "anchorX": "252.1",
+            "anchorY": "37.8"
+          },
+          {
+            "index": 41,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "254.8",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "27 Oct",
+            "body": "170",
+            "label": "27 Oct: 170",
+            "anchorX": "257.4",
+            "anchorY": "133.4"
+          },
+          {
+            "index": 42,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "260.1",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "28 Oct",
+            "body": "280",
+            "label": "28 Oct: 280",
+            "anchorX": "262.7",
+            "anchorY": "93.0"
+          },
+          {
+            "index": 43,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "265.4",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "29 Oct",
+            "body": "390",
+            "label": "29 Oct: 390",
+            "anchorX": "268.0",
+            "anchorY": "52.5"
+          },
+          {
+            "index": 44,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "270.7",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "30 Oct",
+            "body": "130",
+            "label": "30 Oct: 130",
+            "anchorX": "273.3",
+            "anchorY": "148.2"
+          },
+          {
+            "index": 45,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "276.0",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "31 Oct",
+            "body": "240",
+            "label": "31 Oct: 240",
+            "anchorX": "278.7",
+            "anchorY": "107.7"
+          },
+          {
+            "index": 46,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "281.3",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "1 Nov",
+            "body": "350",
+            "label": "1 Nov: 350",
+            "anchorX": "284.0",
+            "anchorY": "67.2"
+          },
+          {
+            "index": 47,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "286.6",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "2 Nov",
+            "body": "460",
+            "label": "2 Nov: 460",
+            "anchorX": "289.3",
+            "anchorY": "26.7"
+          },
+          {
+            "index": 48,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "291.9",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "3 Nov",
+            "body": "200",
+            "label": "3 Nov: 200",
+            "anchorX": "294.6",
+            "anchorY": "122.4"
+          },
+          {
+            "index": 49,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "297.2",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "4 Nov",
+            "body": "310",
+            "label": "4 Nov: 310",
+            "anchorX": "299.9",
+            "anchorY": "81.9"
+          },
+          {
+            "index": 50,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "302.5",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "5 Nov",
+            "body": "420",
+            "label": "5 Nov: 420",
+            "anchorX": "305.2",
+            "anchorY": "41.4"
+          },
+          {
+            "index": 51,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "307.8",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "6 Nov",
+            "body": "160",
+            "label": "6 Nov: 160",
+            "anchorX": "310.5",
+            "anchorY": "137.1"
+          },
+          {
+            "index": 52,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "313.1",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "7 Nov",
+            "body": "270",
+            "label": "7 Nov: 270",
+            "anchorX": "315.8",
+            "anchorY": "96.6"
+          },
+          {
+            "index": 53,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "318.4",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "8 Nov",
+            "body": "380",
+            "label": "8 Nov: 380",
+            "anchorX": "321.1",
+            "anchorY": "56.2"
+          },
+          {
+            "index": 54,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "323.7",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "9 Nov",
+            "body": "120",
+            "label": "9 Nov: 120",
+            "anchorX": "326.4",
+            "anchorY": "151.8"
+          },
+          {
+            "index": 55,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "329.0",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "10 Nov",
+            "body": "230",
+            "label": "10 Nov: 230",
+            "anchorX": "331.7",
+            "anchorY": "111.4"
+          },
+          {
+            "index": 56,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "334.3",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "11 Nov",
+            "body": "340",
+            "label": "11 Nov: 340",
+            "anchorX": "337.0",
+            "anchorY": "70.9"
+          },
+          {
+            "index": 57,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "339.6",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "12 Nov",
+            "body": "450",
+            "label": "12 Nov: 450",
+            "anchorX": "342.3",
+            "anchorY": "30.4"
+          },
+          {
+            "index": 58,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "344.9",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "13 Nov",
+            "body": "190",
+            "label": "13 Nov: 190",
+            "anchorX": "347.6",
+            "anchorY": "126.1"
+          },
+          {
+            "index": 59,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "350.2",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "14 Nov",
+            "body": "300",
+            "label": "14 Nov: 300",
+            "anchorX": "352.9",
+            "anchorY": "85.6"
+          },
+          {
+            "index": 60,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "355.6",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "15 Nov",
+            "body": "410",
+            "label": "15 Nov: 410",
+            "anchorX": "358.2",
+            "anchorY": "45.1"
+          },
+          {
+            "index": 61,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "360.9",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "16 Nov",
+            "body": "150",
+            "label": "16 Nov: 150",
+            "anchorX": "363.5",
+            "anchorY": "140.8"
+          },
+          {
+            "index": 62,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "366.2",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "17 Nov",
+            "body": "260",
+            "label": "17 Nov: 260",
+            "anchorX": "368.8",
+            "anchorY": "100.3"
+          },
+          {
+            "index": 63,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "371.5",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "18 Nov",
+            "body": "370",
+            "label": "18 Nov: 370",
+            "anchorX": "374.1",
+            "anchorY": "59.8"
+          },
+          {
+            "index": 64,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "376.8",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "19 Nov",
+            "body": "110",
+            "label": "19 Nov: 110",
+            "anchorX": "379.4",
+            "anchorY": "155.5"
+          },
+          {
+            "index": 65,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "382.1",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "20 Nov",
+            "body": "220",
+            "label": "20 Nov: 220",
+            "anchorX": "384.7",
+            "anchorY": "115.0"
+          },
+          {
+            "index": 66,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "387.4",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "21 Nov",
+            "body": "330",
+            "label": "21 Nov: 330",
+            "anchorX": "390.0",
+            "anchorY": "74.6"
+          },
+          {
+            "index": 67,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "392.7",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "22 Nov",
+            "body": "440",
+            "label": "22 Nov: 440",
+            "anchorX": "395.3",
+            "anchorY": "34.1"
+          },
+          {
+            "index": 68,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "398.0",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "23 Nov",
+            "body": "180",
+            "label": "23 Nov: 180",
+            "anchorX": "400.6",
+            "anchorY": "129.8"
+          },
+          {
+            "index": 69,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "403.3",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "24 Nov",
+            "body": "290",
+            "label": "24 Nov: 290",
+            "anchorX": "405.9",
+            "anchorY": "89.3"
+          },
+          {
+            "index": 70,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "408.6",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "25 Nov",
+            "body": "400",
+            "label": "25 Nov: 400",
+            "anchorX": "411.2",
+            "anchorY": "48.8"
+          },
+          {
+            "index": 71,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "413.9",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "26 Nov",
+            "body": "140",
+            "label": "26 Nov: 140",
+            "anchorX": "416.5",
+            "anchorY": "144.5"
+          },
+          {
+            "index": 72,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "419.2",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "27 Nov",
+            "body": "250",
+            "label": "27 Nov: 250",
+            "anchorX": "421.8",
+            "anchorY": "104.0"
+          },
+          {
+            "index": 73,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "424.5",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "28 Nov",
+            "body": "360",
+            "label": "28 Nov: 360",
+            "anchorX": "427.1",
+            "anchorY": "63.5"
+          },
+          {
+            "index": 74,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "429.8",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "29 Nov",
+            "body": "100",
+            "label": "29 Nov: 100",
+            "anchorX": "432.4",
+            "anchorY": "159.2"
+          },
+          {
+            "index": 75,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "435.1",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "30 Nov",
+            "body": "210",
+            "label": "30 Nov: 210",
+            "anchorX": "437.8",
+            "anchorY": "118.7"
+          },
+          {
+            "index": 76,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "440.4",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "1 Dec",
+            "body": "320",
+            "label": "1 Dec: 320",
+            "anchorX": "443.1",
+            "anchorY": "78.2"
+          },
+          {
+            "index": 77,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "445.7",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "2 Dec",
+            "body": "430",
+            "label": "2 Dec: 430",
+            "anchorX": "448.4",
+            "anchorY": "37.8"
+          },
+          {
+            "index": 78,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "451.0",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "3 Dec",
+            "body": "170",
+            "label": "3 Dec: 170",
+            "anchorX": "453.7",
+            "anchorY": "133.4"
+          },
+          {
+            "index": 79,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "456.3",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "4 Dec",
+            "body": "280",
+            "label": "4 Dec: 280",
+            "anchorX": "459.0",
+            "anchorY": "93.0"
+          },
+          {
+            "index": 80,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "461.6",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "5 Dec",
+            "body": "390",
+            "label": "5 Dec: 390",
+            "anchorX": "464.3",
+            "anchorY": "52.5"
+          },
+          {
+            "index": 81,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "466.9",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "6 Dec",
+            "body": "130",
+            "label": "6 Dec: 130",
+            "anchorX": "469.6",
+            "anchorY": "148.2"
+          },
+          {
+            "index": 82,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "472.2",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "7 Dec",
+            "body": "240",
+            "label": "7 Dec: 240",
+            "anchorX": "474.9",
+            "anchorY": "107.7"
+          },
+          {
+            "index": 83,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "477.5",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "8 Dec",
+            "body": "350",
+            "label": "8 Dec: 350",
+            "anchorX": "480.2",
+            "anchorY": "67.2"
+          },
+          {
+            "index": 84,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "482.8",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "9 Dec",
+            "body": "460",
+            "label": "9 Dec: 460",
+            "anchorX": "485.5",
+            "anchorY": "26.7"
+          },
+          {
+            "index": 85,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "488.1",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "10 Dec",
+            "body": "200",
+            "label": "10 Dec: 200",
+            "anchorX": "490.8",
+            "anchorY": "122.4"
+          },
+          {
+            "index": 86,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "493.4",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "11 Dec",
+            "body": "310",
+            "label": "11 Dec: 310",
+            "anchorX": "496.1",
+            "anchorY": "81.9"
+          },
+          {
+            "index": 87,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "498.7",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "12 Dec",
+            "body": "420",
+            "label": "12 Dec: 420",
+            "anchorX": "501.4",
+            "anchorY": "41.4"
+          },
+          {
+            "index": 88,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "504.0",
+            "y": "12.0",
+            "width": "5.3",
+            "height": "184.0",
+            "title": "13 Dec",
+            "body": "160",
+            "label": "13 Dec: 160",
+            "anchorX": "506.7",
+            "anchorY": "137.1"
+          },
+          {
+            "index": 89,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "509.3",
+            "y": "12.0",
+            "width": "2.7",
+            "height": "184.0",
+            "title": "14 Dec",
+            "body": "270",
+            "label": "14 Dec: 270",
+            "anchorX": "512.0",
+            "anchorY": "96.6"
+          }
+        ],
+        "lines": [
+          {
+            "series": 1,
+            "d": "M40.0,159.2 L45.3,118.7 L50.6,78.2 L55.9,37.8 L61.2,133.4 L66.5,93.0 L71.8,52.5 L77.1,148.2 L82.4,107.7 L87.7,67.2 L93.0,26.7 L98.3,122.4 L103.6,81.9 L108.9,41.4 L114.2,137.1 L119.6,96.6 L124.9,56.2 L130.2,151.8 L135.5,111.4 L140.8,70.9 L146.1,30.4 L151.4,126.1 L156.7,85.6 L162.0,45.1 L167.3,140.8 L172.6,100.3 L177.9,59.8 L183.2,155.5 L188.5,115.0 L193.8,74.6 L199.1,34.1 L204.4,129.8 L209.7,89.3 L215.0,48.8 L220.3,144.5 L225.6,104.0 L230.9,63.5 L236.2,159.2 L241.5,118.7 L246.8,78.2 L252.1,37.8 L257.4,133.4 L262.7,93.0 L268.0,52.5 L273.3,148.2 L278.7,107.7 L284.0,67.2 L289.3,26.7 L294.6,122.4 L299.9,81.9 L305.2,41.4 L310.5,137.1 L315.8,96.6 L321.1,56.2 L326.4,151.8 L331.7,111.4 L337.0,70.9 L342.3,30.4 L347.6,126.1 L352.9,85.6 L358.2,45.1 L363.5,140.8 L368.8,100.3 L374.1,59.8 L379.4,155.5 L384.7,115.0 L390.0,74.6 L395.3,34.1 L400.6,129.8 L405.9,89.3 L411.2,48.8 L416.5,144.5 L421.8,104.0 L427.1,63.5 L432.4,159.2 L437.8,118.7 L443.1,78.2 L448.4,37.8 L453.7,133.4 L459.0,93.0 L464.3,52.5 L469.6,148.2 L474.9,107.7 L480.2,67.2 L485.5,26.7 L490.8,122.4 L496.1,81.9 L501.4,41.4 L506.7,137.1 L512.0,96.6"
+          }
+        ],
+        "areas": [
+          {
+            "series": 1,
+            "d": "M40.0,159.2 L45.3,118.7 L50.6,78.2 L55.9,37.8 L61.2,133.4 L66.5,93.0 L71.8,52.5 L77.1,148.2 L82.4,107.7 L87.7,67.2 L93.0,26.7 L98.3,122.4 L103.6,81.9 L108.9,41.4 L114.2,137.1 L119.6,96.6 L124.9,56.2 L130.2,151.8 L135.5,111.4 L140.8,70.9 L146.1,30.4 L151.4,126.1 L156.7,85.6 L162.0,45.1 L167.3,140.8 L172.6,100.3 L177.9,59.8 L183.2,155.5 L188.5,115.0 L193.8,74.6 L199.1,34.1 L204.4,129.8 L209.7,89.3 L215.0,48.8 L220.3,144.5 L225.6,104.0 L230.9,63.5 L236.2,159.2 L241.5,118.7 L246.8,78.2 L252.1,37.8 L257.4,133.4 L262.7,93.0 L268.0,52.5 L273.3,148.2 L278.7,107.7 L284.0,67.2 L289.3,26.7 L294.6,122.4 L299.9,81.9 L305.2,41.4 L310.5,137.1 L315.8,96.6 L321.1,56.2 L326.4,151.8 L331.7,111.4 L337.0,70.9 L342.3,30.4 L347.6,126.1 L352.9,85.6 L358.2,45.1 L363.5,140.8 L368.8,100.3 L374.1,59.8 L379.4,155.5 L384.7,115.0 L390.0,74.6 L395.3,34.1 L400.6,129.8 L405.9,89.3 L411.2,48.8 L416.5,144.5 L421.8,104.0 L427.1,63.5 L432.4,159.2 L437.8,118.7 L443.1,78.2 L448.4,37.8 L453.7,133.4 L459.0,93.0 L464.3,52.5 L469.6,148.2 L474.9,107.7 L480.2,67.2 L485.5,26.7 L490.8,122.4 L496.1,81.9 L501.4,41.4 L506.7,137.1 L512.0,96.6 L512.0,196.0 L40.0,196.0 Z"
+          }
+        ],
+        "points": [
+          {
+            "index": 0,
+            "x": "40.0",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "40.0",
+                "cy": "159.2"
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "x": "45.3",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "45.3",
+                "cy": "118.7"
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "x": "50.6",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "50.6",
+                "cy": "78.2"
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "x": "55.9",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "55.9",
+                "cy": "37.8"
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "x": "61.2",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "61.2",
+                "cy": "133.4"
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "x": "66.5",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "66.5",
+                "cy": "93.0"
+              }
+            ]
+          },
+          {
+            "index": 6,
+            "x": "71.8",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "71.8",
+                "cy": "52.5"
+              }
+            ]
+          },
+          {
+            "index": 7,
+            "x": "77.1",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "77.1",
+                "cy": "148.2"
+              }
+            ]
+          },
+          {
+            "index": 8,
+            "x": "82.4",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "82.4",
+                "cy": "107.7"
+              }
+            ]
+          },
+          {
+            "index": 9,
+            "x": "87.7",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "87.7",
+                "cy": "67.2"
+              }
+            ]
+          },
+          {
+            "index": 10,
+            "x": "93.0",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "93.0",
+                "cy": "26.7"
+              }
+            ]
+          },
+          {
+            "index": 11,
+            "x": "98.3",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "98.3",
+                "cy": "122.4"
+              }
+            ]
+          },
+          {
+            "index": 12,
+            "x": "103.6",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "103.6",
+                "cy": "81.9"
+              }
+            ]
+          },
+          {
+            "index": 13,
+            "x": "108.9",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "108.9",
+                "cy": "41.4"
+              }
+            ]
+          },
+          {
+            "index": 14,
+            "x": "114.2",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "114.2",
+                "cy": "137.1"
+              }
+            ]
+          },
+          {
+            "index": 15,
+            "x": "119.6",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "119.6",
+                "cy": "96.6"
+              }
+            ]
+          },
+          {
+            "index": 16,
+            "x": "124.9",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "124.9",
+                "cy": "56.2"
+              }
+            ]
+          },
+          {
+            "index": 17,
+            "x": "130.2",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "130.2",
+                "cy": "151.8"
+              }
+            ]
+          },
+          {
+            "index": 18,
+            "x": "135.5",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "135.5",
+                "cy": "111.4"
+              }
+            ]
+          },
+          {
+            "index": 19,
+            "x": "140.8",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "140.8",
+                "cy": "70.9"
+              }
+            ]
+          },
+          {
+            "index": 20,
+            "x": "146.1",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "146.1",
+                "cy": "30.4"
+              }
+            ]
+          },
+          {
+            "index": 21,
+            "x": "151.4",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "151.4",
+                "cy": "126.1"
+              }
+            ]
+          },
+          {
+            "index": 22,
+            "x": "156.7",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "156.7",
+                "cy": "85.6"
+              }
+            ]
+          },
+          {
+            "index": 23,
+            "x": "162.0",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "162.0",
+                "cy": "45.1"
+              }
+            ]
+          },
+          {
+            "index": 24,
+            "x": "167.3",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "167.3",
+                "cy": "140.8"
+              }
+            ]
+          },
+          {
+            "index": 25,
+            "x": "172.6",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "172.6",
+                "cy": "100.3"
+              }
+            ]
+          },
+          {
+            "index": 26,
+            "x": "177.9",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "177.9",
+                "cy": "59.8"
+              }
+            ]
+          },
+          {
+            "index": 27,
+            "x": "183.2",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "183.2",
+                "cy": "155.5"
+              }
+            ]
+          },
+          {
+            "index": 28,
+            "x": "188.5",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "188.5",
+                "cy": "115.0"
+              }
+            ]
+          },
+          {
+            "index": 29,
+            "x": "193.8",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "193.8",
+                "cy": "74.6"
+              }
+            ]
+          },
+          {
+            "index": 30,
+            "x": "199.1",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "199.1",
+                "cy": "34.1"
+              }
+            ]
+          },
+          {
+            "index": 31,
+            "x": "204.4",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "204.4",
+                "cy": "129.8"
+              }
+            ]
+          },
+          {
+            "index": 32,
+            "x": "209.7",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "209.7",
+                "cy": "89.3"
+              }
+            ]
+          },
+          {
+            "index": 33,
+            "x": "215.0",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "215.0",
+                "cy": "48.8"
+              }
+            ]
+          },
+          {
+            "index": 34,
+            "x": "220.3",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "220.3",
+                "cy": "144.5"
+              }
+            ]
+          },
+          {
+            "index": 35,
+            "x": "225.6",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "225.6",
+                "cy": "104.0"
+              }
+            ]
+          },
+          {
+            "index": 36,
+            "x": "230.9",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "230.9",
+                "cy": "63.5"
+              }
+            ]
+          },
+          {
+            "index": 37,
+            "x": "236.2",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "236.2",
+                "cy": "159.2"
+              }
+            ]
+          },
+          {
+            "index": 38,
+            "x": "241.5",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "241.5",
+                "cy": "118.7"
+              }
+            ]
+          },
+          {
+            "index": 39,
+            "x": "246.8",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "246.8",
+                "cy": "78.2"
+              }
+            ]
+          },
+          {
+            "index": 40,
+            "x": "252.1",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "252.1",
+                "cy": "37.8"
+              }
+            ]
+          },
+          {
+            "index": 41,
+            "x": "257.4",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "257.4",
+                "cy": "133.4"
+              }
+            ]
+          },
+          {
+            "index": 42,
+            "x": "262.7",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "262.7",
+                "cy": "93.0"
+              }
+            ]
+          },
+          {
+            "index": 43,
+            "x": "268.0",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "268.0",
+                "cy": "52.5"
+              }
+            ]
+          },
+          {
+            "index": 44,
+            "x": "273.3",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "273.3",
+                "cy": "148.2"
+              }
+            ]
+          },
+          {
+            "index": 45,
+            "x": "278.7",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "278.7",
+                "cy": "107.7"
+              }
+            ]
+          },
+          {
+            "index": 46,
+            "x": "284.0",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "284.0",
+                "cy": "67.2"
+              }
+            ]
+          },
+          {
+            "index": 47,
+            "x": "289.3",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "289.3",
+                "cy": "26.7"
+              }
+            ]
+          },
+          {
+            "index": 48,
+            "x": "294.6",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "294.6",
+                "cy": "122.4"
+              }
+            ]
+          },
+          {
+            "index": 49,
+            "x": "299.9",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "299.9",
+                "cy": "81.9"
+              }
+            ]
+          },
+          {
+            "index": 50,
+            "x": "305.2",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "305.2",
+                "cy": "41.4"
+              }
+            ]
+          },
+          {
+            "index": 51,
+            "x": "310.5",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "310.5",
+                "cy": "137.1"
+              }
+            ]
+          },
+          {
+            "index": 52,
+            "x": "315.8",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "315.8",
+                "cy": "96.6"
+              }
+            ]
+          },
+          {
+            "index": 53,
+            "x": "321.1",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "321.1",
+                "cy": "56.2"
+              }
+            ]
+          },
+          {
+            "index": 54,
+            "x": "326.4",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "326.4",
+                "cy": "151.8"
+              }
+            ]
+          },
+          {
+            "index": 55,
+            "x": "331.7",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "331.7",
+                "cy": "111.4"
+              }
+            ]
+          },
+          {
+            "index": 56,
+            "x": "337.0",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "337.0",
+                "cy": "70.9"
+              }
+            ]
+          },
+          {
+            "index": 57,
+            "x": "342.3",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "342.3",
+                "cy": "30.4"
+              }
+            ]
+          },
+          {
+            "index": 58,
+            "x": "347.6",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "347.6",
+                "cy": "126.1"
+              }
+            ]
+          },
+          {
+            "index": 59,
+            "x": "352.9",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "352.9",
+                "cy": "85.6"
+              }
+            ]
+          },
+          {
+            "index": 60,
+            "x": "358.2",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "358.2",
+                "cy": "45.1"
+              }
+            ]
+          },
+          {
+            "index": 61,
+            "x": "363.5",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "363.5",
+                "cy": "140.8"
+              }
+            ]
+          },
+          {
+            "index": 62,
+            "x": "368.8",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "368.8",
+                "cy": "100.3"
+              }
+            ]
+          },
+          {
+            "index": 63,
+            "x": "374.1",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "374.1",
+                "cy": "59.8"
+              }
+            ]
+          },
+          {
+            "index": 64,
+            "x": "379.4",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "379.4",
+                "cy": "155.5"
+              }
+            ]
+          },
+          {
+            "index": 65,
+            "x": "384.7",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "384.7",
+                "cy": "115.0"
+              }
+            ]
+          },
+          {
+            "index": 66,
+            "x": "390.0",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "390.0",
+                "cy": "74.6"
+              }
+            ]
+          },
+          {
+            "index": 67,
+            "x": "395.3",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "395.3",
+                "cy": "34.1"
+              }
+            ]
+          },
+          {
+            "index": 68,
+            "x": "400.6",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "400.6",
+                "cy": "129.8"
+              }
+            ]
+          },
+          {
+            "index": 69,
+            "x": "405.9",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "405.9",
+                "cy": "89.3"
+              }
+            ]
+          },
+          {
+            "index": 70,
+            "x": "411.2",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "411.2",
+                "cy": "48.8"
+              }
+            ]
+          },
+          {
+            "index": 71,
+            "x": "416.5",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "416.5",
+                "cy": "144.5"
+              }
+            ]
+          },
+          {
+            "index": 72,
+            "x": "421.8",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "421.8",
+                "cy": "104.0"
+              }
+            ]
+          },
+          {
+            "index": 73,
+            "x": "427.1",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "427.1",
+                "cy": "63.5"
+              }
+            ]
+          },
+          {
+            "index": 74,
+            "x": "432.4",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "432.4",
+                "cy": "159.2"
+              }
+            ]
+          },
+          {
+            "index": 75,
+            "x": "437.8",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "437.8",
+                "cy": "118.7"
+              }
+            ]
+          },
+          {
+            "index": 76,
+            "x": "443.1",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "443.1",
+                "cy": "78.2"
+              }
+            ]
+          },
+          {
+            "index": 77,
+            "x": "448.4",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "448.4",
+                "cy": "37.8"
+              }
+            ]
+          },
+          {
+            "index": 78,
+            "x": "453.7",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "453.7",
+                "cy": "133.4"
+              }
+            ]
+          },
+          {
+            "index": 79,
+            "x": "459.0",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "459.0",
+                "cy": "93.0"
+              }
+            ]
+          },
+          {
+            "index": 80,
+            "x": "464.3",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "464.3",
+                "cy": "52.5"
+              }
+            ]
+          },
+          {
+            "index": 81,
+            "x": "469.6",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "469.6",
+                "cy": "148.2"
+              }
+            ]
+          },
+          {
+            "index": 82,
+            "x": "474.9",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "474.9",
+                "cy": "107.7"
+              }
+            ]
+          },
+          {
+            "index": 83,
+            "x": "480.2",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "480.2",
+                "cy": "67.2"
+              }
+            ]
+          },
+          {
+            "index": 84,
+            "x": "485.5",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "485.5",
+                "cy": "26.7"
+              }
+            ]
+          },
+          {
+            "index": 85,
+            "x": "490.8",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "490.8",
+                "cy": "122.4"
+              }
+            ]
+          },
+          {
+            "index": 86,
+            "x": "496.1",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "496.1",
+                "cy": "81.9"
+              }
+            ]
+          },
+          {
+            "index": 87,
+            "x": "501.4",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "501.4",
+                "cy": "41.4"
+              }
+            ]
+          },
+          {
+            "index": 88,
+            "x": "506.7",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "506.7",
+                "cy": "137.1"
+              }
+            ]
+          },
+          {
+            "index": 89,
+            "x": "512.0",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "512.0",
+                "cy": "96.6"
+              }
+            ]
+          }
+        ],
+        "value": {
+          "x": "93.0",
+          "y": "16.7",
+          "text": "460"
+        },
+        "table": {
+          "columns": ["", "Sessions"],
+          "rows": [
+            {
+              "label": "16 Sep",
+              "cells": ["100"]
+            },
+            {
+              "label": "17 Sep",
+              "cells": ["210"]
+            },
+            {
+              "label": "18 Sep",
+              "cells": ["320"]
+            },
+            {
+              "label": "19 Sep",
+              "cells": ["430"]
+            },
+            {
+              "label": "20 Sep",
+              "cells": ["170"]
+            },
+            {
+              "label": "21 Sep",
+              "cells": ["280"]
+            },
+            {
+              "label": "22 Sep",
+              "cells": ["390"]
+            },
+            {
+              "label": "23 Sep",
+              "cells": ["130"]
+            },
+            {
+              "label": "24 Sep",
+              "cells": ["240"]
+            },
+            {
+              "label": "25 Sep",
+              "cells": ["350"]
+            },
+            {
+              "label": "26 Sep",
+              "cells": ["460"]
+            },
+            {
+              "label": "27 Sep",
+              "cells": ["200"]
+            },
+            {
+              "label": "28 Sep",
+              "cells": ["310"]
+            },
+            {
+              "label": "29 Sep",
+              "cells": ["420"]
+            },
+            {
+              "label": "30 Sep",
+              "cells": ["160"]
+            },
+            {
+              "label": "1 Oct",
+              "cells": ["270"]
+            },
+            {
+              "label": "2 Oct",
+              "cells": ["380"]
+            },
+            {
+              "label": "3 Oct",
+              "cells": ["120"]
+            },
+            {
+              "label": "4 Oct",
+              "cells": ["230"]
+            },
+            {
+              "label": "5 Oct",
+              "cells": ["340"]
+            },
+            {
+              "label": "6 Oct",
+              "cells": ["450"]
+            },
+            {
+              "label": "7 Oct",
+              "cells": ["190"]
+            },
+            {
+              "label": "8 Oct",
+              "cells": ["300"]
+            },
+            {
+              "label": "9 Oct",
+              "cells": ["410"]
+            },
+            {
+              "label": "10 Oct",
+              "cells": ["150"]
+            },
+            {
+              "label": "11 Oct",
+              "cells": ["260"]
+            },
+            {
+              "label": "12 Oct",
+              "cells": ["370"]
+            },
+            {
+              "label": "13 Oct",
+              "cells": ["110"]
+            },
+            {
+              "label": "14 Oct",
+              "cells": ["220"]
+            },
+            {
+              "label": "15 Oct",
+              "cells": ["330"]
+            },
+            {
+              "label": "16 Oct",
+              "cells": ["440"]
+            },
+            {
+              "label": "17 Oct",
+              "cells": ["180"]
+            },
+            {
+              "label": "18 Oct",
+              "cells": ["290"]
+            },
+            {
+              "label": "19 Oct",
+              "cells": ["400"]
+            },
+            {
+              "label": "20 Oct",
+              "cells": ["140"]
+            },
+            {
+              "label": "21 Oct",
+              "cells": ["250"]
+            },
+            {
+              "label": "22 Oct",
+              "cells": ["360"]
+            },
+            {
+              "label": "23 Oct",
+              "cells": ["100"]
+            },
+            {
+              "label": "24 Oct",
+              "cells": ["210"]
+            },
+            {
+              "label": "25 Oct",
+              "cells": ["320"]
+            },
+            {
+              "label": "26 Oct",
+              "cells": ["430"]
+            },
+            {
+              "label": "27 Oct",
+              "cells": ["170"]
+            },
+            {
+              "label": "28 Oct",
+              "cells": ["280"]
+            },
+            {
+              "label": "29 Oct",
+              "cells": ["390"]
+            },
+            {
+              "label": "30 Oct",
+              "cells": ["130"]
+            },
+            {
+              "label": "31 Oct",
+              "cells": ["240"]
+            },
+            {
+              "label": "1 Nov",
+              "cells": ["350"]
+            },
+            {
+              "label": "2 Nov",
+              "cells": ["460"]
+            },
+            {
+              "label": "3 Nov",
+              "cells": ["200"]
+            },
+            {
+              "label": "4 Nov",
+              "cells": ["310"]
+            },
+            {
+              "label": "5 Nov",
+              "cells": ["420"]
+            },
+            {
+              "label": "6 Nov",
+              "cells": ["160"]
+            },
+            {
+              "label": "7 Nov",
+              "cells": ["270"]
+            },
+            {
+              "label": "8 Nov",
+              "cells": ["380"]
+            },
+            {
+              "label": "9 Nov",
+              "cells": ["120"]
+            },
+            {
+              "label": "10 Nov",
+              "cells": ["230"]
+            },
+            {
+              "label": "11 Nov",
+              "cells": ["340"]
+            },
+            {
+              "label": "12 Nov",
+              "cells": ["450"]
+            },
+            {
+              "label": "13 Nov",
+              "cells": ["190"]
+            },
+            {
+              "label": "14 Nov",
+              "cells": ["300"]
+            },
+            {
+              "label": "15 Nov",
+              "cells": ["410"]
+            },
+            {
+              "label": "16 Nov",
+              "cells": ["150"]
+            },
+            {
+              "label": "17 Nov",
+              "cells": ["260"]
+            },
+            {
+              "label": "18 Nov",
+              "cells": ["370"]
+            },
+            {
+              "label": "19 Nov",
+              "cells": ["110"]
+            },
+            {
+              "label": "20 Nov",
+              "cells": ["220"]
+            },
+            {
+              "label": "21 Nov",
+              "cells": ["330"]
+            },
+            {
+              "label": "22 Nov",
+              "cells": ["440"]
+            },
+            {
+              "label": "23 Nov",
+              "cells": ["180"]
+            },
+            {
+              "label": "24 Nov",
+              "cells": ["290"]
+            },
+            {
+              "label": "25 Nov",
+              "cells": ["400"]
+            },
+            {
+              "label": "26 Nov",
+              "cells": ["140"]
+            },
+            {
+              "label": "27 Nov",
+              "cells": ["250"]
+            },
+            {
+              "label": "28 Nov",
+              "cells": ["360"]
+            },
+            {
+              "label": "29 Nov",
+              "cells": ["100"]
+            },
+            {
+              "label": "30 Nov",
+              "cells": ["210"]
+            },
+            {
+              "label": "1 Dec",
+              "cells": ["320"]
+            },
+            {
+              "label": "2 Dec",
+              "cells": ["430"]
+            },
+            {
+              "label": "3 Dec",
+              "cells": ["170"]
+            },
+            {
+              "label": "4 Dec",
+              "cells": ["280"]
+            },
+            {
+              "label": "5 Dec",
+              "cells": ["390"]
+            },
+            {
+              "label": "6 Dec",
+              "cells": ["130"]
+            },
+            {
+              "label": "7 Dec",
+              "cells": ["240"]
+            },
+            {
+              "label": "8 Dec",
+              "cells": ["350"]
+            },
+            {
+              "label": "9 Dec",
+              "cells": ["460"]
+            },
+            {
+              "label": "10 Dec",
+              "cells": ["200"]
+            },
+            {
+              "label": "11 Dec",
+              "cells": ["310"]
+            },
+            {
+              "label": "12 Dec",
+              "cells": ["420"]
+            },
+            {
+              "label": "13 Dec",
+              "cells": ["160"]
+            },
+            {
+              "label": "14 Dec",
+              "cells": ["270"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "bar, 30 days: the x axis labels every 4th bar, and the last (#188)",
+      "series": [
+        {
+          "name": "Orders",
+          "data": [
+            100, 150, 200, 250, 300, 350, 400, 450, 130, 180, 230, 280, 330, 380, 430, 110, 160,
+            210, 260, 310, 360, 410, 460, 140, 190, 240, 290, 340, 390, 440
+          ]
+        }
+      ],
+      "options": {
+        "type": "bar",
+        "labels": [
+          "1 Nov",
+          "2 Nov",
+          "3 Nov",
+          "4 Nov",
+          "5 Nov",
+          "6 Nov",
+          "7 Nov",
+          "8 Nov",
+          "9 Nov",
+          "10 Nov",
+          "11 Nov",
+          "12 Nov",
+          "13 Nov",
+          "14 Nov",
+          "15 Nov",
+          "16 Nov",
+          "17 Nov",
+          "18 Nov",
+          "19 Nov",
+          "20 Nov",
+          "21 Nov",
+          "22 Nov",
+          "23 Nov",
+          "24 Nov",
+          "25 Nov",
+          "26 Nov",
+          "27 Nov",
+          "28 Nov",
+          "29 Nov",
+          "30 Nov"
+        ]
+      },
+      "expected": {
+        "type": "bar",
+        "width": 520,
+        "height": 220,
+        "left": "40.0",
+        "right": "512.0",
+        "tickX": "32.0",
+        "labelY": "214.0",
+        "ticks": [
+          {
+            "y": "196.0",
+            "textY": "200.0",
+            "label": "0"
+          },
+          {
+            "y": "159.2",
+            "textY": "163.2",
+            "label": "100"
+          },
+          {
+            "y": "122.4",
+            "textY": "126.4",
+            "label": "200"
+          },
+          {
+            "y": "85.6",
+            "textY": "89.6",
+            "label": "300"
+          },
+          {
+            "y": "48.8",
+            "textY": "52.8",
+            "label": "400"
+          },
+          {
+            "y": "12.0",
+            "textY": "16.0",
+            "label": "500"
+          }
+        ],
+        "categories": [
+          {
+            "x": "47.9",
+            "label": "1 Nov"
+          },
+          {
+            "x": "110.8",
+            "label": "5 Nov"
+          },
+          {
+            "x": "173.7",
+            "label": "9 Nov"
+          },
+          {
+            "x": "236.7",
+            "label": "13 Nov"
+          },
+          {
+            "x": "299.6",
+            "label": "17 Nov"
+          },
+          {
+            "x": "362.5",
+            "label": "21 Nov"
+          },
+          {
+            "x": "425.5",
+            "label": "25 Nov"
+          },
+          {
+            "x": "504.1",
+            "label": "30 Nov"
+          }
+        ],
+        "legend": [],
+        "marks": [
+          {
+            "index": 0,
+            "series": 1,
+            "shape": "path",
+            "d": "M43.5,196.0 V163.2 Q43.5,159.2 47.5,159.2 H48.3 Q52.3,159.2 52.3,163.2 V196.0 Z",
+            "x": "43.5",
+            "y": "159.2",
+            "width": "8.8",
+            "height": "36.8",
+            "title": "1 Nov",
+            "body": "100",
+            "label": "1 Nov: 100",
+            "anchorX": "47.9",
+            "anchorY": "159.2"
+          },
+          {
+            "index": 1,
+            "series": 1,
+            "shape": "path",
+            "d": "M59.2,196.0 V144.8 Q59.2,140.8 63.2,140.8 H64.0 Q68.0,140.8 68.0,144.8 V196.0 Z",
+            "x": "59.2",
+            "y": "140.8",
+            "width": "8.8",
+            "height": "55.2",
+            "title": "2 Nov",
+            "body": "150",
+            "label": "2 Nov: 150",
+            "anchorX": "63.6",
+            "anchorY": "140.8"
+          },
+          {
+            "index": 2,
+            "series": 1,
+            "shape": "path",
+            "d": "M74.9,196.0 V126.4 Q74.9,122.4 78.9,122.4 H79.7 Q83.7,122.4 83.7,126.4 V196.0 Z",
+            "x": "74.9",
+            "y": "122.4",
+            "width": "8.8",
+            "height": "73.6",
+            "title": "3 Nov",
+            "body": "200",
+            "label": "3 Nov: 200",
+            "anchorX": "79.3",
+            "anchorY": "122.4"
+          },
+          {
+            "index": 3,
+            "series": 1,
+            "shape": "path",
+            "d": "M90.7,196.0 V108.0 Q90.7,104.0 94.7,104.0 H95.5 Q99.5,104.0 99.5,108.0 V196.0 Z",
+            "x": "90.7",
+            "y": "104.0",
+            "width": "8.8",
+            "height": "92.0",
+            "title": "4 Nov",
+            "body": "250",
+            "label": "4 Nov: 250",
+            "anchorX": "95.1",
+            "anchorY": "104.0"
+          },
+          {
+            "index": 4,
+            "series": 1,
+            "shape": "path",
+            "d": "M106.4,196.0 V89.6 Q106.4,85.6 110.4,85.6 H111.2 Q115.2,85.6 115.2,89.6 V196.0 Z",
+            "x": "106.4",
+            "y": "85.6",
+            "width": "8.8",
+            "height": "110.4",
+            "title": "5 Nov",
+            "body": "300",
+            "label": "5 Nov: 300",
+            "anchorX": "110.8",
+            "anchorY": "85.6"
+          },
+          {
+            "index": 5,
+            "series": 1,
+            "shape": "path",
+            "d": "M122.1,196.0 V71.2 Q122.1,67.2 126.1,67.2 H126.9 Q130.9,67.2 130.9,71.2 V196.0 Z",
+            "x": "122.1",
+            "y": "67.2",
+            "width": "8.8",
+            "height": "128.8",
+            "title": "6 Nov",
+            "body": "350",
+            "label": "6 Nov: 350",
+            "anchorX": "126.5",
+            "anchorY": "67.2"
+          },
+          {
+            "index": 6,
+            "series": 1,
+            "shape": "path",
+            "d": "M137.9,196.0 V52.8 Q137.9,48.8 141.9,48.8 H142.7 Q146.7,48.8 146.7,52.8 V196.0 Z",
+            "x": "137.9",
+            "y": "48.8",
+            "width": "8.8",
+            "height": "147.2",
+            "title": "7 Nov",
+            "body": "400",
+            "label": "7 Nov: 400",
+            "anchorX": "142.3",
+            "anchorY": "48.8"
+          },
+          {
+            "index": 7,
+            "series": 1,
+            "shape": "path",
+            "d": "M153.6,196.0 V34.4 Q153.6,30.4 157.6,30.4 H158.4 Q162.4,30.4 162.4,34.4 V196.0 Z",
+            "x": "153.6",
+            "y": "30.4",
+            "width": "8.8",
+            "height": "165.6",
+            "title": "8 Nov",
+            "body": "450",
+            "label": "8 Nov: 450",
+            "anchorX": "158.0",
+            "anchorY": "30.4"
+          },
+          {
+            "index": 8,
+            "series": 1,
+            "shape": "path",
+            "d": "M169.3,196.0 V152.2 Q169.3,148.2 173.3,148.2 H174.1 Q178.1,148.2 178.1,152.2 V196.0 Z",
+            "x": "169.3",
+            "y": "148.2",
+            "width": "8.8",
+            "height": "47.8",
+            "title": "9 Nov",
+            "body": "130",
+            "label": "9 Nov: 130",
+            "anchorX": "173.7",
+            "anchorY": "148.2"
+          },
+          {
+            "index": 9,
+            "series": 1,
+            "shape": "path",
+            "d": "M185.1,196.0 V133.8 Q185.1,129.8 189.1,129.8 H189.9 Q193.9,129.8 193.9,133.8 V196.0 Z",
+            "x": "185.1",
+            "y": "129.8",
+            "width": "8.8",
+            "height": "66.2",
+            "title": "10 Nov",
+            "body": "180",
+            "label": "10 Nov: 180",
+            "anchorX": "189.5",
+            "anchorY": "129.8"
+          },
+          {
+            "index": 10,
+            "series": 1,
+            "shape": "path",
+            "d": "M200.8,196.0 V115.4 Q200.8,111.4 204.8,111.4 H205.6 Q209.6,111.4 209.6,115.4 V196.0 Z",
+            "x": "200.8",
+            "y": "111.4",
+            "width": "8.8",
+            "height": "84.6",
+            "title": "11 Nov",
+            "body": "230",
+            "label": "11 Nov: 230",
+            "anchorX": "205.2",
+            "anchorY": "111.4"
+          },
+          {
+            "index": 11,
+            "series": 1,
+            "shape": "path",
+            "d": "M216.5,196.0 V97.0 Q216.5,93.0 220.5,93.0 H221.3 Q225.3,93.0 225.3,97.0 V196.0 Z",
+            "x": "216.5",
+            "y": "93.0",
+            "width": "8.8",
+            "height": "103.0",
+            "title": "12 Nov",
+            "body": "280",
+            "label": "12 Nov: 280",
+            "anchorX": "220.9",
+            "anchorY": "93.0"
+          },
+          {
+            "index": 12,
+            "series": 1,
+            "shape": "path",
+            "d": "M232.3,196.0 V78.6 Q232.3,74.6 236.3,74.6 H237.1 Q241.1,74.6 241.1,78.6 V196.0 Z",
+            "x": "232.3",
+            "y": "74.6",
+            "width": "8.8",
+            "height": "121.4",
+            "title": "13 Nov",
+            "body": "330",
+            "label": "13 Nov: 330",
+            "anchorX": "236.7",
+            "anchorY": "74.6"
+          },
+          {
+            "index": 13,
+            "series": 1,
+            "shape": "path",
+            "d": "M248.0,196.0 V60.2 Q248.0,56.2 252.0,56.2 H252.8 Q256.8,56.2 256.8,60.2 V196.0 Z",
+            "x": "248.0",
+            "y": "56.2",
+            "width": "8.8",
+            "height": "139.8",
+            "title": "14 Nov",
+            "body": "380",
+            "label": "14 Nov: 380",
+            "anchorX": "252.4",
+            "anchorY": "56.2"
+          },
+          {
+            "index": 14,
+            "series": 1,
+            "shape": "path",
+            "d": "M263.7,196.0 V41.8 Q263.7,37.8 267.7,37.8 H268.5 Q272.5,37.8 272.5,41.8 V196.0 Z",
+            "x": "263.7",
+            "y": "37.8",
+            "width": "8.8",
+            "height": "158.2",
+            "title": "15 Nov",
+            "body": "430",
+            "label": "15 Nov: 430",
+            "anchorX": "268.1",
+            "anchorY": "37.8"
+          },
+          {
+            "index": 15,
+            "series": 1,
+            "shape": "path",
+            "d": "M279.5,196.0 V159.5 Q279.5,155.5 283.5,155.5 H284.3 Q288.3,155.5 288.3,159.5 V196.0 Z",
+            "x": "279.5",
+            "y": "155.5",
+            "width": "8.8",
+            "height": "40.5",
+            "title": "16 Nov",
+            "body": "110",
+            "label": "16 Nov: 110",
+            "anchorX": "283.9",
+            "anchorY": "155.5"
+          },
+          {
+            "index": 16,
+            "series": 1,
+            "shape": "path",
+            "d": "M295.2,196.0 V141.1 Q295.2,137.1 299.2,137.1 H300.0 Q304.0,137.1 304.0,141.1 V196.0 Z",
+            "x": "295.2",
+            "y": "137.1",
+            "width": "8.8",
+            "height": "58.9",
+            "title": "17 Nov",
+            "body": "160",
+            "label": "17 Nov: 160",
+            "anchorX": "299.6",
+            "anchorY": "137.1"
+          },
+          {
+            "index": 17,
+            "series": 1,
+            "shape": "path",
+            "d": "M310.9,196.0 V122.7 Q310.9,118.7 314.9,118.7 H315.7 Q319.7,118.7 319.7,122.7 V196.0 Z",
+            "x": "310.9",
+            "y": "118.7",
+            "width": "8.8",
+            "height": "77.3",
+            "title": "18 Nov",
+            "body": "210",
+            "label": "18 Nov: 210",
+            "anchorX": "315.3",
+            "anchorY": "118.7"
+          },
+          {
+            "index": 18,
+            "series": 1,
+            "shape": "path",
+            "d": "M326.7,196.0 V104.3 Q326.7,100.3 330.7,100.3 H331.5 Q335.5,100.3 335.5,104.3 V196.0 Z",
+            "x": "326.7",
+            "y": "100.3",
+            "width": "8.8",
+            "height": "95.7",
+            "title": "19 Nov",
+            "body": "260",
+            "label": "19 Nov: 260",
+            "anchorX": "331.1",
+            "anchorY": "100.3"
+          },
+          {
+            "index": 19,
+            "series": 1,
+            "shape": "path",
+            "d": "M342.4,196.0 V85.9 Q342.4,81.9 346.4,81.9 H347.2 Q351.2,81.9 351.2,85.9 V196.0 Z",
+            "x": "342.4",
+            "y": "81.9",
+            "width": "8.8",
+            "height": "114.1",
+            "title": "20 Nov",
+            "body": "310",
+            "label": "20 Nov: 310",
+            "anchorX": "346.8",
+            "anchorY": "81.9"
+          },
+          {
+            "index": 20,
+            "series": 1,
+            "shape": "path",
+            "d": "M358.1,196.0 V67.5 Q358.1,63.5 362.1,63.5 H362.9 Q366.9,63.5 366.9,67.5 V196.0 Z",
+            "x": "358.1",
+            "y": "63.5",
+            "width": "8.8",
+            "height": "132.5",
+            "title": "21 Nov",
+            "body": "360",
+            "label": "21 Nov: 360",
+            "anchorX": "362.5",
+            "anchorY": "63.5"
+          },
+          {
+            "index": 21,
+            "series": 1,
+            "shape": "path",
+            "d": "M373.9,196.0 V49.1 Q373.9,45.1 377.9,45.1 H378.7 Q382.7,45.1 382.7,49.1 V196.0 Z",
+            "x": "373.9",
+            "y": "45.1",
+            "width": "8.8",
+            "height": "150.9",
+            "title": "22 Nov",
+            "body": "410",
+            "label": "22 Nov: 410",
+            "anchorX": "378.3",
+            "anchorY": "45.1"
+          },
+          {
+            "index": 22,
+            "series": 1,
+            "shape": "path",
+            "d": "M389.6,196.0 V30.7 Q389.6,26.7 393.6,26.7 H394.4 Q398.4,26.7 398.4,30.7 V196.0 Z",
+            "x": "389.6",
+            "y": "26.7",
+            "width": "8.8",
+            "height": "169.3",
+            "title": "23 Nov",
+            "body": "460",
+            "label": "23 Nov: 460",
+            "anchorX": "394.0",
+            "anchorY": "26.7"
+          },
+          {
+            "index": 23,
+            "series": 1,
+            "shape": "path",
+            "d": "M405.3,196.0 V148.5 Q405.3,144.5 409.3,144.5 H410.1 Q414.1,144.5 414.1,148.5 V196.0 Z",
+            "x": "405.3",
+            "y": "144.5",
+            "width": "8.8",
+            "height": "51.5",
+            "title": "24 Nov",
+            "body": "140",
+            "label": "24 Nov: 140",
+            "anchorX": "409.7",
+            "anchorY": "144.5"
+          },
+          {
+            "index": 24,
+            "series": 1,
+            "shape": "path",
+            "d": "M421.1,196.0 V130.1 Q421.1,126.1 425.1,126.1 H425.9 Q429.9,126.1 429.9,130.1 V196.0 Z",
+            "x": "421.1",
+            "y": "126.1",
+            "width": "8.8",
+            "height": "69.9",
+            "title": "25 Nov",
+            "body": "190",
+            "label": "25 Nov: 190",
+            "anchorX": "425.5",
+            "anchorY": "126.1"
+          },
+          {
+            "index": 25,
+            "series": 1,
+            "shape": "path",
+            "d": "M436.8,196.0 V111.7 Q436.8,107.7 440.8,107.7 H441.6 Q445.6,107.7 445.6,111.7 V196.0 Z",
+            "x": "436.8",
+            "y": "107.7",
+            "width": "8.8",
+            "height": "88.3",
+            "title": "26 Nov",
+            "body": "240",
+            "label": "26 Nov: 240",
+            "anchorX": "441.2",
+            "anchorY": "107.7"
+          },
+          {
+            "index": 26,
+            "series": 1,
+            "shape": "path",
+            "d": "M452.5,196.0 V93.3 Q452.5,89.3 456.5,89.3 H457.3 Q461.3,89.3 461.3,93.3 V196.0 Z",
+            "x": "452.5",
+            "y": "89.3",
+            "width": "8.8",
+            "height": "106.7",
+            "title": "27 Nov",
+            "body": "290",
+            "label": "27 Nov: 290",
+            "anchorX": "456.9",
+            "anchorY": "89.3"
+          },
+          {
+            "index": 27,
+            "series": 1,
+            "shape": "path",
+            "d": "M468.3,196.0 V74.9 Q468.3,70.9 472.3,70.9 H473.1 Q477.1,70.9 477.1,74.9 V196.0 Z",
+            "x": "468.3",
+            "y": "70.9",
+            "width": "8.8",
+            "height": "125.1",
+            "title": "28 Nov",
+            "body": "340",
+            "label": "28 Nov: 340",
+            "anchorX": "472.7",
+            "anchorY": "70.9"
+          },
+          {
+            "index": 28,
+            "series": 1,
+            "shape": "path",
+            "d": "M484.0,196.0 V56.5 Q484.0,52.5 488.0,52.5 H488.8 Q492.8,52.5 492.8,56.5 V196.0 Z",
+            "x": "484.0",
+            "y": "52.5",
+            "width": "8.8",
+            "height": "143.5",
+            "title": "29 Nov",
+            "body": "390",
+            "label": "29 Nov: 390",
+            "anchorX": "488.4",
+            "anchorY": "52.5"
+          },
+          {
+            "index": 29,
+            "series": 1,
+            "shape": "path",
+            "d": "M499.7,196.0 V38.1 Q499.7,34.1 503.7,34.1 H504.5 Q508.5,34.1 508.5,38.1 V196.0 Z",
+            "x": "499.7",
+            "y": "34.1",
+            "width": "8.8",
+            "height": "161.9",
+            "title": "30 Nov",
+            "body": "440",
+            "label": "30 Nov: 440",
+            "anchorX": "504.1",
+            "anchorY": "34.1"
+          }
+        ],
+        "lines": [],
+        "areas": [],
+        "points": [],
+        "value": {
+          "x": "394.0",
+          "y": "18.7",
+          "text": "460"
+        },
+        "table": {
+          "columns": ["", "Orders"],
+          "rows": [
+            {
+              "label": "1 Nov",
+              "cells": ["100"]
+            },
+            {
+              "label": "2 Nov",
+              "cells": ["150"]
+            },
+            {
+              "label": "3 Nov",
+              "cells": ["200"]
+            },
+            {
+              "label": "4 Nov",
+              "cells": ["250"]
+            },
+            {
+              "label": "5 Nov",
+              "cells": ["300"]
+            },
+            {
+              "label": "6 Nov",
+              "cells": ["350"]
+            },
+            {
+              "label": "7 Nov",
+              "cells": ["400"]
+            },
+            {
+              "label": "8 Nov",
+              "cells": ["450"]
+            },
+            {
+              "label": "9 Nov",
+              "cells": ["130"]
+            },
+            {
+              "label": "10 Nov",
+              "cells": ["180"]
+            },
+            {
+              "label": "11 Nov",
+              "cells": ["230"]
+            },
+            {
+              "label": "12 Nov",
+              "cells": ["280"]
+            },
+            {
+              "label": "13 Nov",
+              "cells": ["330"]
+            },
+            {
+              "label": "14 Nov",
+              "cells": ["380"]
+            },
+            {
+              "label": "15 Nov",
+              "cells": ["430"]
+            },
+            {
+              "label": "16 Nov",
+              "cells": ["110"]
+            },
+            {
+              "label": "17 Nov",
+              "cells": ["160"]
+            },
+            {
+              "label": "18 Nov",
+              "cells": ["210"]
+            },
+            {
+              "label": "19 Nov",
+              "cells": ["260"]
+            },
+            {
+              "label": "20 Nov",
+              "cells": ["310"]
+            },
+            {
+              "label": "21 Nov",
+              "cells": ["360"]
+            },
+            {
+              "label": "22 Nov",
+              "cells": ["410"]
+            },
+            {
+              "label": "23 Nov",
+              "cells": ["460"]
+            },
+            {
+              "label": "24 Nov",
+              "cells": ["140"]
+            },
+            {
+              "label": "25 Nov",
+              "cells": ["190"]
+            },
+            {
+              "label": "26 Nov",
+              "cells": ["240"]
+            },
+            {
+              "label": "27 Nov",
+              "cells": ["290"]
+            },
+            {
+              "label": "28 Nov",
+              "cells": ["340"]
+            },
+            {
+              "label": "29 Nov",
+              "cells": ["390"]
+            },
+            {
+              "label": "30 Nov",
+              "cells": ["440"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "line, 28 days 1000 wide with labelEvery 14: first, 15th and last (#188)",
+      "series": [
+        {
+          "name": "Visitors",
+          "data": [
+            100, 130, 160, 190, 220, 250, 280, 310, 340, 370, 400, 430, 460, 120, 150, 180, 210,
+            240, 270, 300, 330, 360, 390, 420, 450, 110, 140, 170
+          ]
+        }
+      ],
+      "options": {
+        "type": "line",
+        "labels": [
+          "17 Nov",
+          "18 Nov",
+          "19 Nov",
+          "20 Nov",
+          "21 Nov",
+          "22 Nov",
+          "23 Nov",
+          "24 Nov",
+          "25 Nov",
+          "26 Nov",
+          "27 Nov",
+          "28 Nov",
+          "29 Nov",
+          "30 Nov",
+          "1 Dec",
+          "2 Dec",
+          "3 Dec",
+          "4 Dec",
+          "5 Dec",
+          "6 Dec",
+          "7 Dec",
+          "8 Dec",
+          "9 Dec",
+          "10 Dec",
+          "11 Dec",
+          "12 Dec",
+          "13 Dec",
+          "14 Dec"
+        ],
+        "width": 1000,
+        "labelEvery": 14
+      },
+      "expected": {
+        "type": "line",
+        "width": 1000,
+        "height": 220,
+        "left": "40.0",
+        "right": "992.0",
+        "tickX": "32.0",
+        "labelY": "214.0",
+        "ticks": [
+          {
+            "y": "196.0",
+            "textY": "200.0",
+            "label": "0"
+          },
+          {
+            "y": "159.2",
+            "textY": "163.2",
+            "label": "100"
+          },
+          {
+            "y": "122.4",
+            "textY": "126.4",
+            "label": "200"
+          },
+          {
+            "y": "85.6",
+            "textY": "89.6",
+            "label": "300"
+          },
+          {
+            "y": "48.8",
+            "textY": "52.8",
+            "label": "400"
+          },
+          {
+            "y": "12.0",
+            "textY": "16.0",
+            "label": "500"
+          }
+        ],
+        "categories": [
+          {
+            "x": "40.0",
+            "label": "17 Nov"
+          },
+          {
+            "x": "533.6",
+            "label": "1 Dec"
+          },
+          {
+            "x": "992.0",
+            "label": "14 Dec"
+          }
+        ],
+        "legend": [],
+        "marks": [
+          {
+            "index": 0,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "40.0",
+            "y": "12.0",
+            "width": "17.6",
+            "height": "184.0",
+            "title": "17 Nov",
+            "body": "100",
+            "label": "17 Nov: 100",
+            "anchorX": "40.0",
+            "anchorY": "159.2"
+          },
+          {
+            "index": 1,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "57.6",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "18 Nov",
+            "body": "130",
+            "label": "18 Nov: 130",
+            "anchorX": "75.3",
+            "anchorY": "148.2"
+          },
+          {
+            "index": 2,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "92.9",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "19 Nov",
+            "body": "160",
+            "label": "19 Nov: 160",
+            "anchorX": "110.5",
+            "anchorY": "137.1"
+          },
+          {
+            "index": 3,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "128.1",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "20 Nov",
+            "body": "190",
+            "label": "20 Nov: 190",
+            "anchorX": "145.8",
+            "anchorY": "126.1"
+          },
+          {
+            "index": 4,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "163.4",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "21 Nov",
+            "body": "220",
+            "label": "21 Nov: 220",
+            "anchorX": "181.0",
+            "anchorY": "115.0"
+          },
+          {
+            "index": 5,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "198.7",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "22 Nov",
+            "body": "250",
+            "label": "22 Nov: 250",
+            "anchorX": "216.3",
+            "anchorY": "104.0"
+          },
+          {
+            "index": 6,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "233.9",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "23 Nov",
+            "body": "280",
+            "label": "23 Nov: 280",
+            "anchorX": "251.6",
+            "anchorY": "93.0"
+          },
+          {
+            "index": 7,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "269.2",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "24 Nov",
+            "body": "310",
+            "label": "24 Nov: 310",
+            "anchorX": "286.8",
+            "anchorY": "81.9"
+          },
+          {
+            "index": 8,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "304.4",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "25 Nov",
+            "body": "340",
+            "label": "25 Nov: 340",
+            "anchorX": "322.1",
+            "anchorY": "70.9"
+          },
+          {
+            "index": 9,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "339.7",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "26 Nov",
+            "body": "370",
+            "label": "26 Nov: 370",
+            "anchorX": "357.3",
+            "anchorY": "59.8"
+          },
+          {
+            "index": 10,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "375.0",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "27 Nov",
+            "body": "400",
+            "label": "27 Nov: 400",
+            "anchorX": "392.6",
+            "anchorY": "48.8"
+          },
+          {
+            "index": 11,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "410.2",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "28 Nov",
+            "body": "430",
+            "label": "28 Nov: 430",
+            "anchorX": "427.9",
+            "anchorY": "37.8"
+          },
+          {
+            "index": 12,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "445.5",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "29 Nov",
+            "body": "460",
+            "label": "29 Nov: 460",
+            "anchorX": "463.1",
+            "anchorY": "26.7"
+          },
+          {
+            "index": 13,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "480.7",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "30 Nov",
+            "body": "120",
+            "label": "30 Nov: 120",
+            "anchorX": "498.4",
+            "anchorY": "151.8"
+          },
+          {
+            "index": 14,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "516.0",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "1 Dec",
+            "body": "150",
+            "label": "1 Dec: 150",
+            "anchorX": "533.6",
+            "anchorY": "140.8"
+          },
+          {
+            "index": 15,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "551.3",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "2 Dec",
+            "body": "180",
+            "label": "2 Dec: 180",
+            "anchorX": "568.9",
+            "anchorY": "129.8"
+          },
+          {
+            "index": 16,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "586.5",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "3 Dec",
+            "body": "210",
+            "label": "3 Dec: 210",
+            "anchorX": "604.1",
+            "anchorY": "118.7"
+          },
+          {
+            "index": 17,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "621.8",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "4 Dec",
+            "body": "240",
+            "label": "4 Dec: 240",
+            "anchorX": "639.4",
+            "anchorY": "107.7"
+          },
+          {
+            "index": 18,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "657.0",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "5 Dec",
+            "body": "270",
+            "label": "5 Dec: 270",
+            "anchorX": "674.7",
+            "anchorY": "96.6"
+          },
+          {
+            "index": 19,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "692.3",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "6 Dec",
+            "body": "300",
+            "label": "6 Dec: 300",
+            "anchorX": "709.9",
+            "anchorY": "85.6"
+          },
+          {
+            "index": 20,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "727.6",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "7 Dec",
+            "body": "330",
+            "label": "7 Dec: 330",
+            "anchorX": "745.2",
+            "anchorY": "74.6"
+          },
+          {
+            "index": 21,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "762.8",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "8 Dec",
+            "body": "360",
+            "label": "8 Dec: 360",
+            "anchorX": "780.4",
+            "anchorY": "63.5"
+          },
+          {
+            "index": 22,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "798.1",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "9 Dec",
+            "body": "390",
+            "label": "9 Dec: 390",
+            "anchorX": "815.7",
+            "anchorY": "52.5"
+          },
+          {
+            "index": 23,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "833.3",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "10 Dec",
+            "body": "420",
+            "label": "10 Dec: 420",
+            "anchorX": "851.0",
+            "anchorY": "41.4"
+          },
+          {
+            "index": 24,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "868.6",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "11 Dec",
+            "body": "450",
+            "label": "11 Dec: 450",
+            "anchorX": "886.2",
+            "anchorY": "30.4"
+          },
+          {
+            "index": 25,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "903.9",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "12 Dec",
+            "body": "110",
+            "label": "12 Dec: 110",
+            "anchorX": "921.5",
+            "anchorY": "155.5"
+          },
+          {
+            "index": 26,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "939.1",
+            "y": "12.0",
+            "width": "35.3",
+            "height": "184.0",
+            "title": "13 Dec",
+            "body": "140",
+            "label": "13 Dec: 140",
+            "anchorX": "956.7",
+            "anchorY": "144.5"
+          },
+          {
+            "index": 27,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "974.4",
+            "y": "12.0",
+            "width": "17.6",
+            "height": "184.0",
+            "title": "14 Dec",
+            "body": "170",
+            "label": "14 Dec: 170",
+            "anchorX": "992.0",
+            "anchorY": "133.4"
+          }
+        ],
+        "lines": [
+          {
+            "series": 1,
+            "d": "M40.0,159.2 L75.3,148.2 L110.5,137.1 L145.8,126.1 L181.0,115.0 L216.3,104.0 L251.6,93.0 L286.8,81.9 L322.1,70.9 L357.3,59.8 L392.6,48.8 L427.9,37.8 L463.1,26.7 L498.4,151.8 L533.6,140.8 L568.9,129.8 L604.1,118.7 L639.4,107.7 L674.7,96.6 L709.9,85.6 L745.2,74.6 L780.4,63.5 L815.7,52.5 L851.0,41.4 L886.2,30.4 L921.5,155.5 L956.7,144.5 L992.0,133.4"
+          }
+        ],
+        "areas": [],
+        "points": [
+          {
+            "index": 0,
+            "x": "40.0",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "40.0",
+                "cy": "159.2"
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "x": "75.3",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "75.3",
+                "cy": "148.2"
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "x": "110.5",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "110.5",
+                "cy": "137.1"
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "x": "145.8",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "145.8",
+                "cy": "126.1"
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "x": "181.0",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "181.0",
+                "cy": "115.0"
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "x": "216.3",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "216.3",
+                "cy": "104.0"
+              }
+            ]
+          },
+          {
+            "index": 6,
+            "x": "251.6",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "251.6",
+                "cy": "93.0"
+              }
+            ]
+          },
+          {
+            "index": 7,
+            "x": "286.8",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "286.8",
+                "cy": "81.9"
+              }
+            ]
+          },
+          {
+            "index": 8,
+            "x": "322.1",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "322.1",
+                "cy": "70.9"
+              }
+            ]
+          },
+          {
+            "index": 9,
+            "x": "357.3",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "357.3",
+                "cy": "59.8"
+              }
+            ]
+          },
+          {
+            "index": 10,
+            "x": "392.6",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "392.6",
+                "cy": "48.8"
+              }
+            ]
+          },
+          {
+            "index": 11,
+            "x": "427.9",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "427.9",
+                "cy": "37.8"
+              }
+            ]
+          },
+          {
+            "index": 12,
+            "x": "463.1",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "463.1",
+                "cy": "26.7"
+              }
+            ]
+          },
+          {
+            "index": 13,
+            "x": "498.4",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "498.4",
+                "cy": "151.8"
+              }
+            ]
+          },
+          {
+            "index": 14,
+            "x": "533.6",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "533.6",
+                "cy": "140.8"
+              }
+            ]
+          },
+          {
+            "index": 15,
+            "x": "568.9",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "568.9",
+                "cy": "129.8"
+              }
+            ]
+          },
+          {
+            "index": 16,
+            "x": "604.1",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "604.1",
+                "cy": "118.7"
+              }
+            ]
+          },
+          {
+            "index": 17,
+            "x": "639.4",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "639.4",
+                "cy": "107.7"
+              }
+            ]
+          },
+          {
+            "index": 18,
+            "x": "674.7",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "674.7",
+                "cy": "96.6"
+              }
+            ]
+          },
+          {
+            "index": 19,
+            "x": "709.9",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "709.9",
+                "cy": "85.6"
+              }
+            ]
+          },
+          {
+            "index": 20,
+            "x": "745.2",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "745.2",
+                "cy": "74.6"
+              }
+            ]
+          },
+          {
+            "index": 21,
+            "x": "780.4",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "780.4",
+                "cy": "63.5"
+              }
+            ]
+          },
+          {
+            "index": 22,
+            "x": "815.7",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "815.7",
+                "cy": "52.5"
+              }
+            ]
+          },
+          {
+            "index": 23,
+            "x": "851.0",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "851.0",
+                "cy": "41.4"
+              }
+            ]
+          },
+          {
+            "index": 24,
+            "x": "886.2",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "886.2",
+                "cy": "30.4"
+              }
+            ]
+          },
+          {
+            "index": 25,
+            "x": "921.5",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "921.5",
+                "cy": "155.5"
+              }
+            ]
+          },
+          {
+            "index": 26,
+            "x": "956.7",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "956.7",
+                "cy": "144.5"
+              }
+            ]
+          },
+          {
+            "index": 27,
+            "x": "992.0",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "992.0",
+                "cy": "133.4"
+              }
+            ]
+          }
+        ],
+        "value": {
+          "x": "463.1",
+          "y": "16.7",
+          "text": "460"
+        },
+        "table": {
+          "columns": ["", "Visitors"],
+          "rows": [
+            {
+              "label": "17 Nov",
+              "cells": ["100"]
+            },
+            {
+              "label": "18 Nov",
+              "cells": ["130"]
+            },
+            {
+              "label": "19 Nov",
+              "cells": ["160"]
+            },
+            {
+              "label": "20 Nov",
+              "cells": ["190"]
+            },
+            {
+              "label": "21 Nov",
+              "cells": ["220"]
+            },
+            {
+              "label": "22 Nov",
+              "cells": ["250"]
+            },
+            {
+              "label": "23 Nov",
+              "cells": ["280"]
+            },
+            {
+              "label": "24 Nov",
+              "cells": ["310"]
+            },
+            {
+              "label": "25 Nov",
+              "cells": ["340"]
+            },
+            {
+              "label": "26 Nov",
+              "cells": ["370"]
+            },
+            {
+              "label": "27 Nov",
+              "cells": ["400"]
+            },
+            {
+              "label": "28 Nov",
+              "cells": ["430"]
+            },
+            {
+              "label": "29 Nov",
+              "cells": ["460"]
+            },
+            {
+              "label": "30 Nov",
+              "cells": ["120"]
+            },
+            {
+              "label": "1 Dec",
+              "cells": ["150"]
+            },
+            {
+              "label": "2 Dec",
+              "cells": ["180"]
+            },
+            {
+              "label": "3 Dec",
+              "cells": ["210"]
+            },
+            {
+              "label": "4 Dec",
+              "cells": ["240"]
+            },
+            {
+              "label": "5 Dec",
+              "cells": ["270"]
+            },
+            {
+              "label": "6 Dec",
+              "cells": ["300"]
+            },
+            {
+              "label": "7 Dec",
+              "cells": ["330"]
+            },
+            {
+              "label": "8 Dec",
+              "cells": ["360"]
+            },
+            {
+              "label": "9 Dec",
+              "cells": ["390"]
+            },
+            {
+              "label": "10 Dec",
+              "cells": ["420"]
+            },
+            {
+              "label": "11 Dec",
+              "cells": ["450"]
+            },
+            {
+              "label": "12 Dec",
+              "cells": ["110"]
+            },
+            {
+              "label": "13 Dec",
+              "cells": ["140"]
+            },
+            {
+              "label": "14 Dec",
+              "cells": ["170"]
+            }
+          ]
+        }
+      }
     }
   ],
   "ticks": [

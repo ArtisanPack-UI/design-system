@@ -688,6 +688,10 @@ return [
 					'kind' => 'manual',
 					'note' => 'Removed, with no replacement.',
 				],
+				'readonly'         => [
+					'kind' => 'keep',
+					'note' => 'Works as in 2.x once your Livewire UI Components release renders Combobox\'s `readonly` (earlier 3.0 releases accept it and ignore it): the value shows, but it can\'t be typed in, chosen, removed or cleared. Unlike `disabled`, it stays focusable and is submitted.',
+				],
 			],
 		],
 		'choices-offline'     => [
@@ -812,6 +816,10 @@ return [
 				'append'         => [
 					'kind' => 'manual',
 					'note' => 'Removed, with no replacement.',
+				],
+				'readonly'       => [
+					'kind' => 'keep',
+					'note' => 'Works as in 2.x once your Livewire UI Components release renders Combobox\'s `readonly` (earlier 3.0 releases accept it and ignore it): the value shows, but it can\'t be typed in, chosen, removed or cleared. Unlike `disabled`, it stays focusable and is submitted.',
 				],
 				'searchFunction' => [
 					'kind' => 'manual',
@@ -3364,6 +3372,10 @@ return [
 					'kind' => 'invert',
 					'to'   => 'multiple',
 					'note' => 'Choices was multiple unless `single`; Combobox is single unless `multiple` (D-020).',
+				],
+				'readonly'        => [
+					'kind' => 'keep',
+					'note' => 'Works as in 2.x once your Livewire UI Components release renders Combobox\'s `readonly` (earlier 3.0 releases accept it and ignore it): the value shows, but it can\'t be typed in, chosen, removed or cleared. Unlike `disabled`, it stays focusable and is submitted.',
 				],
 			],
 		],

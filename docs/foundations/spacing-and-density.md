@@ -43,7 +43,7 @@ Anything smaller than `--apui-target-size-min` (24px) extends its hit area to re
 
 ## Density
 
-`data-density` changes spacing, never control sizes:
+`data-density` changes spacing and navigation item heights, never control sizes:
 
 | Token | Compact | Default | Comfortable |
 |---|---|---|---|
@@ -53,6 +53,10 @@ Anything smaller than `--apui-target-size-min` (24px) extends its hit area to re
 | `--apui-row-height` | 32px | 40px | 48px |
 | `--apui-cell-padding-x` | 8px | 12px | 16px |
 | `--apui-field-gap` | 12px | 16px | 24px |
+| `--apui-nav-item-height` | 28px | 36px | 44px |
+| `--apui-nav-group-height` | 28px | 28px | 40px |
+
+The navigation heights size Menu's items and a sub-menu's items, in AppShell's sidebar or anywhere else. In comfortable density, top-level items meet the 44px touch size and sub-menu items are 40px. The collapsed sidebar's width is `--apui-sidebar-width-collapsed` (64px).
 
 `--apui-density` is a multiplier for your own spacing:
 

@@ -2,7 +2,7 @@
  * The combobox helpers every stack shares (#54): matching, the create
  * option, marks, labels, and how React and Vue options become items.
  */
-import { reviewValueChange, visibleItems } from '../src/core/options';
+import { reviewValueChange, toComboboxProps, visibleItems } from '../src/core/options';
 import {
   createItem,
   filterItems,
@@ -81,5 +81,18 @@ describe('combobox helpers', () => {
       allowed: true,
       created: 'New',
     });
+  });
+
+  it('never opens a read-only combobox, even with defaultOpen or open (#120)', () => {
+    const props = (options: Parameters<typeof toComboboxProps>[0]) =>
+      toComboboxProps(options, 'cb', ITEMS, () => {});
+    expect(props({ items: ITEMS, readOnly: true, defaultOpen: true })).toMatchObject({
+      readOnly: true,
+      defaultOpen: false,
+    });
+    expect(props({ items: ITEMS, readOnly: true, open: true }).open).toBe(false);
+    expect(props({ items: ITEMS, readOnly: true }).open).toBeUndefined();
+    expect(props({ items: ITEMS, defaultOpen: true }).defaultOpen).toBe(true);
+    expect(props({ items: ITEMS, open: true }).open).toBe(true);
   });
 });

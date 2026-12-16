@@ -363,7 +363,7 @@ function comboboxComponent(options: ComboboxOptions = {}) {
     inputValue: options.search ?? '',
     /** The typed text the items are filtered and marked by; empty after a choice. */
     query: options.search ?? '',
-    open: Boolean(options.open),
+    open: Boolean(options.open) && !options.readOnly,
     loading: Boolean(options.loading),
     /** The status region's text: the last removed chip. */
     status: '',
@@ -406,7 +406,8 @@ function comboboxComponent(options: ComboboxOptions = {}) {
         allowCustomValue: options.allowCustom || options.allowCreate,
         collection: createCollection([]),
         value: toArray(this.value),
-        defaultOpen: this.open,
+        // Read-only (#120): the listbox never opens, even when asked to at first.
+        defaultOpen: options.readOnly ? false : this.open,
         defaultInputValue: this.inputValue,
         inputBehavior: 'autohighlight',
         openOnClick: true,

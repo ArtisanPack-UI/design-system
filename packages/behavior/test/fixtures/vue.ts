@@ -73,7 +73,8 @@ const Dialog = defineComponent({
 const Combobox = defineComponent({
   props: { options: { type: Object as () => ComboboxFixture, required: true } },
   setup(props) {
-    const { mode, initial, multiple, remote, id, max, allowCreate } = props.options;
+    const { mode, initial, multiple, remote, id, max, allowCreate, readOnly, clearable } =
+      props.options;
     const items = computed(() => toItems(pairs.value));
     const cb = useCombobox(() => ({
       id,
@@ -83,6 +84,7 @@ const Combobox = defineComponent({
       remote,
       max,
       allowCreate,
+      readOnly,
       onCreate: (details) => fixture.events.push(['create', details]),
       ...(mode === 'uncontrolled' ? { defaultValue: initial } : { value: value.value }),
       onValueChange: (details) => {
@@ -101,6 +103,9 @@ const Combobox = defineComponent({
         h('label', cb.value.getLabelProps(), 'Country'),
         h('div', cb.value.getControlProps(), [
           h('input', cb.value.getInputProps()),
+          ...(clearable
+            ? [h('button', { ...cb.value.getClearTriggerProps(), id: 'cb-clear' }, '×')]
+            : []),
           h('button', cb.value.getTriggerProps(), '▾'),
         ]),
         h('div', cb.value.getPositionerProps(), [

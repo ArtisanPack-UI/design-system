@@ -180,7 +180,7 @@
   /* Tablet: the sidebar shows its icons only, as AppShell's collapsed sidebar does. */
   @media (width >= 48rem) and (width < 64rem) {
     .apui-report-shell.apui-app-shell {
-      grid-template-columns: var(--apui-sidebar-width-collapsed, 64px) minmax(0, 1fr);
+      grid-template-columns: var(--apui-sidebar-width-collapsed) minmax(0, 1fr);
     }
 
     .apui-report-shell [data-scope='app-shell'][data-part='sidebar'] {

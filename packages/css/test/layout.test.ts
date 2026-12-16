@@ -165,6 +165,31 @@ describe('AppShell', () => {
     await page.close();
   });
 
+  it('sizes nav items from the density tokens: 36px, 28px compact, 44px comfortable (#147)', async () => {
+    const sub = `<nav class="apui-menu"><ul data-scope="menu" data-part="list"><li><ul data-scope="menu" data-part="sub"><li><a id="sub" data-scope="menu" data-part="item" href="#">Invoices</a></li></ul></li></ul></nav>`;
+    for (const [density, item, group] of [
+      ['default', 36, 28],
+      ['compact', 28, 28],
+      ['comfortable', 44, 40],
+    ] as const) {
+      const page = await open(shell('', sub), `data-theme="light" data-density="${density}"`);
+      expect((await rect(page, '#item')).height).toBe(item);
+      expect((await rect(page, '#sub')).height).toBe(group);
+      await page.close();
+    }
+  });
+
+  it('takes the collapsed width and nav item height from custom properties (#147)', async () => {
+    const page = await open(
+      shell(
+        'data-collapsed data-collapsible style="--apui-sidebar-width-collapsed: 80px; --apui-nav-item-height: 48px"',
+      ),
+    );
+    expect((await rect(page, '#sidebar')).width).toBe(80);
+    expect((await rect(page, '#item')).height).toBe(48);
+    await page.close();
+  });
+
   it('hides the skip link until it is focused', async () => {
     const page = await open(shell());
     expect((await rect(page, '#skip')).width).toBeLessThanOrEqual(1);

@@ -62,6 +62,13 @@
       "description": "Disables the input, the buttons and the chips."
     },
     {
+      "name": "readonly",
+      "type": "boolean",
+      "default": false,
+      "description": "Shows the value but blocks typing, choosing, removing chips and clearing: the listbox doesn't open, chips render without their remove buttons, and the clear button is hidden. Unlike disabled, the input stays focusable and the value is submitted. Emitted as data-readonly.",
+      "a11y": "Sets readonly on the input, so it's announced as read-only, not unavailable."
+    },
+    {
       "name": "required",
       "type": "boolean",
       "default": false,
@@ -257,7 +264,7 @@
     {
       "name": "chipRemove",
       "element": "button",
-      "description": "A chip's remove button, labelled by removeLabel."
+      "description": "A chip's remove button, labelled by removeLabel. Not rendered with readonly."
     },
     {
       "name": "control",
@@ -272,7 +279,7 @@
     {
       "name": "clearTrigger",
       "element": "button",
-      "description": "Clears the value. Rendered with clearable, hidden while there's no value."
+      "description": "Clears the value. Rendered with clearable, hidden while there's no value and with readonly."
     },
     {
       "name": "trigger",

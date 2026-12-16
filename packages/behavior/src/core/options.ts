@@ -252,8 +252,9 @@ export function toComboboxProps(
     value: currentValue(options, local),
     defaultValue:
       local || options.defaultValue === undefined ? undefined : toValueArray(options.defaultValue),
-    open: options.open,
-    defaultOpen: options.defaultOpen,
+    // Read-only (#120): the listbox never opens, even when asked to at first.
+    open: options.readOnly && options.open !== undefined ? false : options.open,
+    defaultOpen: options.readOnly ? false : options.defaultOpen,
     inputValue: options.inputValue,
     defaultInputValue: options.defaultInputValue,
     inputBehavior: 'autohighlight',

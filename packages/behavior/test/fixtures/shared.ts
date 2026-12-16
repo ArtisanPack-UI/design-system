@@ -29,6 +29,10 @@ export interface ComboboxFixture {
   max?: number;
   /** Offers the create option and records `create` events (#54). */
   allowCreate?: boolean;
+  /** Read-only (#120). */
+  readOnly?: boolean;
+  /** Renders the clear button, `#cb-clear`. */
+  clearable?: boolean;
 }
 
 export interface MenuFixture {

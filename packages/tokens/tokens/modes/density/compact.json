@@ -30,5 +30,15 @@
       "$type": "dimension",
       "$value": "{field.gap-compact}"
     }
+  },
+  "nav": {
+    "item-height": {
+      "$type": "dimension",
+      "$value": "{nav.item-height-compact}"
+    },
+    "group-height": {
+      "$type": "dimension",
+      "$value": "{nav.group-height-compact}"
+    }
   }
 }

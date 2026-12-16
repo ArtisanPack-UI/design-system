@@ -4303,6 +4303,118 @@
           }
         },
         {
+          "name": "semantic/nav/item-height-compact",
+          "type": "FLOAT",
+          "description": "AppShell and Menu navigation item height, compact.\nCSS: --apui-nav-item-height-compact",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-nav-item-height-compact)"
+          },
+          "values": {
+            "Strata": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/control-height/sm"
+              }
+            },
+            "Forest": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/control-height/sm"
+              }
+            },
+            "Harbor": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/control-height/sm"
+              }
+            },
+            "Ledger": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/control-height/sm"
+              }
+            }
+          }
+        },
+        {
+          "name": "semantic/nav/item-height-comfortable",
+          "type": "FLOAT",
+          "description": "AppShell and Menu navigation item height, comfortable: the 44px touch size.\nCSS: --apui-nav-item-height-comfortable",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-nav-item-height-comfortable)"
+          },
+          "values": {
+            "Strata": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/control-height/lg"
+              }
+            },
+            "Forest": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/control-height/lg"
+              }
+            },
+            "Harbor": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/control-height/lg"
+              }
+            },
+            "Ledger": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/control-height/lg"
+              }
+            }
+          }
+        },
+        {
+          "name": "semantic/nav/group-height-compact",
+          "type": "FLOAT",
+          "description": "Height of a navigation group's nested items (a Menu sub-menu), compact.\nCSS: --apui-nav-group-height-compact",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-nav-group-height-compact)"
+          },
+          "values": {
+            "Strata": 28,
+            "Forest": 28,
+            "Harbor": 28,
+            "Ledger": 28
+          }
+        },
+        {
+          "name": "semantic/nav/group-height-comfortable",
+          "type": "FLOAT",
+          "description": "Height of a navigation group's nested items (a Menu sub-menu), comfortable.\nCSS: --apui-nav-group-height-comfortable",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-nav-group-height-comfortable)"
+          },
+          "values": {
+            "Strata": 40,
+            "Forest": 40,
+            "Harbor": 40,
+            "Ledger": 40
+          }
+        },
+        {
           "name": "semantic/font-family/sans",
           "type": "STRING",
           "description": "UI and body text. Add a script font for Arabic or Hebrew (the RTL example uses Noto Sans Arabic).\nCSS: --apui-font-family-sans",
@@ -8097,7 +8209,7 @@
         {
           "name": "component/menu/item-height",
           "type": "FLOAT",
-          "description": "Menu item height. Follows density through --apui-row-height.\nCSS: --apui-menu-item-height",
+          "description": "DropdownMenu and listbox item height (navigation Menu items use nav.item-height). Follows density through --apui-row-height.\nCSS: --apui-menu-item-height",
           "scopes": [
             "WIDTH_HEIGHT",
             "GAP"
@@ -8241,7 +8353,7 @@
         {
           "name": "component/sidebar/width",
           "type": "FLOAT",
-          "description": "AppShell sidebar width; collapsed 64px.\nCSS: --apui-sidebar-width",
+          "description": "AppShell sidebar width.\nCSS: --apui-sidebar-width",
           "scopes": [
             "WIDTH_HEIGHT",
             "GAP"
@@ -8254,6 +8366,24 @@
             "Forest": 248,
             "Harbor": 248,
             "Ledger": 248
+          }
+        },
+        {
+          "name": "component/sidebar/width-collapsed",
+          "type": "FLOAT",
+          "description": "AppShell sidebar width while collapsed to icons (#147).\nCSS: --apui-sidebar-width-collapsed",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-sidebar-width-collapsed)"
+          },
+          "values": {
+            "Strata": 64,
+            "Forest": 64,
+            "Harbor": 64,
+            "Ledger": 64
           }
         },
         {
@@ -14409,6 +14539,65 @@
               "alias": {
                 "collection": "Tokens",
                 "name": "semantic/field/gap-comfortable"
+              }
+            }
+          }
+        },
+        {
+          "name": "nav/item-height",
+          "type": "FLOAT",
+          "description": "AppShell and Menu navigation item height. Follows data-density (#147).\nCSS: --apui-nav-item-height",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-nav-item-height)"
+          },
+          "values": {
+            "Compact": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/nav/item-height-compact"
+              }
+            },
+            "Default": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/control-height/md"
+              }
+            },
+            "Comfortable": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/nav/item-height-comfortable"
+              }
+            }
+          }
+        },
+        {
+          "name": "nav/group-height",
+          "type": "FLOAT",
+          "description": "Height of a navigation group's nested items (a Menu sub-menu). Follows data-density (#147).\nCSS: --apui-nav-group-height",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-nav-group-height)"
+          },
+          "values": {
+            "Compact": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/nav/group-height-compact"
+              }
+            },
+            "Default": 28,
+            "Comfortable": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/nav/group-height-comfortable"
               }
             }
           }

@@ -7,6 +7,7 @@
 import vectors from './fixtures/chart-vectors.json';
 import {
   chartGeometry,
+  chartLabelSpacing,
   chartPointLabels,
   chartSeries,
   chartTicks,
@@ -157,6 +158,73 @@ describe('chart geometry', () => {
       },
     );
     expect(geometry.categories.map((category) => category.label)).toEqual(['Jan', 'Feb']);
+  });
+
+  describe('long x axes (#188)', () => {
+    const labels = Array.from({ length: 28 }, (_, index) => `${index + 1} Dec`);
+    const data = labels.map((_, index) => index * 10);
+    const shown = (options: ChartOptions) =>
+      chartGeometry([{ name: 'Visitors', data }], { labels, ...options }).categories.map(
+        (category) => category.label,
+      );
+
+    it('keeps every label when they fit', () => {
+      expect(shown({ type: 'line', width: 2000 })).toEqual(labels);
+      expect(chartLabelSpacing(['W1', 'W10'], 47.2)).toBe(1);
+    });
+
+    it('keeps every nth label once they would overlap, always with the first and last', () => {
+      const line = shown({ type: 'line' });
+      expect(line.length).toBeLessThan(labels.length);
+      expect(line[0]).toBe('1 Dec');
+      expect(line.at(-1)).toBe('28 Dec');
+      const bar = shown({ type: 'bar' });
+      expect(bar[0]).toBe('1 Dec');
+      expect(bar.at(-1)).toBe('28 Dec');
+      expect(bar.length).toBeLessThan(labels.length);
+    });
+
+    it('drops the label before the last when the two would touch', () => {
+      const geometry = chartGeometry([{ name: 'Visitors', data }], { type: 'line', labels });
+      const xs = geometry.categories.map((category) => Number(category.x));
+      const pitch = (xs.at(-1)! - xs[0]!) / (labels.length - 1);
+      const spacing = chartLabelSpacing(labels, pitch);
+      expect(spacing).toBeGreaterThan(1);
+      for (let index = 1; index < xs.length; index += 1) {
+        expect(xs[index]! - xs[index - 1]!).toBeGreaterThanOrEqual(spacing * pitch - 0.1);
+      }
+    });
+
+    it('labels every labelEvery-th category when asked, ignoring values that are not whole numbers above 0', () => {
+      expect(shown({ type: 'line', width: 1000, labelEvery: 14 })).toEqual([
+        '1 Dec',
+        '15 Dec',
+        '28 Dec',
+      ]);
+      expect(shown({ type: 'line', labelEvery: 1 })).toEqual(labels);
+      for (const labelEvery of [0, -2, 2.5, Number.NaN, '7' as never]) {
+        expect(shown({ type: 'line', labelEvery })).toEqual(shown({ type: 'line' }));
+      }
+    });
+
+    it('measures very long and sparse label lists without throwing', () => {
+      const many = Array.from({ length: 150_000 }, (_, index) => `${index}`);
+      expect(() => chartGeometry([1], { type: 'line', labels: many, labelEvery: 1 })).not.toThrow();
+      expect(chartLabelSpacing(many, 1)).toBeGreaterThan(1);
+      const sparse = Array<string>(3);
+      sparse[0] = 'A';
+      sparse[2] = 'B';
+      expect(chartLabelSpacing(sparse, 20)).toBe(1);
+    });
+
+    it('leaves the marks, points, tooltips and table whole', () => {
+      const geometry = chartGeometry([{ name: 'Visitors', data }], { type: 'bar', labels });
+      expect(geometry.marks).toHaveLength(28);
+      expect(geometry.table.rows).toHaveLength(28);
+      expect(geometry.marks.at(-2)!.label).toContain('27 Dec');
+      const line = chartGeometry([{ name: 'Visitors', data }], { type: 'line', labels });
+      expect(line.points).toHaveLength(28);
+    });
   });
 
   it('falls back to a bar chart for an unknown type', () => {

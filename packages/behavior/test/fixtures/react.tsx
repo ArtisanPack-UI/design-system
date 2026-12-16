@@ -89,6 +89,7 @@ function Combobox({ options }: { options: ComboboxFixture }) {
     remote: options.remote,
     max: options.max,
     allowCreate: options.allowCreate,
+    readOnly: options.readOnly,
     onCreate: (details) => fixture.events.push(['create', details]),
     ...(options.mode === 'uncontrolled' ? { defaultValue: options.initial } : { value }),
     onValueChange: (details) => {
@@ -106,6 +107,11 @@ function Combobox({ options }: { options: ComboboxFixture }) {
       <label {...cb.getLabelProps()}>Country</label>
       <div {...cb.getControlProps()}>
         <input {...cb.getInputProps()} />
+        {options.clearable && (
+          <button {...cb.getClearTriggerProps()} id="cb-clear">
+            ×
+          </button>
+        )}
         <button {...cb.getTriggerProps()}>▾</button>
       </div>
       <div {...cb.getPositionerProps()}>
