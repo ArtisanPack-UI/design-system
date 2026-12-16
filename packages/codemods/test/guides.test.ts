@@ -63,6 +63,12 @@ describe('upgrade guides', () => {
     expect(guide('react')).toContain('| `onClose` | Now `onOpenChange`.');
     expect(guide('vue')).toContain('| `#actions` | Now `#footer`. | Yes |');
   });
+
+  it("doesn't promise that dotless Font Awesome names still render in Livewire", () => {
+    const text = guide('livewire');
+    expect(text).not.toContain('`fa-user`) still render');
+    expect(text).toContain('a dotless name such as `fa-user` is looked up as a Heroicon');
+  });
 });
 
 describe('guide titles', () => {
