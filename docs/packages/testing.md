@@ -131,7 +131,19 @@ The React and Vue repos compare their renders against that HTML. Make it availab
 }
 ```
 
-API parity takes the same options: `expectReactParity(Price, 'Price', { manifests, external: true })` in React and Vue, and `toMatchManifest( [ 'tag' => 'x-ecommerce-storefront::price', 'declared' => false ] )` in Pest for an anonymous Blade component.
+API parity takes the same options: `expectReactParity(Price, 'Price', { manifests, external: true })` in React and Vue. In Pest, load your own manifest with `ComponentManifest::fromArray()` and pass it as the subject, since the design system's repository doesn't know your components. For an anonymous Blade component, add `tag` and `'declared' => false`:
+
+```php
+use ArtisanPackUI\DesignSystem\Manifest\ComponentManifest;
+
+it( 'matches its manifest', function () {
+	$manifest = ComponentManifest::fromArray(
+		json_decode( file_get_contents( dirname( __DIR__ ) . '/manifests/Price.json' ), true ),
+	);
+
+	expect( $manifest )->toMatchManifest( [ 'tag' => 'x-ecommerce-storefront::price', 'declared' => false ] );
+} );
+```
 
 ## Exports
 
