@@ -53,12 +53,13 @@ export function attachConditionBuilder(
   let pending: Pending | null = null;
   let pendingTimer: ReturnType<typeof setTimeout> | undefined;
 
+  /** Whether `el` is this builder's own part, not a nested builder's. */
+  const owns = (el: Element) => {
+    const owner = el.parentElement?.closest(sel('root'));
+    return !owner || owner === root || !root.contains(owner);
+  };
   // Its own rows only, not a nested builder's.
-  const rows = () =>
-    Array.from(root.querySelectorAll<HTMLElement>(sel('row'))).filter((row) => {
-      const owner = row.parentElement?.closest(sel('root'));
-      return !owner || owner === root || !root.contains(owner);
-    });
+  const rows = () => Array.from(root.querySelectorAll<HTMLElement>(sel('row'))).filter(owns);
   const idOf = (row: HTMLElement) => row.dataset.id ?? '';
   /** The row's first control (its property), or its remove button when it has nothing else. */
   const firstControl = (row: HTMLElement) => {
@@ -67,7 +68,7 @@ export function attachConditionBuilder(
   };
   /** Add, when it can take focus: not hidden (as at max), not disabled, not out of the layout. */
   const add = () => {
-    const button = root.querySelector<HTMLElement>(sel('add'));
+    const button = Array.from(root.querySelectorAll<HTMLElement>(sel('add'))).find(owns);
     if (!button || button.hidden || button.closest('[hidden]')) return null;
     if (button.matches(':disabled, [aria-disabled="true"], [inert] *')) return null;
     if (view?.getComputedStyle && view.getComputedStyle(button).display === 'none') return null;
@@ -114,13 +115,13 @@ export function attachConditionBuilder(
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
     const addButton = target.closest<HTMLElement>(sel('add'));
-    if (addButton && root.contains(addButton)) {
+    if (addButton && root.contains(addButton) && owns(addButton)) {
       if (addButton.matches(':disabled, [aria-disabled="true"]')) return;
       expect({ kind: 'add', before: new Set(rows().map(idOf)) });
       return;
     }
     const remove = target.closest<HTMLElement>(sel('remove'));
-    if (!remove || !root.contains(remove)) return;
+    if (!remove || !root.contains(remove) || !owns(remove)) return;
     const row = remove.closest<HTMLElement>(sel('row'));
     if (!row) return;
     expect({ kind: 'remove', id: idOf(row), index: rows().indexOf(row) });
