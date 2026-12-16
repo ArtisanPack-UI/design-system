@@ -32,6 +32,7 @@ function layout(state = 'clean', changes = 0, errors = 0) {
     <a id="off" href="/help" data-settings-guard="off">Help</a>
     <a id="mail" href="mailto:help@example.com">Mail</a>
     <a id="wire" href="/analytics/goals" wire:navigate>Goals</a>
+    <a id="wire-off" href="/analytics/help" wire:navigate data-settings-guard="off">Help</a>
     <div id="root" class="apui-settings-layout" data-scope="settings-layout" data-part="root">
       <div id="bar" data-scope="settings-layout" data-part="save-bar" role="region" aria-label="Unsaved changes"
         data-state="${state}" data-changes="${changes}" data-errors="${errors}">
@@ -329,6 +330,81 @@ describe('attachSettingsLayout: the leave guard', () => {
     }
   });
 
+  it("doesn't hold the livewire:navigate an exempt wire:navigate link starts", () => {
+    const { controller, requests } = attach({}, 'dirty', 1);
+    // Livewire turns the click into livewire:navigate for the same address.
+    const link = document.getElementById('wire-off')!;
+    const navigateFromClick = () => {
+      const event = new CustomEvent('livewire:navigate', {
+        cancelable: true,
+        detail: { url: new URL((link as HTMLAnchorElement).href) },
+      });
+      document.dispatchEvent(event);
+      return event;
+    };
+    let navigation: Event | undefined;
+    link.addEventListener('click', () => {
+      navigation = navigateFromClick();
+    });
+    expect(click('wire-off').defaultPrevented).toBe(false);
+    expect(navigation?.defaultPrevented).toBe(false);
+    expect(requests).toEqual([]);
+
+    // The pass is used once: the same address from elsewhere is held.
+    expect(navigateFromClick().defaultPrevented).toBe(true);
+    controller.destroy();
+  });
+
+  it('guards again when navigating throws', () => {
+    const navigate = vi.fn(() => {
+      throw new Error('router failed');
+    });
+    const { controller } = attach({ navigate }, 'dirty', 1);
+    click('away');
+    expect(() => controller.discardAndLeave()).toThrow('router failed');
+    const unload = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(unload);
+    expect(unload.defaultPrevented).toBe(true);
+    expect(click('away').defaultPrevented).toBe(true);
+    controller.destroy();
+  });
+
+  it("doesn't leave for an earlier request after Stay or a newer request", async () => {
+    let finish: (() => void) | undefined;
+    const onSave = () =>
+      new Promise<void>((resolve) => {
+        finish = () => {
+          setBar('clean', 0);
+          resolve();
+        };
+      });
+    const { controller, navigate, requests } = attach({ onSave }, 'dirty', 1);
+    click('away');
+    const saving = controller.saveAndLeave();
+    click('wire');
+    expect(requests).toHaveLength(2);
+    finish!();
+    await expect(saving).resolves.toBe(false);
+    expect(navigate).not.toHaveBeenCalled();
+    controller.destroy();
+  });
+
+  it('keeps a newer request when an earlier save fails', async () => {
+    let fail: (() => void) | undefined;
+    const onSave = () =>
+      new Promise<boolean>((resolve) => {
+        fail = () => resolve(false);
+      });
+    const { controller } = attach({ onSave }, 'dirty', 1);
+    click('away');
+    const saving = controller.saveAndLeave();
+    click('wire');
+    fail!();
+    await expect(saving).resolves.toBe(false);
+    expect(controller.pending()).toBe(new URL('/analytics/goals', location.href).href);
+    controller.destroy();
+  });
+
   it('stops guarding once destroyed', () => {
     const { root, controller, requests } = attach({}, 'dirty', 1);
     controller.destroy();
@@ -421,6 +497,46 @@ describe('React useSettingsLayout', () => {
     const unload = new Event('beforeunload', { cancelable: true });
     window.dispatchEvent(unload);
     expect(unload.defaultPrevented).toBe(false);
+  });
+});
+
+describe('React useSettingsLayout teardown', () => {
+  it('settles a save that finishes after unmount', async () => {
+    let finish: (() => void) | undefined;
+    let api: ReturnType<typeof useReactSettingsLayout> | undefined;
+    function Page() {
+      const root = useRef<HTMLDivElement>(null);
+      api = useReactSettingsLayout(root, {
+        navigate: vi.fn(),
+        onSave: () =>
+          new Promise<void>((resolve) => {
+            finish = resolve;
+          }),
+      });
+      return createElement(
+        'div',
+        { ref: root, 'data-scope': 'settings-layout', 'data-part': 'root' },
+        createElement('a', { id: 't-away', href: '/analytics/pages' }, 'Pages'),
+        createElement('div', {
+          'data-scope': 'settings-layout',
+          'data-part': 'save-bar',
+          'data-state': 'dirty',
+          'data-changes': 1,
+          'data-errors': 0,
+        }),
+      );
+    }
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    await act(async () => root.render(createElement(Page)));
+    await act(async () => {
+      click('t-away');
+    });
+    const saving = api!.saveAndLeave();
+    act(() => root.unmount());
+    finish!();
+    await expect(saving).resolves.toBe(false);
   });
 });
 

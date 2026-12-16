@@ -27,7 +27,8 @@
  *   on the root (`detail: { href }`) and `onLeaveRequest` is called, so the
  *   stack opens its confirmation. A tab close or reload gets the browser's
  *   own prompt (`beforeunload`). Links inside the root's save bar, and any
- *   link with `data-settings-guard="off"`, are never held.
+ *   link with `data-settings-guard="off"`, are never held, nor is the
+ *   `livewire:navigate` their click starts.
  * - The confirmation's buttons call `stay()` (focus goes back to the link),
  *   `discardAndLeave()` (dispatches a cancelable `leave` with
  *   `{ href, action: 'discard' }`, then goes) or `saveAndLeave()` (runs
@@ -127,17 +128,19 @@ const STATES: readonly SettingsSaveBarState[] = ['clean', 'dirty', 'invalid', 's
 /** The part selector within the layout's scope. */
 const part = (name: string) => `[data-scope="${SETTINGS_LAYOUT_SCOPE}"][data-part="${name}"]`;
 
-/** A link click that would load another page in this tab, or `null`. */
+/**
+ * A link click that would load another page in this tab, or `null`. `exempt`
+ * marks a link with `data-settings-guard="off"`, which is never held.
+ */
 function leavingHref(
   event: MouseEvent,
   win: Window,
-): { href: string; link: HTMLAnchorElement } | null {
+): { href: string; link: HTMLAnchorElement; exempt: boolean } | null {
   if (event.defaultPrevented || event.button !== 0) return null;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return null;
   const target = event.target as Element | null;
   const link = target?.closest?.('a[href]') as HTMLAnchorElement | null;
   if (!link || link.hasAttribute('download')) return null;
-  if (link.getAttribute('data-settings-guard') === 'off') return null;
   const frame = link.getAttribute('target');
   if (frame && frame !== '_self') return null;
   let url: URL;
@@ -157,7 +160,7 @@ function leavingHref(
   ) {
     return null;
   }
-  return { href: url.href, link };
+  return { href: url.href, link, exempt: link.getAttribute('data-settings-guard') === 'off' };
 }
 
 /**
@@ -178,6 +181,20 @@ export function attachSettingsLayout(
   /** The bar as it was when leaving; a different one means the page stayed. */
   let leftWith: SettingsLayoutSnapshot | null = null;
   let destroyed = false;
+  /** Bumped by each hold, Stay and destroy, so a save only finishes the request it was made for. */
+  let departure = 0;
+  /** A click on a link that's never held, so the `livewire:navigate` it starts isn't held either. */
+  let passing: string | null = null;
+  let passingTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const pass = (href: string) => {
+    passing = href;
+    clearTimeout(passingTimer);
+    // Livewire dispatches livewire:navigate straight from the click; don't let the pass linger.
+    passingTimer = setTimeout(() => {
+      passing = null;
+    }, 1000);
+  };
 
   const bar = () => root.querySelector<HTMLElement>(part('save-bar'));
 
@@ -227,6 +244,7 @@ export function attachSettingsLayout(
   };
 
   const hold = (href: string, link: HTMLElement | null, livewire: boolean) => {
+    departure += 1;
     held = { href, link, livewire };
     root.dispatchEvent(
       new CustomEvent(SETTINGS_LEAVE_REQUEST_EVENT, { bubbles: true, detail: { href } }),
@@ -235,27 +253,36 @@ export function attachSettingsLayout(
   };
 
   const go = (href: string, livewire: boolean) => {
-    leaving = true;
-    held = null;
-    if (options.navigate) {
-      options.navigate(href);
-    } else if (livewire && typeof win?.Livewire?.navigate === 'function') {
-      win.Livewire.navigate(href);
-    } else {
-      win?.location.assign(href);
-    }
     // The guard stays off until the page goes, so unload doesn't ask again.
     // If this page stays (a client-side route that keeps the layout), the
     // next change to the bar turns it back on.
+    leaving = true;
     leftWith = { ...last };
+    held = null;
+    try {
+      if (options.navigate) {
+        options.navigate(href);
+      } else if (livewire && typeof win?.Livewire?.navigate === 'function') {
+        win.Livewire.navigate(href);
+      } else {
+        win?.location.assign(href);
+      }
+    } catch (error) {
+      // The page didn't go: guard it again.
+      leaving = false;
+      leftWith = null;
+      throw error;
+    }
   };
 
   const onClick = (event: MouseEvent) => {
     if (!guarding() || !win) return;
     const found = leavingHref(event, win);
     if (!found) return;
-    const inBar = bar()?.contains(found.link);
-    if (inBar) return;
+    if (found.exempt || bar()?.contains(found.link)) {
+      pass(found.href);
+      return;
+    }
     event.preventDefault();
     // Stop wire:navigate and router links from acting on the click too.
     event.stopImmediatePropagation();
@@ -267,6 +294,10 @@ export function attachSettingsLayout(
     const detail = (event as CustomEvent<{ url?: URL | string }>).detail;
     const href = detail?.url ? String(detail.url) : '';
     if (!href || !event.cancelable) return;
+    if (passing !== null && passing === href) {
+      passing = null;
+      return;
+    }
     event.preventDefault();
     hold(href, null, true);
   };
@@ -302,6 +333,7 @@ export function attachSettingsLayout(
     },
     stay() {
       const link = held?.link;
+      departure += 1;
       held = null;
       if (link?.isConnected) link.focus();
     },
@@ -322,6 +354,7 @@ export function attachSettingsLayout(
     async saveAndLeave() {
       if (!held) return false;
       const { href, livewire } = held;
+      const mine = departure;
       const event = new CustomEvent<SettingsLeaveDetail>(SETTINGS_LEAVE_EVENT, {
         bubbles: true,
         cancelable: true,
@@ -338,7 +371,9 @@ export function attachSettingsLayout(
         result = false;
       }
       update();
-      if (destroyed || result === false || dirty()) {
+      // Stay, another link or destroy since the save began: that request is no longer this save's.
+      if (destroyed || departure !== mine) return false;
+      if (result === false || dirty()) {
         held = null;
         return false;
       }
@@ -347,7 +382,9 @@ export function attachSettingsLayout(
     },
     destroy() {
       destroyed = true;
+      departure += 1;
       held = null;
+      clearTimeout(passingTimer);
       observer.disconnect();
       doc.removeEventListener('click', onClick, true);
       doc.removeEventListener('livewire:navigate', onLivewireNavigate);

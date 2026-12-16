@@ -1,9 +1,10 @@
-{{-- A failed save's validation errors come from $errors, each linked to its field by id. --}}
+{{-- A failed save's validation errors, each linked to its field by the field's id, feed the summary and the save bar's count. --}}
 <x-artisanpack-settings-layout
 	:sections="$sections"
 	current="forwarders"
 	:title="__( 'Send data elsewhere' )"
 	:changes="$changes"
+	:errors="$errors->has( 'measurementId' ) ? [ [ 'field' => 'measurement-id', 'message' => $errors->first( 'measurementId' ) ] ] : []"
 >
 	<x-artisanpack-card>
 		<x-artisanpack-settings-section :title="__( 'Google Analytics 4' )" :description="__( 'Forward page views and events as they arrive.' )" changed>

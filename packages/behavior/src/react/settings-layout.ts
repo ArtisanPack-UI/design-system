@@ -48,8 +48,12 @@ export function useSettingsLayout(
   ref: RefObject<HTMLElement | null>,
   options: UseSettingsLayoutOptions = {},
 ): UseSettingsLayoutResult {
+  // Options reach the listeners only once their render commits: a render that
+  // suspends or is thrown away can't turn the guard off under the page on screen.
   const latest = useRef(options);
-  latest.current = options;
+  useEffect(() => {
+    latest.current = options;
+  });
   const controller = useRef<SettingsLayoutController | null>(null);
   const [leaveHref, setLeaveHref] = useState<string | null>(null);
   // Resolved after each commit, so a save's state is on screen before the bar is read.
@@ -67,6 +71,7 @@ export function useSettingsLayout(
   useEffect(() => {
     const root = ref.current;
     if (!root) return undefined;
+    let active = true;
     // Getters, so a re-render's options apply without reattaching.
     const live = (controller.current = attachSettingsLayout(root, {
       get guard() {
@@ -84,13 +89,15 @@ export function useSettingsLayout(
       onLeaveRequest: (href) => setLeaveHref(href),
       onSave: async () => {
         const result = await latest.current.onSave?.();
-        await nextCommit();
+        // Unmounted meanwhile, nothing will commit: don't wait for it.
+        if (active) await nextCommit();
         return result;
       },
       navigate: (href) =>
         latest.current.navigate ? latest.current.navigate(href) : window.location.assign(href),
     }));
     return () => {
+      active = false;
       live.destroy();
       if (controller.current === live) controller.current = null;
       // Nothing renders after unmount: let a save in flight settle.

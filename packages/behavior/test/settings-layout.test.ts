@@ -47,18 +47,22 @@ describe('settingsSaveBarState', () => {
 
 describe('settingsSaveBarStatus', () => {
   it('says the changes, then the errors to fix', () => {
-    expect(settingsSaveBarStatus({ changes: 2 })).toBe('2 unsaved changes');
-    expect(settingsSaveBarStatus({ changes: 1 })).toBe('1 unsaved change');
-    expect(settingsSaveBarStatus({ changes: 2, errors: 2 })).toBe('2 unsaved changes · 2 to fix');
+    expect(settingsSaveBarStatus({ changes: 2, locale: 'en' })).toBe('2 unsaved changes');
+    expect(settingsSaveBarStatus({ changes: 1, locale: 'en' })).toBe('1 unsaved change');
+    expect(settingsSaveBarStatus({ changes: 2, errors: 2, locale: 'en' })).toBe(
+      '2 unsaved changes · 2 to fix',
+    );
   });
 
   it('says saving while a save is in flight, and nothing when clean', () => {
-    expect(settingsSaveBarStatus({ changes: 2, saving: true })).toBe('Saving…');
-    expect(settingsSaveBarStatus({ changes: 0 })).toBe('');
+    expect(settingsSaveBarStatus({ changes: 2, saving: true, locale: 'en' })).toBe('Saving…');
+    expect(settingsSaveBarStatus({ changes: 0, locale: 'en' })).toBe('');
   });
 
   it('counts lists and formats the numbers for the locale', () => {
-    expect(settingsSaveBarStatus({ changes: Array(1200).fill(0) })).toBe('1,200 unsaved changes');
+    expect(settingsSaveBarStatus({ changes: Array(1200).fill(0), locale: 'en' })).toBe(
+      '1,200 unsaved changes',
+    );
     expect(settingsSaveBarStatus({ changes: 1200, locale: 'de' })).toBe('1.200 unsaved changes');
   });
 
@@ -90,19 +94,21 @@ describe('settingsSaveBarStatus', () => {
 
 describe('settingsErrorsTitle', () => {
   it('titles the summary by count', () => {
-    expect(settingsErrorsTitle({ errors: 2 })).toBe('2 things to fix before saving');
-    expect(settingsErrorsTitle({ errors: 1 })).toBe('1 thing to fix before saving');
-    expect(settingsErrorsTitle({ errors: 0 })).toBe('');
+    expect(settingsErrorsTitle({ errors: 2, locale: 'en' })).toBe('2 things to fix before saving');
+    expect(settingsErrorsTitle({ errors: 1, locale: 'en' })).toBe('1 thing to fix before saving');
+    expect(settingsErrorsTitle({ errors: 0, locale: 'en' })).toBe('');
   });
 });
 
 describe('settingsLeaveDescription', () => {
   it('names the section when given', () => {
-    expect(settingsLeaveDescription({ changes: 2, section: 'What gets tracked' })).toBe(
-      '2 unsaved changes in What gets tracked.',
+    expect(
+      settingsLeaveDescription({ changes: 2, section: 'What gets tracked', locale: 'en' }),
+    ).toBe('2 unsaved changes in What gets tracked.');
+    expect(settingsLeaveDescription({ changes: 1, section: '  ', locale: 'en' })).toBe(
+      '1 unsaved change.',
     );
-    expect(settingsLeaveDescription({ changes: 1, section: '  ' })).toBe('1 unsaved change.');
-    expect(settingsLeaveDescription({ changes: 0, section: 'Privacy' })).toBe('');
+    expect(settingsLeaveDescription({ changes: 0, section: 'Privacy', locale: 'en' })).toBe('');
   });
 
   it('keeps braces in a section name as text', () => {
@@ -114,10 +120,10 @@ describe('settingsLeaveDescription', () => {
 
 describe('settingsAnnouncement', () => {
   it('reads the count and where the bar is', () => {
-    expect(settingsAnnouncement({ changes: 2 })).toBe(
+    expect(settingsAnnouncement({ changes: 2, locale: 'en' })).toBe(
       '2 unsaved changes. Save or discard them with the bar at the bottom of the page.',
     );
-    expect(settingsAnnouncement({ changes: 0 })).toBe('');
+    expect(settingsAnnouncement({ changes: 0, locale: 'en' })).toBe('');
   });
 });
 
@@ -146,7 +152,9 @@ describe('settingsChangeText', () => {
 
 describe('SETTINGS_LAYOUT_STRINGS', () => {
   it('has every string the helpers read', () => {
-    expect(settingsLayoutPlural(undefined, 'errorsTitle', 2)).toBe('2 things to fix before saving');
+    expect(settingsLayoutPlural(undefined, 'errorsTitle', 2, 'en')).toBe(
+      '2 things to fix before saving',
+    );
     for (const value of Object.values(SETTINGS_LAYOUT_STRINGS)) expect(value).not.toBe('');
   });
 });

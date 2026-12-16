@@ -26,7 +26,11 @@ export function emailPalette(
   const base = emailPalettes[theme === 'dark' ? 'dark' : 'light'];
   const palette: Record<string, string> = { ...base };
   for (const [role, value] of Object.entries(overrides)) {
-    if (role in base && typeof value === 'string' && /^#[0-9a-f]{3,8}$/i.test(value)) {
+    if (
+      role in base &&
+      typeof value === 'string' &&
+      /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value)
+    ) {
       palette[role] = value.toLowerCase();
     }
   }

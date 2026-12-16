@@ -35,19 +35,25 @@ const sections = [
   },
 ];
 
-const saved = { scroll: true, video: true };
-const events = ref({ ...saved });
+// What the server has: changes are measured against it, and Discard goes back to it.
+const saved = ref({ scroll: true, video: true });
+const events = ref({ ...saved.value });
 const saving = ref(false);
 const changes = computed<SettingsChange[]>(() =>
-  events.value.video === saved.video
+  events.value.video === saved.value.video
     ? []
     : [{ id: 'video', label: 'Video tracking', summary: events.value.video ? 'on' : 'off' }],
 );
 
 async function save() {
+  const submitted = { ...events.value };
   saving.value = true;
-  await props.save(events.value);
-  saving.value = false;
+  try {
+    await props.save(submitted);
+    saved.value = submitted;
+  } finally {
+    saving.value = false;
+  }
 }
 </script>
 

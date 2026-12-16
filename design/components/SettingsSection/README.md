@@ -1,6 +1,6 @@
 # SettingsSection
 
-One group of settings in a SettingsLayout: a description column (title, an optional "Changed" badge, a line or two about what it does) beside its fields, dropping under them when the section is narrow.
+One group of settings in a SettingsLayout: a description column (title, an optional "Changed" badge, a line or two about what it does) beside its fields, with the fields dropping below the description when the section is narrow.
 
 ## Anatomy
 

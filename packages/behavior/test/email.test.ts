@@ -362,3 +362,46 @@ describe('helpers', () => {
     expect(emailUnsubscribeHeaders('https://acme.com/u\r\nBcc: x@y.z')).toEqual({});
   });
 });
+
+describe('renderEmailText line length', () => {
+  const long = 'Weekly summary '.repeat(6).trim();
+  const text = renderEmailText(
+    {
+      title: 'Digest',
+      blocks: [
+        { type: 'stats', heading: long, items: [{ label: 'Sessions', value: '6,240' }] },
+        { type: 'summary', heading: long, text: 'Sessions rose.' },
+        {
+          type: 'rows',
+          heading: 'Top movers',
+          source: 'from artisanpack-ui/ecommerce-analytics',
+          rows: [
+            {
+              label: 'A rather long row label that goes on and on past the limit',
+              value: '+410 sessions',
+              href: 'https://example.com/analytics/acquisition?site=acme-com&range=2026-12-07..2026-12-13',
+            },
+          ],
+        },
+      ],
+    },
+    { lineLength: 40 },
+  );
+  const lines = text.split('\n');
+
+  it('wraps headings and rows, continuation indent included, but never an address', () => {
+    for (const line of lines) {
+      if (/https?:\/\//.test(line)) continue;
+      expect(line.length, line).toBeLessThanOrEqual(40);
+    }
+    expect(lines).toContain(
+      '  https://example.com/analytics/acquisition?site=acme-com&range=2026-12-07..2026-12-13',
+    );
+  });
+
+  it('starts a row with a bullet and indents its continuation', () => {
+    const start = lines.findIndex((line) => line.startsWith('- A rather long'));
+    expect(start).toBeGreaterThan(-1);
+    expect(lines[start + 1]).toMatch(/^ {2}\S/);
+  });
+});

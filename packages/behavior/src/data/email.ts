@@ -612,7 +612,9 @@ export function renderEmailText(document: EmailDocument, options: EmailRenderOpt
   };
   const changeWords = (value: EmailChange | undefined) =>
     value && clean(value.text) ? emailChangeText(value, strings) : '';
-  const upper = (text: string) => clean(text).toLocaleUpperCase(document.lang || undefined);
+  const upper = (text: string) => wrap(clean(text).toLocaleUpperCase(document.lang || undefined));
+  /** A bullet: "- " on the first line, its continuation indented to match, all within the length. */
+  const bullet = (text: string) => wrap(text, '  ').replace(/^ {2}/, '- ');
 
   const parts: string[] = [];
   const head = [clean(document.brand), clean(document.title), clean(document.subtitle)]
@@ -655,12 +657,14 @@ export function renderEmailText(document: EmailDocument, options: EmailRenderOpt
       case 'rows': {
         const rows = (block.rows ?? []).filter((row) => clean(row.label));
         if (!rows.length || !clean(block.heading)) break;
-        const title = `${upper(block.heading)}${clean(block.source) ? ` (${clean(block.source)})` : ''}`;
+        const title = wrap(
+          `${clean(block.heading).toLocaleUpperCase(document.lang || undefined)}${clean(block.source) ? ` (${clean(block.source)})` : ''}`,
+        );
         const lines = rows.map((row) => {
           const delta = changeWords(row.change);
-          const text = `- ${clean(row.label)}: ${clean(row.value)}${delta ? `, ${delta}` : ''}`;
+          const text = `${clean(row.label)}: ${clean(row.value)}${delta ? `, ${delta}` : ''}`;
           const url = safeEmailHref(row.href);
-          return `${wrap(text).replace(/\n/g, '\n  ')}${url ? `\n  ${url}` : ''}`;
+          return `${bullet(text)}${url ? `\n  ${url}` : ''}`;
         });
         parts.push([title, ...lines].join('\n'));
         break;

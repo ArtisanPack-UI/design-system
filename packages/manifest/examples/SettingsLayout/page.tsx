@@ -30,10 +30,12 @@ const sections = [
   },
 ];
 
-const saved = { scroll: true, video: true };
+type Events = { scroll: boolean; video: boolean };
 
-export default function PageExample({ save }: { save: (events: typeof saved) => Promise<void> }) {
-  const [events, setEvents] = useState(saved);
+export default function PageExample({ save }: { save: (events: Events) => Promise<void> }) {
+  // What the server has: changes are measured against it, and Discard goes back to it.
+  const [saved, setSaved] = useState<Events>({ scroll: true, video: true });
+  const [events, setEvents] = useState<Events>(saved);
   const [saving, setSaving] = useState(false);
   const changes: SettingsChange[] =
     events.video === saved.video
@@ -50,9 +52,14 @@ export default function PageExample({ save }: { save: (events: typeof saved) => 
       saving={saving}
       onDiscard={() => setEvents(saved)}
       onSave={async () => {
+        const submitted = { ...events };
         setSaving(true);
-        await save(events);
-        setSaving(false);
+        try {
+          await save(submitted);
+          setSaved(submitted);
+        } finally {
+          setSaving(false);
+        }
       }}
     >
       <Card>

@@ -78,3 +78,14 @@ describe('the PHP output', () => {
     expect(php).toContain(emailPalettes.dark.card);
   });
 });
+
+describe('emailPalette overrides', () => {
+  it('takes only CSS hex lengths: 3, 4, 6 or 8 digits', () => {
+    for (const value of ['#abc', '#abcd', '#aabbcc', '#aabbccdd']) {
+      expect(emailPalette('light', { button: value }).button).toBe(value);
+    }
+    for (const value of ['#12345', '#1234567', '#12', '#123456789', 'red']) {
+      expect(emailPalette('light', { button: value }).button).toBe(emailPalettes.light.button);
+    }
+  });
+});
