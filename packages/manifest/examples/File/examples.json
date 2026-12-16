@@ -2,7 +2,7 @@
   {
     "id": "dropzone",
     "title": "Drop zone",
-    "description": "Drop files or browse. The list shows each file's size, upload progress and errors, with a labelled remove button."
+    "description": "Drop files or browse. The list shows each file's size, upload progress and errors, with a labeled remove button."
   },
   {
     "id": "compact",

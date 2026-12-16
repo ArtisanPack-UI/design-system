@@ -12,7 +12,7 @@
   {
     "id": "toolbar",
     "title": "Toolbar and shortcuts",
-    "description": "Write and split modes put a formatting toolbar over the source: one tab stop with arrow keys inside, a tooltip with each button's shortcut, and Esc back to the text. toolbar picks the buttons; shortcuts remaps or turns off keys per instance, here keeping ⌘K free for a page-wide command palette."
+    "description": "Write and split modes put a formatting toolbar over the source: one tab stop with arrow keys inside, a tooltip with each button's shortcut, and Esc back to the text. toolbar picks the buttons; shortcuts remaps or turns off keys per instance, here turning off the link shortcut to keep ⌘K free for a page-wide command palette (the Link button still works). Remapped keys should avoid ones browsers and operating systems reserve, such as Ctrl+Shift+K (Firefox's console) and Alt+Shift (Windows' input language switch)."
   },
   {
     "id": "docked",

@@ -38,7 +38,7 @@ const errors = [
         <Input
           id="measurement-id"
           label="Measurement ID"
-          model-value="UA-1234567-1"
+          default-value="UA-1234567-1"
           error="Starts with G- followed by 10 letters or digits. UA- IDs belong to the old Universal Analytics."
         />
       </SettingsSection>

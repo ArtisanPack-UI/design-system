@@ -259,7 +259,7 @@
       "The grid is a listbox with aria-multiselectable; each asset is an option with aria-selected, named by its file name.",
       "Only the active asset is in the Tab order (roving tabindex); the focus ring shows on its thumbnail.",
       "The selection bar's count is a polite live region, so changes are announced.",
-      "Alt text is editable in the details panel and labelled; images without it are flagged there.",
+      "Alt text is editable in the details panel and labeled; images without it are flagged there.",
       "Removing assets asks for confirmation first.",
       "Every icon-only button has a translatable accessible name.",
       "Selection is shown by a ring and a checked box, not by color alone.",

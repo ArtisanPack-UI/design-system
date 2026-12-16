@@ -1,12 +1,18 @@
 import type { ReactNode } from 'react';
-import type { ReportPage } from '@artisanpack-ui/behavior';
+import type { ReportDimension, ReportPage, ReportState } from '@artisanpack-ui/behavior';
 import { GlobalBar, PageHeader, ReportShell } from '@artisanpack-ui/react';
 
 export default function EmbeddedExample({
   pages,
+  dimensions,
+  report,
+  onReportChange,
   children,
 }: {
   pages: ReportPage[];
+  dimensions: ReportDimension[];
+  report: ReportState;
+  onReportChange: (report: ReportState) => void;
   children: ReactNode;
 }) {
   return (
@@ -17,7 +23,13 @@ export default function EmbeddedExample({
       pageHeader={
         <PageHeader title="Analytics" description="Overview of acme.com for the selected period." />
       }
-      globalBar={<GlobalBar />}
+      globalBar={
+        <GlobalBar
+          value={report}
+          dimensions={dimensions}
+          onValueChange={({ state }) => onReportChange(state)}
+        />
+      }
     >
       {children}
     </ReportShell>

@@ -1308,7 +1308,7 @@ Every 2.x attribute and slot that changed. "Automatic" says whether `artisanpack
 ## 7. After the command
 
 - Work through the `manual` lines of the report, then the `class` lines.
-- **Icons.** String icon names resolve against the design system's Lucide set first (`leading-icon="plus"`). Heroicons and Font Awesome names (`o-plus`, `fa-user`) still render through blade-icons, so nothing breaks, but new markup should use the registry names.
+- **Icons.** String icon names resolve against the design system's Lucide set first (`leading-icon="plus"`). Heroicon names (`o-plus`, `s-home`) still render through blade-icons. Other Blade Icons sets need the set's prefix and a dot (`fas.user`): a dotless name such as `fa-user` is looked up as a Heroicon and renders nothing, so rename those by hand. New markup should use the registry names.
 - **Events.** Components report changes as `value-change` and `open-change`. `wire:model` covers both, so most apps have nothing to do; listeners for 2.x events such as `theme-changed` or `row-selection` need the new names.
 - **Defaults that moved.** A Drawer opens from the end side (the command adds `side="start"` where 2.x relied on the old default). Combobox is single-select where Choices was multiple (the command adds `multiple`). A Form draws no separator unless `divided` is set. A Pin is numeric by default: add `type="alphanumeric"` where 2.x accepted any character.
 - Run your tests, and look at each page in light, dark and high-contrast themes.

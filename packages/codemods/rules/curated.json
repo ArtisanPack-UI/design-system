@@ -4660,7 +4660,7 @@
         "component": "Drawer",
         "from": "ariaLabelledby",
         "kind": "manual",
-        "note": "Removed: the panel is labelled by its own `title`. Use `title` (or the `title` slot), or an `aria-label` attribute.",
+        "note": "Removed: the panel is labeled by its own `title`. Use `title` (or the `title` slot), or an `aria-label` attribute.",
         "evidence": "packages/vue/src/components/layout/Drawer/types.ts:48-49 (title is the accessible name); Drawer.vue:58-59"
       },
       {

@@ -68,7 +68,7 @@ const ROWS = [
 const builder = (options: Record<string, unknown>) => `
 <fieldset id="root" class="apui-condition-builder" data-scope="condition-builder" data-part="root" data-size="sm"
   x-data='apuiConditionBuilder(${JSON.stringify(options)})'>
-  <legend data-scope="condition-builder" data-part="legend">Conditions</legend>
+  <legend data-scope="condition-builder" data-part="label">Conditions</legend>
   <div data-scope="condition-builder" data-part="list" role="list">
     <template x-for="(row, index) in value" :key="row.id">
       <div data-scope="condition-builder" data-part="row" role="group" :data-id="row.id" :aria-label="rowLabel(index)">

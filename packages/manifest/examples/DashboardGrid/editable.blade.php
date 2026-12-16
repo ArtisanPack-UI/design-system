@@ -11,7 +11,7 @@
 			<x-artisanpack-dashboard-widget wire:key="widget-{{ $widget['id'] }}" :widget-id="$widget['id']" :title="$widget['title']" :description="$widget['description']">
 				<x-slot:actions>
 					<x-artisanpack-dropdown-menu :label="__( 'More' )" align="end">
-						<x-artisanpack-dropdown-menu-item value="open" wire:click="openReport( @js( $widget['id'] ) )">{{ __( 'Open report' ) }}</x-artisanpack-dropdown-menu-item>
+						<x-artisanpack-dropdown-menu-item value="open" wire:click="openReport( {{ \Illuminate\Support\Js::from( $widget['id'] ) }} )">{{ __( 'Open report' ) }}</x-artisanpack-dropdown-menu-item>
 					</x-artisanpack-dropdown-menu>
 				</x-slot:actions>
 

@@ -114,7 +114,7 @@ Under a base of 100, `formatShare` writes counts so `1 of 2` never reads as 50%,
 
 ## Report state
 
-Exported from `@artisanpack-ui/behavior`. GlobalBar's state lives in the URL (D-074); these read, write and change it the same way in every stack.
+Exported from `@artisanpack-ui/behavior`. GlobalBar's state lives in the URL; these read, write and change it the same way in every stack.
 
 | Helper | Does |
 |---|---|
@@ -137,7 +137,7 @@ The parser keeps only well-formed parts, but the server sees whatever a request 
 
 ## Event log
 
-Exported from `@artisanpack-ui/behavior`. EventLog (D-079) runs on one store, so every stack batches, groups and pauses the same way.
+Exported from `@artisanpack-ui/behavior`. EventLog runs on one store, so every stack batches, groups and pauses the same way.
 
 | Helper | Does |
 |---|---|
@@ -153,11 +153,11 @@ Exported from `@artisanpack-ui/behavior`. EventLog (D-079) runs on one store, so
 
 ## Timeline sessions
 
-`groupTimelineSessions(sessions, { locale, timeZone })` turns a flat list of `{ id, start, end?, device: { key?, label, icon? }, badge?, linked?, meta?, events? }` into Timeline's `days` (D-080): days in the time zone and newest first, named in the locale; devices by their newest session; each session's time range from `formatRange`; events oldest first. Every value it returns is text.
+`groupTimelineSessions(sessions, { locale, timeZone })` turns a flat list of `{ id, start, end?, device: { key?, label, icon? }, badge?, linked?, meta?, events? }` into Timeline's `days`: days in the time zone and newest first, named in the locale; devices by their newest session; each session's time range from `formatRange`; events oldest first. Every value it returns is text.
 
 ## Middle truncation
 
-Exported from `@artisanpack-ui/behavior`. TruncateMiddle (D-083) renders a value as a start the CSS cuts and an end it keeps; these decide where the end begins, the same way in every stack and in Livewire's PHP port.
+Exported from `@artisanpack-ui/behavior`. TruncateMiddle renders a value as a start the CSS cuts and an end it keeps; these decide where the end begins, the same way in every stack and in Livewire's PHP port.
 
 | Helper | Does |
 |---|---|
@@ -168,7 +168,7 @@ Exported from `@artisanpack-ui/behavior`. TruncateMiddle (D-083) renders a value
 
 ## Conditions
 
-Exported from `@artisanpack-ui/behavior`. ConditionBuilder's rows (D-084): `{ id, property, operator, value }` against a registry of `{ key, label, type, operators, operatorLabels, values, group, filterable, package }`.
+Exported from `@artisanpack-ui/behavior`. ConditionBuilder's rows: `{ id, property, operator, value }` against a registry of `{ key, label, type, operators, operatorLabels, values, group, filterable, package }`.
 
 | Helper | Does |
 |---|---|
@@ -196,7 +196,7 @@ Exported from `@artisanpack-ui/behavior`. SettingsLayout's text: `settingsSaveBa
 
 ## Email
 
-Exported from `@artisanpack-ui/behavior`. `renderEmailHtml(document, options)` writes an email's HTML part: a table layout with inline styles in fixed colours from `@artisanpack-ui/tokens/email`, a `<style>` block that switches dark clients to the dark palette, a hidden preheader, headline numbers that wrap from four across to two at 360px, and a bulletproof button. `renderEmailText(document, options)` writes the plain-text part from the same document: headings in capitals, rows as bullets, changes in words ("up 12.4%"), each link's address on its own line, wrapped at 72 characters. A document is `{ lang, dir, subject, preheader, brand, title, subtitle, blocks, footer }` with `stats`, `summary`, `notice`, `rows`, `paragraph` and `button` blocks. Options: `theme` (`light` or `dark` inline), `palette` and `darkPalette` (hex overrides), `width` (320 to 800, default 600), `fragment` (the card alone, for previews), `lineLength` and `strings`. Every value is escaped, and only `http:`, `https:` and `mailto:` addresses are linked (`safeEmailHref`). `emailChangeText` words a change; `emailUnsubscribeHeaders(url, mailto)` returns `List-Unsubscribe` and, only for an `https:` address (not a `mailto:` alone), `List-Unsubscribe-Post: List-Unsubscribe=One-Click`. `EMAIL_STRINGS` holds the words the renderer adds; pass `strings` to translate them.
+Exported from `@artisanpack-ui/behavior`. `renderEmailHtml(document, options)` writes an email's HTML part: a table layout with inline styles in fixed colors from `@artisanpack-ui/tokens/email`, a `<style>` block that switches dark clients to the dark palette, a hidden preheader, headline numbers that wrap from four across to two at 360px, and a bulletproof button. `renderEmailText(document, options)` writes the plain-text part from the same document: headings in capitals, rows as bullets, changes in words ("up 12.4%"), each link's address on its own line, wrapped at 72 characters. A document is `{ lang, dir, subject, preheader, brand, title, subtitle, blocks, footer }` with `stats`, `summary`, `notice`, `rows`, `paragraph` and `button` blocks. Options: `theme` (`light` or `dark` inline), `palette` and `darkPalette` (hex overrides), `width` (320 to 800, default 600), `fragment` (the card alone, for previews), `lineLength` and `strings`. Every value is escaped, and only `http:`, `https:` and `mailto:` addresses are linked (`safeEmailHref`). `emailChangeText` words a change; `emailUnsubscribeHeaders(url, mailto)` returns `List-Unsubscribe` and, only for an `https:` address (not a `mailto:` alone), `List-Unsubscribe-Post: List-Unsubscribe=One-Click`. `EMAIL_STRINGS` holds the words the renderer adds; pass `strings` to translate them.
 
 ## Markdown toolbar
 
@@ -226,3 +226,21 @@ Exported from `@artisanpack-ui/behavior`. Markdown's formatting toolbar runs on 
 `options` takes `linkUrl`, the placeholder URL a new link gets (translate it), and for the keydown handlers `shortcuts` (from `resolveMarkdownShortcuts`) and `apple`.
 
 Shortcuts are spelled like Spotlight's: modifiers and a key joined with `+`, where `mod` is ⌘ on Apple platforms and Ctrl elsewhere. The defaults avoid keys browsers and operating systems reserve. While the source has focus, `mod+k` inserts a link and doesn't reach a page-wide ⌘K; to keep ⌘K global, set `link` to `false` or another key.
+
+## Translations
+
+Exported from `@artisanpack-ui/behavior`. Every string the engine writes on its own (names, hints, announcements, errors) sits in an exported table such as `CHART_STRINGS` or `CONDITION_STRINGS`, and the components take replacements through their `labels` or `strings` option or a prop ending in `Label`. The package ships catalogues for nine languages as `@artisanpack-ui/behavior/lang/<locale>.json`: `en`, `es`, `fr`, `de`, `it`, `ja`, `pt_BR`, `zh_CN` and `ar`. Each is a Laravel JSON catalogue keyed by the English text.
+
+`translateStrings(table, catalogue)` returns the table with every string looked up in a catalogue; `translateText(text, catalogue)` does one string. Spread your own overrides over a shipped catalogue and pass the result to the component:
+
+```ts
+import { CHART_STRINGS, translateStrings } from '@artisanpack-ui/behavior';
+import es from '@artisanpack-ui/behavior/lang/es.json';
+
+const strings = translateStrings(CHART_STRINGS, { ...es, Unusual: 'Atípico' });
+// <Chart strings={strings} … />
+```
+
+Livewire translates the same English keys with `__()`, so the catalogues also work as your app's `lang/<locale>.json`. Placeholders keep each table's own syntax (`{count}`, or `:count` in the form editors), and a translation keeps the same ones.
+
+Plural strings carry English's forms, such as `rate` and `rateOne`. A language with more forms, such as Arabic's few and many, passes them with the form's name added (`rateFew`, `rateMany`) through the component's option.

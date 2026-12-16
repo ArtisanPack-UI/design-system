@@ -4343,7 +4343,7 @@
         {
           "name": "semantic/nav/item-height-comfortable",
           "type": "FLOAT",
-          "description": "AppShell and Menu navigation item height, comfortable: the 44px touch size.\nCSS: --apui-nav-item-height-comfortable",
+          "description": "AppShell and Menu navigation item height, comfortable: the 44px touch size. A literal, not control-height.lg, which presets such as Ledger shrink to 38px (D-088, as D-061 does for FilterChip).\nCSS: --apui-nav-item-height-comfortable",
           "scopes": [
             "WIDTH_HEIGHT",
             "GAP"
@@ -4352,30 +4352,10 @@
             "WEB": "var(--apui-nav-item-height-comfortable)"
           },
           "values": {
-            "Strata": {
-              "alias": {
-                "collection": "Tokens",
-                "name": "semantic/control-height/lg"
-              }
-            },
-            "Forest": {
-              "alias": {
-                "collection": "Tokens",
-                "name": "semantic/control-height/lg"
-              }
-            },
-            "Harbor": {
-              "alias": {
-                "collection": "Tokens",
-                "name": "semantic/control-height/lg"
-              }
-            },
-            "Ledger": {
-              "alias": {
-                "collection": "Tokens",
-                "name": "semantic/control-height/lg"
-              }
-            }
+            "Strata": 44,
+            "Forest": 44,
+            "Harbor": 44,
+            "Ledger": 44
           }
         },
         {

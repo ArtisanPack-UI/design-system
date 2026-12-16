@@ -14,7 +14,7 @@
 />
 
 <x-artisanpack-geo-map
-	:title="__( 'Visitors by state' )"
+	:title="__( 'Visitors by German state' )"
 	layout="rank"
 	:data="[
 		[ 'code' => 'DE-BE', 'value' => 812, 'label' => 'Berlin' ],

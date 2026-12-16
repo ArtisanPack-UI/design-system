@@ -366,6 +366,16 @@ describe('Harbor matches the spec', () => {
   });
 });
 
+describe('navigation item height in comfortable density (D-088)', () => {
+  it.each([['default', base], ...[...all.entries()]])(
+    'meets the 44px touch size under %s',
+    (_name, model) => {
+      const height = resolved(model as typeof base, 'nav.item-height', { density: 'comfortable' });
+      expect(parseFloat(height)).toBeGreaterThanOrEqual(44);
+    },
+  );
+});
+
 function hasPhp(): boolean {
   try {
     execFileSync('php', ['--version'], { stdio: 'ignore' });

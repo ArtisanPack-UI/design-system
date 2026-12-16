@@ -103,7 +103,7 @@
     "element": "section",
     "requirements": [
       "The section is a region named by its title heading (aria-labelledby), at a level one below the page's title.",
-      "\"Changed\" is text in a Badge, never colour alone.",
+      "\"Changed\" is text in a Badge, never color alone.",
       "The description comes before the fields in reading order, in LTR and RTL; in RTL the description column is at the right."
     ],
     "wcag": ["1.3.1", "1.3.2", "1.4.1", "1.4.3", "1.4.10", "2.4.6"]

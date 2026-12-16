@@ -151,7 +151,7 @@
     --apui-field-gap-compact: var(--apui-space-3);
     --apui-field-gap-comfortable: var(--apui-space-6);
     --apui-nav-item-height-compact: var(--apui-control-height-sm);
-    --apui-nav-item-height-comfortable: var(--apui-control-height-lg);
+    --apui-nav-item-height-comfortable: 44px;
     --apui-nav-group-height-compact: 28px;
     --apui-nav-group-height-comfortable: 40px;
     --apui-font-family-sans: Geist, ui-sans-serif, system-ui, sans-serif;

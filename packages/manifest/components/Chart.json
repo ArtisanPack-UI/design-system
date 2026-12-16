@@ -11,8 +11,10 @@
       "capabilities": [
         "Rendered on the server: wire:poll and Livewire updates redraw it, and the tooltip (apuiChart) keeps working through the morph",
         "The actions slot holds header controls, such as a range switch bound with wire:model.live",
-        "2.x series in ApexCharts' shape still work: [{ name, data }] or a plain array of values, with labels",
-        "The 1.1 additions (comparison, annotations, gaps, processing, unusual days, horizontal bars and the heatmap) wait for ChartGeometry's PHP port to take them on; until then Livewire draws the charts it drew before"
+        "2.x series in ApexCharts' shape still work: [{ name, data }] or a plain array of values, with labels"
+      ],
+      "differences": [
+        "Until ChartGeometry's PHP port takes on the 1.1 additions (livewire-ui-components#173 and #174), Livewire draws the charts it drew before and ignores the comparison series, annotations, gaps, processing, anomalies, expected, orientation, limit, other, type heatmap, patterns, directLabels, dimension, selected, threshold, band, labelEvery and strings; annotation-select, anomaly-select and mark-select don't fire. The Blade examples that use them say so."
       ]
     },
     "react": {
@@ -87,7 +89,7 @@
     {
       "name": "labelEvery",
       "type": "number",
-      "description": "Line, area and vertical bars: label every nth category on the x axis, such as 7 for weekly labels on a daily axis. The first and last are always labelled. Unset, the axis keeps every label that fits its width (D-087). Tooltips and the table keep every category either way."
+      "description": "Line, area and vertical bars: label every nth category on the x axis, such as 7 for weekly labels on a daily axis. The first and last are always labeled. Unset, the axis keeps every label that fits its width (D-087). Tooltips and the table keep every category either way."
     },
     {
       "name": "width",
@@ -128,7 +130,7 @@
       "name": "other",
       "type": "boolean",
       "default": false,
-      "description": "Horizontal bars: the last category is an Other bucket you grouped yourself, drawn grey and last.",
+      "description": "Horizontal bars: the last category is an Other bucket you grouped yourself, drawn gray and last.",
       "fixture": {
         "type": "bar",
         "orientation": "horizontal",
@@ -201,7 +203,7 @@
     {
       "name": "threshold",
       "type": "object",
-      "description": "Vertical bars: { at, label, below, above } (D-070). A line at the start of category at, labelled in a row above the plot. When above is given, bars from the line on are series 2 (patterned with patterns); below and above name the two sides in the legend and end the bars' names, such as \"Counted as bot\"."
+      "description": "Vertical bars: { at, label, below, above } (D-070). A line at the start of category at, labeled in a row above the plot. When above is given, bars from the line on are series 2 (patterned with patterns); below and above name the two sides in the legend and end the bars' names, such as \"Counted as bot\"."
     },
     {
       "name": "band",
@@ -211,7 +213,7 @@
     {
       "name": "strings",
       "type": "object",
-      "description": "Replacement strings for translation, by name: change, new, missing, other, position, annotation, annotations, annotationsColumn, anomaly, anomalyRange, unusual, fewer, more, selectHint. Placeholders such as {count} and {title} are filled in. (labels holds the categories, so Chart's strings are here.)",
+      "description": "Replacement strings for translation, by name: change, comparisonDate, new, missing, other, position, annotation, annotations, annotationsColumn, anomaly, anomalyRange, unusual, fewer, more, selectHint. The placeholders {count}, {position}, {number}, {title}, {date}, {value}, {low}, {high} and {dimension} are filled in. (labels holds the categories, so Chart's strings are here.)",
       "fixture": {
         "type": "bar",
         "orientation": "horizontal",
@@ -611,7 +613,7 @@
     },
     {
       "name": "mark-select",
-      "description": "A mark of a chart with a dimension was clicked or chosen with Enter or Space: filter the page by its category. The Other row never fires it. A bubbling DOM event from the root in Livewire.",
+      "description": "A mark of a chart with a dimension was clicked or chosen with Enter or Space: filter the page by its category. The Other row never fires it. A bubbling DOM event from the root in Livewire. value is the display text: filter by index or your own key.",
       "payload": "{ dimension: string, value: string, index: number, series: number }"
     }
   ],

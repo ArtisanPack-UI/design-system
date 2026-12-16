@@ -44,7 +44,7 @@ The components draw from a shared registry that ships a subset of Lucide. Regist
 
 ## How do I translate the text the components render?
 
-The text the components add on their own, such as close buttons, "No results" and screen-reader announcements, comes from props ending in `Label`, such as `closeLabel`. Pass your own text through them. See [Accessibility](accessibility.md).
+The text the components add on their own, such as close buttons, "No results" and screen-reader announcements, comes from props ending in `Label`, such as `closeLabel`, or from a component's `labels` or `strings` option. Pass your own text through them. The behavior package ships catalogues for nine languages that fill them in for you: see [Translations](behavior/helpers.md#translations) and [Accessibility](accessibility.md).
 
 ## Does it support right-to-left languages?
 

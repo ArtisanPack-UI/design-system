@@ -93,7 +93,7 @@
     {
       "name": "itemGroup",
       "element": "div",
-      "description": "A group of items, labelled by its label."
+      "description": "A group of items, labeled by its label."
     },
     { "name": "itemGroupLabel", "element": "div", "description": "A group's label." },
     {
@@ -160,7 +160,7 @@
       "The trigger sets aria-haspopup=menu, aria-expanded and aria-controls.",
       "Focus moves into the menu on open and returns to the trigger when it closes.",
       "Disabled items set aria-disabled and are skipped by the arrow keys.",
-      "Groups are labelled by their label with aria-labelledby.",
+      "Groups are labeled by their label with aria-labelledby.",
       "The highlighted item shows the hover tint and the focus ring.",
       "Danger items (color error) use --apui-color-error-text, 4.5:1 on the overlay surface; put them last, after a separator.",
       "The panel opens below the trigger at its start edge and mirrors in RTL; it flips when there's no room.",

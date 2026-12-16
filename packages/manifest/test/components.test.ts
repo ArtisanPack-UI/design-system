@@ -38,6 +38,43 @@ describe('components/', () => {
     expect(external).toEqual([]);
   });
 
+  it('declares no announce event: it is the Announcer contract, not a component event (D-073)', () => {
+    const declaring = files.filter((file) =>
+      (JSON.parse(readFileSync(join(root, 'components', file), 'utf8')).events ?? []).some(
+        (event: { name: string }) => event.name === 'announce',
+      ),
+    );
+    expect(declaring).toEqual([]);
+  });
+
+  it('puts a feature a stack is still waiting for in differences, not capabilities', () => {
+    const waiting = files.flatMap((file) => {
+      const { stacks } = JSON.parse(readFileSync(join(root, 'components', file), 'utf8'));
+      return Object.entries(stacks ?? {}).flatMap(([stack, entry]) =>
+        ((entry as { capabilities?: string[] } | false)
+          ? ((entry as { capabilities?: string[] }).capabilities ?? [])
+          : []
+        )
+          .filter((text) => /until then|wait for/i.test(text))
+          .map(() => `${file} ${stack}`),
+      );
+    });
+    expect(waiting).toEqual([]);
+    const chart = JSON.parse(readFileSync(join(root, 'components', 'Chart.json'), 'utf8'));
+    expect(chart.stacks.livewire.differences?.length).toBeGreaterThan(0);
+  });
+
+  it('writes US spellings in the text that becomes the component pages', () => {
+    const british = /(?<![\w`-])(?:colours?|coloured|grey|labelled|centre)(?![\w`-])/i;
+    const sources = [
+      ...files.map((file) => join('components', file)),
+      ...readdirSync(join(root, 'examples')).map((name) => join('examples', name, 'examples.json')),
+    ];
+    expect(sources.filter((file) => british.test(readFileSync(join(root, file), 'utf8')))).toEqual(
+      [],
+    );
+  });
+
   it('keeps generated/manifests.php up to date', () => {
     expect(readFileSync(join(root, OUTPUT), 'utf8')).toBe(buildPhp());
   });

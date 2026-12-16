@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { ReportPage } from '@artisanpack-ui/behavior';
+import type { ReportDimension, ReportPage, ReportState } from '@artisanpack-ui/behavior';
 import { Button, GlobalBar, PageHeader, ReportShell } from '@artisanpack-ui/react';
 
 const pages: ReportPage[] = [
@@ -30,16 +30,38 @@ const pages: ReportPage[] = [
   },
 ];
 
-export default function StandaloneExample({ children }: { children: ReactNode }) {
+type State = 'ready' | 'loading' | 'refreshing' | 'stale' | 'empty' | 'error';
+
+// The report state comes from the URL: see the GlobalBar report example.
+export default function StandaloneExample({
+  state,
+  dimensions,
+  report,
+  onReportChange,
+  children,
+}: {
+  state: State;
+  dimensions: ReportDimension[];
+  report: ReportState;
+  onReportChange: (report: ReportState) => void;
+  children: ReactNode;
+}) {
   return (
     <ReportShell
       pages={pages}
       groups={[{ id: 'reports', label: 'Reports' }]}
       current="/analytics"
       label="Analytics"
+      state={state}
       collapsible
       brand="Analytics"
-      globalBar={<GlobalBar />}
+      globalBar={
+        <GlobalBar
+          value={report}
+          dimensions={dimensions}
+          onValueChange={({ state }) => onReportChange(state)}
+        />
+      }
       pageHeader={
         <PageHeader
           title="Overview"

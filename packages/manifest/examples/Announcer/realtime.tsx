@@ -18,7 +18,13 @@ export default function RealtimeExample({
     const last = said.current;
     const meaningful = Math.abs(now - last.count) >= Math.max(5, last.count * 0.2);
     if (meaningful && Date.now() - last.at >= 60_000 && root.current) {
-      announceFrom(root.current, `${now} visitors on ${site} now, up from ${last.count}.`);
+      // Whole sentences, not a spliced "up"/"down", so each stays translatable.
+      announceFrom(
+        root.current,
+        now > last.count
+          ? `${now} visitors on ${site} now, up from ${last.count}.`
+          : `${now} visitors on ${site} now, down from ${last.count}.`,
+      );
       said.current = { count: now, at: Date.now() };
     }
   }, [now, site]);

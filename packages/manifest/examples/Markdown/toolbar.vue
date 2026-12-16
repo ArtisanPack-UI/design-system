@@ -12,6 +12,6 @@ const notes = ref(props.initial);
     v-model:source="notes"
     mode="write"
     :toolbar="['bold', 'italic', '|', 'bulletList', 'taskList', '|', 'link']"
-    :shortcuts="{ link: 'mod+shift+k', focusToolbar: 'alt+shift+f' }"
+    :shortcuts="{ link: false }"
   />
 </template>

@@ -70,7 +70,7 @@ export default function PageExample({ save }: { save: (events: Events) => Promis
         >
           <Toggle
             label="Video"
-            hint="Plays and progress for embedded videos."
+            description="Plays and progress for embedded videos."
             checked={events.video}
             onCheckedChange={(video) => setEvents({ ...events, video })}
           />

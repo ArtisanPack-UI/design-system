@@ -872,6 +872,8 @@ The package tests repeat these in Chromium with Alpine's morph plugin, plus RTL 
 
 **Why.** Issue boards, the admin-scale Table and saved views in the commerce admin all need the same compact filter control, and the Badge guidance already pointed people to a filter chip that didn't exist. Owning a Popover keeps the trigger, panel, focus and Escape behavior identical in every stack, and a chip that takes its value as text works with any control in the panel.
 
+**Extended by [D-088](#d-088-navigation-item-heights-follow-density-the-collapsed-sidebar-width-is-a-token):** navigation items are the second named exception to "density never changes control sizes", with the same literal 44px in comfortable density.
+
 ## D-062: External manifests let satellite packages run the gates on their own components
 
 **Decision.**
@@ -1222,7 +1224,7 @@ The package tests repeat these in Chromium with Alpine's morph plugin, plus RTL 
 
 **Decision.**
 
-- **A named exception to "density never changes control sizes" (#147).** Navigation items are rows people scan and tap, more like table rows than controls. In comfortable density, top-level items are 44px and sub-menu items 40px. `--apui-nav-item-height` is `control-height.sm` (28px) compact, `control-height.md` (36px) by default and `control-height.lg` (44px) comfortable, so comfortable density meets the 44px touch size. `--apui-nav-group-height`, a sub-menu's items, is 28px compact and by default and 40px comfortable. Both are semantic density tokens with per-mode values a preset can change, like `row.height`.
+- **A named exception to "density never changes control sizes" (#147).** Navigation items are rows people scan and tap, more like table rows than controls. In comfortable density, top-level items are 44px and sub-menu items 40px. `--apui-nav-item-height` is `control-height.sm` (28px) compact, `control-height.md` (36px) by default and a literal 44px comfortable, so comfortable density meets the 44px touch size under every preset. Like FilterChip's minimum ([D-061](#d-061-filterchip-owns-a-popover-panel-and-grows-to-44px-in-comfortable-density), the first named exception), it isn't `control-height.lg`, which presets such as Ledger shrink to 38px. `--apui-nav-group-height`, a sub-menu's items, is 28px compact and by default and 40px comfortable. Both are semantic density tokens with per-mode values a preset can change, like `row.height`.
 - **Menu reads them** for its items and its sub-menu items, in AppShell's sidebar and anywhere else, in every stack. Buttons, inputs and other controls keep their size in every density.
 - **`--apui-sidebar-width-collapsed` is a component token** (64px), beside `--apui-sidebar-width`. AppShell and ReportShell read it without a fallback.
 

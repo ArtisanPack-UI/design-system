@@ -13,7 +13,6 @@
     --apui-row-height-compact: 36px;
     --apui-row-height-comfortable: 56px;
     --apui-nav-item-height-compact: var(--apui-control-height-sm);
-    --apui-nav-item-height-comfortable: var(--apui-control-height-lg);
     --apui-font-family-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
     --apui-font-family-mono: "JetBrains Mono", ui-monospace, monospace;
     --apui-font-family-display: "Bricolage Grotesque", "Hanken Grotesk", sans-serif;

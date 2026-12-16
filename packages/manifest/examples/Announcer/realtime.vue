@@ -12,7 +12,13 @@ watch(
   (now) => {
     const meaningful = Math.abs(now - said.count) >= Math.max(5, said.count * 0.2);
     if (meaningful && Date.now() - said.at >= 60_000 && root.value) {
-      announceFrom(root.value, `${now} visitors on ${props.site} now, up from ${said.count}.`);
+      // Whole sentences, not a spliced "up"/"down", so each stays translatable.
+      announceFrom(
+        root.value,
+        now > said.count
+          ? `${now} visitors on ${props.site} now, up from ${said.count}.`
+          : `${now} visitors on ${props.site} now, down from ${said.count}.`,
+      );
       said = { count: now, at: Date.now() };
     }
   },

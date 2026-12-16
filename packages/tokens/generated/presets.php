@@ -1150,11 +1150,6 @@ return [
 					'value'    => 'var(--apui-control-height-sm)',
 					'resolved' => '32px',
 				],
-				'nav.item-height-comfortable'   => [
-					'changed'  => false,
-					'value'    => 'var(--apui-control-height-lg)',
-					'resolved' => '48px',
-				],
 				'font-family.sans'              => [
 					'changed'  => true,
 					'value'    => '"Hanken Grotesk", ui-sans-serif, system-ui, sans-serif',
@@ -1481,7 +1476,7 @@ return [
 					'resolved' => [
 						'compact'     => '32px',
 						'default'     => '40px',
-						'comfortable' => '48px',
+						'comfortable' => '44px',
 					],
 				],
 				'surface.page'                  => [
@@ -1860,11 +1855,6 @@ return [
 					'value'    => 'var(--apui-control-height-sm)',
 					'resolved' => '26px',
 				],
-				'nav.item-height-comfortable'   => [
-					'changed'  => false,
-					'value'    => 'var(--apui-control-height-lg)',
-					'resolved' => '38px',
-				],
 				'font-family.sans'              => [
 					'changed'  => true,
 					'value'    => '"IBM Plex Sans", ui-sans-serif, system-ui, sans-serif',
@@ -2191,7 +2181,7 @@ return [
 					'resolved' => [
 						'compact'     => '26px',
 						'default'     => '32px',
-						'comfortable' => '38px',
+						'comfortable' => '44px',
 					],
 				],
 				'surface.sunken'                => [

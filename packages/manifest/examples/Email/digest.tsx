@@ -1,5 +1,5 @@
-import { Email, renderEmailText, type EmailDocument } from '@artisanpack-ui/react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderEmailHtml, renderEmailText, type EmailDocument } from '@artisanpack-ui/behavior';
+import { Email } from '@artisanpack-ui/react';
 
 const overview = 'https://acme.com/analytics?site=acme-com&range=2026-12-07..2026-12-13';
 
@@ -76,14 +76,18 @@ const digest: EmailDocument = {
   },
 };
 
-/** Both parts, on the server, for the mail transport. */
+/**
+ * Both parts, on the server, for the mail transport. renderEmailHtml writes the
+ * whole document, with the doctype and the dark-mode head React can't emit.
+ */
 export function digestParts() {
   return {
-    html: renderToStaticMarkup(<Email {...digest} />),
+    html: renderEmailHtml(digest),
     text: renderEmailText(digest),
   };
 }
 
+/** The in-app preview. */
 export default function DigestPreview() {
   return <Email {...digest} />;
 }
