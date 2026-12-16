@@ -176,7 +176,7 @@ export const tokens = {
   "field.gap-compact": {"cssVar":"--apui-field-gap-compact","type":"dimension","tier":"semantic","axis":null,"varies":null,"value":"var(--apui-space-3)","resolved":"12px"},
   "field.gap-comfortable": {"cssVar":"--apui-field-gap-comfortable","type":"dimension","tier":"semantic","axis":null,"varies":null,"value":"var(--apui-space-6)","resolved":"24px"},
   "nav.item-height-compact": {"cssVar":"--apui-nav-item-height-compact","type":"dimension","tier":"semantic","axis":null,"varies":null,"value":"var(--apui-control-height-sm)","resolved":"28px"},
-  "nav.item-height-comfortable": {"cssVar":"--apui-nav-item-height-comfortable","type":"dimension","tier":"semantic","axis":null,"varies":null,"value":"var(--apui-control-height-lg)","resolved":"44px"},
+  "nav.item-height-comfortable": {"cssVar":"--apui-nav-item-height-comfortable","type":"dimension","tier":"semantic","axis":null,"varies":null,"value":"44px","resolved":"44px"},
   "nav.group-height-compact": {"cssVar":"--apui-nav-group-height-compact","type":"dimension","tier":"semantic","axis":null,"varies":null,"value":"28px","resolved":"28px"},
   "nav.group-height-comfortable": {"cssVar":"--apui-nav-group-height-comfortable","type":"dimension","tier":"semantic","axis":null,"varies":null,"value":"40px","resolved":"40px"},
   "font-family.sans": {"cssVar":"--apui-font-family-sans","type":"fontFamily","tier":"semantic","axis":null,"varies":null,"value":"Geist, ui-sans-serif, system-ui, sans-serif","resolved":"Geist, ui-sans-serif, system-ui, sans-serif"},

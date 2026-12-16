@@ -32,7 +32,6 @@
     --apui-row-height-compact: 28px;
     --apui-row-height-comfortable: 44px;
     --apui-nav-item-height-compact: var(--apui-control-height-sm);
-    --apui-nav-item-height-comfortable: var(--apui-control-height-lg);
     --apui-font-family-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
     --apui-font-family-mono: "IBM Plex Mono", ui-monospace, monospace;
     --apui-font-family-display: var(--apui-font-family-sans);

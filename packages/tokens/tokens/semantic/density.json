@@ -64,8 +64,11 @@
       "$description": "AppShell and Menu navigation item height, compact."
     },
     "item-height-comfortable": {
-      "$value": "{control-height.lg}",
-      "$description": "AppShell and Menu navigation item height, comfortable: the 44px touch size."
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      },
+      "$description": "AppShell and Menu navigation item height, comfortable: the 44px touch size. A literal, not control-height.lg, which presets such as Ledger shrink to 38px (D-088, as D-061 does for FilterChip)."
     },
     "group-height-compact": {
       "$value": {

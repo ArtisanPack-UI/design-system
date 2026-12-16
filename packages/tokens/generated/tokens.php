@@ -1351,7 +1351,7 @@ return [
 			'tier'     => 'semantic',
 			'axis'     => null,
 			'varies'   => null,
-			'value'    => 'var(--apui-control-height-lg)',
+			'value'    => '44px',
 			'resolved' => '44px',
 		],
 		'nav.group-height-compact'        => [
