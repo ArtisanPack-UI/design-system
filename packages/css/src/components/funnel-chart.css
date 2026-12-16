@@ -347,7 +347,12 @@
 
     [data-scope='funnel-chart'][data-part='rows']
       [data-scope='funnel-chart'][data-part='cell']::before {
+      /*
+       * Seen, not read: the column header already names the cell, so the
+       * label is empty alt text. Browsers without alt text keep the first.
+       */
       content: attr(data-label);
+      content: attr(data-label) / '';
       color: var(--apui-text-muted);
     }
   }

@@ -168,3 +168,36 @@ describe('interactive donut (#170)', () => {
     ]);
   });
 });
+
+describe('pressed rows (CHART-13)', () => {
+  it('outlines a pressed row on its track, even when its bar is 0% wide', async () => {
+    const { page: p } = await page(
+      chartMarkup([{ name: 'Visitors', data: [6912, 4105, 0] }], {
+        type: 'bar',
+        orientation: 'horizontal',
+        labels: ['google.com', 'Direct', 'newsletter'],
+        dimension: 'Source',
+        selected: ['newsletter'],
+        title: 'Sources',
+      }),
+    );
+    const style = (selector: string) =>
+      p.$eval(selector, (el) => {
+        const computed = getComputedStyle(el);
+        return { style: computed.outlineStyle, width: el.getBoundingClientRect().width };
+      });
+    const pressed = '[data-part="mark"][aria-pressed="true"]';
+    expect(await p.getAttribute(pressed, 'data-index')).toBe('2');
+    expect(await style(pressed)).toMatchObject({ style: 'solid' });
+    expect((await style(pressed)).width).toBeGreaterThan(0);
+    expect((await style('[data-part="mark"][aria-pressed="false"]')).style).toBe('none');
+    // Focused, the focus ring takes over, in its own color.
+    const color = () => p.$eval(pressed, (el) => getComputedStyle(el).outlineColor);
+    const unfocused = await color();
+    await p.focus(pressed);
+    await p.keyboard.press('ArrowUp');
+    await p.keyboard.press('ArrowDown');
+    expect(await p.evaluate(() => document.activeElement?.matches(':focus-visible'))).toBe(true);
+    expect(await color()).not.toBe(unfocused);
+  });
+});

@@ -283,12 +283,13 @@ describe('FunnelChart (#167)', () => {
     const page = await open(wrap(funnelMarkup(steps, { title: 'Signup' }), 380));
     expect(await style(page, 'tbody tr', 'display')).toBe('grid');
     expect(await style(page, 'thead', 'position')).toBe('absolute');
+    // Shown, with empty alt text: the column header already names the cell (CHART-14).
     expect(
       await page.$eval(
         'tbody tr:nth-child(2) [data-part="cell"][data-label="From start"]',
         (el) => getComputedStyle(el, '::before').content,
       ),
-    ).toBe('"From start"');
+    ).toBe('"From start" / ""');
     const track = await box(page, 'tbody tr:nth-child(1) [data-part="track"]');
     expect(track.width).toBeGreaterThan(300);
   });

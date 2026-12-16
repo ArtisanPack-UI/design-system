@@ -83,7 +83,7 @@
     {
       "name": "locale",
       "type": "string",
-      "description": "The locale for country names (Intl.DisplayNames). Unset, the app's."
+      "description": "The locale for country names (Intl.DisplayNames) and values (Intl.NumberFormat, D-067), such as de for Deutschland and 1.234,5. Laravel's pt_BR form is accepted. Unset, names are the app's and values print in the built-in English form, as Chart does."
     },
     {
       "name": "tabular",

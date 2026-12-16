@@ -11,8 +11,9 @@
  * Hovering or focusing one fills the tooltip part, places it above the
  * anchor, marks the mark `data-state="active"` and shows the line or area
  * chart's point (crosshair and dots) for that category. Escape, blur and
- * pointer leave hide it. The tooltip is `aria-hidden`: the mark's name
- * already says the same.
+ * pointer leave hide it, but the pointer may move onto the tooltip and it
+ * stays (SC 1.4.13, hoverable). The tooltip is `aria-hidden`: the mark's
+ * name already says the same.
  *
  * The 1.1 additions (#164 to #168):
  *
@@ -24,7 +25,8 @@
  *   markers (`data-part="anomaly"`, `data-id`) show their tooltip too, and
  *   are buttons: a click, Enter or Space dispatches a bubbling
  *   `annotation-select` (`detail: { ids }`) or `anomaly-select`
- *   (`detail: { id, index }`) from the root, for the app's panel.
+ *   (`detail: { id, index }`) from the root, for the app's panel. As with
+ *   marks, a held (repeating) or modified key dispatches nothing.
  * - In a heatmap (`data-type="heatmap"`) only one cell is in the tab order;
  *   the arrow keys, Home and End move between cells by `data-row` and
  *   `data-index`, and the cell they land on takes the tab stop.
@@ -159,13 +161,29 @@ export function attachChartTooltip(root: HTMLElement): () => void {
    * The box the tooltip's `left` and `top` are measured from: the padding box
    * of its offset parent (the `body` part), or the root when it has none.
    */
-  const containerOf = (tooltip: HTMLElement): { left: number; top: number; width: number } => {
+  const containerOf = (
+    tooltip: HTMLElement,
+  ): {
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+    clips: boolean;
+    scrollLeft: number;
+    scrollTop: number;
+  } => {
     const container = tooltip.offsetParent instanceof HTMLElement ? tooltip.offsetParent : root;
     const box = container.getBoundingClientRect();
     return {
       left: box.left + container.clientLeft,
       top: box.top + container.clientTop,
       width: container.clientWidth || box.width,
+      height: container.clientHeight || box.height,
+      // A plot wider than its card scrolls (target size): the tooltip moves
+      // with it, and must stay inside it, as the body clips.
+      clips: getComputedStyle(container).overflowY !== 'visible',
+      scrollLeft: container.scrollLeft,
+      scrollTop: container.scrollTop,
     };
   };
 
@@ -189,10 +207,20 @@ export function attachChartTooltip(root: HTMLElement): () => void {
     const view = svg.viewBox?.baseVal;
     const scaleX = view && view.width ? box.width / view.width : 1;
     const scaleY = view && view.height ? box.height / view.height : 1;
-    return {
+    const anchor = {
       x: box.left - container.left + x * scaleX,
       y: box.top - container.top + y * scaleY,
     };
+    // The tooltip takes the pointer (SC 1.4.13), so it must never cover the
+    // mark it describes: above a marker's, bar's, slice's or cell's box, or
+    // below it when flipped. A line or area chart's marks are whole columns:
+    // those keep their point.
+    const type = root.getAttribute('data-type');
+    const boxed = type === 'bar' || type === 'donut' || type === 'heatmap';
+    if (mark.matches(MARK) && !boxed) return anchor;
+    const own = mark.getBoundingClientRect();
+    const top = Math.min(anchor.y, own.top - container.top);
+    return { x: anchor.x, y: top, height: Math.max(0, own.bottom - container.top - top) };
   };
 
   const setPoints = (index: string | null) => {
@@ -242,8 +270,12 @@ export function attachChartTooltip(root: HTMLElement): () => void {
     });
     // Flipped below an HTML mark: under its bottom edge, not over it.
     if (position.placement === 'bottom' && anchor.height) position.top += anchor.height;
-    tooltip.style.left = `${position.left}px`;
-    tooltip.style.top = `${position.top}px`;
+    // A scrolling body clips: keep the tooltip inside it.
+    if (container.clips && position.top + tipBox.height > container.height) {
+      position.top = Math.max(0, container.height - tipBox.height);
+    }
+    tooltip.style.left = `${position.left + container.scrollLeft}px`;
+    tooltip.style.top = `${position.top + container.scrollTop}px`;
     tooltip.setAttribute('data-placement', position.placement);
   };
 
@@ -259,10 +291,25 @@ export function attachChartTooltip(root: HTMLElement): () => void {
       takeStop(mark);
     }
   };
+  /** Whether `node` is in the tooltip: the pointer may move onto it (SC 1.4.13). */
+  const inTooltip = (node: EventTarget | null): boolean => {
+    const tooltip = root.querySelector<HTMLElement>(TOOLTIP);
+    return tooltip !== null && !tooltip.hidden && node instanceof Node && tooltip.contains(node);
+  };
+
   const onOut = (event: Event) => {
+    const related = (event as MouseEvent | FocusEvent).relatedTarget;
+    // Moving onto the tooltip keeps it: it's hoverable.
+    if (event.type === 'mouseout' && inTooltip(related)) return;
     const mark = markOf(event.target);
-    const next = markOf((event as MouseEvent | FocusEvent).relatedTarget);
+    const next = markOf(related);
     if (mark && mark === active && next !== mark) {
+      if (next) show(next);
+      else hide();
+      return;
+    }
+    // Leaving the tooltip: back to its mark keeps it, another mark takes it, else it hides.
+    if (!mark && active && event.type === 'mouseout' && inTooltip(event.target)) {
       if (next) show(next);
       else hide();
     }
@@ -395,7 +442,8 @@ export function attachChartTooltip(root: HTMLElement): () => void {
     const marker = markerOf(event.target);
     if (marker && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault();
-      select(marker);
+      // As marks: a held key or a shortcut isn't a choice.
+      if (!event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey) select(marker);
       return;
     }
     const mark = event.target instanceof Element ? event.target.closest(MARK) : null;

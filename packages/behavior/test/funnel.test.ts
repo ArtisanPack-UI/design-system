@@ -197,4 +197,60 @@ describe('funnel geometry', () => {
     ).groups[0]!.cells[1]!;
     expect(Number(groups.continued) + Number(groups.dropoff)).toBeLessThanOrEqual(100);
   });
+
+  it('prints counts and percentages in the locale, and English without one (CHART-4)', () => {
+    // Intl puts a no-break space before German's percent sign.
+    const nb = (text: string) => text.replace(/ (?=%)/g, '\u00a0');
+    const de = funnelGeometry(SIGNUP, { locale: 'de' });
+    expect(
+      de.steps.map((step) =>
+        [step.value, step.fromPrevious, step.fromStart, step.dropped].map((cell) =>
+          cell.replace(/\u00a0/g, ' '),
+        ),
+      ),
+    ).toEqual([
+      ['4.820', '—', '100,0 %', '2.890'],
+      ['1.930', '40,0 %', '40,0 %', '720'],
+      ['1.210', '62,7 %', '25,1 %', '606'],
+      ['604', '49,9 %', '12,5 %', '—'],
+    ]);
+    expect(de.steps[1]!.conversion).toBe(nb('40,0 % of previous step'));
+    // Sizes are geometry, never localized.
+    expect(de.steps[1]!.size).toBe('40.0');
+    const grouped = funnelGeometry(SIGNUP, {
+      locale: 'de',
+      groups: [{ name: 'G', values: [2000, 800, 400, 100] }],
+    });
+    expect(grouped.groups[0]!.cells.map((cell) => cell.text)).toEqual(
+      ['100,0 % · 2.000', '40,0 % · 800', '20,0 % · 400', '5,0 % · 100'].map(nb),
+    );
+    expect(funnelGeometry(SIGNUP).steps[1]!.fromStart).toBe('40.0%');
+  });
+
+  it('never prints an exponent or Infinity for a huge ratio (CHART-9)', () => {
+    const huge = funnelGeometry([
+      { label: 'a', value: 0.001 },
+      { label: 'b', value: 1e300 },
+    ]).steps[1]!;
+    expect(huge.fromPrevious).not.toMatch(/e\+|Infinity/);
+    expect(huge.fromPrevious).toMatch(/^\d+\.\d%$/);
+    const overflow = funnelGeometry([
+      { label: 'a', value: 1e-300 },
+      { label: 'b', value: 1e300 },
+    ]).steps[1]!;
+    expect(overflow.fromPrevious).toBe('—');
+    expect(Number(overflow.size)).toBeLessThanOrEqual(100);
+  });
+
+  it('skips groups that are not objects and treats a missing values array as missing (CHART-11)', () => {
+    const run = () =>
+      funnelGeometry([{ label: 'a', value: 1 }], {
+        groups: [{ name: 'g' } as unknown as { name: string; values: number[] }, null as never],
+      });
+    expect(run).not.toThrow();
+    const { groups } = run();
+    expect(groups).toHaveLength(1);
+    expect(groups[0]!.cells.map((cell) => cell.text)).toEqual(['— · —']);
+    expect(groups[0]!.summary).toBe('— · —');
+  });
 });

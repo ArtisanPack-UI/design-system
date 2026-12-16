@@ -15,7 +15,13 @@
  * - groups (G51): the same rows side by side for each value of one
  *   dimension, each against its own step 1.
  */
-import { CHART_STRINGS, formatChartLabel, formatChartValue, type ChartTable } from './chart';
+import {
+  CHART_STRINGS,
+  formatChartLabel,
+  formatChartPercent,
+  formatChartValue,
+  type ChartTable,
+} from './chart';
 
 /** The built-in strings. Translate them through `labels`. */
 export const FUNNEL_CHART_LABELS = {
@@ -88,6 +94,11 @@ export interface FunnelOptions {
   prefix?: string;
   suffix?: string;
   notation?: 'standard' | 'compact';
+  /**
+   * The locale counts and percentages print in (D-067), through
+   * `Intl.NumberFormat`. Unset, the built-in English form (`1,190`, `40.0%`).
+   */
+  locale?: string;
   labels?: FunnelChartLabels;
 }
 
@@ -203,13 +214,23 @@ export function funnelGeometry(
 ): FunnelGeometry {
   const text = (key: keyof typeof FUNNEL_CHART_LABELS) =>
     options.labels?.[key] ?? FUNNEL_CHART_LABELS[key];
-  const format = { prefix: options.prefix, suffix: options.suffix, notation: options.notation };
+  const format = {
+    prefix: options.prefix,
+    suffix: options.suffix,
+    notation: options.notation,
+    locale: options.locale,
+  };
   const counts = steps.map((step) => toCount(step.value));
   const first = counts[0] ?? null;
   const show = (count: number | null) =>
     count === null ? text('missing') : formatChartValue(count, format);
-  const percent = (part: number | null, whole: number | null) =>
-    part === null || whole === null || whole <= 0 ? text('missing') : `${share(part, whole)}%`;
+  const percent = (part: number | null, whole: number | null) => {
+    if (part === null || whole === null || whole <= 0) return text('missing');
+    const ratio = Math.max(0, (part / whole) * 100);
+    // A share too large for a double is no share at all.
+    return Number.isFinite(ratio) ? formatChartPercent(ratio, options.locale) : text('missing');
+  };
+  const allOf = formatChartPercent(100, options.locale);
 
   const drawn: FunnelStep[] = steps.map((step, index) => {
     const count = counts[index] ?? null;
@@ -220,7 +241,7 @@ export function funnelGeometry(
     const dropped = !last && count !== null && next !== null ? Math.max(0, count - next) : null;
     const lost = before !== null && count !== null ? Math.max(0, before - count) : null;
     const name = String(step.label ?? '');
-    const fromStart = index === 0 && count !== null && count > 0 ? '100.0%' : percent(count, first);
+    const fromStart = index === 0 && count !== null && count > 0 ? allOf : percent(count, first);
     const value = show(count);
     return {
       index,
@@ -254,34 +275,40 @@ export function funnelGeometry(
     };
   });
 
-  const groups: FunnelGroup[] = (options.groups ?? []).map((group, index) => {
-    const values = steps.map((_, step) => toCount(group.values[step]));
-    const entered = values[0] ?? null;
-    const final = values[values.length - 1] ?? null;
-    return {
-      index,
-      name: String(group.name ?? ''),
-      summary: formatChartLabel(text('groupSummary'), {
-        percent: percent(final, entered),
-        value: show(entered),
-      }),
-      label: formatChartLabel(text('group'), { name: String(group.name ?? '') }),
-      cells: values.map((count, step) => {
-        const last = step === values.length - 1;
-        const next = last ? null : (values[step + 1] ?? null);
-        const kept = last || next === null || count === null ? count : Math.min(next, count);
-        const dropped = !last && count !== null && next !== null ? Math.max(0, count - next) : null;
-        return {
-          text: formatChartLabel(text('groupCell'), {
-            percent: step === 0 && count !== null && count > 0 ? '100.0%' : percent(count, entered),
-            value: show(count),
-          }),
-          continued: pair(kept, dropped, entered)[0],
-          dropoff: last ? null : pair(kept, dropped, entered)[1],
-        };
-      }),
-    };
-  });
+  const groups: FunnelGroup[] = (options.groups ?? [])
+    // Groups come from app or JSON input: skip anything that isn't one.
+    .filter((group): group is FunnelGroupInput => typeof group === 'object' && group !== null)
+    .map((group, index) => {
+      const values = steps.map((_, step) =>
+        toCount(Array.isArray(group.values) ? group.values[step] : undefined),
+      );
+      const entered = values[0] ?? null;
+      const final = values[values.length - 1] ?? null;
+      return {
+        index,
+        name: String(group.name ?? ''),
+        summary: formatChartLabel(text('groupSummary'), {
+          percent: percent(final, entered),
+          value: show(entered),
+        }),
+        label: formatChartLabel(text('group'), { name: String(group.name ?? '') }),
+        cells: values.map((count, step) => {
+          const last = step === values.length - 1;
+          const next = last ? null : (values[step + 1] ?? null);
+          const kept = last || next === null || count === null ? count : Math.min(next, count);
+          const dropped =
+            !last && count !== null && next !== null ? Math.max(0, count - next) : null;
+          return {
+            text: formatChartLabel(text('groupCell'), {
+              percent: step === 0 && count !== null && count > 0 ? allOf : percent(count, entered),
+              value: show(count),
+            }),
+            continued: pair(kept, dropped, entered)[0],
+            dropoff: last ? null : pair(kept, dropped, entered)[1],
+          };
+        }),
+      };
+    });
 
   const hasTime = drawn.some((step) => step.time !== null);
   const headers = {

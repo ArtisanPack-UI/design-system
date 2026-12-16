@@ -2009,6 +2009,11 @@ return [
 				'description' => 'standard prints values with thousands separators and up to two decimals (12,500); compact shortens them to k, M and B ($4.1k), the axis sharing the unit of its largest value ($0k … $10k).',
 			],
 			[
+				'name'        => 'locale',
+				'type'        => 'string',
+				'description' => 'The locale values, axis ticks, shares and changes print in, through Intl.NumberFormat (D-067), such as de for 1.234,5 and 40,0 %. Laravel\'s pt_BR form is accepted. Unset, they print in the built-in English form (12,500, $4.1k, +12.5%).',
+			],
+			[
 				'name'        => 'labelEvery',
 				'type'        => 'number',
 				'description' => 'Line, area and vertical bars: label every nth category on the x axis, such as 7 for weekly labels on a daily axis. The first and last are always labeled. Unset, the axis keeps every label that fits its width (D-087). Tooltips and the table keep every category either way.',
@@ -2546,6 +2551,7 @@ return [
 				'notation'    => 'compact',
 			],
 			'parts' => [
+				'locale'      => 'de',
 				'type'        => 'area',
 				'title'       => 'Analytic',
 				'description' => 'Sales estimation vs target',
@@ -8169,6 +8175,11 @@ return [
 				'description' => 'standard prints counts with thousands separators; compact shortens them to k, M and B, as Chart does.',
 			],
 			[
+				'name'        => 'locale',
+				'type'        => 'string',
+				'description' => 'The locale counts and percentages print in, through Intl.NumberFormat (D-067), such as de for 1.930 and 40,0 %. Laravel\'s pt_BR form is accepted. Unset, they print in the built-in English form (1,930, 40.0%).',
+			],
+			[
 				'name'        => 'labels',
 				'type'        => 'object',
 				'description' => 'Replacement strings for translation, by name: start, fromPreviousStep, continued, droppedOff, step, value (the count column, such as "Visitors"), fromPrevious, fromStart, dropped, time, stepName, stepLabel, dropOff, group, groupSummary, groupCell, missing. Placeholders such as {count} and {label} are filled in.',
@@ -8449,6 +8460,7 @@ return [
 				],
 			],
 			'parts' => [
+				'locale'      => 'de',
 				'title'       => 'Signup funnel',
 				'description' => 'Visitors who reached each step within 7 days of step 1',
 				'steps'       => [
@@ -8562,7 +8574,7 @@ return [
 			[
 				'name'        => 'locale',
 				'type'        => 'string',
-				'description' => 'The locale for country names (Intl.DisplayNames). Unset, the app\'s.',
+				'description' => 'The locale for country names (Intl.DisplayNames) and values (Intl.NumberFormat, D-067), such as de for Deutschland and 1.234,5. Laravel\'s pt_BR form is accepted. Unset, names are the app\'s and values print in the built-in English form, as Chart does.',
 			],
 			[
 				'name'        => 'tabular',

@@ -87,6 +87,11 @@
       "description": "standard prints values with thousands separators and up to two decimals (12,500); compact shortens them to k, M and B ($4.1k), the axis sharing the unit of its largest value ($0k … $10k)."
     },
     {
+      "name": "locale",
+      "type": "string",
+      "description": "The locale values, axis ticks, shares and changes print in, through Intl.NumberFormat (D-067), such as de for 1.234,5 and 40,0 %. Laravel's pt_BR form is accepted. Unset, they print in the built-in English form (12,500, $4.1k, +12.5%)."
+    },
+    {
       "name": "labelEvery",
       "type": "number",
       "description": "Line, area and vertical bars: label every nth category on the x axis, such as 7 for weekly labels on a daily axis. The first and last are always labeled. Unset, the axis keeps every label that fits its width (D-087). Tooltips and the table keep every category either way."
@@ -699,6 +704,7 @@
       "notation": "compact"
     },
     "parts": {
+      "locale": "de",
       "type": "area",
       "title": "Analytic",
       "description": "Sales estimation vs target",
