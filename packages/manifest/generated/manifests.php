@@ -2135,7 +2135,7 @@ return [
 			[
 				'name'        => 'strings',
 				'type'        => 'object',
-				'description' => 'Replacement strings for translation, by name: change, new, missing, other, position, annotation, annotations, annotationsColumn, anomaly, anomalyRange, unusual, fewer, more, selectHint. Placeholders such as {count} and {title} are filled in. (labels holds the categories, so Chart\'s strings are here.)',
+				'description' => 'Replacement strings for translation, by name: change, comparisonDate, new, missing, other, position, annotation, annotations, annotationsColumn, anomaly, anomalyRange, unusual, fewer, more, selectHint. The placeholders {count}, {position}, {number}, {title}, {date}, {value}, {low}, {high} and {dimension} are filled in. (labels holds the categories, so Chart\'s strings are here.)',
 				'fixture'     => [
 					'type'        => 'bar',
 					'orientation' => 'horizontal',

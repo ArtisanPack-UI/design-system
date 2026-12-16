@@ -19,7 +19,7 @@ export default function RegionsExample() {
         onTileSelect={({ code }) => setRegion(code === region ? null : code)}
       />
       <GeoMap
-        title="Visitors by state"
+        title="Visitors by German state"
         layout="rank"
         data={[
           { code: 'DE-BE', value: 812, label: 'Berlin' },

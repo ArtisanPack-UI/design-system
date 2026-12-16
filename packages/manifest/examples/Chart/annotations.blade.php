@@ -3,7 +3,7 @@
 <x-artisanpack-chart
 	type="area"
 	:title="__( 'Visitors per day' )"
-	:description="__( '17 Nov – 14 Dec 2026 · :count annotations', [ 'count' => count( $annotations ) ] )"
+	:description="trans_choice( '17 Nov – 14 Dec 2026 · :count annotation|17 Nov – 14 Dec 2026 · :count annotations', count( $annotations ), [ 'count' => count( $annotations ) ] )"
 	:labels="$days"
 	:series="[ [ 'name' => __( 'Visitors' ), 'data' => $visitors ] ]"
 	:annotations="$annotations"
