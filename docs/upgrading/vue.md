@@ -1,6 +1,7 @@
 ---
 title: Upgrading @artisanpack-ui/vue 1.x to 2.0
-menu_order: 3
+menu_order: 30
+redirect_from: upgrade/vue
 ---
 
 # Upgrading @artisanpack-ui/vue 1.x to 2.0

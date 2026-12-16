@@ -1,6 +1,6 @@
 ---
 title: Customizing Tokens
-menu_order: 4
+menu_order: 40
 ---
 
 # Customizing Tokens
@@ -64,10 +64,10 @@ To restyle part of a component beyond its tokens, target the part. Every part ca
 }
 ```
 
-Each stack also takes per-part classes through a `classes` prop. See [Component Markup](Styling-Component-Markup).
+Each stack also takes per-part classes through a `classes` prop. See [Component Markup](../styling/component-markup.md).
 
 ## Changing colors safely
 
-Setting `--apui-color-primary` changes the solid fill only. Its hover, soft, foreground, border and text roles keep their old values, and nothing checks the new pairs for contrast. For a new brand color, [generate a preset](Theming-Brand-Presets): it rebuilds the whole ramp and checks every pair in every theme.
+Setting `--apui-color-primary` changes the solid fill only. Its hover, soft, foreground, border and text roles keep their old values, and nothing checks the new pairs for contrast. For a new brand color, [generate a preset](brand-presets.md): it rebuilds the whole ramp and checks every pair in every theme.
 
 Don't lower contrast with opacity. Tokens are checked against their surfaces; opacity isn't.

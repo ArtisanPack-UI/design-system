@@ -1,6 +1,6 @@
 ---
 title: Right-to-Left
-menu_order: 3
+menu_order: 30
 ---
 
 # Right-to-Left
@@ -20,7 +20,7 @@ Overlay placement is logical too: a menu placed `end` opens to the right in Engl
 ## What mirrors
 
 - Layout, spacing, borders and positioning.
-- Directional icons: arrows and chevrons, including the Pagination previous and next buttons. See [Icons](Foundations-Icons).
+- Directional icons: arrows and chevrons, including the Pagination previous and next buttons. See [Icons](../foundations/icons.md).
 
 ## What stays left-to-right
 

@@ -1,6 +1,6 @@
 ---
 title: Tailwind Utilities
-menu_order: 4
+menu_order: 40
 ---
 
 # Tailwind Utilities
@@ -52,4 +52,4 @@ The preset names its fonts `font-ui`, `font-code` and `font-display`, so Tailwin
 
 ## Coming from DaisyUI
 
-The [upgrade guides](Upgrade) map each DaisyUI class to a utility: `bg-base-100` to `bg-surface-default`, `text-base-content` to `text-default`, `rounded-box` to `rounded-surface`, and so on.
+The [upgrade guides](../upgrading.md) map each DaisyUI class to a utility: `bg-base-100` to `bg-surface-default`, `text-base-content` to `text-default`, `rounded-box` to `rounded-surface`, and so on.

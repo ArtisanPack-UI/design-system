@@ -1,6 +1,6 @@
 ---
 title: Brand Presets
-menu_order: 3
+menu_order: 30
 ---
 
 # Brand Presets
@@ -61,4 +61,4 @@ Your exact color lands on the ramp step nearest its luminance when the result st
 
 ## Coming from DaisyUI themes
 
-A DaisyUI theme, or a theme file from Livewire UI Components 2.x's `artisanpack:generate-theme`, has nothing to style in the new versions. Generate a preset from the same brand colors instead. The [upgrade guides](Upgrade) map each DaisyUI theme variable to its token.
+A DaisyUI theme, or a theme file from Livewire UI Components 2.x's `artisanpack:generate-theme`, has nothing to style in the new versions. Generate a preset from the same brand colors instead. The [upgrade guides](../upgrading.md) map each DaisyUI theme variable to its token.

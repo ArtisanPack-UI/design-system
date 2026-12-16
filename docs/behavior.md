@@ -1,6 +1,6 @@
 ---
 title: Behavior Engine
-menu_order: 8
+menu_order: 65
 ---
 
 # Behavior Engine
@@ -25,7 +25,7 @@ The engine powers Accordion and Collapse, Dialog and Drawer, DropdownMenu, Combo
 
 | Page | Covers |
 |---|---|
-| [Alpine and Livewire](Behavior-Alpine-And-Livewire) | The Alpine plugin, `x-apui:<part>`, and the rules that keep widgets alive through Livewire morphs |
-| [React and Vue](Behavior-React-And-Vue) | The hooks and composables, controlled and uncontrolled state |
-| [Positioning](Behavior-Positioning) | Placing floating content, logically in right-to-left |
-| [Helpers](Behavior-Helpers) | The theme helpers, the icon registry and the helpers behind the editors and data components |
+| [Alpine and Livewire](behavior/alpine-and-livewire.md) | The Alpine plugin, `x-apui:<part>`, and the rules that keep widgets alive through Livewire morphs |
+| [React and Vue](behavior/react-and-vue.md) | The hooks and composables, controlled and uncontrolled state |
+| [Positioning](behavior/positioning.md) | Placing floating content, logically in right-to-left |
+| [Helpers](behavior/helpers.md) | The theme helpers, the icon registry and the helpers behind the editors and data components |

@@ -1,6 +1,7 @@
 ---
 title: Upgrading Livewire UI Components 2.x to 3.0
-menu_order: 1
+menu_order: 10
+redirect_from: upgrade/livewire
 ---
 
 # Upgrading Livewire UI Components 2.x to 3.0

@@ -1,6 +1,6 @@
 ---
 title: Getting Started with React
-menu_order: 2
+menu_order: 20
 ---
 
 # Getting Started with React
@@ -24,7 +24,7 @@ Load the CSS once, in your app's entry:
 import '@artisanpack-ui/css';
 ```
 
-With Tailwind v4, import it from your Tailwind entry stylesheet instead, after the layer order line. See [With Tailwind](Getting-Started-Tailwind).
+With Tailwind v4, import it from your Tailwind entry stylesheet instead, after the layer order line. See [With Tailwind](tailwind.md).
 
 ## Apply the theme before the first paint
 
@@ -38,7 +38,7 @@ import { ThemeScript } from '@artisanpack-ui/react';
 </head>
 ```
 
-In a single-page app with a static `index.html`, inline the output of `themeScript()` from `@artisanpack-ui/behavior` in `<head>` instead. See [Themes](Theming-Themes).
+In a single-page app with a static `index.html`, inline the output of `themeScript()` from `@artisanpack-ui/behavior` in `<head>` instead. See [Themes](../theming/themes.md).
 
 ## Your first component
 
@@ -73,6 +73,6 @@ const [open, setOpen] = useState(false);
 
 ## Next steps
 
-- [Components](Components): every component with a React tab.
-- [Theming](Theming): presets and your own brand.
+- [Components](../components.md): every component with a React tab.
+- [Theming](../theming.md): presets and your own brand.
 - [React documentation](https://docs.artisanpackui.dev/documentation/react/home): Inertia, server rendering, the AI components and more.

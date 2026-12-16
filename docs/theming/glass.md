@@ -1,6 +1,6 @@
 ---
 title: Glass
-menu_order: 5
+menu_order: 50
 ---
 
 # Glass
@@ -13,10 +13,10 @@ Set `surface` to a glass level on any of these:
 
 | Component | |
 |---|---|
-| [Alert](components/alert) | [Drawer](components/drawer) |
-| [Card](components/card) | [DropdownMenu](components/dropdown-menu) (and [UserMenu](components/user-menu)) |
-| [Dialog](components/dialog) | [Navbar](components/navbar) |
-| [Table](components/table) | [Toast](components/toast) |
+| [Alert](https://docs.artisanpackui.dev/documentation/design-system/components/alert) | [Drawer](https://docs.artisanpackui.dev/documentation/design-system/components/drawer) |
+| [Card](https://docs.artisanpackui.dev/documentation/design-system/components/card) | [DropdownMenu](https://docs.artisanpackui.dev/documentation/design-system/components/dropdown-menu) (and [UserMenu](https://docs.artisanpackui.dev/documentation/design-system/components/user-menu)) |
+| [Dialog](https://docs.artisanpackui.dev/documentation/design-system/components/dialog) | [Navbar](https://docs.artisanpackui.dev/documentation/design-system/components/navbar) |
+| [Table](https://docs.artisanpackui.dev/documentation/design-system/components/table) | [Toast](https://docs.artisanpackui.dev/documentation/design-system/components/toast) |
 
 ```html
 <!-- Blade -->

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Builds the upgrade guides in docs/upgrade/ (#70): one per stack, for the
+ * Builds the upgrade guides in docs/upgrading/ (#70): one per stack, for the
  * docs site's Migration section.
  *
  * The prose is in guides/<stack>.md, with shared sections in guides/_*.md.
@@ -18,7 +18,7 @@ const packageRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = join(packageRoot, '..', '..');
 
 export const STACKS = ['livewire', 'react', 'vue'];
-export const OUTPUT_DIR = 'docs/upgrade';
+export const OUTPUT_DIR = 'docs/upgrading';
 
 const kebab = (name) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 // Decision and issue numbers mean nothing outside this repo.
@@ -181,7 +181,9 @@ export function buildGuide(stack, rules, read) {
       `guides/${stack}.md: the heading "${text}" can't be a plain YAML title. Reword it without a leading symbol, ": " or " #".`,
     );
   }
-  const frontMatter = `---\ntitle: ${text}\nmenu_order: ${STACKS.indexOf(stack) + 1}\n---`;
+  // menu_order steps by 10 and redirect_from keeps the pre-#138 slug working,
+  // per the org docs standard.
+  const frontMatter = `---\ntitle: ${text}\nmenu_order: ${(STACKS.indexOf(stack) + 1) * 10}\nredirect_from: upgrade/${stack}\n---`;
   return `${frontMatter}\n\n${title}\n\n${notice}\n${rest.join('\n').trimEnd()}\n`;
 }
 

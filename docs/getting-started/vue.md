@@ -1,6 +1,6 @@
 ---
 title: Getting Started with Vue
-menu_order: 3
+menu_order: 30
 ---
 
 # Getting Started with Vue
@@ -24,11 +24,11 @@ Load the CSS once, in your app's entry:
 import '@artisanpack-ui/css';
 ```
 
-With Tailwind v4, import it from your Tailwind entry stylesheet instead, after the layer order line. See [With Tailwind](Getting-Started-Tailwind).
+With Tailwind v4, import it from your Tailwind entry stylesheet instead, after the layer order line. See [With Tailwind](tailwind.md).
 
 ## Apply the theme before the first paint
 
-Render `ThemeScript` in the document `<head>` (with server rendering) so a stored dark or high-contrast choice applies before the page paints. In a single-page app with a static `index.html`, inline the output of `themeScript()` from `@artisanpack-ui/behavior` in `<head>` instead. With Nuxt, add it as a head script, before any stylesheet: `useHead({ script: [{ innerHTML: themeScript(), tagPriority: 'critical' }] })`. See [Themes](Theming-Themes).
+Render `ThemeScript` in the document `<head>` (with server rendering) so a stored dark or high-contrast choice applies before the page paints. In a single-page app with a static `index.html`, inline the output of `themeScript()` from `@artisanpack-ui/behavior` in `<head>` instead. With Nuxt, add it as a head script, before any stylesheet: `useHead({ script: [{ innerHTML: themeScript(), tagPriority: 'critical' }] })`. See [Themes](../theming/themes.md).
 
 ## Your first component
 
@@ -60,6 +60,6 @@ Form components support `v-model`, and overlays bind their open state with `v-mo
 
 ## Next steps
 
-- [Components](Components): every component with a Vue tab.
-- [Theming](Theming): presets and your own brand.
+- [Components](../components.md): every component with a Vue tab.
+- [Theming](../theming.md): presets and your own brand.
 - [Vue documentation](https://docs.artisanpackui.dev/documentation/vue/home): Inertia, server rendering, the composables, the AI components and more.

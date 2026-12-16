@@ -1,9 +1,9 @@
 ---
 title: Behavior Package
-menu_order: 3
+menu_order: 30
 ---
 
-# @artisanpack-ui/behavior
+# Behavior Package
 
 The interaction engine: Zag state machines and Floating UI positioning, with an adapter per stack, plus the icon registry and the theme helpers.
 
@@ -27,5 +27,5 @@ npm install @artisanpack-ui/behavior
 
 ## Guides
 
-- [Behavior Engine](Behavior): what it does and when you need it.
-- [Alpine and Livewire](Behavior-Alpine-And-Livewire), [React and Vue](Behavior-React-And-Vue), [Positioning](Behavior-Positioning) and [Helpers](Behavior-Helpers).
+- [Behavior Engine](../behavior.md): what it does and when you need it.
+- [Alpine and Livewire](../behavior/alpine-and-livewire.md), [React and Vue](../behavior/react-and-vue.md), [Positioning](../behavior/positioning.md) and [Helpers](../behavior/helpers.md).

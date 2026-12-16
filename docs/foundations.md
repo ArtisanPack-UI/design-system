@@ -1,6 +1,6 @@
 ---
 title: Foundations
-menu_order: 3
+menu_order: 45
 ---
 
 # Foundations
@@ -21,17 +21,17 @@ Every visual decision in the design system is a token: a named value such as `--
 
 | Page | Covers |
 |---|---|
-| [Design Tokens](Foundations-Design-Tokens) | How tokens are organized and named, and how to use them in CSS, TypeScript and PHP |
-| [Color](Foundations-Color) | Surfaces, text, edges and the eight color roles, in every theme |
-| [Typography](Foundations-Typography) | The type scale and font families |
-| [Spacing and Density](Foundations-Spacing-And-Density) | The spacing scale, control sizes and the three densities |
-| [Shape and Elevation](Foundations-Shape-And-Elevation) | Radius, shadows, layering and the focus ring |
-| [Motion](Foundations-Motion) | Durations, easings and reduced motion |
-| [Icons](Foundations-Icons) | The icon set, sizes and right-to-left mirroring |
+| [Design Tokens](foundations/design-tokens.md) | How tokens are organized and named, and how to use them in CSS, TypeScript and PHP |
+| [Color](foundations/color.md) | Surfaces, text, edges and the eight color roles, in every theme |
+| [Typography](foundations/typography.md) | The type scale and font families |
+| [Spacing and Density](foundations/spacing-and-density.md) | The spacing scale, control sizes and the three densities |
+| [Shape and Elevation](foundations/shape-and-elevation.md) | Radius, shadows, layering and the focus ring |
+| [Motion](foundations/motion.md) | Durations, easings and reduced motion |
+| [Icons](foundations/icons.md) | The icon set, sizes and right-to-left mirroring |
 
 ## What stays fixed
 
-The built-in themes and presets, and any preset the [preset generator](Theming-Brand-Presets) writes, keep these guarantees. A token you override by hand isn't checked, so check its contrast yourself:
+The built-in themes and presets, and any preset the [preset generator](theming/brand-presets.md) writes, keep these guarantees. A token you override by hand isn't checked, so check its contrast yourself:
 
 - A visible focus ring on every interactive element.
 - Contrast floors: 4.5:1 for text and 3:1 for control edges and the focus ring, in every theme.

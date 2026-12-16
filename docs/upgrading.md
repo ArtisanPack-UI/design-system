@@ -1,6 +1,7 @@
 ---
 title: Upgrading
-menu_order: 10
+menu_order: 90
+redirect_from: upgrade
 ---
 
 # Upgrading
@@ -11,16 +12,16 @@ Each stack has an automated upgrade tool and a step-by-step guide:
 
 | Guide | From | To | Tool |
 |---|---|---|---|
-| [Livewire](Upgrade-Livewire) | Livewire UI Components 2.x | 3.0 | `php artisan artisanpack:upgrade-ui` |
-| [React](Upgrade-React) | `@artisanpack-ui/react` 1.x | 2.0 | `npx @artisanpack-ui/codemods react` |
-| [Vue](Upgrade-Vue) | `@artisanpack-ui/vue` 1.x | 2.0 | `npx @artisanpack-ui/codemods vue` |
+| [Livewire](upgrading/livewire.md) | Livewire UI Components 2.x | 3.0 | `php artisan artisanpack:upgrade-ui` |
+| [React](upgrading/react.md) | `@artisanpack-ui/react` 1.x | 2.0 | `npx @artisanpack-ui/codemods react` |
+| [Vue](upgrading/vue.md) | `@artisanpack-ui/vue` 1.x | 2.0 | `npx @artisanpack-ui/codemods vue` |
 
 Each guide covers:
 
 1. Updating the package.
 2. Running the upgrade tool, and reading its report.
 3. Removing DaisyUI and loading the new CSS, with or without Tailwind.
-4. Moving your theme to a token-based [preset](Theming-Presets).
+4. Moving your theme to a token-based [preset](theming/presets.md).
 5. The renamed and consolidated components.
 6. Every prop, slot and event that changed, component by component.
 
@@ -36,4 +37,4 @@ The previous majors get **security fixes only for 12 months** after the new ones
 
 ## How the guides are made
 
-The guides are generated from the same upgrade rules the tools apply, so they can't drift from what the tools do. See [the codemods package](Packages-Codemods).
+The guides are generated from the same upgrade rules the tools apply, so they can't drift from what the tools do. See [the codemods package](packages/codemods.md).

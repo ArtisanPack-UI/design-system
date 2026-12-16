@@ -1,6 +1,6 @@
 ---
 title: Headless
-menu_order: 6
+menu_order: 60
 ---
 
 # Headless
@@ -43,7 +43,7 @@ Every component renders a root class and data attributes you can target:
 }
 ```
 
-See [Component Markup](Styling-Component-Markup) for how variants, states and parts are marked up.
+See [Component Markup](../styling/component-markup.md) for how variants, states and parts are marked up.
 
 ## Accessibility stays intact
 
