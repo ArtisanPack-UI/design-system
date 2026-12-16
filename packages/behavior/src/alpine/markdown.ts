@@ -39,7 +39,7 @@ import {
   type MarkdownScrollLink,
   type MarkdownShortcuts,
 } from '../form/markdown-toolbar';
-import { syncRovingTabIndex } from '../form/roving';
+import { keepRovingTabIndex } from '../form/roving';
 
 /** Options for `apuiMarkdown`. */
 export interface MarkdownAlpineOptions {
@@ -86,6 +86,7 @@ export function markdownComponent(options: MarkdownAlpineOptions = {}) {
   // `$el` is the element a handler runs on; the parts are found from the root.
   let root: HTMLElement | undefined;
   let toolbarRef: HTMLElement | undefined;
+  let unroving: (() => void) | undefined;
 
   return {
     view: (options.view ?? 'write') as MarkdownMode,
@@ -100,7 +101,8 @@ export function markdownComponent(options: MarkdownAlpineOptions = {}) {
       root = this.$el;
       toolbarRef = this.$refs.toolbar;
       const toolbar = this.toolbar();
-      if (toolbar) syncRovingTabIndex(toolbar, '[data-part="button"]');
+      // Kept through a morph, which drops the client's tabindex.
+      if (toolbar) unroving = keepRovingTabIndex(toolbar, '[data-part="button"]');
       const link = () => {
         unlink?.();
         unlink = undefined;
@@ -116,6 +118,8 @@ export function markdownComponent(options: MarkdownAlpineOptions = {}) {
     destroy() {
       unlink?.();
       unlink = undefined;
+      unroving?.();
+      unroving = undefined;
     },
 
     /** The toolbar: the `toolbar` ref, else the root's toolbar part. */
