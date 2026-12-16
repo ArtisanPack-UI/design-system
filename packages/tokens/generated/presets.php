@@ -1369,6 +1369,15 @@ return [
 						'comfortable' => '32px',
 					],
 				],
+				'dashboard.gap'                 => [
+					'changed'  => false,
+					'value'    => 'var(--apui-panel-gap)',
+					'resolved' => [
+						'compact'     => '8px',
+						'default'     => '16px',
+						'comfortable' => '16px',
+					],
+				],
 				'dialog.radius'                 => [
 					'changed'  => false,
 					'value'    => 'var(--apui-radius-overlay)',
@@ -2068,6 +2077,15 @@ return [
 					'changed'  => false,
 					'value'    => 'var(--apui-radius-xs)',
 					'resolved' => '2px',
+				],
+				'dashboard.gap'                 => [
+					'changed'  => false,
+					'value'    => 'var(--apui-panel-gap)',
+					'resolved' => [
+						'compact'     => '8px',
+						'default'     => '16px',
+						'comfortable' => '16px',
+					],
 				],
 				'dialog.radius'                 => [
 					'changed'  => false,

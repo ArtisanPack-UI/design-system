@@ -194,7 +194,7 @@
   /* The value truncates; its full text stays in the accessible name. */
   [data-scope='filter-chip'][data-part='value'] {
     min-inline-size: 0;
-    max-inline-size: var(--apui-filter-chip-value-max, 24ch);
+    max-inline-size: var(--apui-filter-chip-value-max);
     overflow: hidden;
     text-overflow: ellipsis;
   }
