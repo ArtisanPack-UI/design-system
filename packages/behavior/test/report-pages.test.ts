@@ -135,3 +135,16 @@ describe('untrusted registrations', () => {
     expect(performance.now() - start).toBeLessThan(500);
   });
 });
+
+describe('Laravel-style locales', () => {
+  it('sorts with a pt_BR locale instead of throwing', () => {
+    const list = sortReportPages(
+      [
+        { id: 'b', label: 'Ônibus', href: '/b' },
+        { id: 'a', label: 'Abacaxi', href: '/a' },
+      ],
+      { locale: 'pt_BR' },
+    );
+    expect(ids(list)).toEqual(['a', 'b']);
+  });
+});

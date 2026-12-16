@@ -405,3 +405,22 @@ describe('renderEmailText line length', () => {
     expect(lines[start + 1]).toMatch(/^ {2}\S/);
   });
 });
+
+describe('Laravel-style locales', () => {
+  const doc: EmailDocument = {
+    lang: 'pt_BR',
+    title: 't',
+    blocks: [{ type: 'stats', heading: 'números', items: [{ label: 'a', value: '1' }] }],
+  };
+
+  it('renders the plain-text part for pt_BR without throwing', () => {
+    expect(() => renderEmailText(doc)).not.toThrow();
+    expect(renderEmailText(doc)).toContain('NÚMEROS');
+  });
+
+  it('writes a BCP 47 lang tag in the HTML part', () => {
+    const html = renderEmailHtml(doc);
+    expect(html).toContain('lang="pt-BR"');
+    expect(html).not.toContain('pt_BR');
+  });
+});

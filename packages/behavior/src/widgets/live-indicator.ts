@@ -26,6 +26,7 @@
  * The Alpine component is `apuiLiveIndicator`; React and Vue have
  * `useLiveIndicator`.
  */
+import { normalizeLocale } from '../i18n';
 import { announceFrom } from './announcer';
 import { saveStatusTimestamp, type SaveStatusTime } from './save-status';
 
@@ -130,9 +131,10 @@ function fill(text: string, values: Record<string, string | number>): string {
 
 /** A locale `Intl` accepts, else `undefined` (the browser's). */
 function safeLocale(locale: string | null | undefined): string | undefined {
-  if (!locale) return undefined;
+  const tag = normalizeLocale(locale);
+  if (!tag) return undefined;
   try {
-    return Intl.RelativeTimeFormat.supportedLocalesOf(locale).length > 0 ? locale : undefined;
+    return Intl.RelativeTimeFormat.supportedLocalesOf(tag).length > 0 ? tag : undefined;
   } catch {
     return undefined;
   }

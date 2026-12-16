@@ -9,6 +9,7 @@
  * category suffix for other plural forms (`changesFew`); `{count}` is the
  * number in the locale's digits.
  */
+import { normalizeLocale } from '../i18n';
 
 /** The text SettingsLayout shows. Translate it: each stack defaults these through its own catalogue. */
 export const SETTINGS_LAYOUT_STRINGS = {
@@ -99,9 +100,10 @@ const PLURAL_SUFFIX: Record<Intl.LDMLPluralRule, string> = {
 
 /** A locale `Intl` accepts, else `undefined`. */
 function safeLocale(locale: string | undefined): string | undefined {
-  if (!locale) return undefined;
+  const tag = normalizeLocale(locale);
+  if (!tag) return undefined;
   try {
-    return Intl.PluralRules.supportedLocalesOf(locale).length ? locale : undefined;
+    return Intl.PluralRules.supportedLocalesOf(tag).length ? tag : undefined;
   } catch {
     return undefined;
   }

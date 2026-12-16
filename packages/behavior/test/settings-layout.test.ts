@@ -158,3 +158,9 @@ describe('SETTINGS_LAYOUT_STRINGS', () => {
     for (const value of Object.values(SETTINGS_LAYOUT_STRINGS)) expect(value).not.toBe('');
   });
 });
+
+describe('Laravel-style locales', () => {
+  it('uses the Portuguese digits for pt_BR', () => {
+    expect(settingsLayoutPlural(undefined, 'changes', 1000, 'pt_BR')).toBe('1.000 unsaved changes');
+  });
+});

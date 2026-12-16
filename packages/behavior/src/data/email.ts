@@ -47,6 +47,7 @@ import {
   type EmailRole,
   type EmailTheme,
 } from '@artisanpack-ui/tokens/email';
+import { normalizeLocale } from '../i18n';
 
 export type { EmailPalette, EmailRole, EmailTheme };
 
@@ -517,7 +518,7 @@ export function renderEmailHtml(document: EmailDocument, options: EmailRenderOpt
   const ctx = context(document, options);
   const { palette, width } = ctx;
   const dir = document.dir === 'rtl' ? 'rtl' : 'ltr';
-  const lang = escapeEmailHtml(document.lang) || 'en';
+  const lang = escapeEmailHtml(normalizeLocale(document.lang) ?? '') || 'en';
 
   const header = [
     clean(document.brand)
@@ -597,6 +598,7 @@ export function wrapEmailText(text: string, length = DEFAULT_LINE, indent = ''):
  */
 export function renderEmailText(document: EmailDocument, options: EmailRenderOptions = {}): string {
   const strings: EmailStrings = { ...EMAIL_STRINGS, ...options.strings };
+  const locale = normalizeLocale(document.lang);
   const length = clampNumber(options.lineLength, 40, 200, DEFAULT_LINE);
   const wrap = (text: string, indent = '') => wrapEmailText(text, length, indent);
   const linkLine = (label: string, href: string | undefined, indent = '') => {
@@ -612,7 +614,7 @@ export function renderEmailText(document: EmailDocument, options: EmailRenderOpt
   };
   const changeWords = (value: EmailChange | undefined) =>
     value && clean(value.text) ? emailChangeText(value, strings) : '';
-  const upper = (text: string) => wrap(clean(text).toLocaleUpperCase(document.lang || undefined));
+  const upper = (text: string) => wrap(clean(text).toLocaleUpperCase(locale));
   /** A bullet: "- " on the first line, its continuation indented to match, all within the length. */
   const bullet = (text: string) => wrap(text, '  ').replace(/^ {2}/, '- ');
 
@@ -658,7 +660,7 @@ export function renderEmailText(document: EmailDocument, options: EmailRenderOpt
         const rows = (block.rows ?? []).filter((row) => clean(row.label));
         if (!rows.length || !clean(block.heading)) break;
         const title = wrap(
-          `${clean(block.heading).toLocaleUpperCase(document.lang || undefined)}${clean(block.source) ? ` (${clean(block.source)})` : ''}`,
+          `${clean(block.heading).toLocaleUpperCase(locale)}${clean(block.source) ? ` (${clean(block.source)})` : ''}`,
         );
         const lines = rows.map((row) => {
           const delta = changeWords(row.change);

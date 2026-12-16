@@ -31,6 +31,7 @@
  *
  * The Alpine component is `apuiSaveStatus`; React and Vue have `useSaveStatus`.
  */
+import { normalizeLocale } from '../i18n';
 
 /** The `data-scope` SaveStatus's parts carry. */
 export const SAVE_STATUS_SCOPE = 'save-status';
@@ -208,11 +209,12 @@ export function saveStatusQueued(value: unknown): number {
 
 /** A locale `Intl` accepts, else `undefined` (the browser's). */
 function safeLocale(locale: string | null | undefined): string | undefined {
-  if (!locale) return undefined;
+  const tag = normalizeLocale(locale);
+  if (!tag) return undefined;
   try {
-    return Intl.RelativeTimeFormat.supportedLocalesOf(locale).length > 0 &&
-      Intl.PluralRules.supportedLocalesOf(locale).length > 0
-      ? locale
+    return Intl.RelativeTimeFormat.supportedLocalesOf(tag).length > 0 &&
+      Intl.PluralRules.supportedLocalesOf(tag).length > 0
+      ? tag
       : undefined;
   } catch {
     return undefined;

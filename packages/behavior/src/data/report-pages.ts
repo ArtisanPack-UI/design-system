@@ -12,6 +12,7 @@
  * A page registered twice under the same `id` keeps the last registration,
  * so an app can replace a package's page; `hidden` pages are left out.
  */
+import { normalizeLocale } from '../i18n';
 
 /** A report page in the shell's navigation. */
 export interface ReportPage {
@@ -95,7 +96,10 @@ export function sortReportPages(
   options: ReportPageOptions = {},
 ): ReportPage[] {
   const listed = (options.groups ?? []).map((group) => group.id);
-  const collator = new Intl.Collator(options.locale, { sensitivity: 'base', numeric: true });
+  const collator = new Intl.Collator(normalizeLocale(options.locale), {
+    sensitivity: 'base',
+    numeric: true,
+  });
   const rank = (page: ReportPage): [number, string] => {
     const group = page.group ?? '';
     if (!group) return [-1, ''];

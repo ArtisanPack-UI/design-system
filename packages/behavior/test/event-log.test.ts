@@ -409,3 +409,9 @@ describe('untrusted entries', () => {
     expect(store.getState().rows.length).toBeLessThanOrEqual(50);
   });
 });
+
+describe('Laravel-style locales', () => {
+  it('uses the Portuguese rules and digits for pt_BR', () => {
+    expect(eventLogPlural(undefined, 'rate', 1000, 'pt_BR')).toBe('About 1.000 events a minute');
+  });
+});
