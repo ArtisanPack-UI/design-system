@@ -169,7 +169,7 @@ describe('renderEmailHtml', () => {
 
   it('links every number and labels AI-written text', () => {
     expect(html).toContain(`<a href="${escapeEmailHtml(range)}" class="apui-email-link"`);
-    expect(html).toContain('✦ AI</span> Sessions rose');
+    expect(html).toContain('<span aria-hidden="true">✦</span> AI</span> Sessions rose');
     expect(html).toContain('· from artisanpack-ui/ecommerce-analytics');
   });
 
@@ -422,5 +422,59 @@ describe('Laravel-style locales', () => {
     const html = renderEmailHtml(doc);
     expect(html).toContain('lang="pt-BR"');
     expect(html).not.toContain('pt_BR');
+  });
+});
+
+describe('inherited names and decoration', () => {
+  it('writes no inherited member for an unknown change direction', () => {
+    const html = renderEmailHtml({
+      title: 't',
+      blocks: [
+        {
+          type: 'stats',
+          items: [
+            {
+              label: 'a',
+              value: '1',
+              change: { text: '+1', direction: 'constructor' as unknown as 'up' },
+            },
+          ],
+        },
+      ],
+    });
+    expect(html).not.toContain('function');
+    expect(html).not.toContain('[native code]');
+  });
+
+  it('hides the AI badge star from screen readers', () => {
+    const html = renderEmailHtml({
+      title: 't',
+      blocks: [{ type: 'summary', ai: true, text: 'Sessions rose.' }],
+    });
+    expect(html).toContain('<span aria-hidden="true">✦</span> ');
+  });
+});
+
+describe('wrapEmailText in scripts without spaces', () => {
+  it('breaks a long Japanese run at the line length, counted in graphemes', () => {
+    const text = '日本語'.repeat(60);
+    const lines = wrapEmailText(text, 72).split('\n');
+    expect(lines.length).toBeGreaterThan(1);
+    for (const line of lines) expect(Array.from(line).length).toBeLessThanOrEqual(72);
+    expect(lines.join('')).toBe(text);
+  });
+
+  it('keeps the indent on every broken line', () => {
+    const lines = wrapEmailText('概要 ' + '漢字'.repeat(50), 40, '  ').split('\n');
+    expect(lines[0]!.startsWith('  概要 ')).toBe(true);
+    for (const line of lines) {
+      expect(line.startsWith('  ')).toBe(true);
+      expect(Array.from(line).length).toBeLessThanOrEqual(40);
+    }
+  });
+
+  it('never breaks an address', () => {
+    const url = 'https://example.jp/' + '日本'.repeat(60);
+    expect(wrapEmailText(`見る ${url}`, 72).split('\n')).toEqual(['見る', url]);
   });
 });

@@ -48,6 +48,7 @@ import {
   type EmailTheme,
 } from '@artisanpack-ui/tokens/email';
 import { normalizeLocale } from '../i18n';
+import { graphemes } from './truncate-middle';
 
 export type { EmailPalette, EmailRole, EmailTheme };
 
@@ -277,16 +278,21 @@ function sentimentOf(change: EmailChange): 'positive' | 'negative' | 'neutral' {
 }
 
 function fill(template: string, values: Record<string, string>): string {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
+  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
+    Object.prototype.hasOwnProperty.call(values, key) ? (values[key] ?? match) : match,
+  );
+}
+
+/** A change's direction: `up`, `down`, or `flat` for anything else (never an inherited name). */
+function directionOf(change: EmailChange): EmailChangeDirection {
+  return change.direction === 'up' || change.direction === 'down' ? change.direction : 'flat';
 }
 
 /** A change in words, for the plain-text part: "up 12.4%". */
 export function emailChangeText(change: EmailChange, strings: Partial<EmailStrings> = {}): string {
   const all = { ...EMAIL_STRINGS, ...strings };
   const value = unsigned(clean(change.text));
-  const direction =
-    change.direction === 'up' || change.direction === 'down' ? change.direction : 'flat';
-  return clean(fill(all[direction], { value }));
+  return clean(fill(all[directionOf(change)], { value }));
 }
 
 /* ---------------------------------------------------------------- HTML part */
@@ -318,7 +324,7 @@ function change(context: Context, value: EmailChange | undefined): string {
   const role =
     sentiment === 'positive' ? 'positive' : sentiment === 'negative' ? 'negative' : 'muted';
   const color = context.palette[role];
-  const arrow = ARROWS[value.direction] ?? '';
+  const arrow = ARROWS[directionOf(value)];
   return `<span class="${cls(role)}" style="color: ${color}; white-space: nowrap;">${arrow ? `<span aria-hidden="true">${arrow}</span> ` : ''}<span dir="ltr">${escapeEmailHtml(value.text)}</span></span>`;
 }
 
@@ -363,7 +369,7 @@ function summaryBlock(context: Context, block: EmailSummaryBlock): string {
   if (!clean(block.text)) return '';
   const { palette } = context;
   const badge = block.ai
-    ? `<span class="${cls('badge')}" style="display: inline-block; padding: 2px 8px; border-radius: 9999px; background-color: ${palette.badge}; color: ${palette.badgeText}; ${font(12, 16, 'font-weight: 600;')}">✦ ${escapeEmailHtml(context.strings.ai)}</span> `
+    ? `<span class="${cls('badge')}" style="display: inline-block; padding: 2px 8px; border-radius: 9999px; background-color: ${palette.badge}; color: ${palette.badgeText}; ${font(12, 16, 'font-weight: 600;')}"><span aria-hidden="true">✦</span> ${escapeEmailHtml(context.strings.ai)}</span> `
     : '';
   const title = clean(block.heading) ? heading(context, block.heading!) : '';
   const note = clean(block.note) || block.link;
@@ -574,18 +580,51 @@ ${preheader}${page}
 
 /* ---------------------------------------------------------- plain-text part */
 
-/** Wraps text at `length`, never breaking a word or an address. */
+/** Scripts written without spaces between words, which may break between any two characters. */
+const WIDE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+const ADDRESS = /^[a-z][a-z\d+.-]*:/i;
+
+/** A line's length in graphemes, as a reader counts it. */
+const width = (text: string) => graphemes(text).length;
+
+/**
+ * Wraps text at `length` graphemes, never breaking a word or an address.
+ * Japanese, Chinese and Korean runs have no spaces to break at, so a run too
+ * long for the line is broken between characters.
+ */
 export function wrapEmailText(text: string, length = DEFAULT_LINE, indent = ''): string {
   const words = clean(text).split(' ').filter(Boolean);
   const lines: string[] = [];
   let line = '';
   for (const word of words) {
-    if (line && (indent + line + ' ' + word).length > length) {
-      lines.push(indent + line);
-      line = word;
-    } else {
-      line = line ? `${line} ${word}` : word;
+    const joined = line ? `${line} ${word}` : word;
+    if (width(indent + joined) <= length) {
+      line = joined;
+      continue;
     }
+    if (WIDE.test(word) && !ADDRESS.test(word)) {
+      let rest = graphemes(word);
+      let current = line ? `${line} ` : '';
+      while (rest.length) {
+        const room = length - width(indent + current);
+        if (room <= 0 && current !== '') {
+          lines.push(indent + current.trimEnd());
+          current = '';
+          continue;
+        }
+        const take = Math.max(1, room);
+        current += rest.slice(0, take).join('');
+        rest = rest.slice(take);
+        if (rest.length) {
+          lines.push(indent + current);
+          current = '';
+        }
+      }
+      line = current;
+      continue;
+    }
+    if (line) lines.push(indent + line);
+    line = word;
   }
   if (line) lines.push(indent + line);
   return lines.join('\n');
