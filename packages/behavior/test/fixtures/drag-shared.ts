@@ -23,11 +23,12 @@ export interface DragLog {
   drops: unknown[];
   ends: unknown[];
   reverts: unknown[];
+  cancels: unknown[];
   renders: number;
 }
 
 export function dragLog(): DragLog {
   const w = window as unknown as { dragLog?: DragLog };
-  w.dragLog ??= { drops: [], ends: [], reverts: [], renders: 0 };
+  w.dragLog ??= { drops: [], ends: [], reverts: [], cancels: [], renders: 0 };
   return w.dragLog;
 }

@@ -10,6 +10,8 @@
  *     <span className="apui-sr-only" data-scope="save-status" data-part="announcer" role="status">{save.announcement}</span>
  *   </span>
  *
+ * Announcements go to the page's Announcer (D-073); `announcement` is the
+ * fallback live region's text, filled only when no Announcer heard one.
  * The state the component mounts with isn't announced: it's already on the page.
  * The relative time shows after mount, so a server render (in its own locale
  * and clock) hydrates without a mismatch.
@@ -56,7 +58,7 @@ export interface UseSaveStatusResult {
   label: string;
   /** The state's icon name. */
   icon: string;
-  /** The live region's text. */
+  /** The fallback live region's text: empty while the page's Announcer speaks. */
   announcement: string;
 }
 
@@ -87,6 +89,8 @@ export function useSaveStatus(options: UseSaveStatusOptions = {}): UseSaveStatus
       get throttle() {
         return throttle.current;
       },
+      // The page's Announcer (D-073) listens on window; the own region is the fallback.
+      announceFrom: () => (typeof window === 'undefined' ? null : window),
       onMessage: setAnnouncement,
     });
     if (mounted.current) {

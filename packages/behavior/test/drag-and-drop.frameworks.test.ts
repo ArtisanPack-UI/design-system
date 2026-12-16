@@ -63,6 +63,7 @@ const log = (page: Page) =>
             drops: Record<string, unknown>[];
             ends: Record<string, unknown>[];
             reverts: Record<string, unknown>[];
+            cancels?: Record<string, unknown>[];
           };
         }
       ).dragLog,
@@ -85,7 +86,8 @@ describe.each(['react', 'vue'] as const)('drag-and-drop adapter (%s)', (stack) =
     const card = page.locator('[data-test="todo"] li').first();
     expect(await card.getAttribute('data-drag-item')).toBe('');
     expect(await card.getAttribute('data-drag-id')).toBe('1');
-    expect(await card.getAttribute('role')).toBe('button');
+    // A list item keeps its native role (decision 4 of the 1.1 review).
+    expect(await card.getAttribute('role')).toBeNull();
     expect(await card.getAttribute('tabindex')).toBe('0');
     expect(await card.getAttribute('aria-describedby')).toMatch(/^ldd-instructions-\d+$/);
     expect(await page.locator('[data-test="done"]').getAttribute('data-drag-group')).toBe('board');
@@ -187,5 +189,46 @@ describe.each(['react', 'vue'] as const)('drag-and-drop adapter (%s)', (stack) =
     await settle(page);
     expect(await titles(page, 'done')).toEqual(['Plan']);
     expect(await announced(page)).toBe('Done is locked.');
+  });
+});
+
+describe('React useDragItems (Strict Mode)', () => {
+  it("doesn't re-register items on a re-render, after a move or a drag in progress", async () => {
+    const { page, errors } = await openBoard('react');
+    // Move Write to Done, so its entry went through a detach and re-attach.
+    await page.focus('[data-test="todo"] li:first-child');
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    await settle(page);
+    expect(await titles(page, 'done')).toEqual(['Write', 'Plan']);
+    await page.evaluate(() => {
+      const w = window as unknown as { records: number; observer: MutationObserver };
+      w.records = 0;
+      w.observer = new MutationObserver((records) => {
+        w.records += records.length;
+      });
+      for (const li of document.querySelectorAll('li')) {
+        w.observer.observe(li, {
+          attributes: true,
+          attributeFilter: ['aria-describedby', 'data-drag-item', 'tabindex', 'role'],
+        });
+      }
+    });
+    for (let i = 0; i < 3; i += 1) {
+      await page.evaluate(() => (window as unknown as { rerender(): void }).rerender());
+      await settle(page);
+    }
+    expect(await page.evaluate(() => (window as unknown as { records: number }).records)).toBe(0);
+
+    // A re-render during a drag of the moved card doesn't cancel it.
+    await page.focus('[data-test="done"] li:first-child');
+    await page.keyboard.press('Space');
+    await page.evaluate(() => (window as unknown as { rerender(): void }).rerender());
+    await settle(page);
+    expect((await log(page)).cancels ?? []).toEqual([]);
+    expect(await page.getAttribute('body', 'data-drag-in-progress')).not.toBeNull();
+    await page.keyboard.press('Escape');
+    expect(errors).toEqual([]);
   });
 });

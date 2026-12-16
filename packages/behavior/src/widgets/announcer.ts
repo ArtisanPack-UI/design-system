@@ -111,21 +111,28 @@ export function announceDetail(detail: unknown): Required<AnnounceDetail> | null
 }
 
 /**
- * Asks the page's announcer to read `message`: dispatches a bubbling
- * `announce` event from `target` (an element, or `window`).
+ * Asks the page's announcer to read `message`: dispatches a bubbling,
+ * cancelable `announce` event from `target` (an element, or `window`).
+ *
+ * Returns whether an announcer heard it (the announcer calls
+ * `preventDefault()` on events it speaks). A component with a fallback
+ * region of its own (SaveStatus, DashboardGrid, the drag-and-drop engine)
+ * writes there only when this returns `false`, so a page never has two
+ * regions saying the same thing (D-073).
  */
 export function announceFrom(
   target: EventTarget,
   message: string,
   politeness: AnnouncerPoliteness = 'polite',
-): void {
-  target.dispatchEvent(
-    new CustomEvent<AnnounceDetail>(ANNOUNCE_EVENT, {
-      bubbles: true,
-      composed: true,
-      detail: { message, politeness },
-    }),
-  );
+): boolean {
+  const event = new CustomEvent<AnnounceDetail>(ANNOUNCE_EVENT, {
+    bubbles: true,
+    cancelable: true,
+    composed: true,
+    detail: { message, politeness },
+  });
+  target.dispatchEvent(event);
+  return event.defaultPrevented;
 }
 
 const number = (value: unknown, fallback: number): number =>
@@ -218,6 +225,8 @@ export function attachAnnouncer(root: HTMLElement, options: AnnouncerOptions = {
     const detail = announceDetail((event as CustomEvent).detail);
     if (!detail) return;
     spoken.add(event);
+    // Tells the dispatcher it was heard, so it skips its own fallback region.
+    if (event.cancelable) event.preventDefault();
     announce(detail.message, { politeness: detail.politeness });
   };
 

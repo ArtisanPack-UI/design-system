@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/component.schema.json",
   "name": "SaveStatus",
-  "description": "An autosave indicator for a page header, toolbar or status bar: saving, saved (with how long ago), offline with changes waiting, error and conflict, each as an icon and text. A visually hidden live region announces changes of meaning, not every save, so a screen reader hears \"Saved\" once while someone types.",
+  "description": "An autosave indicator for a page header, toolbar or status bar: saving, saved (with how long ago), offline with changes waiting, error and conflict, each as an icon and text. Changes of meaning, not every save, are announced through the page's Announcer (or the component's own visually hidden live region when there's none), so a screen reader hears \"Saved\" once while someone types.",
   "status": "draft",
   "issue": 156,
   "rootClass": "apui-save-status",
@@ -117,7 +117,7 @@
     {
       "name": "announcer",
       "element": "span",
-      "description": "The live region (role=status), visually hidden with .apui-sr-only. Holds an announcement for 5 seconds, then empties."
+      "description": "The fallback live region (role=status), visually hidden with .apui-sr-only. Announcements go to the page's Announcer (D-073); this region holds one for 5 seconds, then empties, only when no Announcer heard it."
     }
   ],
   "slots": [],
@@ -126,7 +126,7 @@
     "element": "span",
     "requirements": [
       "Every state has its own icon and text; color only reinforces it (offline warning, error and conflict error, the saved check success).",
-      "The announcer is a separate, visually hidden role=status region. The visible text isn't live, so the time ticking over isn't read out.",
+      "Announcements go to the page's Announcer as a bubbling announce event (D-073). The announcer part is a visually hidden role=status region used only as the fallback, when no Announcer heard the event, so a page never has two regions saying it. The visible text isn't live, so the time ticking over isn't read out.",
       "idle and saving are never announced. Other states are announced when their message differs from the last one announced, so \"Saved\" is said once while someone types, and again once an error, offline or conflict announcement has gone out.",
       "Announcements leave out the relative time and the queued count, are at least throttle ms apart, and the region empties after 5 seconds.",
       "The state a component renders with is not announced: it's already on the page.",

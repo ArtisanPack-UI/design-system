@@ -72,11 +72,14 @@ const clampInt = (value: unknown, min: number, max: number): number => {
 
 const copy = (item: DashboardItem): DashboardItem => ({ ...item });
 
-/** A column count as a whole number of at least one; one that isn't a number is the default. */
-const columnCount = (columns: number): number => {
+/**
+ * A column count as a whole number of at least one; one that isn't a
+ * number (`NaN`, an unparsed attribute) is the default, 12.
+ */
+export function dashboardColumnCount(columns: unknown): number {
   const number = Math.round(Number(columns));
   return Number.isFinite(number) ? Math.max(1, number) : DASHBOARD_COLUMNS;
-};
+}
 
 /** Whether two items share a cell. */
 export function dashboardOverlaps(a: DashboardItem, b: DashboardItem): boolean {
@@ -208,7 +211,7 @@ export function dashboardNormalize(
   columns: number = DASHBOARD_COLUMNS,
   sizes: readonly DashboardSize[] = DASHBOARD_SIZES,
 ): DashboardLayout {
-  const cols = columnCount(columns);
+  const cols = dashboardColumnCount(columns);
   const seen = new Set<string>();
   const items: DashboardItem[] = [];
   for (const raw of layout ?? []) {
@@ -247,10 +250,11 @@ export function dashboardPlace(
   const items = layout.map(copy);
   const item = items.find((candidate) => candidate.id === id);
   if (!item) return items;
-  item.w = clampInt(place.w ?? item.w, 1, Math.max(1, columns));
+  const cols = dashboardColumnCount(columns);
+  item.w = clampInt(place.w ?? item.w, 1, cols);
   item.h = clampInt(place.h ?? item.h, 1, 1000);
   if (place.size !== undefined) item.size = place.size;
-  item.x = clampInt(place.x, 0, Math.max(0, columns - item.w));
+  item.x = clampInt(place.x, 0, Math.max(0, cols - item.w));
   item.y = clampInt(place.y, 0, 100_000);
   return dashboardPushDown(items, id);
 }
@@ -268,7 +272,8 @@ export function dashboardMove(
   const items = layout.map(copy);
   const item = items.find((candidate) => candidate.id === id);
   if (!item) return items;
-  item.x = clampInt(to.x, 0, Math.max(0, columns - item.w));
+  const cols = dashboardColumnCount(columns);
+  item.x = clampInt(to.x, 0, Math.max(0, cols - item.w));
   item.y = clampInt(to.y, 0, 100_000);
   return dashboardPushDown(items, id);
 }
@@ -286,7 +291,7 @@ export function dashboardResize(
   const items = layout.map(copy);
   const item = items.find((candidate) => candidate.id === id);
   if (!item) return items;
-  const cols = columnCount(columns);
+  const cols = dashboardColumnCount(columns);
   item.w = Math.min(Math.max(1, size.w), cols);
   item.h = Math.max(1, size.h);
   item.size = size.name;

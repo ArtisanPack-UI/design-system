@@ -15,6 +15,7 @@ import { vDragContext, vDragItem, dragContextAttrs } from '../src/vue';
 import {
   DRAG_KEYS,
   DRAG_MESSAGES,
+  announceDrag,
   applyDragMove,
   configureDragAndDrop,
   dragSettings,
@@ -117,9 +118,33 @@ describe('registration', () => {
     expect(a.getAttribute('data-drag-context')).toBe('');
     expect(a.getAttribute('role')).toBe('group');
     expect(item(1).getAttribute('data-drag-item')).toBe('');
-    expect(item(1).getAttribute('role')).toBe('button');
+    // A list item keeps its native role, so the list keeps its items.
+    expect(item(1).hasAttribute('role')).toBe(false);
     expect(item(1).tabIndex).toBe(0);
     expect(item(1).getAttribute('aria-describedby')).toMatch(/^ldd-instructions-\d+$/);
+  });
+
+  it('gives an item outside a list role="button", and keeps an author role', () => {
+    document.body.innerHTML = `
+      <div id="a"><div id="x"></div><div id="y" role="option" tabindex="-1"></div></div>
+      <div id="b" role="list"><div id="z"></div></div>`;
+    registerDragContext(document.getElementById('a')!, { id: 'a' });
+    registerDragContext(document.getElementById('b')!, { id: 'b' });
+    registerDragItem(document.getElementById('x')!, 1);
+    registerDragItem(document.getElementById('y')!, 2);
+    registerDragItem(document.getElementById('z')!, 3);
+    expect(document.getElementById('x')!.getAttribute('role')).toBe('button');
+    expect(document.getElementById('y')!.getAttribute('role')).toBe('option');
+    expect(document.getElementById('y')!.getAttribute('tabindex')).toBe('-1');
+    // A child of role=list is a list item too.
+    expect(document.getElementById('z')!.hasAttribute('role')).toBe(false);
+  });
+
+  it('creates the live region up front, empty', () => {
+    board();
+    const region = document.querySelector('[data-drag-live-region]');
+    expect(region).not.toBeNull();
+    expect(region!.textContent).toBe('');
   });
 });
 
@@ -134,6 +159,73 @@ describe('item cleanup', () => {
     offY();
     expect(document.getElementById('x')!.hasAttribute('data-drag-item')).toBe(false);
     expect(document.getElementById('y')!.hasAttribute('data-drag-item')).toBe(true);
+  });
+
+  it('removes the role, tabindex and instructions registration added', async () => {
+    document.body.innerHTML = `
+      <div id="a"><div id="x"></div><div id="y" role="listitem" tabindex="-1" aria-describedby="hint"></div></div>`;
+    registerDragContext(document.getElementById('a')!, { id: 'a' });
+    const x = document.getElementById('x')!;
+    const y = document.getElementById('y')!;
+    const offX = registerDragItem(x, 1);
+    const offY = registerDragItem(y, 2);
+    expect(x.getAttribute('role')).toBe('button');
+    expect(y.getAttribute('aria-describedby')).toMatch(/^hint ldd-instructions-\d+$/);
+    offX();
+    offY();
+    await Promise.resolve();
+    expect(x.hasAttribute('role')).toBe(false);
+    expect(x.hasAttribute('tabindex')).toBe(false);
+    expect(x.hasAttribute('aria-describedby')).toBe(false);
+    expect(y.getAttribute('role')).toBe('listitem');
+    expect(y.getAttribute('tabindex')).toBe('-1');
+    expect(y.getAttribute('aria-describedby')).toBe('hint');
+  });
+
+  it('keeps the attributes when the same element is registered again at once', async () => {
+    document.body.innerHTML = '<div id="a"><div id="x"></div></div>';
+    registerDragContext(document.getElementById('a')!, { id: 'a' });
+    const x = document.getElementById('x')!;
+    registerDragItem(x, 1)();
+    registerDragItem(x, 2);
+    await Promise.resolve();
+    expect(x.getAttribute('role')).toBe('button');
+    expect(x.getAttribute('tabindex')).toBe('0');
+  });
+});
+
+describe('the fallback live region', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("holds a fresh region's first message back a moment, so it's read", () => {
+    board();
+    document.querySelector('[data-drag-live-region]')!.remove();
+    announceDrag('Card grabbed.');
+    const region = document.querySelector('[data-drag-live-region]')!;
+    expect(region.textContent).toBe('');
+    vi.advanceTimersByTime(100);
+    expect(region.textContent).toBe('Card grabbed.');
+    // Once it's there, messages go in at once.
+    announceDrag('Card moved.');
+    expect(region.textContent).toBe('Card moved.');
+  });
+
+  it('speaks through the Announcer when one hears it, and leaves the region empty', () => {
+    board();
+    const heard: string[] = [];
+    const listener = (event: Event) => {
+      heard.push((event as CustomEvent).detail.message);
+      event.preventDefault();
+    };
+    window.addEventListener('announce', listener);
+    try {
+      announceDrag('Card grabbed.');
+    } finally {
+      window.removeEventListener('announce', listener);
+    }
+    expect(heard).toEqual(['Card grabbed.']);
+    expect(document.querySelector('[data-drag-live-region]')!.textContent).toBe('');
   });
 });
 

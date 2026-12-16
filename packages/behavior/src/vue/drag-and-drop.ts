@@ -60,9 +60,13 @@ export function dragContextAttrs(options: DragContextOptions = {}): Record<strin
   return attrs;
 }
 
-/** The attributes a drag item renders. */
+/**
+ * The attributes a drag item renders. No role: the engine adds
+ * `role="button"` once mounted to an item that isn't a list item, and a
+ * `<li>` keeps its own.
+ */
 export function dragItemAttrs(id: DragId): Record<string, string | number> {
-  return { role: 'button', tabindex: 0, 'data-drag-item': '', 'data-drag-id': String(id) };
+  return { tabindex: 0, 'data-drag-item': '', 'data-drag-id': String(id) };
 }
 
 const controlledByDefault = (

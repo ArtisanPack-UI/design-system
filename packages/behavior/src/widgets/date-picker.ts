@@ -20,6 +20,7 @@ import * as zag from '@zag-js/date-picker';
 import { createNormalizer, type PropTypes } from '@zag-js/types';
 
 import type { Attrs } from '../core/props';
+import { announceFrom } from './announcer';
 import { repart } from './combobox';
 import type { Normalize, WidgetDefinition } from '../core/widget';
 
@@ -53,6 +54,19 @@ export interface DatePickerComparisonProps {
   apuiComparisonLabel?: string;
   /** Called with the new comparison range (one date while its end is still to pick). */
   apuiOnComparisonChange?: (value: DateValue[]) => void;
+  /**
+   * Announced (through the page's Announcer, D-073) when a pick completes
+   * the comparison range. `{start}` and `{end}` are the dates in the
+   * machine's locale. Default `Comparison range: {start} to {end}`.
+   */
+  apuiComparisonPicked?: string;
+  /** Announced when a pick starts the range. Default `Comparison range starts {start}`. */
+  apuiComparisonStarted?: string;
+  /**
+   * Announced when a one-pick (match-length) range would take in a day that
+   * can't be picked. Default `That range goes past the dates you can pick`.
+   */
+  apuiComparisonRefused?: string;
 }
 
 /** One entry of the time list. */
@@ -296,6 +310,13 @@ export function pickComparison(
   return first.compare(start) <= 0 ? [first, start] : [start, first];
 }
 
+/** Fills `{name}` placeholders. */
+function fillDateLabel(template: string, values: Record<string, string>): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
+    Object.prototype.hasOwnProperty.call(values, key) ? values[key]! : match,
+  );
+}
+
 /** Zag's props as plain React-style objects, so the wrappers below can read and replace handlers. */
 const raw = createNormalizer((props: Record<string, unknown>) => props) as unknown as Normalize;
 
@@ -480,14 +501,55 @@ export const datePicker: WidgetDefinition<Schema, DatePickerApi> = {
         ((date: DateValue, locale: string) => boolean) | undefined;
       return !unavailable?.(day, String(machineProp('locale') ?? 'en-US'));
     };
+    /** Says what a comparison pick did, from the calendar, for the page's Announcer. */
+    const say = (message: string) => {
+      const ids = (machineProp('ids') ?? {}) as Record<string, unknown>;
+      const id =
+        typeof ids.content === 'string'
+          ? ids.content
+          : `datepicker:${String(machineProp('id'))}:content`;
+      const scope = (service as unknown as { scope?: { getById(id: string): Element | null } })
+        .scope;
+      const from =
+        scope?.getById(id) ??
+        (typeof document !== 'undefined' ? document.getElementById(id) : null) ??
+        (typeof window !== 'undefined' ? window : null);
+      if (from && message) announceFrom(from, message);
+    };
+    /** A day as the locale writes it in full, for announcements. */
+    const spoken = (day: DateValue) => {
+      const date = toCalendarDate(day);
+      try {
+        return new Intl.DateTimeFormat(String(machineProp('locale') ?? 'en-US'), {
+          dateStyle: 'long',
+          timeZone: 'UTC',
+        }).format(new Date(Date.UTC(date.year, date.month - 1, date.day)));
+      } catch {
+        return toIso(date);
+      }
+    };
+    const text = (key: keyof DatePickerComparisonProps, fallback: string) => {
+      const value = prop(key);
+      return typeof value === 'string' && value !== '' ? value : fallback;
+    };
     const pick = (day: DateValue) => {
       const length = prop('apuiMatchLength') ? rangeLength(api.value) : 0;
       const next = pickComparison(comparison, day, length, isAllowed);
       // A refused whole-range pick hands back the comparison it had: nothing changed, nothing to report.
       if (length > 0 && !(next.length === 2 && toIso(next[0]!) === toIso(toCalendarDate(day)))) {
+        say(text('apuiComparisonRefused', 'That range goes past the dates you can pick'));
         return;
       }
       (prop('apuiOnComparisonChange') as ((v: DateValue[]) => void) | undefined)?.(next);
+      const values = { start: spoken(next[0]!), end: next[1] ? spoken(next[1]) : '' };
+      say(
+        fillDateLabel(
+          next.length > 1
+            ? text('apuiComparisonPicked', 'Comparison range: {start} to {end}')
+            : text('apuiComparisonStarted', 'Comparison range starts {start}'),
+          values,
+        ),
+      );
     };
 
     /** The selected time as `HH:mm`, when the value has one. */

@@ -31,6 +31,12 @@ export const DATE_PICKER_LABELS = {
   calendar: 'Calendar',
   comparison: 'comparison range',
   time: 'Time',
+  /** Announced when a comparison pick completes the range. */
+  comparisonPicked: 'Comparison range: {start} to {end}',
+  /** Announced when a comparison pick starts the range and its end is still to pick. */
+  comparisonStarted: 'Comparison range starts {start}',
+  /** Announced when a one-pick comparison range would take in a day that can't be picked. */
+  comparisonRefused: 'That range goes past the dates you can pick',
 } as const;
 
 export interface DatePickerLabels {
@@ -44,6 +50,12 @@ export interface DatePickerLabels {
   calendar?: string;
   /** Added to a comparison day's name, after a comma. Default `comparison range`. */
   comparison?: string;
+  /** Announced when a comparison pick completes the range. Default `Comparison range: {start} to {end}`. */
+  comparisonPicked?: string;
+  /** Announced when a comparison pick starts the range. Default `Comparison range starts {start}`. */
+  comparisonStarted?: string;
+  /** Announced when a one-pick comparison range is refused. Default `That range goes past the dates you can pick`. */
+  comparisonRefused?: string;
 }
 
 export interface DatePickerOptions {
@@ -181,6 +193,10 @@ function comparisonProps(options: DatePickerOptions): DatePickerComparisonProps 
     props.apuiMatchLength = Boolean(options.matchLength);
     props.apuiOnComparisonChange = (value) =>
       options.onComparisonChange?.({ value: value.map((date) => toIsoDay(date)) });
+    const labels = options.labels ?? {};
+    props.apuiComparisonPicked = labels.comparisonPicked ?? DATE_PICKER_LABELS.comparisonPicked;
+    props.apuiComparisonStarted = labels.comparisonStarted ?? DATE_PICKER_LABELS.comparisonStarted;
+    props.apuiComparisonRefused = labels.comparisonRefused ?? DATE_PICKER_LABELS.comparisonRefused;
   }
   if (options.comparison?.length || options.selecting === 'comparison') {
     props.apuiComparisonLabel = options.labels?.comparison ?? DATE_PICKER_LABELS.comparison;
