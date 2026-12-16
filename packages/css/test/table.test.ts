@@ -75,6 +75,22 @@ describe('Table', () => {
     await loose.close();
   });
 
+  for (const level of ['glass', 'glass-subtle', 'glass-strong']) {
+    it(`gives a sticky header on ${level} its own pane, so rows don't show through`, async () => {
+      const glass = table().replace('data-surface="default"', `data-surface="${level}"`);
+      const page = await open(glass);
+      expect(await style(page, '#head', 'background-color')).not.toBe('rgba(0, 0, 0, 0)');
+      expect(await style(page, '#head', 'backdrop-filter')).toContain('blur');
+      await page.emulateMedia({ forcedColors: 'active' });
+      expect(await style(page, '#head', 'backdrop-filter')).toBe('none');
+      await page.close();
+      // Without a sticky header the head row stays clear, on the table's own pane.
+      const loose = await open(glass.replace(' data-sticky-header', ''));
+      expect(await style(loose, '#head', 'background-color')).toBe('rgba(0, 0, 0, 0)');
+      await loose.close();
+    });
+  }
+
   it('tints selected rows and end-aligns numbers with tabular figures', async () => {
     const page = await open(table());
     expect(await style(page, '#first', 'background-color')).not.toBe(
