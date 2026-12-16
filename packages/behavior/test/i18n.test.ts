@@ -49,6 +49,16 @@ describe('lang/en.json', () => {
   });
 });
 
+describe('lang/', () => {
+  it('ships a catalogue for every supported locale (#129–#136)', () => {
+    const locales = readdirSync(langDir)
+      .filter((file) => file.endsWith('.json'))
+      .map((file) => file.replace(/\.json$/, ''))
+      .sort();
+    expect(locales).toEqual(['ar', 'de', 'en', 'es', 'fr', 'it', 'ja', 'pt_BR', 'zh_CN']);
+  });
+});
+
 describe.each(readdirSync(langDir).filter((file) => file.endsWith('.json') && file !== 'en.json'))(
   'lang/%s',
   (file) => {
