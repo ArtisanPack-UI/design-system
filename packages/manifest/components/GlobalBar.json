@@ -100,6 +100,7 @@
         "clearAllCount": "Clear all {count}",
         "more": "+{count} more",
         "moreAccessible": "Show {count} more filters",
+        "moreAccessibleOne": "Show {count} more filter",
         "moreTitle": "{count} more filters",
         "remove": "Remove filter: {filter}",
         "copyLink": "Copy link",
@@ -127,7 +128,7 @@
         "cleared": "All filters cleared. Report updating.",
         "updating": "Report updating."
       },
-      "description": "Built-in text. {count} is a number of filters, {filter} a filter as read (\"Country is any of United States, Germany\") and {site} the site's name. Keys you leave out keep their defaults; Livewire translates them through __()."
+      "description": "Built-in text. {count} is a number of filters, {filter} a filter as read (\"Country is any of United States, Germany\") and {site} the site's name. moreAccessibleOne names the more chip when one filter is folded; a translated moreAccessible may carry more plural forms separated by |. Keys you leave out keep their defaults; Livewire translates them through __()."
     },
     {
       "name": "classes",
