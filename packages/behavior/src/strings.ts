@@ -100,13 +100,24 @@ export const BEHAVIOR_STRINGS = {
 } as const;
 
 /** A string counts as text when something other than its placeholders is a letter. */
-const hasText = (text: string): boolean =>
-  /\p{L}/u.test(text.replace(/\{\w+\}/g, '').replace(/(^|[^\w:]):[a-zA-Z]\w*/g, '$1'));
+/**
+ * A string is translatable when, outside its placeholders, it has a letter,
+ * or punctuation a locale writes its own way: `{label}: {url}` (French
+ * `{label} : {url}`), a list separator `, ` (Japanese `、`), `+{count}
+ * {label}`. Strings that are only placeholders and spaces, or a lone dash
+ * or symbol (`—`), are left out.
+ */
+const hasText = (text: string): boolean => {
+  const rest = text.replace(/\{\w+\}/g, '').replace(/(^|[^\w:]):[a-zA-Z]\w*/g, '$1');
+  if (/\p{L}/u.test(rest)) return true;
+  if (rest.trim() === '') return false;
+  return rest !== text || /\p{Po}/u.test(rest);
+};
 
 /**
  * The English source strings, sorted and without repeats: the keys of
- * `lang/en.json`. Strings with no text of their own (`—`, `{label}: {value}`)
- * are left out; they can still be replaced through each component's options.
+ * `lang/en.json`. Strings with no text of their own (`—`, `{a} {b}`) are
+ * left out; they can still be replaced through each component's options.
  */
 export function behaviorStringKeys(strings: unknown = BEHAVIOR_STRINGS): string[] {
   const keys = new Set<string>();

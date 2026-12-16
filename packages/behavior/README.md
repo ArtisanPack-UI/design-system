@@ -452,7 +452,7 @@ configureDragAndDrop({ messages: strings.dragAndDrop });
 translateText('No changes', catalogue);
 ```
 
-Livewire translates the same English keys through `__()`. Plural tables carry English's categories (`rate`, `rateOne`); a locale with more passes the extra category-suffixed names (`rateFew`) through the component's options.
+Livewire translates the same English keys through `__()`. Plural tables carry English's categories (`rate`, `rateOne`). A locale with more categories writes them into the base string's translation, separated by `|`, in Laravel's syntax (D-093): one form per `Intl.PluralRules` category the locale has, in the order zero, one, two, few, many, other (Arabic has six, so `"{count} unsaved changes"` maps to six forms), or Laravel's explicit counts and ranges (`{0} …|[1,9] …|[10,*] …`). A form may leave the number out ("تغييران غير محفوظين", two changes). `pluralForm(text, count, locale)` picks the form, and every plural helper runs through it; the category-suffixed names (`rateFew`) still work through the component's options. Locales take Laravel's form (`pt_BR`) or BCP 47 (`pt-BR`): `normalizeLocale` turns one into the other before `Intl` sees it.
 
 ## Positioning
 

@@ -15,6 +15,9 @@ import {
   type EventLogEntry,
   type EventLogOptions,
 } from '../src/data/event-log';
+import { type TranslationCatalogue, translateStrings } from '../src/i18n';
+import { BEHAVIOR_STRINGS } from '../src/strings';
+import ar from '../lang/ar.json';
 
 const T0 = Date.UTC(2026, 11, 14, 19, 46, 0);
 
@@ -413,5 +416,16 @@ describe('untrusted entries', () => {
 describe('Laravel-style locales', () => {
   it('uses the Portuguese rules and digits for pt_BR', () => {
     expect(eventLogPlural(undefined, 'rate', 1000, 'pt_BR')).toBe('About 1.000 events a minute');
+  });
+});
+
+describe('Arabic plural forms (D-093)', () => {
+  const strings = translateStrings(BEHAVIOR_STRINGS, ar as TranslationCatalogue).eventLog;
+
+  it('picks the form for the count from a |-separated translation', () => {
+    expect(eventLogPlural(strings, 'rate', 2, 'ar')).toBe('نحو حدثين في الدقيقة');
+    expect(eventLogPlural(strings, 'rate', 11, 'ar')).toBe(
+      `نحو ${new Intl.NumberFormat('ar').format(11)} حدثًا في الدقيقة`,
+    );
   });
 });

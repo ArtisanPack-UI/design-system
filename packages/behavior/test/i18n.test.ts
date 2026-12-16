@@ -6,6 +6,7 @@ import {
   COMBOBOX_LABELS,
   behaviorStringKeys,
   normalizeLocale,
+  pluralForm,
   translateStrings,
   translateText,
 } from '../src/index';
@@ -48,6 +49,13 @@ describe('lang/en.json', () => {
     expect(en).toHaveProperty('Search…');
     expect(en).toHaveProperty('+{count} more');
   });
+
+  it('keeps strings whose punctuation a locale writes its own way (D-093)', () => {
+    expect(en).toHaveProperty('{label}: {url}');
+    expect(en).toHaveProperty(', ');
+    expect(en).toHaveProperty('+{count} {label}');
+    expect(en).not.toHaveProperty('{dimension} {operator} {value}');
+  });
 });
 
 describe('lang/', () => {
@@ -74,7 +82,28 @@ describe.each(readdirSync(langDir).filter((file) => file.endsWith('.json') && fi
     it('translates every key, keeping its placeholders', () => {
       for (const [key, value] of Object.entries(locale)) {
         expect(typeof value === 'string' && value.trim() !== '', key).toBe(true);
+        if (String(value).includes('|')) continue;
         expect(placeholders(String(value)), key).toBe(placeholders(key));
+      }
+    });
+
+    it('gives a |-separated value one form per plural category of the locale (D-093)', () => {
+      const tag = normalizeLocale(file.replace(/\.json$/, ''));
+      const categories = new Intl.PluralRules(tag).resolvedOptions().pluralCategories;
+      const unique = (text: string) => [...new Set(placeholders(text).split(','))].join(',');
+      for (const [key, value] of Object.entries(locale)) {
+        if (!String(value).includes('|')) continue;
+        const forms = String(value).split('|');
+        expect(forms, key).toHaveLength(categories.length);
+        // A form may leave the number out ("one change"), but never adds a placeholder.
+        const allowed = new Set(placeholders(key).split(','));
+        for (const form of forms) {
+          expect(form.trim(), key).not.toBe('');
+          for (const name of placeholders(form).split(',').filter(Boolean)) {
+            expect(allowed.has(name), `${key}: ${name}`).toBe(true);
+          }
+        }
+        expect(unique(forms.join(' ')), key).toBe(unique(key));
       }
     });
   },
@@ -157,5 +186,45 @@ describe('normalizeLocale', () => {
     expect(normalizeLocale(null)).toBeUndefined();
     expect(normalizeLocale('')).toBeUndefined();
     expect(normalizeLocale('not a locale!')).toBeUndefined();
+  });
+});
+
+describe('pluralForm (D-093)', () => {
+  const ar = 'zero|one|two|few|many|other';
+
+  it('returns a string without | as it is', () => {
+    expect(pluralForm('{count} items', 3, 'ar')).toBe('{count} items');
+  });
+
+  it('picks the locale’s category, in CLDR order', () => {
+    expect([0, 1, 2, 3, 10, 11, 99, 100, 102].map((n) => pluralForm(ar, n, 'ar'))).toEqual([
+      'zero',
+      'one',
+      'two',
+      'few',
+      'few',
+      'many',
+      'many',
+      'other',
+      'other',
+    ]);
+    expect(pluralForm('one|other', 1, 'en')).toBe('one');
+    expect(pluralForm('one|other', 2, 'en')).toBe('other');
+    expect(pluralForm('one|few|many|other', 5, 'pl')).toBe('many');
+  });
+
+  it('takes a Laravel locale', () => {
+    expect(pluralForm('one|many|other', 1, 'pt_BR')).toBe('one');
+  });
+
+  it('matches Laravel’s explicit counts and ranges first', () => {
+    const text = '{0} none|[1,9] a few|[10,*] lots';
+    expect(pluralForm(text, 0)).toBe('none');
+    expect(pluralForm(text, 4)).toBe('a few');
+    expect(pluralForm(text, 500)).toBe('lots');
+  });
+
+  it('falls back to the last form when a locale has more categories than forms', () => {
+    expect(pluralForm('one|other', 3, 'ar')).toBe('other');
   });
 });
