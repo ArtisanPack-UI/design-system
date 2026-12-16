@@ -2,7 +2,9 @@
  * Glass levels (#145, D-089) in a real browser (Chromium): each level paints
  * its pane and blur, the glass rule swaps in the photo-safe tokens for
  * everything inside the pane, status and accent text step up again on the
- * subtle level, and every level is opaque in high-contrast.
+ * subtle level, every level is opaque in high-contrast, and every level
+ * falls back to a plain pane in forced colors and under reduced
+ * transparency.
  */
 import { chromium, type Browser, type Page } from 'playwright';
 
@@ -233,6 +235,58 @@ describe('high-contrast', () => {
   it('has no scrim', async () => {
     const page = await open('', 'high-contrast');
     expect(await resolved(page, '--apui-backdrop-scrim')).toMatch(/\/ 0\)$|rgba\(0, 0, 0, 0\)/);
+    await page.close();
+  });
+});
+
+/** A Card and a DropdownMenu pane on every level: the surfaces whose fallbacks D-089 says cover every level. */
+const FALLBACK_PANES = LEVELS.map(
+  (level) =>
+    `<div class="apui-card" id="card-${level}" data-surface="${level}"><p>Content</p></div>` +
+    `<div class="apui-dropdown-menu" id="menu-${level}" data-surface="${level}" role="menu"><div role="menuitem">Item</div></div>`,
+).join('');
+
+/** The color a system color keyword computes to. */
+const system = (page: Page, keyword: string) =>
+  page.evaluate((k) => {
+    const probe = document.createElement('span');
+    probe.style.backgroundColor = k;
+    document.body.append(probe);
+    const color = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return color;
+  }, keyword);
+
+describe('fallbacks on every level (D-089)', () => {
+  it.each(LEVELS)('%s is a plain Canvas pane in forced colors', async (level) => {
+    const page = await open(FALLBACK_PANES);
+    await page.emulateMedia({ forcedColors: 'active' });
+    const canvas = await system(page, 'Canvas');
+    for (const id of [`#card-${level}`, `#menu-${level}`]) {
+      expect(await style(page, id, 'background-color'), id).toBe(canvas);
+      expect(await style(page, id, 'backdrop-filter'), id).toBe('none');
+    }
+    await page.close();
+  });
+
+  it.each(LEVELS)('%s is opaque and unblurred under reduced transparency', async (level) => {
+    const page = await open(FALLBACK_PANES);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }],
+    });
+    expect(
+      await page.evaluate(() => matchMedia('(prefers-reduced-transparency: reduce)').matches),
+    ).toBe(true);
+    expect(await style(page, `#card-${level}`, 'background-color')).toBe(
+      await resolved(page, '--apui-surface-raised'),
+    );
+    expect(await style(page, `#menu-${level}`, 'background-color')).toBe(
+      await resolved(page, '--apui-surface-overlay'),
+    );
+    for (const id of [`#card-${level}`, `#menu-${level}`]) {
+      expect(await style(page, id, 'backdrop-filter'), id).toBe('none');
+    }
     await page.close();
   });
 });
