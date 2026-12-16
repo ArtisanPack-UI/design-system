@@ -39,5 +39,20 @@
       "$value": "{space.4}",
       "$description": "Vertical gap between form fields. Follows data-density."
     }
+  },
+  "nav": {
+    "item-height": {
+      "$type": "dimension",
+      "$value": "{control-height.md}",
+      "$description": "AppShell and Menu navigation item height. Follows data-density (#147)."
+    },
+    "group-height": {
+      "$type": "dimension",
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      },
+      "$description": "Height of a navigation group's nested items (a Menu sub-menu). Follows data-density (#147)."
+    }
   }
 }

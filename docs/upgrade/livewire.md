@@ -403,6 +403,7 @@ Every 2.x attribute and slot that changed. "Automatic" says whether `artisanpack
 | `selection` | Slot removed; chips render the label. | By hand |
 | `prepend` | Removed, with no replacement. | By hand |
 | `append` | Removed, with no replacement. | By hand |
+| `readonly` | Unchanged. Works as in 2.x: the value shows, but it can't be typed in, chosen, removed or cleared. Unlike `disabled`, it stays focusable and is submitted. | Yes |
 
 ### `<x-artisanpack-choices-offline>` → `<x-artisanpack-combobox>`
 
@@ -436,6 +437,7 @@ Every 2.x attribute and slot that changed. "Automatic" says whether `artisanpack
 | `selection` | Slot removed; chips render the label. | By hand |
 | `prepend` | Removed, with no replacement. | By hand |
 | `append` | Removed, with no replacement. | By hand |
+| `readonly` | Unchanged. Works as in 2.x: the value shows, but it can't be typed in, chosen, removed or cleared. Unlike `disabled`, it stays focusable and is submitted. | Yes |
 | `search-function` | The deprecated `choices`, `choices-offline` and `tags` tags still call it. `combobox` doesn't: set `search-model` to a property and search in its `updated` hook, or call your method with `wire:search-change="yourMethod($event.detail.search)"`. | By hand |
 
 ### `<x-artisanpack-code>`
@@ -1230,6 +1232,7 @@ Every 2.x attribute and slot that changed. "Automatic" says whether `artisanpack
 | `omit-error` | Removed. | Yes |
 | `first-error-only` | Removed. | Yes |
 | `single` | Now `multiple`, with the opposite meaning: the flag becomes `multiple` set to false. | Yes |
+| `readonly` | Unchanged. Works as in 2.x: the value shows, but it can't be typed in, chosen, removed or cleared. Unlike `disabled`, it stays focusable and is submitted. | Yes |
 
 ### `<x-artisanpack-text>`
 

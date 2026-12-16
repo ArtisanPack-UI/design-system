@@ -98,7 +98,7 @@ Two axes, each switched by an attribute on any element:
 
 ### Density (#22)
 
-Density changes spacing, never control sizes. To make controls smaller in a dense screen, pick a smaller size.
+Density changes spacing and navigation item heights, never control sizes. To make controls smaller in a dense screen, pick a smaller size.
 
 | Token | compact | default | comfortable |
 |---|---|---|---|
@@ -108,8 +108,10 @@ Density changes spacing, never control sizes. To make controls smaller in a dens
 | `--apui-row-height` | 32px | 40px | 48px |
 | `--apui-cell-padding-x` | 8px | 12px | 16px |
 | `--apui-field-gap` | 12px | 16px | 24px |
+| `--apui-nav-item-height` | 28px (`control-height.sm`) | 36px (`control-height.md`) | 44px (`control-height.lg`) |
+| `--apui-nav-group-height` | 28px | 28px | 40px |
 
-The per-mode values are tokens too (`--apui-panel-padding-compact` and so on), so a preset can change them. Component spacing aliases the semantic density tokens: `card.padding`, `table.row-height`, `table.cell-padding-x` and `menu.item-height`. For spacing of your own, multiply by the density: `calc(var(--apui-space-4) * var(--apui-density))`.
+The navigation heights (#147, D-088) are Menu's item and sub-menu item heights; comfortable meets the 44px touch size. The per-mode values are tokens too (`--apui-panel-padding-compact` and so on), so a preset can change them. Component spacing aliases the semantic density tokens: `card.padding`, `table.row-height`, `table.cell-padding-x` and `menu.item-height`. For spacing of your own, multiply by the density: `calc(var(--apui-space-4) * var(--apui-density))`.
 
 ```html
 <html data-density="compact">

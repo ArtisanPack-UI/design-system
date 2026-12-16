@@ -4938,6 +4938,13 @@
       },
       {
         "stack": "livewire",
+        "from": "readonly",
+        "kind": "keep",
+        "note": "Works as in 2.x: the value shows, but it can't be typed in, chosen, removed or cleared. Unlike `disabled`, it stays focusable and is submitted.",
+        "evidence": "manifest Combobox.json readonly; design-system#120; livewire-ui-components#145 (the aliases accepted `readonly` and ignored it until this)"
+      },
+      {
+        "stack": "livewire",
         "from": "searchFunction",
         "kind": "manual",
         "note": "The deprecated `choices`, `choices-offline` and `tags` tags still call it. `combobox` doesn't: set `search-model` to a property and search in its `updated` hook, or call your method with `wire:search-change=\"yourMethod($event.detail.search)\"`.",

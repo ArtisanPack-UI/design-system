@@ -593,7 +593,7 @@ return [
 			'requirements' => [ 'The sidebar is an aside (complementary landmark) named with label; the content is a main landmark.', 'A skip link to the main landmark is the first focusable element.', 'The current navigation item uses aria-current=page (Menu).', 'Collapsed, the sidebar\'s Menu items show only their icons; their labels stay in the accessibility tree.', 'The collapse button is aria-pressed while collapsed, and named with collapseLabel.', 'Layout uses logical properties, so the sidebar sits at the inline end in RTL; on a narrow viewport the islands stack.', 'Keep 5 to 8 top-level items; group the rest under section titles.' ],
 			'wcag'         => [ '1.3.1', '1.3.2', '1.4.10', '1.4.11', '2.1.1', '2.4.1', '2.4.3', '2.4.7', '4.1.2' ],
 		],
-		'tokens'      => [ '--apui-sidebar-width', '--apui-sidebar-width-collapsed', '--apui-shell-gutter', '--apui-panel-gap', '--apui-radius-lg', '--apui-border-width', '--apui-border-muted', '--apui-surface-page', '--apui-surface-default', '--apui-selected-bg', '--apui-state-hover', '--apui-control-height-sm', '--apui-text-default', '--apui-text-muted', '--apui-focus-ring-color' ],
+		'tokens'      => [ '--apui-sidebar-width', '--apui-sidebar-width-collapsed', '--apui-nav-item-height', '--apui-shell-gutter', '--apui-panel-gap', '--apui-radius-lg', '--apui-border-width', '--apui-border-muted', '--apui-surface-page', '--apui-surface-default', '--apui-selected-bg', '--apui-state-hover', '--apui-control-height-sm', '--apui-text-default', '--apui-text-muted', '--apui-focus-ring-color' ],
 		'fixture'     => [
 			'content' => 'Page content',
 			'props'   => [
@@ -2006,6 +2006,11 @@ return [
 				'values'      => [ 'standard', 'compact' ],
 				'default'     => 'standard',
 				'description' => 'standard prints values with thousands separators and up to two decimals (12,500); compact shortens them to k, M and B ($4.1k), the axis sharing the unit of its largest value ($0k … $10k).',
+			],
+			[
+				'name'        => 'labelEvery',
+				'type'        => 'number',
+				'description' => 'Line, area and vertical bars: label every nth category on the x axis, such as 7 for weekly labels on a daily axis. The first and last are always labelled. Unset, the axis keeps every label that fits its width (D-087). Tooltips and the table keep every category either way.',
 			],
 			[
 				'name'        => 'width',
@@ -4142,6 +4147,13 @@ return [
 				'description' => 'Disables the input, the buttons and the chips.',
 			],
 			[
+				'name'        => 'readonly',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Shows the value but blocks typing, choosing, removing chips and clearing: the listbox doesn\'t open, chips render without their remove buttons, and the clear button is hidden. Unlike disabled, the input stays focusable and the value is submitted. Emitted as data-readonly.',
+				'a11y'        => 'Sets readonly on the input, so it\'s announced as read-only, not unavailable.',
+			],
+			[
 				'name'        => 'required',
 				'type'        => 'boolean',
 				'default'     => false,
@@ -4337,7 +4349,7 @@ return [
 			[
 				'name'        => 'chipRemove',
 				'element'     => 'button',
-				'description' => 'A chip\'s remove button, labelled by removeLabel.',
+				'description' => 'A chip\'s remove button, labelled by removeLabel. Not rendered with readonly.',
 			],
 			[
 				'name'        => 'control',
@@ -4352,7 +4364,7 @@ return [
 			[
 				'name'        => 'clearTrigger',
 				'element'     => 'button',
-				'description' => 'Clears the value. Rendered with clearable, hidden while there\'s no value.',
+				'description' => 'Clears the value. Rendered with clearable, hidden while there\'s no value and with readonly.',
 			],
 			[
 				'name'        => 'trigger',
@@ -11954,7 +11966,7 @@ Bring **photo ID** and proof of income.
 			'requirements' => [ 'A nav landmark, named with label when the page has more than one.', 'The current page\'s item sets aria-current=page; it is shown by surface and color, not color alone.', 'A sub-menu\'s item is a button with aria-expanded and aria-controls pointing at its list (the disclosure pattern); it is not an ARIA menu, so the arrow keys aren\'t used.', 'A sub-menu holding the current page renders open.', 'Disabled links set aria-disabled, lose their href and leave the Tab order.', 'Titles and badges are text, so screen readers read them in order; separators are aria-hidden.', 'The chevron mirrors in RTL and is aria-hidden; the button\'s expanded state carries the meaning.', 'Keep nesting to two levels.', 'Every toggle and sub-menu keeps a stable, server-rendered id in Livewire (D-015).' ],
 			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.7', '4.1.2' ],
 		],
-		'tokens'      => [ '--apui-control-height-sm', '--apui-control-height-md', '--apui-radius-full', '--apui-state-hover', '--apui-selected-bg', '--apui-border-muted', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-color-primary-soft-foreground', '--apui-focus-ring-color' ],
+		'tokens'      => [ '--apui-nav-item-height', '--apui-nav-group-height', '--apui-radius-full', '--apui-state-hover', '--apui-selected-bg', '--apui-border-muted', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-color-primary-soft-foreground', '--apui-focus-ring-color' ],
 		'fixture'     => [
 			'props'  => [
 				'label' => 'Main',

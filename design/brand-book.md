@@ -116,7 +116,7 @@ Rules:
 - **Control sizes** (independent of density): `--apui-control-height-xs` 24, `--apui-control-height-sm` 28, `--apui-control-height-md` 36, `--apui-control-height-lg` 44, `--apui-control-height-xl` 52. Anything smaller than `--apui-target-size-min` (24px) extends its hit area.
 - **Icons:** `--apui-icon-size-sm` 14, `--apui-icon-size-md` 16, `--apui-icon-size-lg` 20.
 
-**Density** is set with `data-density`. `--apui-density` (0.8, 1, 1.2) is the multiplier #22 asks for, and five tokens hold the resolved value per mode:
+**Density** is set with `data-density`. `--apui-density` (0.8, 1, 1.2) is the multiplier #22 asks for, and these tokens hold the resolved value per mode:
 
 | Token | compact | default | comfortable |
 |---|---|---|---|
@@ -125,8 +125,10 @@ Rules:
 | `--apui-row-height` | 32 | 40 | 48 |
 | `--apui-cell-padding-x` | 8 | 12 | 16 |
 | `--apui-field-gap` | 12 | 16 | 24 |
+| `--apui-nav-item-height` | 28 | 36 | 44 |
+| `--apui-nav-group-height` | 28 | 28 | 40 |
 
-To make controls smaller in a dense screen, choose a smaller size. Density never shrinks the controls themselves.
+Navigation items (Menu, and the AppShell sidebar it fills) follow density too, so comfortable meets the 44px touch size (D-088). To make controls smaller in a dense screen, choose a smaller size. Density never shrinks the controls themselves.
 
 ## Radius
 

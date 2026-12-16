@@ -221,6 +221,7 @@ describe('combobox', () => {
       </span>
     </template>
     <input id="cb-input" x-apui:input />
+    <button id="cb-clear" type="button" x-apui:clear-trigger>×</button>
   </div>
   <div x-apui:positioner>
     <div id="cb-list" x-apui:content>
@@ -305,6 +306,35 @@ describe('combobox', () => {
       expect(await data(page, '#cb', 'value')).toEqual(['fr']);
       expect(await page.textContent('#cb-status')).toBe('Removed Iceland.');
       expect(await chips(page)).toEqual(['fr']);
+      await page.close();
+    });
+
+    it('read-only (#120): shows the chips but blocks typing, choosing, removing and opening', async () => {
+      const { page, errors } = await open(tags("{ readOnly: true, value: ['fr', 'gh'] }"));
+      expect(await page.$eval('#cb-label', (el) => el.getAttribute('data-readonly'))).toBe('');
+      expect(await page.$eval('#cb-clear', (el) => el.hasAttribute('hidden'))).toBe(true);
+      expect(await page.$eval('#cb-input', (el) => (el as HTMLInputElement).readOnly)).toBe(true);
+      expect(await page.$eval('#cb-input', (el) => el.hasAttribute('disabled'))).toBe(false);
+      expect(await chips(page)).toEqual(['fr', 'gh']);
+
+      await page.click('#cb-input');
+      await page.keyboard.type('Ice');
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await page.keyboard.press('Backspace');
+      await settle(page);
+      expect(await isOpen(page)).toBe(false);
+      expect(await page.inputValue('#cb-input')).toBe('');
+      expect(await data(page, '#cb', 'value')).toEqual(['fr', 'gh']);
+
+      await page.click('[data-value="gh"] [data-part="chip-remove"]');
+      await settle(page);
+      expect(await data(page, '#cb', 'value')).toEqual(['fr', 'gh']);
+      expect(await page.textContent('#cb-status')).toBe('');
+      // Read-only isn't disabled: it stays in the tab order and its value is submitted.
+      await page.focus('#cb-input');
+      expect(await page.evaluate(() => document.activeElement?.id)).toBe('cb-input');
+      expect(errors).toEqual([]);
       await page.close();
     });
 

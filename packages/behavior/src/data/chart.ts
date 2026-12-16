@@ -221,6 +221,14 @@ export interface ChartOptions {
   threshold?: ChartThresholdInput;
   /** Vertical bars: an outlined, named run of categories. */
   band?: ChartBandInput;
+  /**
+   * Line, area and vertical bars: label every nth category on the x axis
+   * (#188, D-087), such as 7 for weekly labels on a daily axis. The first and
+   * last are always labelled. Missing or not a whole number above 0, the
+   * axis keeps every label that fits its width. Tooltips and the table keep
+   * every category either way.
+   */
+  labelEvery?: number;
   /** Replacement strings. */
   strings?: ChartStrings;
 }
@@ -242,7 +250,10 @@ export interface ChartTick {
   label: string;
 }
 
-/** A category label on the x axis. */
+/**
+ * A category label on the x axis. A long axis labels only some categories
+ * (#188), so `categories` can be shorter than the data.
+ */
 export interface ChartCategory {
   x: string;
   label: string;
@@ -576,6 +587,13 @@ const DIRECT_LABEL_NEAR = 80;
 const DIRECT_LABEL_CEILING = 10;
 /** The patterns: series 2 to 6 (#170). Series 1 stays solid. */
 export const CHART_PATTERNS: readonly number[] = [2, 3, 4, 5, 6];
+/**
+ * An x-axis label's estimated width per character and the least gap between
+ * two labels, in viewBox units (#188): the 11px axis type at about 0.6em a
+ * character. A long axis keeps only the labels these say fit.
+ */
+export const CHART_LABEL_CHAR_WIDTH = 6.6;
+export const CHART_LABEL_GAP = 8;
 const TICK_COUNT = 5;
 const BAR_WIDTH = 0.56;
 const BAR_OFFSET = 0.22;
@@ -916,6 +934,47 @@ function collectPatterns(geometry: ChartGeometry): void {
     if (item.pattern !== undefined) used.add(item.pattern);
   }
   if (used.size > 0) geometry.patterns = CHART_PATTERNS.filter((pattern) => used.has(pattern));
+}
+
+/**
+ * The fewest category steps between two x-axis labels that keep them apart
+ * (#188, D-087): the longest label's estimated width and a gap, over `pitch`
+ * (the distance between two categories). 1 when every label fits.
+ */
+export function chartLabelSpacing(labels: readonly string[], pitch: number): number {
+  const longest = Math.max(0, ...labels.map((label) => [...label].length));
+  if (longest === 0 || !(pitch > 0)) return 1;
+  const needed = longest * CHART_LABEL_CHAR_WIDTH + CHART_LABEL_GAP;
+  return Math.max(1, Math.ceil(needed / pitch));
+}
+
+/**
+ * The x-axis labels a long axis keeps (#188, D-087): every `labelEvery`th from
+ * the first when it's a whole number above 0, otherwise every one the width
+ * fits, and always the last. A label closer to the last than the width
+ * allows (or than `labelEvery`, if that's less) is dropped.
+ */
+function thinCategories(
+  categories: ChartCategory[],
+  pitch: number,
+  labelEvery: unknown,
+): ChartCategory[] {
+  const last = categories.length - 1;
+  if (last < 1) return categories;
+  const spacing = chartLabelSpacing(
+    categories.map((category) => category.label),
+    pitch,
+  );
+  const every =
+    typeof labelEvery === 'number' && Number.isInteger(labelEvery) && labelEvery > 0
+      ? labelEvery
+      : spacing;
+  if (every === 1) return categories;
+  // A label kept by choice is never dropped for being closer than the width wants.
+  const apart = Math.min(spacing, every);
+  return categories.filter(
+    (_, index) => index === 0 || index === last || (index % every === 0 && last - index >= apart),
+  );
 }
 
 /** Everything the chart draws for `series` as `options.type`. */
@@ -1534,6 +1593,7 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
         text: formatChartValue(value, format),
       };
     }
+    geometry.categories = thinCategories(geometry.categories, slot, options.labelEvery);
     finish();
     return geometry;
   }
@@ -1543,6 +1603,7 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
   for (let index = 0; index < count; index += 1) {
     geometry.categories.push({ x: fixed(xOf(index)), label: label(index) });
   }
+  geometry.categories = thinCategories(geometry.categories, step, options.labelEvery);
 
   /** The unbroken runs of a series' points from `from` to `to`. */
   const runsOf = (data: (number | null)[], from: number, to: number) => {

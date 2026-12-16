@@ -6,7 +6,15 @@
         "value": 248,
         "unit": "px"
       },
-      "$description": "AppShell sidebar width; collapsed 64px."
+      "$description": "AppShell sidebar width."
+    },
+    "width-collapsed": {
+      "$type": "dimension",
+      "$value": {
+        "value": 64,
+        "unit": "px"
+      },
+      "$description": "AppShell sidebar width while collapsed to icons (#147)."
     }
   }
 }

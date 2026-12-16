@@ -56,5 +56,30 @@
       "$value": "{space.6}",
       "$description": "Vertical gap between form fields, comfortable."
     }
+  },
+  "nav": {
+    "$type": "dimension",
+    "item-height-compact": {
+      "$value": "{control-height.sm}",
+      "$description": "AppShell and Menu navigation item height, compact."
+    },
+    "item-height-comfortable": {
+      "$value": "{control-height.lg}",
+      "$description": "AppShell and Menu navigation item height, comfortable: the 44px touch size."
+    },
+    "group-height-compact": {
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      },
+      "$description": "Height of a navigation group's nested items (a Menu sub-menu), compact."
+    },
+    "group-height-comfortable": {
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      },
+      "$description": "Height of a navigation group's nested items (a Menu sub-menu), comfortable."
+    }
   }
 }

@@ -151,8 +151,9 @@
     color: var(--apui-text-muted);
   }
 
-  /* Body cells. */
-  [data-scope='table'][data-part='table'] > :is(tbody, tfoot) > tr > td {
+  /* Body cells. A row header (`th scope="row"`) is a body cell too: it takes the
+     same box, rules and states, and none of the browser's bold, centred defaults. */
+  [data-scope='table'][data-part='table'] > :is(tbody, tfoot) > tr > :is(th, td) {
     box-sizing: border-box;
     block-size: var(--apui-row-height);
     padding-block: 0;
@@ -162,20 +163,25 @@
     white-space: nowrap;
   }
 
-  [data-scope='table'][data-part='table'] > tbody:last-child > tr:last-child > td,
+  [data-scope='table'][data-part='table'] > :is(tbody, tfoot) > tr > th {
+    font-weight: inherit;
+    text-align: start;
+  }
+
+  [data-scope='table'][data-part='table'] > tbody:last-child > tr:last-child > :is(th, td),
   [data-scope='table'][data-part='table']
     > tbody:last-child
     > tr:has(+ [data-part='expansion'][hidden]:last-child)
-    > td,
-  [data-scope='table'][data-part='table'] > tfoot > tr:last-child > td {
+    > :is(th, td),
+  [data-scope='table'][data-part='table'] > tfoot > tr:last-child > :is(th, td) {
     border-block-end: 0;
   }
 
-  [data-scope='table'][data-part='row']:hover > td {
+  [data-scope='table'][data-part='row']:hover > :is(th, td) {
     background-image: linear-gradient(var(--apui-state-hover), var(--apui-state-hover));
   }
 
-  [data-scope='table'][data-part='row'][aria-selected='true'] > td {
+  [data-scope='table'][data-part='row'][aria-selected='true'] > :is(th, td) {
     background-color: var(--apui-selected-bg);
   }
 
@@ -183,7 +189,7 @@
     cursor: pointer;
   }
 
-  [data-scope='table'][data-part='row'][aria-hidden='true']:hover > td {
+  [data-scope='table'][data-part='row'][aria-hidden='true']:hover > :is(th, td) {
     background-image: none;
   }
 
@@ -348,7 +354,7 @@
       backdrop-filter: none;
     }
 
-    [data-scope='table'][data-part='row'][aria-selected='true'] > td {
+    [data-scope='table'][data-part='row'][aria-selected='true'] > :is(th, td) {
       background: Highlight;
       color: HighlightText;
       forced-color-adjust: none;

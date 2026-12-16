@@ -85,6 +85,11 @@
       "description": "standard prints values with thousands separators and up to two decimals (12,500); compact shortens them to k, M and B ($4.1k), the axis sharing the unit of its largest value ($0k … $10k)."
     },
     {
+      "name": "labelEvery",
+      "type": "number",
+      "description": "Line, area and vertical bars: label every nth category on the x axis, such as 7 for weekly labels on a daily axis. The first and last are always labelled. Unset, the axis keeps every label that fits its width (D-087). Tooltips and the table keep every category either way."
+    },
+    {
       "name": "width",
       "type": "number",
       "default": 520,

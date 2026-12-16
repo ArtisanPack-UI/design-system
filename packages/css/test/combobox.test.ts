@@ -57,6 +57,26 @@ const chip = (label: string, color = '') =>
   `<span data-scope="combobox" data-part="chip" ${color ? `data-color="${color}"` : ''}>${label}<button type="button" data-scope="combobox" data-part="chip-remove" aria-label="Remove ${label}"><svg viewBox="0 0 24 24"></svg></button></span>`;
 
 describe('Combobox', () => {
+  it('read-only (#120): the sunken box and an inert chevron, with chips kept in color', async () => {
+    const page = await open(
+      combobox('id="ro" data-readonly data-multiple', chip('Garden', 'info')) +
+        combobox('id="rw" data-multiple', chip('Garden', 'info')),
+    );
+    expect(await style(page, '#ro [data-part="box"]', 'background-color')).not.toBe(
+      await style(page, '#rw [data-part="box"]', 'background-color'),
+    );
+    expect(await style(page, '#ro [data-part="trigger"]', 'cursor')).toBe('default');
+    expect(await style(page, '#rw [data-part="trigger"]', 'cursor')).toBe('pointer');
+    await page.hover('#ro [data-part="trigger"]');
+    expect(await style(page, '#ro [data-part="trigger"]', 'background-color')).toBe(
+      'rgba(0, 0, 0, 0)',
+    );
+    expect(await style(page, '#ro [data-part="chip"]', 'background-color')).toBe(
+      await style(page, '#rw [data-part="chip"]', 'background-color'),
+    );
+    await page.close();
+  });
+
   it('shares the field anatomy: the box takes the border and the control height', async () => {
     const page = await open(combobox());
     expect(await style(page, '[data-part="box"]', 'block-size')).toBe('36px');
