@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Email, type EmailDocument } from '@artisanpack-ui/vue';
 
-// Rendered on the server with renderToString; renderEmailText(digest) gives the plain-text part.
+// The in-app preview. For the mail, renderEmailHtml(digest) from @artisanpack-ui/behavior gives the HTML part
+// (with the doctype and dark-mode head) and renderEmailText(digest) the plain text.
 const overview = 'https://acme.com/analytics?site=acme-com&range=2026-12-07..2026-12-13';
 
 const digest: EmailDocument = {
