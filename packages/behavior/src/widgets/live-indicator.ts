@@ -26,7 +26,7 @@
  * The Alpine component is `apuiLiveIndicator`; React and Vue have
  * `useLiveIndicator`.
  */
-import { normalizeLocale } from '../i18n';
+import { normalizeLocale, pluralForm } from '../i18n';
 import { announceFrom } from './announcer';
 import { saveStatusTimestamp, type SaveStatusTime } from './save-status';
 
@@ -69,8 +69,10 @@ export const LIVE_INDICATOR_LABELS = {
   announcePaused: 'Live updates paused.',
   /** Announced when updates start again after a pause or an error. */
   announceResumed: 'Live updates resumed.',
-  /** Announced when an update fails and another is coming. */
+  /** Announced when an update fails and another is coming. A translation may hold more plural forms separated by `|` (D-093). */
   announceError: 'Live updates failed. Retrying in {seconds} seconds.',
+  /** `announceError` when the seconds are one (the locale's `one` plural category). */
+  announceErrorOne: 'Live updates failed. Retrying in {seconds} second.',
   /** Announced when an update fails, with no retry time. */
   announceErrorNow: 'Live updates failed.',
 } as const;
@@ -127,6 +129,29 @@ function fill(text: string, values: Record<string, string | number>): string {
   return text.replace(/\{(\w+)\}/g, (match, name: string) =>
     Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : match,
   );
+}
+
+/**
+ * The failed-update announcement in the seconds' plural form. The caller's
+ * own forms win, and the English `announceErrorOne` never shadows a
+ * translated `announceError`.
+ */
+function retryText(
+  labels: LiveIndicatorLabels | null | undefined,
+  seconds: number,
+  locale: string | undefined,
+): string {
+  const own = (name: 'announceError' | 'announceErrorOne') => {
+    const value = labels?.[name];
+    return typeof value === 'string' && value !== '' ? value : undefined;
+  };
+  const text =
+    new Intl.PluralRules(locale).select(seconds) === 'one'
+      ? (own('announceErrorOne') ?? own('announceError') ?? LIVE_INDICATOR_LABELS.announceErrorOne)
+      : (own('announceError') ?? LIVE_INDICATOR_LABELS.announceError);
+  return fill(pluralForm(text, seconds, locale), {
+    seconds: new Intl.NumberFormat(locale).format(seconds),
+  });
 }
 
 /** A locale `Intl` accepts, else `undefined` (the browser's). */
@@ -254,9 +279,7 @@ export function createLiveIndicatorAnnouncer(): LiveIndicatorAnnouncer {
         const seconds = liveIndicatorRetryIn(options.retryIn);
         return seconds === null
           ? label(options.labels, 'announceErrorNow')
-          : fill(label(options.labels, 'announceError'), {
-              seconds: new Intl.NumberFormat(safeLocale(options.locale)).format(seconds),
-            });
+          : retryText(options.labels, seconds, safeLocale(options.locale));
       }
       // Running again: only worth saying after a pause or a failure.
       return previous === 'paused' || previous === 'error'

@@ -54,6 +54,7 @@
  * The more chip's Popover content holds `overflowItem` parts, one per
  * filter with the same `data-key`, each a removable chip.
  */
+import { normalizeLocale, pluralForm } from '../i18n';
 
 /** The part scope. */
 export const GLOBAL_BAR_SCOPE = 'global-bar';
@@ -62,8 +63,10 @@ export const GLOBAL_BAR_SCOPE = 'global-bar';
 export const GLOBAL_BAR_STRINGS = {
   /** The more chip's visible text. */
   more: '+{count} more',
-  /** The more chip's name. */
+  /** The more chip's name. A translation may hold more plural forms separated by `|` (D-093). */
   moreAccessible: 'Show {count} more filters',
+  /** The more chip's name when the count is one (the locale's `one` plural category). */
+  moreAccessibleOne: 'Show {count} more filter',
   /** The copy button's label after a copy. */
   copied: 'Copied',
   /** What the announcer reads after a copy. */
@@ -106,7 +109,31 @@ export interface GlobalBarController {
   destroy(): void;
 }
 
-const fill = (template: string, count: number) => template.replace('{count}', String(count));
+const fill = (template: string, count: number) =>
+  template.replace(/\{count\}/g, () => String(count));
+
+/**
+ * The more chip's name in the count's plural form, in the page's language.
+ * The caller's own forms win, and the English `moreAccessibleOne` never
+ * shadows a translated `moreAccessible`.
+ */
+function moreName(overrides: GlobalBarStrings | undefined, count: number, lang: string | null) {
+  const locale = normalizeLocale(lang);
+  let one = false;
+  try {
+    one = new Intl.PluralRules(locale).select(count) === 'one';
+  } catch {
+    one = count === 1;
+  }
+  const own = (name: 'moreAccessible' | 'moreAccessibleOne') => {
+    const value = overrides?.[name];
+    return typeof value === 'string' && value !== '' ? value : undefined;
+  };
+  const text = one
+    ? (own('moreAccessibleOne') ?? own('moreAccessible') ?? GLOBAL_BAR_STRINGS.moreAccessibleOne)
+    : (own('moreAccessible') ?? GLOBAL_BAR_STRINGS.moreAccessible);
+  return fill(pluralForm(text, count, locale), count);
+}
 
 const CHIP_TRIGGER = '[data-scope="filter-chip"][data-part="trigger"]';
 const CHIP_CLEAR = '[data-scope="filter-chip"][data-part="clear"]';
@@ -174,7 +201,11 @@ export function attachGlobalBar(
     const visible = fill(strings.more, count);
     if (label && label.textContent !== visible) label.textContent = visible;
     const trigger = part('moreTrigger', more);
-    const name = fill(strings.moreAccessible, count);
+    const name = moreName(
+      typeof options.strings === 'function' ? options.strings() : options.strings,
+      count,
+      root.closest('[lang]')?.getAttribute('lang') ?? null,
+    );
     if (trigger && trigger.getAttribute('aria-label') !== name)
       trigger.setAttribute('aria-label', name);
   }

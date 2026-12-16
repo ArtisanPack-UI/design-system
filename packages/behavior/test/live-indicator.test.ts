@@ -156,6 +156,33 @@ describe('createLiveIndicatorAnnouncer', () => {
       }),
     ).toBe(`Realtime: neuer Versuch in ${new Intl.NumberFormat('de').format(1500)} Sekunden.`);
   });
+
+  it('says one second in the singular', () => {
+    const announcer = createLiveIndicatorAnnouncer();
+    announcer.assume('live');
+    expect(announcer.update('error', { retryIn: 1, locale: 'en' })).toBe(
+      'Live updates failed. Retrying in 1 second.',
+    );
+  });
+
+  it('never lets the English singular shadow a translated announcement', () => {
+    const announcer = createLiveIndicatorAnnouncer();
+    announcer.assume('live');
+    expect(
+      announcer.update('error', {
+        retryIn: 1,
+        locale: 'de',
+        labels: { announceError: 'Neuer Versuch in {seconds} Sekunden.' },
+      }),
+    ).toBe('Neuer Versuch in 1 Sekunden.');
+  });
+
+  it('picks a |-separated plural form for Arabic', () => {
+    const announcer = createLiveIndicatorAnnouncer();
+    announcer.assume('live');
+    const labels = { announceError: 'z|o|ثانيتين|{seconds} ثوانٍ|{seconds} ثانية|{seconds} ثانية' };
+    expect(announcer.update('error', { retryIn: 2, locale: 'ar', labels })).toBe('ثانيتين');
+  });
 });
 
 /** A server-rendered indicator, as Livewire UI Components renders it. */

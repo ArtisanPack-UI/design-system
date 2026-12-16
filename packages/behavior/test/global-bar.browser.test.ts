@@ -188,8 +188,22 @@ describe('GlobalBar', () => {
     );
     expect(await page.textContent('#more-trigger')).toBe(`+${hidden.length} more`);
     expect(await page.getAttribute('#more-trigger', 'aria-label')).toBe(
-      `Show ${hidden.length} more filters`,
+      hidden.length === 1 ? 'Show 1 more filter' : `Show ${hidden.length} more filters`,
     );
+    await page.close();
+  });
+
+  it('names the more chip in the singular when one chip folds', async () => {
+    const { page } = await open(bar(), 1600);
+    let width = 1600;
+    while ((await folded(page)).length !== 1 && width > 400) {
+      width -= 10;
+      await page.$eval('#frame', (el, w) => (el.style.inlineSize = `${w}px`), width);
+      await page.waitForTimeout(30);
+    }
+    expect(await folded(page)).toHaveLength(1);
+    expect(await page.getAttribute('#more-trigger', 'aria-label')).toBe('Show 1 more filter');
+    expect(await page.textContent('#more-trigger')).toBe('+1 more');
     await page.close();
   });
 
