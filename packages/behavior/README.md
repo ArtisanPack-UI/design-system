@@ -424,6 +424,34 @@ A toaster's region is `useToaster({ toaster })`, where `toaster = createToaster(
 - Ids default to React's `useId()` and Vue's `useId()`. Pass `id` for the machine, and `ids` (`{ trigger: 'edit-trigger', … }`) to name parts yourself.
 - The direction starts as `<html dir>`, since the hooks compute props before the elements exist; after mount each hook measures the direction the widget's parts sit in and hands it to the machine when it differs, so a `<div dir="rtl">` around a widget mirrors its parts, arrow keys and placements as `<html dir="rtl">` does. An explicit `dir` always wins. The toast region is fixed to the viewport, so it keeps `<html dir>`.
 
+## Translations
+
+Every string the package writes itself (names, hints, announcements, errors) is English and lives in an exported table, such as `COMBOBOX_LABELS` or `CONDITION_STRINGS`; components take replacements through `labels`, `strings`, `translations` or a `*Label` prop ([D-091](../../contributing/decisions.md#d-091-built-in-strings-are-tables-and-the-catalogue-is-generated-from-them)). `BEHAVIOR_STRINGS` collects every table by component.
+
+`lang/en.json` is the catalogue, in Laravel's JSON shape: the English text is the key. It's generated from `BEHAVIOR_STRINGS`, so run `npm run i18n:extract --workspace @artisanpack-ui/behavior` after adding or changing a string, and add a new table to the registry. Locale files sit beside it (`lang/es.json`) and ship as `@artisanpack-ui/behavior/lang/<locale>.json`; a translation keeps the string's placeholders (`{count}`, or `:count` in the form editors). `npm run i18n:check` (run in CI) fails when `en.json` is stale or a locale file is missing keys, has extra or empty ones, or changes placeholders.
+
+To load a catalogue and override some of it, spread your strings over it and translate the tables you pass:
+
+```ts
+import {
+  BEHAVIOR_STRINGS,
+  configureDragAndDrop,
+  translateStrings,
+  translateText,
+} from '@artisanpack-ui/behavior';
+import { useDatePicker } from '@artisanpack-ui/behavior/react';
+import es from '@artisanpack-ui/behavior/lang/es.json'; // once the language issues add it
+
+const catalogue = { ...es, Clear: 'Vaciar' };
+const strings = translateStrings(BEHAVIOR_STRINGS, catalogue);
+
+useDatePicker({ labels: strings.datePicker /* … */ });
+configureDragAndDrop({ messages: strings.dragAndDrop });
+translateText('No changes', catalogue);
+```
+
+Livewire translates the same English keys through `__()`. Plural tables carry English's categories (`rate`, `rateOne`); a locale with more passes the extra category-suffixed names (`rateFew`) through the component's options.
+
 ## Positioning
 
 ```js

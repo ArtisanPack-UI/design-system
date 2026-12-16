@@ -1255,3 +1255,16 @@ The package tests repeat these in Chromium with Alpine's morph plugin, plus RTL 
 - **RadioGroup's `segmented` variant stays** for a fieldset of joined options in a form; SegmentedControl is the compact setting control.
 
 **Why.** A settings row needs a compact, one-tab-stop choice that announces as a radio group and posts with a form, and that works on the glass shell (#145).
+
+## D-091: Built-in strings are tables, and the catalogue is generated from them
+
+**Decision.**
+
+- **Tables, never inline (#128).** Every string the behavior package writes itself (names, hints, announcements, errors) sits in an exported table such as `COMBOBOX_LABELS` or `CONDITION_STRINGS`, and the components take replacements through `labels`, `strings`, `translations` or a `*Label` prop, as D-019 set out. Inline English fallbacks were moved into tables: `DATE_PICKER_LABELS`, `TOAST_LABELS`, `IMAGE_LIBRARY_STRINGS` and `GEO_US_NAMES` are new.
+- **One registry.** `BEHAVIOR_STRINGS` collects every table by component. A new table is added there, or the catalogue doesn't see it.
+- **Laravel JSON catalogues.** `packages/behavior/lang/en.json` is generated from the registry (`npm run i18n:extract`): the English text is the key and maps to itself, as in the React and Vue packages. Strings with no text of their own (`—`, `{label}: {value}`) and key bindings (`mod+k`) are left out. Placeholders keep each table's own syntax (`{count}`, or `:count` in the form editors), and a translation must keep the same ones.
+- **Loading and overriding.** The catalogues ship as `@artisanpack-ui/behavior/lang/<locale>.json`. `translateStrings(table, catalogue)` returns a table with every string looked up (`translateText` for one string), so an app spreads its own overrides over a package catalogue and passes the result to the components. Livewire keeps translating through `__()` with the same English keys.
+- **CI.** `npm run i18n:check` fails when `en.json` is stale, or a locale file is missing keys, has extra or empty ones, or changes a string's placeholders.
+- **Known limits.** Kbd's key caps (Ctrl, Esc, Del) stay as the keyboard prints them; only their text alternatives are translatable. Plural tables carry English's categories (`rate`, `rateOne`); a locale with more (Arabic's `few`, `many`) passes the extra category-suffixed names (`rateFew`) through the component's options, since the catalogue is keyed by English text.
+
+**Why.** The strings were already replaceable one prop at a time, but nothing listed them, so a stack couldn't tell when it missed one and the language issues had nothing to translate. A generated catalogue gives translators one file and makes a forgotten string fail CI.

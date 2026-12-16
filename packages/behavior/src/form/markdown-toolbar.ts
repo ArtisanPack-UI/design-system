@@ -25,6 +25,7 @@ import {
   shortcutKeys,
   type Shortcut,
 } from '../widgets/spotlight';
+import { MARKDOWN_LABELS } from '../data/markdown';
 import { rovingKeydown, syncRovingTabIndex } from './roving';
 
 /** A formatting command, one per toolbar button. */
@@ -689,7 +690,8 @@ export function markdownEdit(
     return { from, to, text: value.slice(from, to), selectionStart: from, selectionEnd: to };
   }
   if (command === 'code') return codeEdit(value, from, to);
-  if (command === 'link') return linkEdit(value, from, to, options.linkUrl || 'url');
+  if (command === 'link')
+    return linkEdit(value, from, to, options.linkUrl || MARKDOWN_LABELS.linkUrl);
   const wrap = INLINE_WRAPS[command];
   if (wrap && value.slice(from, to).includes('\n')) {
     return multiLineInlineEdit(value, from, to, wrap);

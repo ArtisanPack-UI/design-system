@@ -38,6 +38,9 @@ jobs:
         run: npm run build --workspace @artisanpack-ui/manifest && npm run validate --workspace @artisanpack-ui/manifest
       - name: Upgrade rules and guides
         run: npm run rules:check --workspace @artisanpack-ui/codemods && npm run guides:check --workspace @artisanpack-ui/codemods
+      # Fails when lang/en.json is stale or a locale file is missing keys (#128).
+      - name: Translation catalogues
+        run: npm run i18n:check --workspace @artisanpack-ui/behavior
 
   type-check:
     name: Type check
