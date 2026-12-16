@@ -419,6 +419,17 @@ export {
   type ConditionBuilderControllerOptions,
 } from './widgets/condition-builder';
 export {
+  attachSettingsLayout,
+  SETTINGS_LAYOUT_SCOPE,
+  SETTINGS_LEAVE_EVENT,
+  SETTINGS_LEAVE_REQUEST_EVENT,
+  type SettingsLayoutController,
+  type SettingsLayoutOptions,
+  type SettingsLayoutSnapshot,
+  type SettingsLeaveAction,
+  type SettingsLeaveDetail,
+} from './widgets/settings-layout';
+export {
   OUTLINE_LABELS,
   OUTLINE_LAYOUTS,
   OUTLINE_MAX_LEVEL,

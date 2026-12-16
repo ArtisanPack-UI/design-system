@@ -29,6 +29,11 @@
     },
     "./css": "./generated/tokens.css",
     "./php": "./generated/tokens.php",
+    "./email": {
+      "types": "./dist/email.d.ts",
+      "import": "./dist/email.mjs"
+    },
+    "./email/php": "./generated/email.php",
     "./presets/php": "./generated/presets.php",
     "./presets/*.css": "./generated/presets/*.css",
     "./dtcg/*": "./tokens/*",

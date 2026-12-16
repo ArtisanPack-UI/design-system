@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "component": "SettingsLayout",
+  "rootClass": "apui-settings-layout",
+  "stacks": [
+    "livewire",
+    "react",
+    "vue"
+  ],
+  "names": {
+    "livewire": "settings-layout",
+    "react": "SettingsLayout",
+    "vue": "SettingsLayout"
+  },
+  "cases": [
+    {
+      "id": "state=default",
+      "props": {
+        "sections": [
+          {
+            "id": "home",
+            "label": "All settings",
+            "href": "/analytics/settings",
+            "icon": "settings"
+          },
+          {
+            "id": "tracking",
+            "label": "Get tracking working",
+            "href": "/analytics/settings/tracking",
+            "icon": "activity"
+          },
+          {
+            "id": "tracked",
+            "label": "What gets tracked",
+            "href": "/analytics/settings/tracked",
+            "icon": "mouse-pointer"
+          },
+          {
+            "id": "retention",
+            "label": "Keep or delete data",
+            "href": "/analytics/settings/retention",
+            "icon": "archive"
+          }
+        ],
+        "current": "tracked",
+        "title": "What gets tracked",
+        "headingLevel": 2
+      },
+      "state": "default",
+      "content": "Settings"
+    }
+  ],
+  "sheets": [
+    {
+      "id": "light",
+      "theme": "light",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "dark",
+      "theme": "dark",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "high-contrast",
+      "theme": "high-contrast",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "rtl",
+      "theme": "light",
+      "density": "default",
+      "dir": "rtl"
+    }
+  ]
+}

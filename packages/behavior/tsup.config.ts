@@ -15,6 +15,9 @@ export default defineConfig([
     sourcemap: true,
     target: 'es2020',
     outExtension: ({ format }) => ({ js: format === 'cjs' ? '.cjs' : '.mjs' }),
+    // The email palette is small and the tokens package is ESM-only, so it's
+    // bundled in rather than required from the CommonJS build.
+    noExternal: ['@artisanpack-ui/tokens/email'],
   },
   {
     // The prebuilt asset for pages without a bundler (D-014): one classic

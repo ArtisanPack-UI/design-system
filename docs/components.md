@@ -64,6 +64,7 @@ Names follow each stack's conventions: `leadingIcon` in React and Vue is `leadin
 | [Heading](components/heading) | A title from the type scale. |
 | [Text](components/text) | Body text with a size, tone and weight, cut to one line with truncate or to a number of lines with clamp. |
 | [TruncateMiddle](components/truncate-middle) | Cuts a long path or title in the middle, so its folder and slug both stay readable, with the whole value in a Tooltip and as the accessible name; paths stay left to right. |
+| [Email](components/email) | Report and notification emails from one document: a table-based HTML part in fixed palette colours that dark clients switch, 600px wide and fluid to 360px, RTL, a bulletproof button, and a plain-text part with the same content. |
 | [Divider](components/divider) | Separates content with a muted rule: horizontal, vertical or with a label in the middle. |
 | [Icon](components/icon) | One Lucide icon from the registry at four sizes, or in a soft-colored tile. |
 
@@ -141,6 +142,8 @@ Names follow each stack's conventions: `leadingIcon` in React and Vue is `leadin
 | Component | Description |
 |---|---|
 | [AppShell](components/app-shell) | The application frame: a sidebar and a main column (an optional top bar, then the content) as islands separated by a gutter. |
+| [SettingsLayout](components/settings-layout) | A settings page: navigation by task, the section's title and description, and a save bar that appears on the first change, counts the changes and the errors to fix, and asks before leaving with unsaved changes. |
+| [SettingsSection](components/settings-section) | One group of settings: its title, a Changed badge and what it does in a column beside its fields, dropping under them when narrow. |
 | [ReportShell](components/report-shell) | The frame for report pages: AppShell with a navigation packages add pages to, the GlobalBar and PageHeader slots, loading, refreshing, stale, empty and error states, and the page's Announcer; embedded in another admin, its navigation becomes links under the header. |
 | [PageHeader](components/page-header) | The title block at the top of a page: breadcrumbs, then the title with its description and meta beside the actions, then tabs. |
 | [Card](components/card) | The default container: a surface with an edge, plus optional media, header, body and footer parts. |

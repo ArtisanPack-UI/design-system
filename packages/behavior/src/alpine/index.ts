@@ -86,6 +86,7 @@ import { liveIndicatorComponent } from './live-indicator';
 import { eventLogComponent } from './event-log';
 import { truncateMiddleComponent } from './truncate-middle';
 import { conditionBuilderComponent } from './condition-builder';
+import { settingsLayoutComponent } from './settings-layout';
 import { outlineComponent } from './outline';
 import { filterChipComponent } from './filter-chip';
 import { globalBarComponent } from './global-bar';
@@ -1063,6 +1064,7 @@ export default function apuiBehavior(Alpine: Alpine): void {
   Alpine.data('apuiEventLog', eventLogComponent as never);
   Alpine.data('apuiTruncateMiddle', truncateMiddleComponent as never);
   Alpine.data('apuiConditionBuilder', conditionBuilderComponent as never);
+  Alpine.data('apuiSettingsLayout', settingsLayoutComponent as never);
   Alpine.data('apuiOutline', outlineComponent as never);
   Alpine.data('apuiFilterChip', filterChipComponent as never);
   Alpine.data('apuiGlobalBar', globalBarComponent as never);

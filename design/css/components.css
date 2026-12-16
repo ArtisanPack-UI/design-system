@@ -3141,3 +3141,48 @@ button[data-scope='geo-map'][data-part='tile'] {
     outline: 2px solid Highlight;
   }
 }
+
+/* SettingsLayout (#184, G60, D-085): section navigation, body and the save bar. `.is-narrow` forces the under-48rem layout in previews. */
+.apui-settings-layout { --apui-_nav: 15rem; --apui-_gap: 32px; display: grid; grid-template-columns: var(--apui-_nav) minmax(0, 1fr); align-items: start; gap: var(--apui-_gap); min-inline-size: 0; color: var(--apui-text-default); font-family: var(--apui-font-family-sans); }
+[data-scope="settings-layout"][data-part="nav"] { position: sticky; inset-block-start: 16px; min-inline-size: 0; }
+[data-scope="settings-layout"][data-part="body"] { display: grid; align-content: start; gap: 16px; min-inline-size: 0; }
+[data-scope="settings-layout"][data-part="header"] { display: grid; gap: 4px; min-inline-size: 0; }
+[data-scope="settings-layout"][data-part="title"] { margin: 0; color: var(--apui-text-default); font-size: 23px; font-weight: 600; line-height: 30px; }
+[data-scope="settings-layout"][data-part="description"] { margin: 0; color: var(--apui-text-muted); font-size: 14px; line-height: 20px; }
+[data-scope="settings-layout"][data-part="summary"]:empty { display: none; }
+[data-scope="settings-layout"][data-part="content"] { display: grid; align-content: start; gap: 16px; min-inline-size: 0; }
+[data-scope="settings-layout"][data-part="save-bar"] { position: sticky; inset-block-end: 16px; z-index: var(--apui-z-sticky); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; box-sizing: border-box; min-inline-size: 0; padding-block: 8px; padding-inline: 16px 8px; border: var(--apui-border-width) solid var(--apui-border-muted); border-radius: var(--apui-radius-lg); background: var(--apui-surface-raised); box-shadow: var(--apui-elevation-raised); color: var(--apui-text-default); }
+[data-scope="settings-layout"][data-part="save-bar"][data-state="clean"] { display: none; }
+[data-scope="settings-layout"][data-part="save-bar-icon"] { display: inline-flex; flex: none; color: var(--apui-text-muted); }
+[data-scope="settings-layout"][data-part="save-bar-icon"] > svg { inline-size: var(--apui-icon-size-sm); block-size: var(--apui-icon-size-sm); }
+[data-scope="settings-layout"][data-part="save-bar"][data-state="invalid"] [data-scope="settings-layout"][data-part="save-bar-icon"] { color: var(--apui-color-error-soft-foreground); }
+[data-scope="settings-layout"][data-part="save-bar-status"] { flex: 1 1 12rem; min-inline-size: 0; font-size: 14px; font-weight: 500; line-height: 20px; }
+[data-scope="settings-layout"][data-part="save-bar-actions"] { display: flex; flex: none; align-items: center; gap: 8px; margin-inline-start: auto; }
+.apui-settings-layout.is-narrow { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.is-narrow [data-scope="settings-layout"][data-part="nav"] { position: static; overflow-x: auto; border-block-end: var(--apui-border-width) solid var(--apui-border-muted); scrollbar-width: none; }
+.is-narrow [data-scope="settings-layout"][data-part="nav"] .apui-menu { display: flex; gap: 20px; }
+.is-narrow [data-scope="settings-layout"][data-part="nav"] [data-scope="nav"][data-part="item"] { inline-size: auto; padding-inline: 0; border-radius: var(--apui-radius-xs); background: none; white-space: nowrap; }
+.is-narrow [data-scope="settings-layout"][data-part="nav"] [data-scope="nav"][data-part="item"][aria-current="page"] { color: var(--apui-text-default); box-shadow: inset 0 calc(var(--apui-selected-indicator-width) * -1) 0 var(--apui-color-primary); }
+.is-narrow [data-scope="settings-layout"][data-part="nav"] [data-scope="nav"][data-part="item"]:is(:focus-visible, .is-focus) { outline: 2px solid transparent; box-shadow: inset 0 0 0 var(--apui-focus-ring-width) var(--apui-focus-ring-color); }
+.is-narrow [data-scope="settings-layout"][data-part="nav"] [data-scope="nav"][data-part="item"][aria-current="page"]:is(:focus-visible, .is-focus) { box-shadow: inset 0 calc(var(--apui-selected-indicator-width) * -1) 0 var(--apui-color-primary), inset 0 0 0 var(--apui-focus-ring-width) var(--apui-focus-ring-color); }
+.is-narrow [data-scope="settings-layout"][data-part="nav"] [data-scope="nav"][data-part="item"] .apui-icon { display: none; }
+.is-narrow [data-scope="settings-layout"][data-part="save-bar"] { inset-block-end: 0; border-end-start-radius: 0; border-end-end-radius: 0; }
+@media (width < 48rem) {
+  .apui-settings-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  [data-scope="settings-layout"][data-part="nav"] { position: static; overflow-x: auto; border-block-end: var(--apui-border-width) solid var(--apui-border-muted); scrollbar-width: none; }
+  [data-scope="settings-layout"][data-part="nav"] .apui-menu { display: flex; gap: 20px; }
+  [data-scope="settings-layout"][data-part="nav"] [data-scope="nav"][data-part="item"] { inline-size: auto; padding-inline: 0; border-radius: var(--apui-radius-xs); background: none; white-space: nowrap; }
+  [data-scope="settings-layout"][data-part="nav"] [data-scope="nav"][data-part="item"][aria-current="page"] { color: var(--apui-text-default); box-shadow: inset 0 calc(var(--apui-selected-indicator-width) * -1) 0 var(--apui-color-primary); }
+  [data-scope="settings-layout"][data-part="nav"] [data-scope="nav"][data-part="item"]:focus-visible { outline: 2px solid transparent; box-shadow: inset 0 0 0 var(--apui-focus-ring-width) var(--apui-focus-ring-color); }
+  [data-scope="settings-layout"][data-part="nav"] [data-scope="nav"][data-part="item"][aria-current="page"]:focus-visible { box-shadow: inset 0 calc(var(--apui-selected-indicator-width) * -1) 0 var(--apui-color-primary), inset 0 0 0 var(--apui-focus-ring-width) var(--apui-focus-ring-color); }
+  [data-scope="settings-layout"][data-part="nav"] [data-scope="nav"][data-part="item"] .apui-icon { display: none; }
+  [data-scope="settings-layout"][data-part="save-bar"] { inset-block-end: 0; border-end-start-radius: 0; border-end-end-radius: 0; }
+}
+
+/* SettingsSection (#184, G60, D-085): a description column beside the fields, wrapping with no query. */
+.apui-settings-section { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 32px; min-inline-size: 0; padding-block: 24px; color: var(--apui-text-default); font-family: var(--apui-font-family-sans); }
+.apui-settings-section + .apui-settings-section { border-block-start: var(--apui-border-width) solid var(--apui-border-muted); }
+[data-scope="settings-section"][data-part="header"] { display: grid; flex: 1 1 12rem; align-content: start; gap: 4px; min-inline-size: 0; max-inline-size: 18rem; }
+[data-scope="settings-section"][data-part="title"] { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; color: var(--apui-text-default); font-size: 14px; font-weight: 600; line-height: 20px; }
+[data-scope="settings-section"][data-part="description"] { margin: 0; color: var(--apui-text-muted); font-size: 13px; line-height: 18px; }
+[data-scope="settings-section"][data-part="content"] { display: grid; flex: 999 1 20rem; align-content: start; gap: 16px; min-inline-size: 0; }

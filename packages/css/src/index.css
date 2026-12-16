@@ -88,6 +88,8 @@
 @import './components/app-shell.css';
 @import './components/page-header.css';
 @import './components/report-shell.css';
+@import './components/settings-layout.css';
+@import './components/settings-section.css';
 @import './components/divider.css';
 @import './components/grid.css';
 @import './components/stack.css';

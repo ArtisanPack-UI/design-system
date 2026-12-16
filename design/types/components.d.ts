@@ -1379,3 +1379,106 @@ export interface ConditionBuilderProps {
   /** Extra classes per part, e.g. { row: "..." }. */
   classes?: Partial<Record<string, string>>;
 }
+
+export interface SettingsLayoutSection {
+  id: string;
+  label: string;
+  href: string;
+  icon?: string;
+}
+
+export interface SettingsLayoutChange {
+  id?: string;
+  /** What changed, such as "Video tracking". */
+  label: string;
+  /** Its new value or what happened, such as "off". */
+  summary?: string;
+}
+
+export interface SettingsLayoutProps {
+  sections: SettingsLayoutSection[];
+  /** The current section's id; its item gets aria-current="page". */
+  current?: string;
+  title: string;
+  description?: string;
+  /** Default: 1. */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+  /** The unsaved changes, or their number. Default: []. */
+  changes?: SettingsLayoutChange[] | number;
+  /** The errors to fix, as ValidationSummary takes them, or their number. Default: []. */
+  errors?: { field: string; message: string }[] | number;
+  /** Default: false. */
+  saving?: boolean;
+  /** Asks before leaving with unsaved changes. Default: true. */
+  guard?: boolean;
+  /** Default: the current section's label. */
+  leaveSection?: string;
+  /** Default: Settings. */
+  navLabel?: string;
+  /** Default: Unsaved changes. */
+  saveBarLabel?: string;
+  /** Replaces the built-in text (SETTINGS_LAYOUT_STRINGS). */
+  strings?: Record<string, string>;
+  locale?: string;
+  classes?: Partial<Record<string, string>>;
+}
+
+export interface SettingsSectionProps {
+  title: string;
+  description?: string;
+  /** Shows the "Changed" badge. Default: false. */
+  changed?: boolean;
+  /** Default: Changed. */
+  changedLabel?: string;
+  /** Default: 3. */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+  classes?: Partial<Record<string, string>>;
+}
+
+type EmailChange = {
+  direction: 'up' | 'down' | 'flat';
+  text: string;
+  sentiment?: 'positive' | 'negative' | 'neutral';
+};
+
+type EmailBlock =
+  | {
+      type: 'stats';
+      items: { label: string; value: string; href?: string; change?: EmailChange }[];
+      heading?: string;
+    }
+  | {
+      type: 'summary';
+      text: string;
+      heading?: string;
+      ai?: boolean;
+      note?: string;
+      link?: { label: string; href: string };
+    }
+  | { type: 'notice'; tone?: 'info' | 'warning'; title?: string; text: string }
+  | {
+      type: 'rows';
+      heading: string;
+      source?: string;
+      rows: { label: string; value: string; href?: string; change?: EmailChange }[];
+    }
+  | { type: 'paragraph'; text: string; muted?: boolean }
+  | { type: 'button'; label: string; href: string };
+
+/** Email (#185, D-086): rendered on the server to an HTML and a plain-text part. */
+export interface EmailProps {
+  title: string;
+  subject?: string;
+  preheader?: string;
+  brand?: string;
+  subtitle?: string;
+  blocks: EmailBlock[];
+  footer?: { reason?: string; links?: { label: string; href: string }[]; sender?: string };
+  lang?: string;
+  dir?: 'ltr' | 'rtl';
+  theme?: 'light' | 'dark';
+  palette?: Partial<Record<string, string>>;
+  darkPalette?: Partial<Record<string, string>>;
+  width?: number;
+  strings?: Partial<Record<'up' | 'down' | 'flat' | 'ai' | 'statsHeading' | 'link', string>>;
+}

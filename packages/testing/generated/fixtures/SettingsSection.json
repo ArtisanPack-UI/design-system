@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "component": "SettingsSection",
+  "rootClass": "apui-settings-section",
+  "stacks": [
+    "livewire",
+    "react",
+    "vue"
+  ],
+  "names": {
+    "livewire": "settings-section",
+    "react": "SettingsSection",
+    "vue": "SettingsSection"
+  },
+  "cases": [
+    {
+      "id": "state=default",
+      "props": {
+        "title": "Built-in events",
+        "description": "On by default. Each can be turned off for this site."
+      },
+      "state": "default",
+      "content": "Fields"
+    }
+  ],
+  "sheets": [
+    {
+      "id": "light",
+      "theme": "light",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "dark",
+      "theme": "dark",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "high-contrast",
+      "theme": "high-contrast",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "rtl",
+      "theme": "light",
+      "density": "default",
+      "dir": "rtl"
+    }
+  ]
+}
