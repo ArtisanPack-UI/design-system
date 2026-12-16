@@ -140,6 +140,33 @@
 .apui-choice[data-type="radio"] [data-scope="choice"][data-part="box"] { border-radius: 9999px; }
 .apui-choice[data-type="radio"] [data-scope="choice"][data-part="dot"] { width: 8px; height: 8px; border-radius: 9999px; background: var(--apui-color-primary-foreground); opacity: 0; }
 .apui-choice[data-type="radio"][data-state="checked"] [data-scope="choice"][data-part="dot"] { opacity: 1; }
+/* SegmentedControl (#152): one setting from a few options. A radiogroup track (sunken, or the glass inset on glass) holding native radios; the checked segment is raised with a control edge. */
+.apui-segmented-control { --apui-_h: var(--apui-control-height-md); display: inline-grid; gap: 6px; min-width: 0; max-width: 100%; color: var(--apui-text-default); font-family: var(--apui-font-family-sans); }
+.apui-segmented-control[data-size="sm"] { --apui-_h: var(--apui-control-height-sm); }
+.apui-segmented-control[data-size="lg"] { --apui-_h: var(--apui-control-height-lg); }
+.apui-segmented-control[data-full-width] { display: grid; }
+[data-scope="segmented-control"][data-part="label"] { font-size: 13px; line-height: 18px; font-weight: 500; }
+[data-scope="segmented-control"][data-part="track"] { --apui-focus-ring-offset-color: var(--apui-surface-sunken); --apui-focus-ring-offset: 1px; display: inline-flex; justify-self: start; gap: 2px; padding: 2px; max-width: 100%; border-radius: var(--apui-radius-control); background: var(--apui-surface-sunken); }
+.apui-segmented-control[data-full-width] [data-scope="segmented-control"][data-part="track"] { display: flex; justify-self: stretch; }
+[data-scope="segmented-control"][data-part="item"] { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; height: calc(var(--apui-_h) - 4px); min-height: clamp(0px, (var(--apui-density, 1) - 1) * 220px, 44px); padding: 0 12px; border-radius: var(--apui-radius-control); color: var(--apui-text-muted); font-size: 13px; line-height: 18px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.apui-segmented-control[data-full-width] [data-scope="segmented-control"][data-part="item"] { flex: 1 1 0; }
+[data-scope="segmented-control"][data-part="control"] { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+[data-scope="segmented-control"][data-part="icon"] svg { width: 14px; height: 14px; display: block; }
+[data-scope="segmented-control"][data-part="item"]:hover, [data-scope="segmented-control"][data-part="item"].is-hover { color: var(--apui-text-default); }
+[data-scope="segmented-control"][data-part="item"]:has(> [data-part="control"]:checked) { background: var(--apui-surface-raised); box-shadow: inset 0 0 0 1px var(--apui-border-default); color: var(--apui-text-default); }
+[data-scope="segmented-control"][data-part="item"]:is(.is-focus, :has(> [data-part="control"]:focus-visible)) { box-shadow: 0 0 0 1px var(--apui-focus-ring-offset-color), 0 0 0 3px var(--apui-focus-ring-color); }
+.apui-segmented-control[data-invalid] [data-scope="segmented-control"][data-part="track"] { box-shadow: inset 0 0 0 1px var(--apui-color-error-border); }
+[data-scope="segmented-control"][data-part="item"][data-disabled], .apui-segmented-control[data-disabled] [data-scope="segmented-control"][data-part="item"] { color: var(--apui-text-disabled); cursor: not-allowed; }
+[data-scope="segmented-control"][data-part="item"][data-disabled]:has(> [data-part="control"]:checked), .apui-segmented-control[data-disabled] [data-scope="segmented-control"][data-part="item"]:has(> [data-part="control"]:checked) { background: var(--apui-surface-default); box-shadow: inset 0 0 0 1px var(--apui-border-muted); color: var(--apui-text-disabled); }
+@media (forced-colors: active) {
+  [data-scope="segmented-control"][data-part="track"] { outline: 1px solid CanvasText; outline-offset: -1px; }
+  [data-scope="segmented-control"][data-part="item"]:has(> [data-part="control"]:checked) { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  [data-scope="segmented-control"][data-part="item"]:is(.is-focus, :has(> [data-part="control"]:focus-visible)) { outline: 2px solid Highlight; outline-offset: 1px; }
+  [data-scope="segmented-control"][data-part="item"][data-disabled], .apui-segmented-control[data-disabled] [data-scope="segmented-control"][data-part="item"] { color: GrayText; }
+  [data-scope="segmented-control"][data-part="item"][data-disabled]:has(> [data-part="control"]:checked), .apui-segmented-control[data-disabled] [data-scope="segmented-control"][data-part="item"]:has(> [data-part="control"]:checked) { outline: 1px solid GrayText; outline-offset: -1px; background: Canvas; color: GrayText; }
+}
+[data-scope="segmented-control"][data-part="hint"], [data-scope="segmented-control"][data-part="error"] { margin: 0; font-size: 12px; line-height: 16px; color: var(--apui-text-muted); }
+[data-scope="segmented-control"][data-part="error"] { color: var(--apui-color-error-text); }
 .apui-radio-group { border: 0; margin: 0; padding: 0; display: grid; gap: 12px; min-width: 0; }
 [data-scope="radio-group"][data-part="legend"] { padding: 0; margin-block-end: 8px; font-size: 13px; line-height: 18px; font-weight: 500; }
 .apui-radio-group[data-orientation="horizontal"] [data-scope="radio-group"][data-part="items"] { display: flex; gap: 20px; flex-wrap: wrap; }
@@ -238,8 +265,8 @@
 .apui-alert[data-variant="outline"] [data-scope="alert"][data-part="icon"] { color: var(--apui-tone-text); }
 .apui-alert[data-variant="outline"] [data-scope="alert"][data-part="description"] { color: var(--apui-text-muted); }
 .apui-alert[data-variant="solid"] { background: var(--apui-tone-solid); color: var(--apui-tone-foreground); border-color: var(--apui-tone-solid-border); }
-.apui-alert[data-surface="glass"] { color: var(--apui-text-default); }
-.apui-alert[data-surface="glass"] [data-scope="alert"][data-part="icon"] { color: var(--apui-tone-text); }
+.apui-alert[data-surface^="glass"] { color: var(--apui-text-default); }
+.apui-alert[data-surface^="glass"] [data-scope="alert"][data-part="icon"] { color: var(--apui-tone-text); }
 
 /* ---------- Toast ---------- */
 .apui-toast { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 12px; align-items: start; width: 360px; max-width: 100%; padding: 12px 12px 12px 16px; padding-inline: 16px 12px; border-radius: var(--apui-toast-radius); background: var(--apui-surface-overlay); border: var(--apui-border-width) solid var(--apui-border-muted); box-shadow: var(--apui-elevation-overlay); color: var(--apui-text-default); font-size: 14px; line-height: 20px; }
@@ -1045,20 +1072,36 @@
 [data-theme="high-contrast"] .apui-badge[data-variant="soft"], [data-theme="high-contrast"] .apui-badge:not([data-variant]), [data-theme="high-contrast"] .apui-alert:not([data-variant]), [data-theme="high-contrast"] .apui-alert[data-variant="soft"] { border-color: var(--apui-tone-border); }
 
 /* ---------- Glass surface (last, so it wins over component backgrounds) ---------- */
-[data-surface="glass"][data-surface="glass"] {
+/* Three levels (#145): glass-subtle for chrome over imagery, glass for content, glass-strong for overlays. Inside any level the photo-safe tokens are swapped in. */
+[data-surface^="glass"] {
+  --apui-_glass: var(--apui-surface-glass);
+  --apui-_glass-blur: var(--apui-surface-glass-blur);
   --apui-text-muted: var(--apui-text-muted-glass);
+  --apui-text-subtle: var(--apui-text-muted-glass);
+  --apui-border-default: var(--apui-border-default-glass);
+  --apui-surface-sunken: var(--apui-surface-glass-inset);
+  --apui-color-primary-text: var(--apui-color-primary-text-glass); --apui-color-secondary-text: var(--apui-color-secondary-text-glass); --apui-color-accent-text: var(--apui-color-accent-text-glass); --apui-color-neutral-text: var(--apui-color-neutral-text-glass);
+  --apui-color-success-text: var(--apui-color-success-text-glass); --apui-color-warning-text: var(--apui-color-warning-text-glass); --apui-color-error-text: var(--apui-color-error-text-glass); --apui-color-info-text: var(--apui-color-info-text-glass);
+  --apui-chart-1: var(--apui-chart-1-glass); --apui-chart-2: var(--apui-chart-2-glass); --apui-chart-3: var(--apui-chart-3-glass); --apui-chart-4: var(--apui-chart-4-glass); --apui-chart-5: var(--apui-chart-5-glass); --apui-chart-6: var(--apui-chart-6-glass); --apui-chart-other: var(--apui-chart-other-glass); --apui-chart-hatch: var(--apui-chart-hatch-glass);
+}
+[data-surface="glass-subtle"] {
+  --apui-_glass: var(--apui-surface-glass-subtle);
+  --apui-color-accent-text: var(--apui-color-accent-text-glass-subtle); --apui-color-success-text: var(--apui-color-success-text-glass-subtle); --apui-color-warning-text: var(--apui-color-warning-text-glass-subtle); --apui-color-error-text: var(--apui-color-error-text-glass-subtle); --apui-color-info-text: var(--apui-color-info-text-glass-subtle);
+}
+[data-surface="glass-strong"] { --apui-_glass: var(--apui-surface-glass-strong); --apui-_glass-blur: var(--apui-surface-glass-blur-lg); }
+[data-surface^="glass"][data-surface^="glass"] {
   --apui-focus-ring-offset-color: transparent;
-  background: var(--apui-surface-glass);
+  background: var(--apui-_glass);
   border-color: var(--apui-surface-glass-border);
   box-shadow: var(--apui-elevation-glass);
-  -webkit-backdrop-filter: blur(var(--apui-surface-glass-blur)) saturate(var(--apui-surface-glass-saturation));
-  backdrop-filter: blur(var(--apui-surface-glass-blur)) saturate(var(--apui-surface-glass-saturation));
+  -webkit-backdrop-filter: blur(var(--apui-_glass-blur)) saturate(var(--apui-surface-glass-saturation));
+  backdrop-filter: blur(var(--apui-_glass-blur)) saturate(var(--apui-surface-glass-saturation));
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  [data-surface="glass"][data-surface="glass"] { background: var(--apui-surface-raised); border-color: var(--apui-border-muted); --apui-text-muted: var(--apui-text-muted-glass); }
+  [data-surface^="glass"][data-surface^="glass"] { background: var(--apui-surface-raised); border-color: var(--apui-border-muted); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  [data-surface="glass"][data-surface="glass"] { background: var(--apui-surface-raised); border-color: var(--apui-border-muted); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  [data-surface^="glass"][data-surface^="glass"] { background: var(--apui-surface-raised); border-color: var(--apui-border-muted); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 /* GlobalBar (#176, D-074): a report's scope and filters in one card, and the report mode strip under it. A size container: under 40rem the filters move into a bottom sheet. */
 .apui-global-bar { display: grid; gap: 8px; min-width: 0; container: apui-global-bar / inline-size; color: var(--apui-text-default); font-family: var(--apui-font-family-sans); font-size: 13px; line-height: 20px; }

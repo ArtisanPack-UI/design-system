@@ -48,7 +48,7 @@ Any of the three can be set on `<html>` or on a single region.
 | `--apui-surface-default` | Cards, panels, tables, form sections |
 | `--apui-surface-raised` | A container inside a container, a selected segment |
 | `--apui-surface-overlay` | Dialog, DropdownMenu, Toast, popovers, always with `--apui-elevation-overlay` |
-| `--apui-surface-glass` | Opt-in glass for Card, Dialog, DropdownMenu, Toast, Navbar and Alert (see Glass) |
+| `--apui-surface-glass` | Opt-in glass for Card, Dialog, DropdownMenu, Toast, Navbar and Alert, in three levels (see Glass) |
 | `--apui-surface-inverse` | Tooltip, inverse Toast |
 
 **Text:**
@@ -170,7 +170,9 @@ Glass is a **surface option, never the default**. Any container component can ta
 
 The 80% opacity floor was checked against black, white, saturated red and saturated blue backdrops. Body text stays above 9:1 and muted text above 4.5:1.
 
-Under `prefers-reduced-transparency`, or without `backdrop-filter` support, glass becomes `--apui-surface-raised`. It is opaque in high-contrast.
+**Levels (#145).** `surface="glass-subtle"` is chrome over imagery (sidebar, header, tab bar), `glass` is content and `glass-strong` is overlays (menus, dialogs, sheets, Spotlight), which blur harder (`--apui-surface-glass-blur-lg`). Over a photo, lay `--apui-backdrop-scrim` under the glass. Inside any level the glass rule swaps in `--apui-text-muted-glass` for muted and subtle text, `--apui-border-default-glass` for control edges, `--apui-surface-glass-inset` for wells (the sunken surface looks like a hole on glass), each role's `-text-glass` step, status and accent's `-text-glass-subtle` step on the subtle level, and each chart series', the Other bar's and hatching's `-glass` step. Every level holds text 4.5:1 and edges 3:1 over white, black, yellow, cyan, red and green spots under the scrim (D-089).
+
+Under `prefers-reduced-transparency`, or without `backdrop-filter` support, glass becomes `--apui-surface-raised`. It is opaque in high-contrast, at every level, and the scrim is none.
 
 Glass is a surface, not a theme. #23's `glass` theme preset is recorded as a surface option instead: a theme would put glass everywhere, which the brief rules out.
 

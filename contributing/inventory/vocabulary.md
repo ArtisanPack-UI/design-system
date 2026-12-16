@@ -11,7 +11,7 @@ One vocabulary for props, parts, slots and events across Blade, React and Vue. E
 | `variant` | `solid` · `soft` · `outline` · `ghost` · `link` | Livewire Button `variant` (which holds colors today), React/Vue `color="ghost"` and `color="outline"` |
 | `color` | `primary` · `secondary` · `accent` · `neutral` · `success` · `warning` · `error` · `info` | Livewire's open string (Tailwind names and hex), `bgColor`, `textColor`, `colorAdjustment` |
 | `size` | `xs` · `sm` · `md` · `lg` · `xl` | Adds `xl` to React and Vue. Today Livewire's `xl` silently renders `btn-lg` |
-| `surface` | `default` · `raised` · `sunken` · `glass` | `glass`, `glassTint`, `glassTintOpacity` |
+| `surface` | `default` · `raised` · `sunken` · `glass-subtle` · `glass` · `glass-strong` (#145) | `glass`, `glassTint`, `glassTintOpacity` |
 | `classes` | Map of part name to class string | `*Class`, `*Classes`, `*ClassName` (see Parts) |
 
 Components only declare the props that apply to them. Component-specific values are allowed where the shared list doesn't fit: Tabs `variant` (`segmented` · `underline`, D-023) and Loading `variant` (`spinner` · `dots` · …) are visual treatments, so the prop name still means the same thing.

@@ -26,26 +26,25 @@
     line-height: var(--apui-type-body-md-line-height);
   }
 
-  .apui-table[data-surface='glass'] {
+  .apui-table[data-surface^='glass'] {
     --apui-text-muted: var(--apui-text-muted-glass);
     --apui-focus-ring-offset-color: transparent;
 
     border-color: var(--apui-surface-glass-border);
-    background: var(--apui-surface-glass);
+    background: var(--apui-_glass);
     box-shadow: var(--apui-elevation-glass);
-    backdrop-filter: blur(var(--apui-surface-glass-blur))
-      saturate(var(--apui-surface-glass-saturation));
+    backdrop-filter: blur(var(--apui-_glass-blur)) saturate(var(--apui-surface-glass-saturation));
   }
 
   @supports not (backdrop-filter: blur(1px)) {
-    .apui-table[data-surface='glass'] {
+    .apui-table[data-surface^='glass'] {
       border-color: var(--apui-border-muted);
       background: var(--apui-surface-raised);
     }
   }
 
   @media (prefers-reduced-transparency: reduce) {
-    .apui-table[data-surface='glass'] {
+    .apui-table[data-surface^='glass'] {
       border-color: var(--apui-border-muted);
       background: var(--apui-surface-raised);
       backdrop-filter: none;
@@ -117,7 +116,7 @@
     z-index: 1;
   }
 
-  .apui-table[data-surface='glass']
+  .apui-table[data-surface^='glass']
     [data-scope='table'][data-part='table']
     > thead
     > tr
@@ -349,7 +348,7 @@
   }
 
   @media (forced-colors: active) {
-    .apui-table[data-surface='glass'] {
+    .apui-table[data-surface^='glass'] {
       background: Canvas;
       backdrop-filter: none;
     }

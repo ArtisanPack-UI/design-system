@@ -159,6 +159,7 @@
     --apui-font-family-display: var(--apui-font-family-sans);
     --apui-surface-glass-blur: 20px;
     --apui-surface-glass-blur-sm: 12px;
+    --apui-surface-glass-blur-lg: 32px;
     --apui-surface-glass-saturation: 1.4;
     --apui-motion-duration-fast: var(--apui-duration-150);
     --apui-motion-duration-moderate: var(--apui-duration-200);
@@ -306,6 +307,7 @@
     --apui-navbar-height: 56px;
     --apui-popover-radius: var(--apui-radius-surface);
     --apui-progress-height: 6px;
+    --apui-segmented-control-radius: var(--apui-radius-control);
     --apui-shell-gutter: var(--apui-space-3);
     --apui-sidebar-width: 248px;
     --apui-sidebar-width-collapsed: 64px;
@@ -327,6 +329,9 @@
     --apui-surface-glass: oklch(99% 0.006 250 / 0.8);
     --apui-surface-inverse: var(--apui-gray-900);
     --apui-surface-glass-border: oklch(100% 0 0 / 0.6);
+    --apui-surface-glass-subtle: oklch(99% 0.006 250 / 0.72);
+    --apui-surface-glass-strong: oklch(99% 0.006 250 / 0.88);
+    --apui-surface-glass-inset: oklch(23% 0.01 250 / 0.03);
     --apui-text-default: var(--apui-gray-900);
     --apui-text-muted: var(--apui-gray-600);
     --apui-text-subtle: var(--apui-gray-500);
@@ -336,12 +341,14 @@
     --apui-border-muted: var(--apui-gray-150);
     --apui-border-default: var(--apui-gray-500);
     --apui-border-strong: var(--apui-gray-700);
+    --apui-border-default-glass: var(--apui-gray-600);
     --apui-border-soft-edge-width: 0;
     --apui-focus-ring-color: var(--apui-steel-600);
     --apui-focus-ring-offset-color: var(--apui-surface-default);
     --apui-state-hover: oklch(20% 0.01 250 / 0.05);
     --apui-state-pressed: oklch(20% 0.01 250 / 0.1);
     --apui-backdrop: oklch(15% 0.01 250 / 0.4);
+    --apui-backdrop-scrim: oklch(97% 0.006 250 / 0.45);
     --apui-selected-bg: var(--apui-color-primary-soft);
     --apui-selected-border: var(--apui-color-primary-border);
     --apui-chart-1: #005a9d;
@@ -350,6 +357,14 @@
     --apui-chart-4: #de9d16;
     --apui-chart-5: #91256c;
     --apui-chart-6: #74c163;
+    --apui-chart-1-glass: #005a9d;
+    --apui-chart-2-glass: #00776b;
+    --apui-chart-3-glass: #9d2602;
+    --apui-chart-4-glass: #975a00;
+    --apui-chart-5-glass: #91256c;
+    --apui-chart-6-glass: #2b7815;
+    --apui-chart-other-glass: var(--apui-gray-600);
+    --apui-chart-hatch-glass: var(--apui-gray-600);
     --apui-chart-grid: var(--apui-border-muted);
     --apui-chart-axis: var(--apui-text-muted);
     --apui-chart-comparison: var(--apui-gray-600);
@@ -384,6 +399,7 @@
     --apui-color-primary-soft-foreground: var(--apui-steel-700);
     --apui-color-primary-border: var(--apui-steel-600);
     --apui-color-primary-text: var(--apui-steel-700);
+    --apui-color-primary-text-glass: var(--apui-steel-800);
     --apui-color-secondary: var(--apui-slate-600);
     --apui-color-secondary-hover: var(--apui-slate-700);
     --apui-color-secondary-foreground: var(--apui-gray-0);
@@ -391,6 +407,7 @@
     --apui-color-secondary-soft-foreground: var(--apui-slate-700);
     --apui-color-secondary-border: var(--apui-slate-600);
     --apui-color-secondary-text: var(--apui-slate-700);
+    --apui-color-secondary-text-glass: var(--apui-slate-800);
     --apui-color-accent: var(--apui-marigold-300);
     --apui-color-accent-hover: var(--apui-marigold-400);
     --apui-color-accent-foreground: var(--apui-marigold-950);
@@ -398,6 +415,8 @@
     --apui-color-accent-soft-foreground: var(--apui-marigold-700);
     --apui-color-accent-border: var(--apui-marigold-500);
     --apui-color-accent-text: var(--apui-marigold-700);
+    --apui-color-accent-text-glass: var(--apui-marigold-800);
+    --apui-color-accent-text-glass-subtle: var(--apui-marigold-800);
     --apui-color-neutral: var(--apui-gray-900);
     --apui-color-neutral-hover: var(--apui-gray-925);
     --apui-color-neutral-foreground: var(--apui-gray-0);
@@ -405,6 +424,7 @@
     --apui-color-neutral-soft-foreground: var(--apui-gray-800);
     --apui-color-neutral-border: var(--apui-gray-500);
     --apui-color-neutral-text: var(--apui-gray-700);
+    --apui-color-neutral-text-glass: var(--apui-gray-800);
     --apui-color-success: var(--apui-green-600);
     --apui-color-success-hover: var(--apui-green-700);
     --apui-color-success-foreground: var(--apui-gray-0);
@@ -412,6 +432,8 @@
     --apui-color-success-soft-foreground: var(--apui-green-700);
     --apui-color-success-border: var(--apui-green-600);
     --apui-color-success-text: var(--apui-green-700);
+    --apui-color-success-text-glass: var(--apui-green-800);
+    --apui-color-success-text-glass-subtle: var(--apui-green-800);
     --apui-color-warning: var(--apui-orange-300);
     --apui-color-warning-hover: var(--apui-orange-400);
     --apui-color-warning-foreground: var(--apui-orange-950);
@@ -419,6 +441,8 @@
     --apui-color-warning-soft-foreground: var(--apui-orange-700);
     --apui-color-warning-border: var(--apui-orange-500);
     --apui-color-warning-text: var(--apui-orange-700);
+    --apui-color-warning-text-glass: var(--apui-orange-800);
+    --apui-color-warning-text-glass-subtle: var(--apui-orange-800);
     --apui-color-error: var(--apui-red-600);
     --apui-color-error-hover: var(--apui-red-700);
     --apui-color-error-foreground: var(--apui-gray-0);
@@ -426,6 +450,8 @@
     --apui-color-error-soft-foreground: var(--apui-red-700);
     --apui-color-error-border: var(--apui-red-500);
     --apui-color-error-text: var(--apui-red-600);
+    --apui-color-error-text-glass: var(--apui-red-800);
+    --apui-color-error-text-glass-subtle: var(--apui-red-800);
     --apui-color-info: var(--apui-cyan-600);
     --apui-color-info-hover: var(--apui-cyan-700);
     --apui-color-info-foreground: var(--apui-gray-0);
@@ -433,6 +459,8 @@
     --apui-color-info-soft-foreground: var(--apui-cyan-700);
     --apui-color-info-border: var(--apui-cyan-600);
     --apui-color-info-text: var(--apui-cyan-700);
+    --apui-color-info-text-glass: var(--apui-cyan-800);
+    --apui-color-info-text-glass-subtle: var(--apui-cyan-800);
     --apui-elevation-overlay: 0 8px 24px 0 rgb(16 20 24 / 0.16), 0 1px 3px 0 rgb(16 20 24 / 0.08);
     --apui-elevation-glass: 0 4px 16px 0 rgb(16 20 24 / 0.08);
     --apui-elevation-raised: none;
@@ -447,6 +475,9 @@
     --apui-surface-glass: oklch(23% 0.01 250 / 0.8);
     --apui-surface-inverse: var(--apui-gray-50);
     --apui-surface-glass-border: oklch(100% 0 0 / 0.12);
+    --apui-surface-glass-subtle: oklch(23% 0.01 250 / 0.62);
+    --apui-surface-glass-strong: oklch(23% 0.01 250 / 0.88);
+    --apui-surface-glass-inset: oklch(0% 0 0 / 0.22);
     --apui-text-default: var(--apui-gray-50);
     --apui-text-muted: var(--apui-gray-300);
     --apui-text-subtle: var(--apui-gray-500);
@@ -456,12 +487,14 @@
     --apui-border-muted: var(--apui-gray-850);
     --apui-border-default: var(--apui-gray-500);
     --apui-border-strong: var(--apui-gray-300);
+    --apui-border-default-glass: var(--apui-gray-400);
     --apui-border-soft-edge-width: 0;
     --apui-focus-ring-color: var(--apui-steel-300);
     --apui-focus-ring-offset-color: var(--apui-surface-default);
     --apui-state-hover: oklch(100% 0 0 / 0.06);
     --apui-state-pressed: oklch(100% 0 0 / 0.12);
     --apui-backdrop: oklch(0% 0 0 / 0.6);
+    --apui-backdrop-scrim: oklch(12% 0.01 250 / 0.45);
     --apui-selected-bg: var(--apui-color-primary-soft);
     --apui-selected-border: var(--apui-color-primary-border);
     --apui-chart-1: #0871c1;
@@ -470,6 +503,14 @@
     --apui-chart-4: #bf8608;
     --apui-chart-5: #ab3f84;
     --apui-chart-6: #5ba84a;
+    --apui-chart-1-glass: #469ef2;
+    --apui-chart-2-glass: #02a99b;
+    --apui-chart-3-glass: #f17556;
+    --apui-chart-4-glass: #c98f1e;
+    --apui-chart-5-glass: #e372b7;
+    --apui-chart-6-glass: #5ba84a;
+    --apui-chart-other-glass: var(--apui-gray-400);
+    --apui-chart-hatch-glass: var(--apui-gray-400);
     --apui-chart-grid: var(--apui-border-muted);
     --apui-chart-axis: var(--apui-text-muted);
     --apui-chart-comparison: var(--apui-gray-400);
@@ -504,6 +545,7 @@
     --apui-color-primary-soft-foreground: var(--apui-steel-300);
     --apui-color-primary-border: var(--apui-steel-500);
     --apui-color-primary-text: var(--apui-steel-400);
+    --apui-color-primary-text-glass: var(--apui-steel-300);
     --apui-color-secondary: var(--apui-slate-400);
     --apui-color-secondary-hover: var(--apui-slate-300);
     --apui-color-secondary-foreground: var(--apui-gray-975);
@@ -511,6 +553,7 @@
     --apui-color-secondary-soft-foreground: var(--apui-slate-300);
     --apui-color-secondary-border: var(--apui-slate-500);
     --apui-color-secondary-text: var(--apui-slate-400);
+    --apui-color-secondary-text-glass: var(--apui-slate-300);
     --apui-color-accent: var(--apui-marigold-300);
     --apui-color-accent-hover: var(--apui-marigold-200);
     --apui-color-accent-foreground: var(--apui-gray-975);
@@ -518,6 +561,8 @@
     --apui-color-accent-soft-foreground: var(--apui-marigold-300);
     --apui-color-accent-border: var(--apui-marigold-500);
     --apui-color-accent-text: var(--apui-marigold-400);
+    --apui-color-accent-text-glass: var(--apui-marigold-300);
+    --apui-color-accent-text-glass-subtle: var(--apui-marigold-200);
     --apui-color-neutral: var(--apui-gray-50);
     --apui-color-neutral-hover: var(--apui-gray-75);
     --apui-color-neutral-foreground: var(--apui-gray-950);
@@ -525,6 +570,7 @@
     --apui-color-neutral-soft-foreground: var(--apui-gray-100);
     --apui-color-neutral-border: var(--apui-gray-500);
     --apui-color-neutral-text: var(--apui-gray-200);
+    --apui-color-neutral-text-glass: var(--apui-gray-200);
     --apui-color-success: var(--apui-green-400);
     --apui-color-success-hover: var(--apui-green-300);
     --apui-color-success-foreground: var(--apui-gray-975);
@@ -532,6 +578,8 @@
     --apui-color-success-soft-foreground: var(--apui-green-300);
     --apui-color-success-border: var(--apui-green-500);
     --apui-color-success-text: var(--apui-green-400);
+    --apui-color-success-text-glass: var(--apui-green-300);
+    --apui-color-success-text-glass-subtle: var(--apui-green-200);
     --apui-color-warning: var(--apui-orange-300);
     --apui-color-warning-hover: var(--apui-orange-200);
     --apui-color-warning-foreground: var(--apui-gray-975);
@@ -539,6 +587,8 @@
     --apui-color-warning-soft-foreground: var(--apui-orange-300);
     --apui-color-warning-border: var(--apui-orange-500);
     --apui-color-warning-text: var(--apui-orange-400);
+    --apui-color-warning-text-glass: var(--apui-orange-300);
+    --apui-color-warning-text-glass-subtle: var(--apui-orange-200);
     --apui-color-error: var(--apui-red-400);
     --apui-color-error-hover: var(--apui-red-300);
     --apui-color-error-foreground: var(--apui-gray-975);
@@ -546,6 +596,8 @@
     --apui-color-error-soft-foreground: var(--apui-red-300);
     --apui-color-error-border: var(--apui-red-500);
     --apui-color-error-text: var(--apui-red-400);
+    --apui-color-error-text-glass: var(--apui-red-300);
+    --apui-color-error-text-glass-subtle: var(--apui-red-200);
     --apui-color-info: var(--apui-cyan-400);
     --apui-color-info-hover: var(--apui-cyan-300);
     --apui-color-info-foreground: var(--apui-gray-975);
@@ -553,6 +605,8 @@
     --apui-color-info-soft-foreground: var(--apui-cyan-300);
     --apui-color-info-border: var(--apui-cyan-500);
     --apui-color-info-text: var(--apui-cyan-400);
+    --apui-color-info-text-glass: var(--apui-cyan-300);
+    --apui-color-info-text-glass-subtle: var(--apui-cyan-200);
     --apui-elevation-overlay: 0 8px 24px 0 rgb(0 0 0 / 0.5), 0 1px 3px 0 rgb(0 0 0 / 0.4);
     --apui-elevation-glass: 0 4px 16px 0 rgb(0 0 0 / 0.3);
     --apui-elevation-raised: none;
@@ -567,6 +621,9 @@
     --apui-surface-glass: #ffffff;
     --apui-surface-inverse: var(--apui-gray-1000);
     --apui-surface-glass-border: var(--apui-gray-1000);
+    --apui-surface-glass-subtle: var(--apui-surface-glass);
+    --apui-surface-glass-strong: var(--apui-surface-glass);
+    --apui-surface-glass-inset: var(--apui-gray-50);
     --apui-text-default: var(--apui-gray-1000);
     --apui-text-muted: var(--apui-gray-800);
     --apui-text-subtle: var(--apui-gray-700);
@@ -576,12 +633,14 @@
     --apui-border-muted: var(--apui-gray-700);
     --apui-border-default: var(--apui-gray-1000);
     --apui-border-strong: var(--apui-gray-1000);
+    --apui-border-default-glass: var(--apui-gray-1000);
     --apui-border-soft-edge-width: 1px;
     --apui-focus-ring-color: var(--apui-steel-800);
     --apui-focus-ring-offset-color: var(--apui-surface-default);
     --apui-state-hover: oklch(0% 0 0 / 0.08);
     --apui-state-pressed: oklch(0% 0 0 / 0.16);
     --apui-backdrop: oklch(0% 0 0 / 0.7);
+    --apui-backdrop-scrim: oklch(0% 0 0 / 0);
     --apui-selected-bg: var(--apui-color-primary-soft);
     --apui-selected-border: var(--apui-color-primary-border);
     --apui-chart-1: #005a9d;
@@ -590,6 +649,14 @@
     --apui-chart-4: #de9d16;
     --apui-chart-5: #91256c;
     --apui-chart-6: #74c163;
+    --apui-chart-1-glass: #005a9d;
+    --apui-chart-2-glass: #00776b;
+    --apui-chart-3-glass: #9d2602;
+    --apui-chart-4-glass: #975a00;
+    --apui-chart-5-glass: #91256c;
+    --apui-chart-6-glass: #2b7815;
+    --apui-chart-other-glass: var(--apui-gray-600);
+    --apui-chart-hatch-glass: var(--apui-gray-700);
     --apui-chart-grid: var(--apui-border-muted);
     --apui-chart-axis: var(--apui-text-muted);
     --apui-chart-comparison: var(--apui-gray-700);
@@ -624,6 +691,7 @@
     --apui-color-primary-soft-foreground: var(--apui-steel-900);
     --apui-color-primary-border: var(--apui-steel-800);
     --apui-color-primary-text: var(--apui-steel-800);
+    --apui-color-primary-text-glass: var(--apui-steel-800);
     --apui-color-secondary: var(--apui-slate-800);
     --apui-color-secondary-hover: var(--apui-slate-900);
     --apui-color-secondary-foreground: var(--apui-gray-0);
@@ -631,6 +699,7 @@
     --apui-color-secondary-soft-foreground: var(--apui-slate-900);
     --apui-color-secondary-border: var(--apui-slate-800);
     --apui-color-secondary-text: var(--apui-slate-800);
+    --apui-color-secondary-text-glass: var(--apui-slate-800);
     --apui-color-accent: var(--apui-marigold-800);
     --apui-color-accent-hover: var(--apui-marigold-900);
     --apui-color-accent-foreground: var(--apui-gray-0);
@@ -638,6 +707,8 @@
     --apui-color-accent-soft-foreground: var(--apui-marigold-900);
     --apui-color-accent-border: var(--apui-marigold-800);
     --apui-color-accent-text: var(--apui-marigold-800);
+    --apui-color-accent-text-glass: var(--apui-marigold-800);
+    --apui-color-accent-text-glass-subtle: var(--apui-marigold-800);
     --apui-color-neutral: var(--apui-gray-1000);
     --apui-color-neutral-hover: var(--apui-gray-1000);
     --apui-color-neutral-foreground: var(--apui-gray-0);
@@ -645,6 +716,7 @@
     --apui-color-neutral-soft-foreground: var(--apui-gray-1000);
     --apui-color-neutral-border: var(--apui-gray-1000);
     --apui-color-neutral-text: var(--apui-gray-1000);
+    --apui-color-neutral-text-glass: var(--apui-gray-1000);
     --apui-color-success: var(--apui-green-800);
     --apui-color-success-hover: var(--apui-green-900);
     --apui-color-success-foreground: var(--apui-gray-0);
@@ -652,6 +724,8 @@
     --apui-color-success-soft-foreground: var(--apui-green-900);
     --apui-color-success-border: var(--apui-green-800);
     --apui-color-success-text: var(--apui-green-800);
+    --apui-color-success-text-glass: var(--apui-green-800);
+    --apui-color-success-text-glass-subtle: var(--apui-green-800);
     --apui-color-warning: var(--apui-orange-800);
     --apui-color-warning-hover: var(--apui-orange-900);
     --apui-color-warning-foreground: var(--apui-gray-0);
@@ -659,6 +733,8 @@
     --apui-color-warning-soft-foreground: var(--apui-orange-900);
     --apui-color-warning-border: var(--apui-orange-800);
     --apui-color-warning-text: var(--apui-orange-800);
+    --apui-color-warning-text-glass: var(--apui-orange-800);
+    --apui-color-warning-text-glass-subtle: var(--apui-orange-800);
     --apui-color-error: var(--apui-red-800);
     --apui-color-error-hover: var(--apui-red-900);
     --apui-color-error-foreground: var(--apui-gray-0);
@@ -666,6 +742,8 @@
     --apui-color-error-soft-foreground: var(--apui-red-900);
     --apui-color-error-border: var(--apui-red-800);
     --apui-color-error-text: var(--apui-red-800);
+    --apui-color-error-text-glass: var(--apui-red-800);
+    --apui-color-error-text-glass-subtle: var(--apui-red-800);
     --apui-color-info: var(--apui-cyan-800);
     --apui-color-info-hover: var(--apui-cyan-900);
     --apui-color-info-foreground: var(--apui-gray-0);
@@ -673,6 +751,8 @@
     --apui-color-info-soft-foreground: var(--apui-cyan-900);
     --apui-color-info-border: var(--apui-cyan-800);
     --apui-color-info-text: var(--apui-cyan-800);
+    --apui-color-info-text-glass: var(--apui-cyan-800);
+    --apui-color-info-text-glass-subtle: var(--apui-cyan-800);
     --apui-elevation-overlay: none;
     --apui-elevation-glass: none;
     --apui-elevation-raised: none;

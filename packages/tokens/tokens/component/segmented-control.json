@@ -1,0 +1,9 @@
+{
+  "segmented-control": {
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.control}",
+      "$description": "SegmentedControl's track and its segments (#152), like segmented Tabs."
+    }
+  }
+}

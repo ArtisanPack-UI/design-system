@@ -20,9 +20,9 @@
     {
       "name": "surface",
       "type": "enum",
-      "values": ["default", "raised", "sunken", "glass"],
+      "values": ["default", "raised", "sunken", "glass-subtle", "glass", "glass-strong"],
       "default": "default",
-      "description": "The surface. Emitted as data-surface. Glass falls back to raised under reduced transparency and in high contrast."
+      "description": "The surface. Emitted as data-surface. Glass falls back to raised under reduced transparency and in high contrast. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder."
     },
     {
       "name": "interactive",

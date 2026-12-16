@@ -10,8 +10,12 @@ import {
   checkContrast,
   contrastPairs,
   formatFailures,
+  GLASS_LEVELS,
   GLASS_PAIRS,
+  glassLevelPairs,
+  glassRatio,
   ratio,
+  SPOTS,
   THEMES,
 } from '../scripts/lib/contrast-pairs.mjs';
 import { loadTokens } from '../scripts/lib/model.mjs';
@@ -31,6 +35,16 @@ describe.each(THEMES)('%s theme', (theme) => {
     for (const [fg, min] of GLASS_PAIRS) {
       expect(ratio(model, fg, 'surface.glass', theme, backdrop)).toBeGreaterThanOrEqual(min);
     }
+  });
+
+  describe.each(GLASS_LEVELS)('%s under the scrim (#145)', (level) => {
+    it.each(Object.keys(SPOTS))('holds every swapped-in pair over a %s spot', (name) => {
+      const spot = SPOTS[name as keyof typeof SPOTS];
+      for (const [fg, min, inset] of glassLevelPairs(level)) {
+        const value = glassRatio(model, fg, level, theme, spot, inset);
+        expect(value, `${fg}${inset ? ' on the inset' : ''}`).toBeGreaterThanOrEqual(min);
+      }
+    });
   });
 });
 

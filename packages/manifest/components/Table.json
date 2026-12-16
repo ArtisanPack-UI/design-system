@@ -80,9 +80,9 @@
     {
       "name": "surface",
       "type": "enum",
-      "values": ["default", "glass"],
+      "values": ["default", "glass-subtle", "glass", "glass-strong"],
       "default": "default",
-      "description": "glass puts the table on a translucent surface; the header row turns transparent."
+      "description": "glass puts the table on a translucent surface; the header row turns transparent. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder."
     },
     {
       "name": "stickyHeader",

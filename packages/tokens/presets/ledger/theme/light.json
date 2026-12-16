@@ -40,6 +40,14 @@
         "alpha": 1,
         "hex": "#1f53b8"
       }
+    },
+    "primary-text-glass": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1216, 0.3255, 0.7216],
+        "alpha": 1,
+        "hex": "#1f53b8"
+      }
     }
   },
   "focus-ring": {

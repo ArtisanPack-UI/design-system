@@ -42,6 +42,7 @@ Names follow each stack's conventions: `leadingIcon` in React and Vue is `leadin
 | [Checkbox](components/checkbox) | Turns one option on or off, or selects items in a list or table. |
 | [CheckboxGroup](components/checkbox-group) | A labeled set of related checkboxes in a fieldset, with a shared hint and error, an optional select-all box, columns and a cards layout. |
 | [RadioGroup](components/radio-group) | Chooses exactly one option from a small set, with native radios in a fieldset. |
+| [SegmentedControl](components/segmented-control) | Chooses one setting from a few short options, such as Pinned / Daily / None, as joined segments on a track: a radio group, so it's one tab stop and posts with a form. To switch between panels, use [Tabs](components/tabs). |
 | [Toggle](components/toggle) | A switch for settings that take effect immediately: a native checkbox with role=switch in Checkbox's field anatomy. |
 | [Range](components/range) | A slider for one value, or two thumbs for a from–to range. |
 | [Rating](components/rating) | Shows or collects a star score. |

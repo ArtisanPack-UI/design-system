@@ -1228,3 +1228,30 @@ The package tests repeat these in Chromium with Alpine's morph plugin, plus RTL 
 
 **Why.** The fixed 36px nav item was below the 44px touch size in the density meant for touch, and neither size could follow density or be changed by an app without overriding component CSS. The labelled rail (#148) builds on the same item height.
 
+
+## D-089: Glass has three levels, a scrim, and tokens that keep it AA over any photo
+
+**Decision.**
+
+- **Three levels (#145).** `data-surface` takes `glass-subtle` (chrome over imagery: sidebar, header, tab bar), `glass` (content, unchanged at 80%) and `glass-strong` (overlays: menus, dialogs, sheets, Spotlight) on every component that took `glass`, in every stack. Dark is 62%, 80% and 88% of the glass gray. Light's subtle level is 72%, not 62%: at 62% light muted text on an inset falls to 4.4:1 over a black spot. `glass-strong` blurs with `--apui-surface-glass-blur-lg` (32px), so an overlay blurs harder than the glass under it.
+- **The scrim is a token.** `--apui-backdrop-scrim` goes over the photo behind the glass: dark gray at 12% lightness and 45% (light: near-white at 45%). 45% is the floor the contrast test measures; apps can go up to 58% for busier imagery. In high contrast it is transparent, because every level is opaque there.
+- **The glass rule swaps tokens in, from the theme.** `glass.css` sets `[data-surface^='glass']` for everything inside a pane: muted and subtle text take `--apui-text-muted-glass`; control edges take `--apui-border-default-glass` (dark gray-400, light gray-600); the sunken surface becomes `--apui-surface-glass-inset` (black at 22% in dark, the glass gray at 3% in light, where more would drop the focus ring under 3:1 on it), so wells read as wells rather than holes; role text takes `--apui-color-{c}-text-glass` (dark: the 300 step, neutral keeps gray-200; light: the 800 step); on the subtle level status and accent text step up again to `-text-glass-subtle` (dark: the 200 step); chart series, the Other bar and hatching take `--apui-chart-{mark}-glass`. These are theme tokens, like `--apui-text-muted-glass` before them, because the step-up runs the other way in light, and high contrast maps each one back to the opaque value. A `-glass` token never aliases a token the glass rule swaps (it names the ramp step or a literal), or a theme or preset set on the glass element itself would make a `var()` cycle.
+- **Measured step-ups, beyond the issue's list.** Dark series 1, 3 and 5 fall to 1.6 to 1.8:1 on the subtle level; so does series 4 (2.9:1), so it steps up too. In light it's series 2, 4 and 6 (1.3 to 1.4:1), and high contrast uses light's darker 2, 4 and 6 so glass holds 3:1 on white. Other and hatching (gray-500) fall to 2.3 to 3.0:1 on the subtle and content levels, so they take gray-400 in dark and gray-600 in light; the comparison line and the ramp ends hold as they are.
+- **The panes read the level.** Each glass component paints from the private `--apui-_glass` and `--apui-_glass-blur`, which `glass.css` sets per level; their fallbacks (reduced transparency, no `backdrop-filter`, forced colors) cover every level.
+- **Presets follow.** Harbor's primary is ink, so its `primary-text-glass` is the neutral one; Ledger's is its own blue (light) and its hover step (dark). Generated brand presets re-hue the new tinted values with the rest.
+- **Tested by script.** The contrast check measures every level over white, black, yellow, cyan, red and green spots under the scrim, in every theme and preset: text and muted text 4.5:1 on the level and on the inset over it, edges and focus 3:1 (focus on the inset too), every role's glass text 4.5:1, and every glass series and chart mark 3:1.
+- **Not adopted:** the 1px white top highlight at 8%. It is close to "no rim lighting", so apps keep it locally until the system decides.
+
+**Why.** Glass was only AA where the photo under it happened to be calm. The Personal Dashboard 3.0 shell runs dark-only with every surface on glass over a photo, and needed levels for chrome, content and overlays that hold over any picture without per-app overrides.
+
+## D-090: SegmentedControl is a radio group of native radios, not Tabs
+
+**Decision.**
+
+- **A setting, not a view (#152).** Choosing one of a few options (Pinned / Daily / None, a density) used to mean Tabs, whose tab and tabpanel semantics are wrong for a setting. SegmentedControl is `role="radiogroup"` on its track, named by its label, with a native `input type="radio"` (the radio role) in each segment.
+- **Native radios, no widget.** The platform gives the single tab stop, arrow keys that follow the text direction (ArrowLeft moves forward under RTL, checked in Chromium), skipping disabled segments, and a value that submits with a form under its `name`. That's RadioGroup's approach (#53), so no behavior widget is added.
+- **API.** `options` (strings or `{ value, label, icon, disabled }`), `value` (`defaultValue` in React), `label` and `hideLabel`, `hint`, `error`, `invalid`, `disabled`, `required`, `size` (sm · md · lg), `fullWidth`, `classes`, and Livewire's `errorField`. Parts: root, label, required, track, item, control, icon, itemText, hint, error. Every segment has text; an icon is decorative.
+- **Look.** Segments sit 2px inside a track on the sunken surface, like segmented Tabs. The track is the control height, so an sm segment is 24px, and never less where a preset shortens sm (WCAG 2.5.8). In comfortable density each segment grows to at least 44px, like FilterChip (D-061). The checked segment is raised and carries a 3:1 `--apui-border-default` edge, so the choice never rests on the fill alone. On glass the track becomes `--apui-surface-glass-inset` through the glass rule (D-089). `--apui-segmented-control-radius` is its component token.
+- **RadioGroup's `segmented` variant stays** for a fieldset of joined options in a form; SegmentedControl is the compact setting control.
+
+**Why.** A settings row needs a compact, one-tab-stop choice that announces as a radio group and posts with a form, and that works on the glass shell (#145).

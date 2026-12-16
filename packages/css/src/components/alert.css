@@ -109,7 +109,7 @@
   }
 
   /* Soft: high contrast's edge, over the transparent border (0 elsewhere). */
-  .apui-alert:not([data-variant='outline'], [data-variant='solid'], [data-surface='glass']) {
+  .apui-alert:not([data-variant='outline'], [data-variant='solid'], [data-surface^='glass']) {
     outline: var(--apui-border-soft-edge-width) solid var(--apui-_tone-border);
     outline-offset: calc(-1 * var(--apui-border-width));
   }
@@ -145,31 +145,30 @@
   }
 
   /* Glass is a surface (D-006): default text, the icon keeps the status tint. */
-  .apui-alert[data-surface='glass'] {
+  .apui-alert[data-surface^='glass'] {
     --apui-text-muted: var(--apui-text-muted-glass);
     --apui-focus-ring-offset-color: transparent;
 
     border-color: var(--apui-surface-glass-border);
-    background: var(--apui-surface-glass);
+    background: var(--apui-_glass);
     box-shadow: var(--apui-elevation-glass);
     color: var(--apui-text-default);
-    backdrop-filter: blur(var(--apui-surface-glass-blur))
-      saturate(var(--apui-surface-glass-saturation));
+    backdrop-filter: blur(var(--apui-_glass-blur)) saturate(var(--apui-surface-glass-saturation));
   }
 
-  .apui-alert[data-surface='glass'] [data-scope='alert'][data-part='icon'] {
+  .apui-alert[data-surface^='glass'] [data-scope='alert'][data-part='icon'] {
     color: var(--apui-_tone-text);
   }
 
   @supports not (backdrop-filter: blur(1px)) {
-    .apui-alert[data-surface='glass'] {
+    .apui-alert[data-surface^='glass'] {
       border-color: var(--apui-border-muted);
       background: var(--apui-surface-raised);
     }
   }
 
   @media (prefers-reduced-transparency: reduce) {
-    .apui-alert[data-surface='glass'] {
+    .apui-alert[data-surface^='glass'] {
       border-color: var(--apui-border-muted);
       background: var(--apui-surface-raised);
       backdrop-filter: none;
@@ -230,7 +229,7 @@
       border-color: CanvasText;
     }
 
-    .apui-alert[data-surface='glass'] {
+    .apui-alert[data-surface^='glass'] {
       background: Canvas;
       backdrop-filter: none;
     }
