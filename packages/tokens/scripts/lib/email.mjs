@@ -3,7 +3,7 @@
  * to fixed hex colours for light and dark clients. Email clients don't read
  * custom properties, so every colour in an email is a literal from here.
  */
-import { resolvedCss } from './model.mjs';
+import { resolvedCss, TokenError } from './model.mjs';
 import { NOTICE, phpValue } from './formats.mjs';
 
 /** The themes an email is written for. High contrast is left to the client. */
@@ -47,9 +47,9 @@ export function emailPalettes(model) {
         Object.entries(EMAIL_ROLES).map(([role, path]) => {
           const value = resolvedCss(model, path, { theme });
           if (!/^#[0-9a-f]{6}$/i.test(value)) {
-            throw new Error(
+            throw new TokenError([
               `Email role ${role} (${path}) must resolve to a hex colour, got ${value}`,
-            );
+            ]);
           }
           return [role, value.toLowerCase()];
         }),

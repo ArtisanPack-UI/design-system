@@ -67,6 +67,7 @@ export default function RealtimeExample({
               announcePaused: 'Realtime paused.',
               announceResumed: 'Realtime updating again.',
               announceError: "Realtime can't update. Retrying in {seconds} seconds.",
+              announceErrorOne: "Realtime can't update. Retrying in {seconds} second.",
             }}
           />
           <Button

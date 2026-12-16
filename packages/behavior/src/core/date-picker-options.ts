@@ -22,7 +22,6 @@ import {
   toIsoValue,
 } from '../widgets/date-picker';
 
-/** The accessible names the machine writes. Every stack passes them translated. */
 /** The date picker's built-in strings (`time` is the time list's name). Translate them through `labels`. */
 export const DATE_PICKER_LABELS = {
   trigger: 'Choose date',
@@ -39,6 +38,7 @@ export const DATE_PICKER_LABELS = {
   comparisonRefused: 'That range goes past the dates you can pick',
 } as const;
 
+/** The accessible names the machine writes. Every stack passes them translated. */
 export interface DatePickerLabels {
   /** The calendar button. Default `Choose date`. */
   trigger?: string;
@@ -56,6 +56,8 @@ export interface DatePickerLabels {
   comparisonStarted?: string;
   /** Announced when a one-pick comparison range is refused. Default `That range goes past the dates you can pick`. */
   comparisonRefused?: string;
+  /** The time list. Default `Time`. */
+  time?: string;
 }
 
 export interface DatePickerOptions {

@@ -317,3 +317,69 @@ describe('text', () => {
     expect(conditionRowLabel(0, { row: 'Bedingung {index}' })).toBe('Bedingung 1');
   });
 });
+
+describe('unknown property types', () => {
+  const dated = { key: 'when', label: 'When', type: 'date' } as unknown as ConditionProperty;
+
+  it('treats a type it doesn’t know as text', () => {
+    expect(conditionOperators(dated)).toEqual(CONDITION_OPERATORS.text);
+    expect(createCondition([dated])).toMatchObject({ property: 'when', operator: 'is' });
+    expect(conditionValueControl(dated)).toEqual({ control: 'input', inputType: 'text' });
+    expect(conditionProperties([dated])[0]?.type).toBe('text');
+  });
+
+  it('validates and sanitizes rows on such a property without throwing', () => {
+    const rows = [{ id: 'a', property: 'when', operator: 'is', value: 'today' }];
+    expect(() => validateConditions(rows, [dated])).not.toThrow();
+    expect(Object.keys(validateConditions(rows, [dated]))).toEqual([]);
+    expect(sanitizeConditions(rows, [dated])[0]?.operator).toBe('is');
+    const proto = { key: 'p', label: 'P', type: 'constructor' } as unknown as ConditionProperty;
+    expect(conditionOperators(proto)).toEqual(CONDITION_OPERATORS.text);
+  });
+});
+
+describe('inherited names', () => {
+  it('never reads an operator label off Object.prototype', () => {
+    expect(conditionOperatorLabel('toString')).toBe('toString');
+    expect(conditionOperatorLabel('constructor', PROPERTIES[0])).toBe('constructor');
+  });
+
+  it('leaves a placeholder named after an inherited member as written', () => {
+    expect(conditionRowLabel(0, { row: 'Row {index} {constructor}' })).toBe('Row 1 {constructor}');
+  });
+});
+
+describe('number values', () => {
+  const numeric: ConditionProperty[] = [{ key: 'n', label: 'N', type: 'number' }];
+  const check = (value: string) =>
+    validateConditions([{ id: 'x', property: 'n', operator: 'eq', value }], numeric).x;
+
+  it.each(['0x1F', '0b11', '0o7', '1e3', 'Infinity', '1.', '--1'])('rejects %s', (value) => {
+    expect(check(value)).toEqual({ value: 'Enter a number.' });
+  });
+
+  it.each(['12', '-3.5', '.5', '-.5', '0'])('accepts %s', (value) => {
+    expect(check(value)).toBeUndefined();
+  });
+});
+
+describe('conditionLimitText plurals', () => {
+  it('uses the singular for one', () => {
+    expect(conditionLimitText(1)).toBe('Up to 1 condition.');
+    expect(conditionLimitText(1, {}, 'en')).toBe('Up to 1 condition.');
+  });
+
+  it('never lets the English singular shadow a translated limit', () => {
+    expect(conditionLimitText(1, { limit: 'Hasta {max} condiciones.' }, 'es')).toBe(
+      'Hasta 1 condiciones.',
+    );
+  });
+
+  it('picks a |-separated form by the locale’s plural rules', () => {
+    const limit = 'zero {max}|one|two|few {max}|many {max}|other {max}';
+    expect(conditionLimitText(2, { limit, limitOne: limit }, 'ar')).toBe('two');
+    expect(conditionLimitText(3, { limit, limitOne: limit }, 'ar')).toBe('few 3');
+    expect(conditionLimitText(11, { limit, limitOne: limit }, 'ar')).toBe('many 11');
+    expect(conditionLimitText(1, { limit, limitOne: limit }, 'ar')).toBe('one');
+  });
+});

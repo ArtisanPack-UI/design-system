@@ -16,6 +16,9 @@ import {
   settingsSaveBarState,
   settingsSaveBarStatus,
 } from '../src/data/settings-layout';
+import { type TranslationCatalogue, translateStrings } from '../src/i18n';
+import { BEHAVIOR_STRINGS } from '../src/strings';
+import ar from '../lang/ar.json';
 
 describe('settingsCount', () => {
   it('counts numbers, numeric strings and lists', () => {
@@ -156,5 +159,31 @@ describe('SETTINGS_LAYOUT_STRINGS', () => {
       '2 things to fix before saving',
     );
     for (const value of Object.values(SETTINGS_LAYOUT_STRINGS)) expect(value).not.toBe('');
+  });
+});
+
+describe('Laravel-style locales', () => {
+  it('uses the Portuguese digits for pt_BR', () => {
+    expect(settingsLayoutPlural(undefined, 'changes', 1000, 'pt_BR')).toBe('1.000 unsaved changes');
+  });
+});
+
+describe('Arabic plural forms (D-093)', () => {
+  const strings = translateStrings(BEHAVIOR_STRINGS, ar as TranslationCatalogue).settingsLayout;
+  const changes = (count: number) => settingsChangesText({ changes: count, strings, locale: 'ar' });
+  const digits = (count: number) => new Intl.NumberFormat('ar').format(count);
+
+  it('uses the dual for 2, the few form for 3 and the many form for 11', () => {
+    expect(changes(2)).toBe('تغييران غير محفوظين');
+    expect(changes(3)).toBe(`${digits(3)} تغييرات غير محفوظة`);
+    expect(changes(11)).toBe(`${digits(11)} تغييرًا غير محفوظ`);
+    expect(changes(100)).toBe(`${digits(100)} تغيير غير محفوظ`);
+  });
+
+  it('never shows the | separator', () => {
+    for (const count of [1, 2, 3, 11, 100]) {
+      expect(changes(count)).not.toContain('|');
+      expect(settingsErrorsTitle({ errors: count, strings, locale: 'ar' })).not.toContain('|');
+    }
   });
 });

@@ -8860,6 +8860,7 @@ return [
 					'clearAllCount'      => 'Clear all {count}',
 					'more'               => '+{count} more',
 					'moreAccessible'     => 'Show {count} more filters',
+					'moreAccessibleOne'  => 'Show {count} more filter',
 					'moreTitle'          => '{count} more filters',
 					'remove'             => 'Remove filter: {filter}',
 					'copyLink'           => 'Copy link',
@@ -8887,7 +8888,7 @@ return [
 					'cleared'            => 'All filters cleared. Report updating.',
 					'updating'           => 'Report updating.',
 				],
-				'description' => 'Built-in text. {count} is a number of filters, {filter} a filter as read ("Country is any of United States, Germany") and {site} the site\'s name. Keys you leave out keep their defaults; Livewire translates them through __().',
+				'description' => 'Built-in text. {count} is a number of filters, {filter} a filter as read ("Country is any of United States, Germany") and {site} the site\'s name. moreAccessibleOne names the more chip when one filter is folded; a translated moreAccessible may carry more plural forms separated by |. Keys you leave out keep their defaults; Livewire translates them through __().',
 			],
 			[
 				'name'        => 'classes',
@@ -11269,9 +11270,10 @@ return [
 					'announcePaused'   => 'Live updates paused.',
 					'announceResumed'  => 'Live updates resumed.',
 					'announceError'    => 'Live updates failed. Retrying in {seconds} seconds.',
+					'announceErrorOne' => 'Live updates failed. Retrying in {seconds} second.',
 					'announceErrorNow' => 'Live updates failed.',
 				],
-				'description' => 'Built-in text: the visible text by state ({time} is the relative time; the keys without At are for no updatedAt), and what\'s announced ({seconds} is retryIn, formatted for the locale; announceErrorNow is used without it). Name the feed in the announcements when the page has more than one, such as "Realtime paused." Keys you leave out keep their defaults; Livewire translates them through __().',
+				'description' => 'Built-in text: the visible text by state ({time} is the relative time; the keys without At are for no updatedAt), and what\'s announced ({seconds} is retryIn, formatted for the locale; announceErrorOne is used when it is one, and a translated announceError may carry more plural forms separated by |; announceErrorNow is used without it). Name the feed in the announcements when the page has more than one, such as "Realtime paused." Keys you leave out keep their defaults; Livewire translates them through __().',
 			],
 			[
 				'name'        => 'classes',

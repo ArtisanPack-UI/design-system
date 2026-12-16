@@ -219,6 +219,7 @@ export {
 } from './icons';
 export {
   normalizeLocale,
+  pluralForm,
   translateStrings,
   translateText,
   type Translated,

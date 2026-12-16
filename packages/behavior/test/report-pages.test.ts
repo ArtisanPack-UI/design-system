@@ -135,3 +135,37 @@ describe('untrusted registrations', () => {
     expect(performance.now() - start).toBeLessThan(500);
   });
 });
+
+describe('Laravel-style locales', () => {
+  it('sorts with a pt_BR locale instead of throwing', () => {
+    const list = sortReportPages(
+      [
+        { id: 'b', label: 'Ônibus', href: '/b' },
+        { id: 'a', label: 'Abacaxi', href: '/a' },
+      ],
+      { locale: 'pt_BR' },
+    );
+    expect(ids(list)).toEqual(['a', 'b']);
+  });
+});
+
+describe('protocol-relative hrefs and credit patterns', () => {
+  it('drops hrefs that link to another origin without a scheme', () => {
+    const shown = reportPages([
+      { id: 'a', label: 'A', href: '//evil.example/x' },
+      { id: 'b', label: 'B', href: '/\\evil.example' },
+      { id: 'c', label: 'C', href: '\\\\evil.example' },
+      { id: 'd', label: 'D', href: ' //evil.example' },
+      { id: 'e', label: 'E', href: '/analytics' },
+      { id: 'f', label: 'F', href: 'https://acme.test/analytics' },
+    ]);
+    expect(shown.map((page) => page.id)).toEqual(['e', 'f']);
+  });
+
+  it('credits a package name holding replacement patterns as written', () => {
+    const page = { id: 'x', label: 'X', href: '/x', package: 'a$&b' };
+    expect(reportPageCredit(page)).toBe('Provided by a$&b');
+    expect(reportPageCredit({ ...page, package: "$`$'$$" })).toBe("Provided by $`$'$$");
+    expect(reportPageCredit(page, '{package} · {package}')).toBe('a$&b · a$&b');
+  });
+});

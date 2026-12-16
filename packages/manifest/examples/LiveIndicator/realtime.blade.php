@@ -14,6 +14,7 @@
 				'announcePaused' => __( 'Realtime paused.' ),
 				'announceResumed' => __( 'Realtime updating again.' ),
 				'announceError' => __( 'Realtime can\'t update. Retrying in {seconds} seconds.' ),
+				'announceErrorOne' => __( 'Realtime can\'t update. Retrying in {seconds} second.' ),
 			]"
 			x-on:visibilitychange.document="document.hidden ? set( 'hidden' ) : $wire.resume()"
 		/>

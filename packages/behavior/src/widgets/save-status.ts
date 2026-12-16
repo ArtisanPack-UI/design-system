@@ -33,6 +33,7 @@
  *
  * The Alpine component is `apuiSaveStatus`; React and Vue have `useSaveStatus`.
  */
+import { normalizeLocale, pluralForm } from '../i18n';
 
 import { announceFrom } from './announcer';
 
@@ -175,7 +176,9 @@ function queuedLabel(
       : name in SAVE_STATUS_LABELS
         ? label(labels, name as keyof typeof SAVE_STATUS_LABELS)
         : label(labels, 'queued');
-  return fill(text, { count: new Intl.NumberFormat(locale).format(count) });
+  return fill(pluralForm(text, count, locale), {
+    count: new Intl.NumberFormat(locale).format(count),
+  });
 }
 
 /** Fills `{name}` placeholders. */
@@ -212,11 +215,12 @@ export function saveStatusQueued(value: unknown): number {
 
 /** A locale `Intl` accepts, else `undefined` (the browser's). */
 function safeLocale(locale: string | null | undefined): string | undefined {
-  if (!locale) return undefined;
+  const tag = normalizeLocale(locale);
+  if (!tag) return undefined;
   try {
-    return Intl.RelativeTimeFormat.supportedLocalesOf(locale).length > 0 &&
-      Intl.PluralRules.supportedLocalesOf(locale).length > 0
-      ? locale
+    return Intl.RelativeTimeFormat.supportedLocalesOf(tag).length > 0 &&
+      Intl.PluralRules.supportedLocalesOf(tag).length > 0
+      ? tag
       : undefined;
   } catch {
     return undefined;

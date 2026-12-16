@@ -64,6 +64,16 @@ describe('states, text and icons', () => {
     expect(saveStatusLabel('conflict')).toBe('Changed elsewhere');
   });
 
+  it('picks a |-separated plural form, and takes a Laravel locale (D-093)', () => {
+    const labels = { queued: 'zero|one|two {count}|few {count}|many {count}|other {count}' };
+    const n = (count: number) => new Intl.NumberFormat('ar').format(count);
+    expect(saveStatusLabel('offline', { queued: 2, labels, locale: 'ar' })).toBe(`two ${n(2)}`);
+    expect(saveStatusLabel('offline', { queued: 11, labels, locale: 'ar' })).toBe(`many ${n(11)}`);
+    expect(saveStatusLabel('offline', { queued: 1000, locale: 'pt_BR' })).toBe(
+      'Offline · 1.000 changes waiting',
+    );
+  });
+
   it('adds the relative time to saved', () => {
     expect(saveStatusLabel('saved', { savedAt: ago(10), now: NOW })).toBe('Saved just now');
     expect(saveStatusLabel('saved', { savedAt: ago(120), now: NOW, locale: 'en' })).toBe(
