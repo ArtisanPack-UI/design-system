@@ -226,3 +226,21 @@ Exported from `@artisanpack-ui/behavior`. Markdown's formatting toolbar runs on 
 `options` takes `linkUrl`, the placeholder URL a new link gets (translate it), and for the keydown handlers `shortcuts` (from `resolveMarkdownShortcuts`) and `apple`.
 
 Shortcuts are spelled like Spotlight's: modifiers and a key joined with `+`, where `mod` is ⌘ on Apple platforms and Ctrl elsewhere. The defaults avoid keys browsers and operating systems reserve. While the source has focus, `mod+k` inserts a link and doesn't reach a page-wide ⌘K; to keep ⌘K global, set `link` to `false` or another key.
+
+## Translations
+
+Exported from `@artisanpack-ui/behavior`. Every string the engine writes on its own (names, hints, announcements, errors) sits in an exported table such as `CHART_STRINGS` or `CONDITION_STRINGS`, and the components take replacements through their `labels` or `strings` option or a prop ending in `Label`. The package ships catalogues for nine languages as `@artisanpack-ui/behavior/lang/<locale>.json`: `en`, `es`, `fr`, `de`, `it`, `ja`, `pt_BR`, `zh_CN` and `ar`. Each is a Laravel JSON catalogue keyed by the English text.
+
+`translateStrings(table, catalogue)` returns the table with every string looked up in a catalogue; `translateText(text, catalogue)` does one string. Spread your own overrides over a shipped catalogue and pass the result to the component:
+
+```ts
+import { CHART_STRINGS, translateStrings } from '@artisanpack-ui/behavior';
+import es from '@artisanpack-ui/behavior/lang/es.json';
+
+const strings = translateStrings(CHART_STRINGS, { ...es, Unusual: 'Atípico' });
+// <Chart strings={strings} … />
+```
+
+Livewire translates the same English keys with `__()`, so the catalogues also work as your app's `lang/<locale>.json`. Placeholders keep each table's own syntax (`{count}`, or `:count` in the form editors), and a translation keeps the same ones.
+
+Plural strings carry English's forms, such as `rate` and `rateOne`. A language with more forms, such as Arabic's few and many, passes them with the form's name added (`rateFew`, `rateMany`) through the component's option.

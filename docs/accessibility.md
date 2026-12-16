@@ -30,7 +30,7 @@ The components can't know everything about your content. These are on you:
 - **Keep labels visible.** A placeholder never replaces a label.
 - **Don't put the only copy of an error in a toast.** Toasts disappear. Show blocking errors in the form (with the field's `error`, a [ValidationSummary](https://docs.artisanpackui.dev/documentation/design-system/components/validation-summary) or an [Alert](https://docs.artisanpackui.dev/documentation/design-system/components/alert)) and use toasts for confirmations.
 - **Give images alternative text**, and mark decorative ones as decorative.
-- **Translate the built-in strings.** The text the components render on their own (close buttons, "No results", screen-reader announcements) comes from props ending in `Label`, such as `closeLabel`, so you can supply your language.
+- **Translate the built-in strings.** The text the components render on their own (close buttons, "No results", screen-reader announcements) comes from props ending in `Label`, such as `closeLabel`, or a component's `labels` or `strings` option, so you can supply your language. The behavior package ships catalogues for nine languages: see [Translations](behavior/helpers.md#translations).
 - **Keep contrast when you customize.** Tokens are checked; overrides you write by hand aren't. Don't lower text contrast with opacity.
 - **Keep the markup's state in headless mode.** If you replace the visual layer, don't hide or reveal content with CSS alone. See [Headless](theming/headless.md).
 
