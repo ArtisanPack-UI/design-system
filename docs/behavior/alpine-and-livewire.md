@@ -1,6 +1,6 @@
 ---
 title: Alpine and Livewire
-menu_order: 1
+menu_order: 10
 ---
 
 # Alpine and Livewire
@@ -15,7 +15,7 @@ import apuiBehavior from '@artisanpack-ui/behavior/alpine';
 document.addEventListener('alpine:init', () => window.Alpine.plugin(apuiBehavior));
 ```
 
-Without a bundler, load the prebuilt script (`@artisanpackScripts` in Livewire UI Components) before Livewire's script. See [Without a Bundler](Getting-Started-Without-A-Bundler).
+Without a bundler, load the prebuilt script (`@artisanpackScripts` in Livewire UI Components) before Livewire's script. See [Without a Bundler](../getting-started/without-a-bundler.md).
 
 ## A widget
 

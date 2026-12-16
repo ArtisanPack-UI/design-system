@@ -8,7 +8,7 @@ import type { Stack } from '../src';
 
 const root = join(__dirname, '..');
 const guide = (stack: Stack) =>
-  readFileSync(join(root, '../../docs/upgrade', `${stack}.md`), 'utf8');
+  readFileSync(join(root, '../../docs/upgrading', `${stack}.md`), 'utf8');
 
 describe('upgrade guides', () => {
   it('are up to date with their templates and the rules', () => {
@@ -31,7 +31,9 @@ describe('upgrade guides', () => {
     }
     expect(text).toContain('security fixes only for 12 months');
     // Plain YAML title: the docs site's importer reads it verbatim, quotes included.
-    expect(text).toMatch(/^---\ntitle: Upgrading [^"\n]+\nmenu_order: [1-3]\n---\n\n# Upgrading /);
+    expect(text).toMatch(
+      /^---\ntitle: Upgrading [^"\n]+\nmenu_order: [1-3]0\nredirect_from: upgrade\/(?:livewire|react|vue)\n---\n\n# Upgrading /,
+    );
     expect(text).toContain("@import '@artisanpack-ui/css';");
     expect(text).toContain("@import 'tailwindcss';");
     expect(text).toContain('data-preset');
@@ -72,7 +74,7 @@ describe('guide titles', () => {
 
   it('writes a plain scalar title', () => {
     expect(build('Upgrading to React 2.0')()).toMatch(
-      /^---\ntitle: Upgrading to React 2\.0\nmenu_order: 2\n---/,
+      /^---\ntitle: Upgrading to React 2\.0\nmenu_order: 20\nredirect_from: upgrade\/react\n---/,
     );
   });
 

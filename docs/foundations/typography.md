@@ -1,6 +1,6 @@
 ---
 title: Typography
-menu_order: 3
+menu_order: 30
 ---
 
 # Typography
@@ -23,7 +23,7 @@ Geist and Geist Mono are free (SIL Open Font License). **The design system's CSS
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
 ```
 
-To use your own fonts, set the family tokens in your CSS or in a [brand preset](Theming-Brand-Presets) (`--font-sans`, `--font-mono` and `--font-display` options). For Arabic and Hebrew, add a script font to `--apui-font-family-sans`.
+To use your own fonts, set the family tokens in your CSS or in a [brand preset](../theming/brand-presets.md) (`--font-sans`, `--font-mono` and `--font-display` options). For Arabic and Hebrew, add a script font to `--apui-font-family-sans`.
 
 | Token | Value |
 |---|---|
@@ -77,7 +77,7 @@ To use your own fonts, set the family tokens in your CSS or in a [brand preset](
 }
 ```
 
-The [Heading](components/heading) and [Text](components/text) components apply the styles for you, and the [Tailwind utilities](Styling-Tailwind-Utilities) include `text-heading-md`, `text-body-sm` and the rest.
+The [Heading](https://docs.artisanpackui.dev/documentation/design-system/components/heading) and [Text](https://docs.artisanpackui.dev/documentation/design-system/components/text) components apply the styles for you, and the [Tailwind utilities](../styling/tailwind-utilities.md) include `text-heading-md`, `text-body-sm` and the rest.
 
 ## Rules
 

@@ -1,6 +1,6 @@
 ---
 title: React and Vue
-menu_order: 2
+menu_order: 20
 ---
 
 # React and Vue

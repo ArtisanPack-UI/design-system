@@ -1,9 +1,9 @@
 ---
 title: Testing Package
-menu_order: 6
+menu_order: 60
 ---
 
-# @artisanpack-ui/testing
+# Testing Package
 
 The quality gates every component passes, in every stack it ships in. Use them if you build components on the design system and want the same guarantees.
 
@@ -11,7 +11,7 @@ The quality gates every component passes, in every stack it ships in. Use them i
 |---|---|
 | **Cross-stack visual regression**, with a right-to-left pass | A screenshot that differs from the baseline, or from another stack's |
 | **Accessibility** | An axe violation (WCAG 2.2 A and AA) on any fixture sheet, or a root element or role the manifest doesn't allow |
-| **API parity** | Props, parts or events that drift from the [manifest](Packages-Manifest) |
+| **API parity** | Props, parts or events that drift from the [manifest](manifest.md) |
 
 The visual and accessibility gates run through `apui-gates check`. API parity is a separate check that runs in your unit tests. See [API parity](#api-parity).
 

@@ -1,6 +1,6 @@
 ---
 title: Theming
-menu_order: 4
+menu_order: 50
 ---
 
 # Theming
@@ -9,13 +9,13 @@ Everything visual is a token, so theming means changing tokens. There are five l
 
 | Level | What you change | Page |
 |---|---|---|
-| **Theme** | Light, dark or high contrast, chosen by the visitor or by you | [Themes](Theming-Themes) |
-| **Preset** | A named look: Ledger, Harbor, or your own | [Presets](Theming-Presets) |
-| **Brand** | Your colors and fonts, generated into a preset that keeps every contrast check passing | [Brand Presets](Theming-Brand-Presets) |
-| **Tokens** | Any single token, for the whole app, a region or one component | [Customizing Tokens](Theming-Customizing-Tokens) |
-| **Visual layer** | The component styles themselves: replace them with your own | [Headless](Theming-Headless) |
+| **Theme** | Light, dark or high contrast, chosen by the visitor or by you | [Themes](theming/themes.md) |
+| **Preset** | A named look: Ledger, Harbor, or your own | [Presets](theming/presets.md) |
+| **Brand** | Your colors and fonts, generated into a preset that keeps every contrast check passing | [Brand Presets](theming/brand-presets.md) |
+| **Tokens** | Any single token, for the whole app, a region or one component | [Customizing Tokens](theming/customizing-tokens.md) |
+| **Visual layer** | The component styles themselves: replace them with your own | [Headless](theming/headless.md) |
 
-[Glass](Theming-Glass) is a surface option on container components, not a theme.
+[Glass](theming/glass.md) is a surface option on container components, not a theme.
 
 ## Attributes, not classes
 
@@ -41,4 +41,4 @@ Components never check these attributes. They read tokens, and the attributes re
 
 Some guarantees hold whatever you set: a visible focus ring, the 24px minimum target size, and each component's parts, ARIA and keyboard behavior.
 
-Contrast (4.5:1 text, 3:1 edges) holds for the built-in themes and presets, and for any preset the [preset generator](Theming-Brand-Presets) writes: it refuses to write one that breaks a contrast floor. A color token you override by hand isn't checked, so check those pairs yourself. See [Customizing Tokens](Theming-Customizing-Tokens).
+Contrast (4.5:1 text, 3:1 edges) holds for the built-in themes and presets, and for any preset the [preset generator](theming/brand-presets.md) writes: it refuses to write one that breaks a contrast floor. A color token you override by hand isn't checked, so check those pairs yourself. See [Customizing Tokens](theming/customizing-tokens.md).

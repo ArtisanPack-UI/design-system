@@ -1,6 +1,6 @@
 ---
 title: Icons
-menu_order: 7
+menu_order: 70
 ---
 
 # Icons
@@ -15,7 +15,7 @@ Every icon renders the same way:
 
 - A 24×24 `<svg>` with `stroke="currentColor"` at stroke width 1.5, so it takes the text color around it.
 - Sized by the component or part it sits in, from `--apui-icon-size-sm` (14px), `-md` (16px) and `-lg` (20px).
-- `aria-hidden="true"`, because an icon beside text is decorative. The [Icon](components/icon) component's `label` makes a standalone icon `role="img"` with an accessible name.
+- `aria-hidden="true"`, because an icon beside text is decorative. The [Icon](https://docs.artisanpackui.dev/documentation/design-system/components/icon) component's `label` makes a standalone icon `role="img"` with an accessible name.
 
 ## Adding or replacing icons
 
@@ -41,7 +41,7 @@ Livewire UI Components falls back to Blade Icons for names outside the registry,
 
 ## Right-to-left
 
-Icons that point a direction flip under `dir="rtl"`. The registry keeps the list of directional icons, `arrow-left`, `arrow-right`, `chevron-left` and `chevron-right` by default, and every component follows it. Add your own directional icons with `registerDirectionalIcons()` (`IconRegistry::registerDirectional()` in Livewire), or set `mirror` on a single [Icon](components/icon).
+Icons that point a direction flip under `dir="rtl"`. The registry keeps the list of directional icons, `arrow-left`, `arrow-right`, `chevron-left` and `chevron-right` by default, and every component follows it. Add your own directional icons with `registerDirectionalIcons()` (`IconRegistry::registerDirectional()` in Livewire), or set `mirror` on a single [Icon](https://docs.artisanpackui.dev/documentation/design-system/components/icon).
 
 Non-directional icons, numbers, media controls and chart time axes never mirror.
 

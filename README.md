@@ -17,7 +17,7 @@ Token-driven design system for ArtisanPack UI: DTCG design tokens, a plain-CSS c
 | [`@artisanpack-ui/behavior`](packages/behavior) | Interaction engine on Zag and Floating UI, with Alpine, React and Vue adapters, the icon registry and the theme helpers |
 | [`@artisanpack-ui/manifest`](packages/manifest) | One JSON API contract per component, with its examples in all three stacks |
 | [`@artisanpack-ui/testing`](packages/testing) | Quality gates: cross-stack visual regression, axe and API parity |
-| [`@artisanpack-ui/codemods`](packages/codemods) | Upgrade rules, the React and Vue codemods and the [upgrade guides](docs/upgrade.md) |
+| [`@artisanpack-ui/codemods`](packages/codemods) | Upgrade rules, the React and Vue codemods and the [upgrade guides](docs/upgrading.md) |
 
 The repo root is also a Composer package, `artisanpack-ui/design-system`, with the PHP side of the manifest and the gates ([D-016](contributing/decisions.md#d-016-the-quality-gates-ship-as-artisanpack-uitesting-plus-a-composer-kit)).
 

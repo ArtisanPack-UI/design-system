@@ -1,6 +1,6 @@
 ---
 title: Color
-menu_order: 2
+menu_order: 20
 ---
 
 # Color
@@ -25,7 +25,7 @@ From lowest to highest:
 | `--apui-surface-default` | Cards, panels, tables, form sections |
 | `--apui-surface-raised` | A container inside a container, a selected segment |
 | `--apui-surface-overlay` | Dialogs, menus, toasts and popovers, always with `--apui-elevation-overlay` |
-| `--apui-surface-glass` | Opt-in [glass](Theming-Glass) |
+| `--apui-surface-glass` | Opt-in [glass](../theming/glass.md) |
 | `--apui-surface-inverse` | Tooltips and the inverse toast |
 
 | Token | Light | Dark | High contrast |

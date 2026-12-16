@@ -1,6 +1,6 @@
 ---
 title: Cascade Layers
-menu_order: 1
+menu_order: 10
 ---
 
 # Cascade Layers
@@ -49,4 +49,4 @@ Tailwind v4 also uses cascade layers. Put the design system between Tailwind's `
 @layer theme, base, apui, components, utilities;
 ```
 
-Tailwind's Preflight then never restyles a component, and a Tailwind utility on a component still wins. See [With Tailwind](Getting-Started-Tailwind).
+Tailwind's Preflight then never restyles a component, and a Tailwind utility on a component still wins. See [With Tailwind](../getting-started/tailwind.md).

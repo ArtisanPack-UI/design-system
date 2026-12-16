@@ -1,6 +1,7 @@
 ---
 title: Upgrading @artisanpack-ui/react 1.x to 2.0
-menu_order: 2
+menu_order: 20
+redirect_from: upgrade/react
 ---
 
 # Upgrading @artisanpack-ui/react 1.x to 2.0

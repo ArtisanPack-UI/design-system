@@ -1,6 +1,6 @@
 ---
 title: Helpers
-menu_order: 4
+menu_order: 40
 ---
 
 # Helpers
@@ -19,7 +19,7 @@ Exported from `@artisanpack-ui/behavior`:
 | `watchTheme(callback)` | Calls back when the choice changes, in this tab or another, or when the OS scheme changes |
 | `themeScript(options)` | The blocking `<head>` script that applies the stored theme before first paint |
 
-Choices are `light`, `dark`, `high-contrast` and `system`, stored in `localStorage` under `apui-theme`. See [Themes](Theming-Themes).
+Choices are `light`, `dark`, `high-contrast` and `system`, stored in `localStorage` under `apui-theme`. See [Themes](../theming/themes.md).
 
 ## Icons
 
@@ -32,7 +32,7 @@ Exported from `@artisanpack-ui/behavior/icons`:
 | `registerIcons(icons)` | Adds or replaces icons. Only plain SVG shapes are accepted |
 | `registerDirectionalIcons(names)` | Marks icons that should mirror in right-to-left |
 
-See [Icons](Foundations-Icons).
+See [Icons](../foundations/icons.md).
 
 ## Content and data
 

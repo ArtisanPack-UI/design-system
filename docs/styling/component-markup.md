@@ -1,6 +1,6 @@
 ---
 title: Component Markup
-menu_order: 2
+menu_order: 20
 ---
 
 # Component Markup
@@ -25,7 +25,7 @@ Each component has one root class, `apui-` plus its name in kebab-case: `apui-bu
 | `data-variant` | The component's variants, such as `solid`, `soft`, `outline`, `ghost`, `link` |
 | `data-color` | `primary`, `secondary`, `accent`, `neutral`, `success`, `warning`, `error`, `info` |
 | `data-size` | `xs`, `sm`, `md`, `lg`, `xl`, where the component has sizes |
-| `data-surface` | `default`, or `glass` on components that support [glass](Theming-Glass) |
+| `data-surface` | `default`, or `glass` on components that support [glass](../theming/glass.md) |
 
 ## State is native or a data attribute
 
@@ -57,7 +57,7 @@ Scope part selectors by `data-scope`, so a card inside a dialog never picks up t
 [data-scope='card'][data-part='title'] { … }
 ```
 
-Each [component page](Components) lists its parts. Part names are shared across components where they mean the same thing: `root`, `label`, `control`, `hint`, `error`, `icon`, `header`, `title`, `body`, `footer`, `trigger`, `content`.
+Each [component page](../components.md) lists its parts. Part names are shared across components where they mean the same thing: `root`, `label`, `control`, `hint`, `error`, `icon`, `header`, `title`, `body`, `footer`, `trigger`, `content`.
 
 ## Adding classes to a part
 
