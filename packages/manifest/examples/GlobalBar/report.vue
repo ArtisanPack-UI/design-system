@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { GlobalBar } from '@artisanpack-ui/vue';
 import {
   parseReportState,
@@ -23,7 +23,8 @@ const dimensions: ReportDimension[] = [
   { key: 'page', label: 'Page', group: 'Content', type: 'url' },
 ];
 
-const report = ref(parseReportState(window.location.search, { dimensions }));
+// No window on the server: read the URL once mounted (or pass the request's query string).
+const report = ref(parseReportState('', { dimensions }));
 
 function onChange({ state }: ReportChange) {
   report.value = state;
@@ -32,7 +33,10 @@ function onChange({ state }: ReportChange) {
 
 // Back and Forward restore the state the URL holds.
 const onPop = () => (report.value = parseReportState(window.location.search, { dimensions }));
-window.addEventListener('popstate', onPop);
+onMounted(() => {
+  onPop();
+  window.addEventListener('popstate', onPop);
+});
 onBeforeUnmount(() => window.removeEventListener('popstate', onPop));
 </script>
 
