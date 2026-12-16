@@ -198,6 +198,12 @@
       outline-offset: calc(-1 * var(--apui-border-width));
     }
 
+    /* Forced colors drop the error edge's box-shadow: invalid keeps a heavier, dashed edge. */
+    .apui-segmented-control[data-invalid] [data-scope='segmented-control'][data-part='track'] {
+      outline-width: 2px;
+      outline-style: dashed;
+    }
+
     [data-scope='segmented-control'][data-part='item']:has(> [data-part='control']:checked) {
       background: Highlight;
       color: HighlightText;
