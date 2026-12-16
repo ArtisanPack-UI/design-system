@@ -166,6 +166,7 @@
     --apui-motion-duration-fast: var(--apui-duration-150);
     --apui-motion-duration-moderate: var(--apui-duration-200);
     --apui-motion-duration-slow: var(--apui-duration-300);
+    --apui-motion-duration-highlight: var(--apui-duration-1000);
     --apui-motion-ease-standard: var(--apui-ease-in-out);
     --apui-motion-ease-enter: var(--apui-ease-out);
     --apui-motion-ease-exit: var(--apui-ease-in);

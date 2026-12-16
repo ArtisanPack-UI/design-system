@@ -191,6 +191,7 @@ export const tokens = {
   "motion.duration-fast": {"cssVar":"--apui-motion-duration-fast","type":"duration","tier":"semantic","axis":null,"varies":null,"value":"var(--apui-duration-150)","resolved":"150ms"},
   "motion.duration-moderate": {"cssVar":"--apui-motion-duration-moderate","type":"duration","tier":"semantic","axis":null,"varies":null,"value":"var(--apui-duration-200)","resolved":"200ms"},
   "motion.duration-slow": {"cssVar":"--apui-motion-duration-slow","type":"duration","tier":"semantic","axis":null,"varies":null,"value":"var(--apui-duration-300)","resolved":"300ms"},
+  "motion.duration-highlight": {"cssVar":"--apui-motion-duration-highlight","type":"duration","tier":"semantic","axis":null,"varies":null,"value":"var(--apui-duration-1000)","resolved":"1000ms"},
   "motion.ease-standard": {"cssVar":"--apui-motion-ease-standard","type":"cubicBezier","tier":"semantic","axis":null,"varies":null,"value":"var(--apui-ease-in-out)","resolved":"cubic-bezier(0.4, 0, 0.2, 1)"},
   "motion.ease-enter": {"cssVar":"--apui-motion-ease-enter","type":"cubicBezier","tier":"semantic","axis":null,"varies":null,"value":"var(--apui-ease-out)","resolved":"cubic-bezier(0, 0, 0.2, 1)"},
   "motion.ease-exit": {"cssVar":"--apui-motion-ease-exit","type":"cubicBezier","tier":"semantic","axis":null,"varies":null,"value":"var(--apui-ease-in)","resolved":"cubic-bezier(0.4, 0, 1, 1)"},

@@ -4691,6 +4691,41 @@
           }
         },
         {
+          "name": "semantic/motion/duration-highlight",
+          "type": "FLOAT",
+          "description": "How long a just-arrived item's highlight takes to fade (EventLog's new rows, D-079).\nCSS: --apui-motion-duration-highlight",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-motion-duration-highlight)"
+          },
+          "values": {
+            "Strata": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/duration/1000"
+              }
+            },
+            "Forest": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/duration/1000"
+              }
+            },
+            "Harbor": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/duration/1000"
+              }
+            },
+            "Ledger": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/duration/1000"
+              }
+            }
+          }
+        },
+        {
           "name": "semantic/motion/ease-standard",
           "type": "STRING",
           "description": "Movement that starts and ends on screen.\nCSS: --apui-motion-ease-standard",

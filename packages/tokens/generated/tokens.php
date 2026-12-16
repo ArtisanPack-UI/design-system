@@ -1480,6 +1480,15 @@ return [
 			'value'    => 'var(--apui-duration-300)',
 			'resolved' => '300ms',
 		],
+		'motion.duration-highlight'       => [
+			'cssVar'   => '--apui-motion-duration-highlight',
+			'type'     => 'duration',
+			'tier'     => 'semantic',
+			'axis'     => null,
+			'varies'   => null,
+			'value'    => 'var(--apui-duration-1000)',
+			'resolved' => '1000ms',
+		],
 		'motion.ease-standard'            => [
 			'cssVar'   => '--apui-motion-ease-standard',
 			'type'     => 'cubicBezier',

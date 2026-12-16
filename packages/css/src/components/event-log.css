@@ -77,8 +77,8 @@
   }
 
   [data-scope='event-log'][data-part='list']:focus-visible {
-    outline: 2px solid var(--apui-focus-ring-color);
-    outline-offset: 2px;
+    outline: var(--apui-focus-ring-width) solid var(--apui-focus-ring-color);
+    outline-offset: var(--apui-focus-ring-offset);
   }
 
   [data-scope='event-log'][data-part='item'] {
@@ -90,7 +90,7 @@
     padding-inline: 4px;
     border-block-start: var(--apui-border-width) solid var(--apui-border-muted);
     background: transparent;
-    transition: background-color 1s ease-out;
+    transition: background-color var(--apui-motion-duration-highlight) var(--apui-motion-ease-exit);
   }
 
   [data-scope='event-log'][data-part='item']:first-child {

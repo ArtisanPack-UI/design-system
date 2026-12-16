@@ -182,6 +182,7 @@
     inline-size: 40%;
     border-radius: inherit;
     background: var(--apui-color-primary);
+    /* A loop, not a transition: it keeps its own period, as Progress's and Loading's loops do (the motion tokens time transitions). */
     animation: apui-widget-frame-progress 1.2s var(--apui-motion-ease-standard) infinite;
   }
 
