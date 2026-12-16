@@ -11,6 +11,8 @@ on:
     paths:
       - 'docs/**'
       - 'packages/*/src/**'
+      - 'packages/*/php/**'
+      - 'packages/*/schema/**'
       - 'packages/*/package.json'
       - 'composer.json'
       - '.github/workflows/docs-lint.yml'
@@ -19,6 +21,8 @@ on:
     paths:
       - 'docs/**'
       - 'packages/*/src/**'
+      - 'packages/*/php/**'
+      - 'packages/*/schema/**'
       - 'packages/*/package.json'
       - 'composer.json'
   workflow_dispatch:
@@ -28,6 +32,9 @@ permissions:
 
 jobs:
   docs-lint:
+    # Tracks the org repo's main on purpose: every ArtisanPack-UI repo calls
+    # the org's own reusable workflows at @main (the .github repo has no tags),
+    # and this job is read-only with no secrets.
     uses: ArtisanPack-UI/.github/.github/workflows/docs-lint.yml@main
     with:
       archetype: component-library
