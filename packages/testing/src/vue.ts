@@ -44,17 +44,17 @@ export function checkVueParity(
   options: VueParityOptions = {},
 ): Promise<string[]> {
   const resolved = resolve(manifest, options.manifests, options.external);
+  // The same props the declared check reads, so `value` is bound under the
+  // name that check expects: `value` on a component that declares it, and
+  // `modelValue` otherwise.
   const declared = options.declared ?? declaredVueApi(component);
-  // The same name the declared check expects: `value` stays `value` on a
-  // component that declares it, and is `modelValue` otherwise.
-  const declaredProps = declaredVueApi(component).props;
   return checkParity(
     resolved,
     'vue',
     (props, content) => {
       const bound = Object.fromEntries(
         Object.entries(props).map(([name, value]) => [
-          stackPropName(name, 'vue', declaredProps),
+          stackPropName(name, 'vue', declared.props),
           value,
         ]),
       );

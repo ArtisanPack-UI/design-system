@@ -302,4 +302,33 @@ describe('a satellite component (#144)', () => {
     expect(await checkVueParity(VuePrice, manifest)).toEqual([]);
     await expect(expectVueParity(VuePrice, manifest)).resolves.toBeUndefined();
   });
+
+  it('binds value under the name options.declared gives when the component has no props option', async () => {
+    const price = loadManifest('Price', manifests, { external: true });
+    const manifest = {
+      ...price,
+      stacks: { ...price.stacks, vue: { name: 'Price' } },
+      props: price.props.map((prop) =>
+        prop.name === 'amount' ? { ...prop, name: 'value', required: false } : prop,
+      ),
+      // Left out of the base fixture, so the effect check renders a sample value.
+      fixture: { ...price.fixture, props: {} },
+    };
+    // A functional component: its props aren't readable from an options object,
+    // so the caller declares them, and everything bound arrives as attrs. It
+    // doesn't pass attrs through, so a `value` bound as `modelValue` is lost.
+    const VuePrice = (_props: unknown, { attrs }: { attrs: Record<string, unknown> }) =>
+      h('span', { class: 'ec-price', 'data-scope': 'price', 'data-part': 'root' }, [
+        h('span', { 'data-scope': 'price', 'data-part': 'amount' }, String(attrs.value ?? '')),
+        attrs.withTax
+          ? h('span', { 'data-scope': 'price', 'data-part': 'tax' }, 'incl. tax')
+          : null,
+      ]);
+    VuePrice.inheritAttrs = false;
+    const problems = await checkVueParity(VuePrice, manifest, {
+      declared: { props: ['value', 'withTax'], events: [] },
+    });
+    expect(problems.filter((problem) => problem.startsWith('prop value'))).toEqual([]);
+    expect(problems).toEqual([]);
+  });
 });
