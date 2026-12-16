@@ -65,7 +65,7 @@ Names follow each stack's conventions: `leadingIcon` in React and Vue is `leadin
 | [Heading](https://docs.artisanpackui.dev/documentation/design-system/components/heading) | A title from the type scale. |
 | [Text](https://docs.artisanpackui.dev/documentation/design-system/components/text) | Body text with a size, tone and weight, cut to one line with truncate or to a number of lines with clamp. |
 | [TruncateMiddle](https://docs.artisanpackui.dev/documentation/design-system/components/truncate-middle) | Cuts a long path or title in the middle, so its folder and slug both stay readable, with the whole value in a Tooltip and as the accessible name; paths stay left to right. |
-| [Email](https://docs.artisanpackui.dev/documentation/design-system/components/email) | Report and notification emails from one document: a table-based HTML part in fixed palette colours that dark clients switch, 600px wide and fluid to 360px, RTL, a bulletproof button, and a plain-text part with the same content. |
+| [Email](https://docs.artisanpackui.dev/documentation/design-system/components/email) | Report and notification emails from one document: a table-based HTML part in fixed palette colors that dark clients switch, 600px wide and fluid to 360px, RTL, a bulletproof button, and a plain-text part with the same content. |
 | [Divider](https://docs.artisanpackui.dev/documentation/design-system/components/divider) | Separates content with a muted rule: horizontal, vertical or with a label in the middle. |
 | [Icon](https://docs.artisanpackui.dev/documentation/design-system/components/icon) | One Lucide icon from the registry at four sizes, or in a soft-colored tile. |
 

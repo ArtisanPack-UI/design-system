@@ -15,7 +15,7 @@ The design system targets **WCAG 2.2 level AA** in all three stacks. Accessibili
 | **Focus** | A visible focus ring on `:focus-visible` that's never removed. Overlays move focus in on open, trap it while modal, and return it to the trigger on close |
 | **Keyboard** | Everything works without a mouse: arrow keys in menus, tabs, listboxes, sliders and grids, Escape to dismiss, Home and End where they apply. Arrow keys follow the text direction |
 | **Names and descriptions** | Form fields link their label with `for`/`id` and their hint and error with `aria-describedby`. Dialogs link their title and description. Invalid fields set `aria-invalid` |
-| **Announcements** | The toaster is a labelled, polite live region; error toasts are announced at once. Loading states keep their labels and set `aria-busy` |
+| **Announcements** | The toaster is a labeled, polite live region; error toasts are announced at once. Loading states keep their labels and set `aria-busy` |
 | **Target size** | Controls smaller than 24px extend their hit area to 24px (WCAG 2.5.8) |
 | **Motion and transparency** | Movement stops under `prefers-reduced-motion`; glass turns opaque under `prefers-reduced-transparency` |
 | **High contrast** | A [high-contrast theme](theming/themes.md), plus support for Windows forced-colors mode |
