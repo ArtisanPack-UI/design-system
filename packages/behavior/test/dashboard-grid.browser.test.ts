@@ -668,3 +668,236 @@ describe('edit mode ending mid-gesture', () => {
     await page.close();
   });
 });
+
+/** Records `layout-change` details on `window.changes`. */
+async function recordChanges(page: Page) {
+  await page.evaluate(() => {
+    const w = window as unknown as { changes: unknown[] };
+    w.changes = [];
+    document
+      .querySelector('#dash')!
+      .addEventListener('layout-change', (event) => w.changes.push((event as CustomEvent).detail));
+  });
+}
+
+const changes = (page: Page) =>
+  page.evaluate(
+    () =>
+      (window as unknown as { changes: { change: Record<string, string> }[] }).changes ?? [],
+  );
+
+describe('single clicks instead of dragging (WCAG 2.5.7)', () => {
+  it('picks a widget up by clicking its grip, and drops it with a second click', async () => {
+    const { page, errors } = await open(dashboard());
+    await page.click('[data-widget-id="revenue"] [data-part="grip"]');
+    expect(await page.getAttribute('[data-widget-id="revenue"]', 'data-grabbed')).toBe('');
+    expect(
+      await page.getAttribute('[data-widget-id="revenue"] [data-part="grip"]', 'aria-pressed'),
+    ).toBe('true');
+    expect(await announced(page)).toBe('Revenue picked up, row 1, column 1.');
+    expect(await focused(page)).toBe('revenue:grip');
+    // Arrow keys work after a click pick-up, as after Space.
+    await page.keyboard.press('ArrowDown');
+    expect(await cell(page, 'revenue')).toMatchObject({ row: 2 });
+    await page.click('[data-widget-id="revenue"] [data-part="grip"]');
+    await settle(page);
+    expect(await page.getAttribute('[data-widget-id="revenue"]', 'data-grabbed')).toBeNull();
+    expect(
+      await page.getAttribute('[data-widget-id="revenue"] [data-part="grip"]', 'aria-pressed'),
+    ).toBe('false');
+    expect(await announced(page)).toBe('Revenue dropped, row 2, column 1.');
+    const layout = await data<Item[]>(page, '#dash', 'layout');
+    expect(layout.find((item) => item.id === 'revenue')).toMatchObject({ y: 1 });
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('puts a held widget where the grid is clicked', async () => {
+    const { page } = await open(dashboard());
+    await recordChanges(page);
+    await page.click('[data-widget-id="orders"] [data-part="grip"]');
+    // A cell the chart covers: the widget lands there and pushes the chart down.
+    const to = await cellCentre(page, 4, 3);
+    await page.mouse.click(to.x, to.y);
+    await settle(page);
+    const layout = await data<Item[]>(page, '#dash', 'layout');
+    expect(layout.find((item) => item.id === 'orders')).toMatchObject({ x: 4, y: 3 });
+    expect(layout.find((item) => item.id === 'chart')!.y).toBeGreaterThanOrEqual(5);
+    expect((await changes(page)).map((detail) => detail.change)).toEqual([
+      { type: 'move', id: 'orders', method: 'pointer' },
+    ]);
+    expect(await page.getAttribute('[data-widget-id="orders"]', 'data-grabbed')).toBeNull();
+    await page.close();
+  });
+
+  it("toggles once for Space and the click a keyup can follow it with", async () => {
+    const { page } = await open(dashboard());
+    await page.focus('[data-widget-id="visitors"] [data-part="grip"]');
+    await page.keyboard.press('Space');
+    // Firefox sends a click (detail 0) on Space's keyup even when keydown was prevented.
+    await page.evaluate(() =>
+      document
+        .querySelector<HTMLElement>('[data-widget-id="visitors"] [data-part="grip"]')!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 0 })),
+    );
+    expect(
+      await page.getAttribute('[data-widget-id="visitors"] [data-part="grip"]', 'aria-pressed'),
+    ).toBe('true');
+    await page.keyboard.press('Escape');
+    await page.close();
+  });
+
+  it("doesn't leave a widget held after a pointer drag of its grip", async () => {
+    const { page } = await open(dashboard());
+    const grip = (await page
+      .locator('[data-widget-id="revenue"] [data-part="grip"]')
+      .boundingBox())!;
+    const to = await cellCentre(page, 6, 3);
+    await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(to.x, to.y, { steps: 6 });
+    await page.mouse.up();
+    await settle(page);
+    expect(await page.getAttribute('[data-widget-id="revenue"]', 'data-grabbed')).toBeNull();
+    expect(
+      await page.getAttribute('[data-widget-id="revenue"] [data-part="grip"]', 'aria-pressed'),
+    ).toBe('false');
+    await page.close();
+  });
+
+  it('steps the size with a size chip rendered as a button', async () => {
+    const { page } = await open(dashboard());
+    await recordChanges(page);
+    await page.evaluate(() => {
+      const chip = document.querySelector('[data-widget-id="revenue"] [data-part="sizeChip"]')!;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('data-scope', 'dashboard-widget');
+      button.setAttribute('data-part', 'sizeChip');
+      button.textContent = chip.textContent;
+      chip.replaceWith(button);
+    });
+    await page.click('[data-widget-id="revenue"] [data-part="sizeChip"]');
+    await settle(page);
+    const layout = await data<Item[]>(page, '#dash', 'layout');
+    expect(layout.find((item) => item.id === 'revenue')).toMatchObject({ w: 6, size: 'l' });
+    expect((await changes(page)).map((detail) => detail.change)).toEqual([
+      { type: 'resize', id: 'revenue', method: 'pointer' },
+    ]);
+    expect(await announced(page)).toBe('Revenue, Large, 6 by 2.');
+    expect(
+      await page.getAttribute('[data-widget-id="revenue"] [data-part="sizeChip"]', 'aria-label'),
+    ).toBe('Change size of Revenue, now Large');
+    // The largest size wraps to the smallest.
+    await page.click('[data-widget-id="revenue"] [data-part="sizeChip"]');
+    await settle(page);
+    await page.click('[data-widget-id="revenue"] [data-part="sizeChip"]');
+    await settle(page);
+    expect(
+      (await data<Item[]>(page, '#dash', 'layout')).find((item) => item.id === 'revenue'),
+    ).toMatchObject({ size: 's' });
+    await page.close();
+  });
+});
+
+describe('announcements (D-073)', () => {
+  it("speaks through the page's Announcer when there is one", async () => {
+    const { page } = await open(
+      `<div x-data="apuiAnnouncer({ delay: 10, clearAfter: 0 })" data-scope="announcer" data-part="root">
+        <div id="polite" data-scope="announcer" data-part="polite" role="status" aria-live="polite" aria-atomic="true"></div>
+        <div data-scope="announcer" data-part="assertive" aria-live="assertive" aria-atomic="true"></div>
+      </div>` + dashboard(),
+    );
+    await page.focus('[data-widget-id="revenue"] [data-part="grip"]');
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(60);
+    expect(await page.textContent('#polite')).toBe('Revenue picked up, row 1, column 1.');
+    expect(await announced(page)).toBe('');
+    await page.keyboard.press('Escape');
+    await page.close();
+  });
+
+  it('has the fallback region on the page before anything is said', async () => {
+    const { page } = await open(dashboard());
+    expect(
+      await page.evaluate(() => document.querySelector('[data-drag-live-region]')?.textContent),
+    ).toBe('');
+    await page.close();
+  });
+});
+
+describe('a held widget losing focus', () => {
+  it('is let go when focus leaves to nothing', async () => {
+    const { page } = await open(dashboard());
+    await page.focus('[data-widget-id="orders"] [data-part="grip"]');
+    await page.keyboard.press('Space');
+    await page.evaluate(() =>
+      document.querySelector<HTMLElement>('[data-widget-id="orders"] [data-part="grip"]')!.blur(),
+    );
+    await settle(page);
+    expect(
+      await page.getAttribute('[data-widget-id="orders"] [data-part="grip"]', 'aria-pressed'),
+    ).toBe('false');
+    expect(await page.getAttribute('[data-widget-id="orders"]', 'data-grabbed')).toBeNull();
+    expect(await announced(page)).toBe('Orders is back where it was.');
+    await page.close();
+  });
+
+  it('stays held when a re-render replaces the grip', async () => {
+    const { page } = await open(dashboard());
+    await page.focus('[data-widget-id="orders"] [data-part="grip"]');
+    await page.keyboard.press('Space');
+    await page.evaluate(() => {
+      const grip = document.querySelector('[data-widget-id="orders"] [data-part="grip"]')!;
+      grip.replaceWith(grip.cloneNode(true));
+    });
+    await settle(page);
+    expect(await page.getAttribute('[data-widget-id="orders"]', 'data-grabbed')).toBe('');
+    expect(await focused(page)).toBe('orders:grip');
+    await page.keyboard.press('Escape');
+    await page.close();
+  });
+
+  it('lets go with Escape wherever focus is', async () => {
+    const { page } = await open(dashboard());
+    await page.focus('[data-widget-id="orders"] [data-part="grip"]');
+    await page.keyboard.press('Space');
+    // An Escape the grip doesn't get (focus is elsewhere, the window's own).
+    await page.evaluate(() =>
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })),
+    );
+    expect(await page.getAttribute('[data-widget-id="orders"]', 'data-grabbed')).toBeNull();
+    await page.close();
+  });
+});
+
+describe('column count', () => {
+  it("treats a column count that isn't a number as 12", async () => {
+    const { page } = await open(dashboard({ columns: 'twelve' as unknown as number }));
+    await page.focus('[data-widget-id="revenue"] [data-part="grip"]');
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowRight');
+    expect(await cell(page, 'revenue')).toEqual({ col: 2, row: 1, w: 4, h: 2 });
+    await page.keyboard.press('Escape');
+    await page.close();
+  });
+});
+
+describe('a morph that keeps the widgets (Alpine)', () => {
+  it('writes the projected cells and data-placed back', async () => {
+    const { page } = await open(dashboard({ width: 700 }));
+    const projected = await cell(page, 'orders');
+    expect(projected).toEqual({ col: 1, row: 3, w: 4, h: 2 });
+    // What a morph of the server's markup does: wide cells, no data-placed.
+    await page.evaluate(() => {
+      document.querySelector('#dash [data-part="grid"]')!.removeAttribute('data-placed');
+      document
+        .querySelector('[data-widget-id="orders"]')!
+        .setAttribute('style', '--apui-_col: 5; --apui-_row: 1; --apui-_w: 4; --apui-_h: 2');
+    });
+    await settle(page);
+    expect(await cell(page, 'orders')).toEqual(projected);
+    expect(await page.getAttribute('#dash [data-part="grid"]', 'data-placed')).toBe('');
+    await page.close();
+  });
+});
