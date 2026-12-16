@@ -2,7 +2,7 @@
   {
     "id": "states",
     "title": "Every state",
-    "description": "The text always names the state; the dot reinforces it. Live pulses (still under reduced motion), updating is still, paused and hidden are a hollow ring, and error is the warning color with the age of the numbers still on screen."
+    "description": "The text always names the state; the dot reinforces it. Live pulses (and stays still under reduced motion), updating is still, paused and hidden are a hollow ring, and error is the warning color with the age of the numbers still on screen."
   },
   {
     "id": "realtime",

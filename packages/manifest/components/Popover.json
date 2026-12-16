@@ -153,7 +153,7 @@
       }
     ],
     "requirements": [
-      "The panel is role=dialog, labelled by its title (or an aria-label), and isn't modal: the page stays usable.",
+      "The panel is role=dialog, labeled by its title (or an aria-label), and isn't modal: the page stays usable.",
       "The trigger has aria-haspopup=dialog, aria-expanded and aria-controls.",
       "Focus moves into the panel when it opens and returns to the trigger on Escape.",
       "start and end follow the reading direction, and the panel flips to stay in the viewport.",

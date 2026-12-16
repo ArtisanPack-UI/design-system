@@ -13,6 +13,11 @@
  *
  * With `items` the server renders the list; with `target` it renders after
  * mount, since the headings are only in the browser's DOM.
+ *
+ * A `collapsible` layout keeps `open` (controlled, or from `defaultOpen`):
+ * bind the trigger to `toggle()` and `aria-expanded={outline.open}`. A
+ * successful jump closes it, and both call `onOpenChange`, as Alpine
+ * dispatches `open-change`. A `panel` is always open.
  */
 import {
   type MouseEvent,
@@ -31,11 +36,13 @@ import {
   outlineIds,
   outlineItems,
   outlineJump,
+  outlineLayout,
   outlineLevels,
   outlineSame,
   outlineTree,
   watchOutlineTarget,
   type OutlineItem,
+  type OutlineLayout,
   type OutlineNode,
   type OutlineSpy,
 } from '../widgets/outline';
@@ -57,6 +64,14 @@ export interface UseOutlineOptions {
   offset?: number;
   /** Put before every id given to a target's headings, such as `user-content-`. @defaultValue '' */
   idPrefix?: string;
+  /** panel: always open. collapsible: `open` shows and hides the list; a jump closes it. @defaultValue 'panel' */
+  layout?: OutlineLayout;
+  /** Whether a collapsible outline shows its list, controlled. Pair with `onOpenChange`. */
+  open?: boolean;
+  /** Whether a collapsible outline starts open when `open` isn't controlled. @defaultValue false */
+  defaultOpen?: boolean;
+  /** Called when `toggle()` or a jump opens or closes a collapsible outline; setting `open` doesn't call it. */
+  onOpenChange?: (open: boolean) => void;
 }
 
 /** What `useOutline` returns. */
@@ -65,9 +80,15 @@ export interface UseOutlineResult {
   tree: OutlineNode[];
   /** The id of the section being read. */
   current: string | null;
+  /** The layout, normalized. */
+  layout: OutlineLayout;
+  /** Whether the list shows: always for a panel. */
+  open: boolean;
+  /** Shows or hides a collapsible outline's list. */
+  toggle(): void;
   /** Whether `id` is the section being read. */
   isCurrent(id: string): boolean;
-  /** Jumps to a section; false when there's no such heading. */
+  /** Jumps to a section; false when there's no such heading. A collapsible outline closes. */
   jump(id: string): boolean;
   /** A link's click handler: a plain click jumps, modified clicks keep the browser's meaning. */
   click(event: MouseEvent<Element>, id: string): void;
@@ -98,6 +119,18 @@ export function useOutline(options: UseOutlineOptions = {}): UseOutlineResult {
   const [container, setContainer] = useState<Element | null>(null);
   const spy = useRef<OutlineSpy | null>(null);
   const offsetRef = useRef(offset);
+  const layout = outlineLayout(options.layout);
+  const [ownOpen, setOwnOpen] = useState(options.defaultOpen ?? false);
+  const open = layout === 'panel' || (options.open ?? ownOpen);
+  const latest = useRef({ layout, open, options });
+  latest.current = { layout, open, options };
+  const setOpen = useCallback((next: boolean) => {
+    const { layout: now, open: was, options: current } = latest.current;
+    if (now !== 'collapsible' || next === was) return;
+    if (current.open === undefined) setOwnOpen(next);
+    latest.current = { ...latest.current, open: next };
+    current.onOpenChange?.(next);
+  }, []);
 
   // A ref keeps its identity when React swaps the element it points at, so
   // the element is read again after every commit.
@@ -151,11 +184,15 @@ export function useOutline(options: UseOutlineOptions = {}): UseOutlineResult {
     // ids follows idsKey: a new array with the same ids needs no refresh.
   }, [idsKey, offset]);
 
-  const jump = useCallback((id: string) => {
-    if (!outlineJump(id, { offset: offsetRef.current })) return false;
-    spy.current?.hold(id);
-    return true;
-  }, []);
+  const jump = useCallback(
+    (id: string) => {
+      if (!outlineJump(id, { offset: offsetRef.current })) return false;
+      spy.current?.hold(id);
+      setOpen(false);
+      return true;
+    },
+    [setOpen],
+  );
 
   const click = useCallback(
     (event: MouseEvent<Element>, id: string) => {
@@ -167,6 +204,9 @@ export function useOutline(options: UseOutlineOptions = {}): UseOutlineResult {
   return {
     tree,
     current,
+    layout,
+    open,
+    toggle: () => setOpen(!latest.current.open),
     isCurrent: (id: string) => current === id,
     jump,
     click,

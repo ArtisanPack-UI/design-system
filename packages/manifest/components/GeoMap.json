@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/component.schema.json",
   "name": "GeoMap",
-  "description": "Where the numbers are (#171): a tile map of countries or regions, each an equal tile coloured in five steps of the sequential ramp, with a Fewer to More scale (G6). It is the picture beside a Table that lists the same values, which stays primary. With a dimension its tiles are buttons that filter the page (D-069); unknown and unavailable states grey the map (G28). Drawn as HTML from geoMapGeometry in every stack, in a Card. The grid never mirrors; the scale and messages do (D-071).",
+  "description": "Where the numbers are (#171): a tile map of countries or regions, each an equal tile colored in five steps of the sequential ramp, with a Fewer to More scale (G6). It is the picture beside a Table that lists the same values, which stays primary. With a dimension its tiles are buttons that filter the page (D-069); unknown and unavailable states gray the map (G28). Drawn as HTML from geoMapGeometry in every stack, in a Card. The grid never mirrors; the scale and messages do (D-071).",
   "status": "draft",
   "issue": 171,
   "rootClass": "apui-geo-map",
@@ -83,7 +83,7 @@
     {
       "name": "locale",
       "type": "string",
-      "description": "The locale for country names (Intl.DisplayNames). Unset, the app's."
+      "description": "The locale for country names (Intl.DisplayNames) and values (Intl.NumberFormat, D-067), such as de for Deutschland and 1.234,5. Laravel's pt_BR form is accepted. Unset, names are the app's and values print in the built-in English form, as Chart does."
     },
     {
       "name": "tabular",
@@ -163,7 +163,7 @@
     {
       "name": "message",
       "element": "p",
-      "description": "The grey map's message: No location data, or Region not available.",
+      "description": "The gray map's message: No location data, or Region not available.",
       "fixture": {
         "state": "unknown"
       }
@@ -230,7 +230,7 @@
       }
     ],
     "requirements": [
-      "The map is the picture beside a Table (or the tabular view) that lists every value: colour and position are never the only way to read one.",
+      "The map is the picture beside a Table (or the tabular view) that lists every value: color and position are never the only way to read one.",
       "Without a dimension the grid is one image named \"{title}, tile map\"; with one, each tile with a value is a button named by its name, value and \"Press Enter to filter by {dimension}\", and filtered tiles are aria-pressed.",
       "Only one tile is in the tab order. The grid doesn't mirror in RTL, because a map isn't a reading order, so the arrow keys follow the map's compass in every text direction; the scale and messages mirror.",
       "A tile's code is text in its step's foreground at 4.5:1 on the fill; the strongest step is 3:1 against the surface, and focus and pressed tiles have a ring.",

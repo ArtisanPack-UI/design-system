@@ -10,10 +10,10 @@ import { build } from 'esbuild';
 import type { Page } from 'playwright';
 
 import {
-  FILTER_CHIP_LABELS,
+  FILTER_CHIP_STRINGS,
   filterChipClearLabel,
   filterChipFormat,
-  filterChipLabels,
+  filterChipStrings,
   filterChipParts,
   filterChipSummary,
   filterChipValues,
@@ -71,18 +71,18 @@ describe('filterChipSummary', () => {
     expect(filterChipSummary(['Bug'], { active: null }).active).toBe(true);
   });
 
-  it('translates through labels', () => {
+  it('translates through strings', () => {
     expect(
       filterChipSummary(['a', 'b', 'c'], {
         maxValues: 1,
-        labels: { join: ' · ', more: '(+{count})', moreAccessible: 'y {count} más' },
+        strings: { join: ' · ', more: '(+{count})', moreAccessible: 'y {count} más' },
       }),
     ).toMatchObject({ text: 'a', moreText: '(+2)', moreAccessible: 'y 2 más' });
-    expect(filterChipSummary(['a', 'b'], { labels: { join: ' · ' } }).text).toBe('a · b');
+    expect(filterChipSummary(['a', 'b'], { strings: { join: ' · ' } }).text).toBe('a · b');
   });
 });
 
-describe('labels', () => {
+describe('strings', () => {
   it('names the clear button after the filter', () => {
     expect(filterChipClearLabel(' Label ')).toBe('Clear Label filter');
     expect(filterChipClearLabel('Etiqueta', { clear: 'Quitar filtro {label}' })).toBe(
@@ -90,8 +90,8 @@ describe('labels', () => {
     );
   });
 
-  it('keeps defaults for missing or non-string labels and leaves unknown placeholders', () => {
-    expect(filterChipLabels({ more: undefined, clear: 3 as never })).toEqual(FILTER_CHIP_LABELS);
+  it('keeps defaults for missing or non-string strings and leaves unknown placeholders', () => {
+    expect(filterChipStrings({ more: undefined, clear: 3 as never })).toEqual(FILTER_CHIP_STRINGS);
     expect(filterChipFormat('{label} {other}', { label: 'A' })).toBe('A {other}');
     expect(filterChipFormat('{constructor} {toString}', {})).toBe('{constructor} {toString}');
   });

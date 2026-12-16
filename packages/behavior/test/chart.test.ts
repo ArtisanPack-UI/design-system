@@ -6,6 +6,7 @@
  */
 import vectors from './fixtures/chart-vectors.json';
 import {
+  chartChange,
   chartGeometry,
   chartLabelSpacing,
   chartPointLabels,
@@ -17,6 +18,7 @@ import {
   type ChartOptions,
 } from '../src/data/chart';
 import { chartTooltipPosition } from '../src/data/chart-tooltip';
+import { formatNumber } from '../src/data/number';
 import { close, open, settle } from './browser';
 
 afterAll(close);
@@ -49,6 +51,15 @@ describe('chart geometry', () => {
       expect(formatChartTicks(vector.ticks, vector.options as ChartOptions)).toEqual(
         vector.expected,
       );
+    },
+  );
+
+  it.each(vectors.changes.map((vector) => [vector.current, vector.previous, vector] as const))(
+    'prints the change from %s to %s',
+    (_, __, vector) => {
+      expect(
+        chartChange(vector.current, vector.previous, {}, (vector as { locale?: string }).locale),
+      ).toBe(vector.expected);
     },
   );
 
@@ -229,6 +240,52 @@ describe('chart geometry', () => {
 
   it('falls back to a bar chart for an unknown type', () => {
     expect(chartGeometry([1, 2], { type: 'pie' as never }).type).toBe('bar');
+  });
+
+  it('plots a series longer than the engine argument limit (CHART-5)', () => {
+    const data = Array.from({ length: 200_000 }, (_, i) => i);
+    expect(() => chartGeometry([{ name: 'a', data }], { type: 'line' })).not.toThrow();
+  });
+
+  describe('locale (CHART-4, D-067)', () => {
+    const nb = (text: string) => text.replace(/\u00a0/g, ' ');
+
+    it('prints values, ticks, shares and changes in the locale', () => {
+      const bar = chartGeometry([{ name: 'Revenue', data: [1234.5, 2000] }], {
+        type: 'bar',
+        labels: ['A', 'B'],
+        locale: 'de',
+      });
+      expect(bar.marks[0]!.body).toBe('1.234,5');
+      expect(bar.marks[0]!.body).toBe(formatNumber(1234.5, { locale: 'de', notation: 'standard' }));
+      expect(bar.ticks.map((tick) => tick.label)).toEqual(['0', '500', '1.000', '1.500', '2.000']);
+      expect(formatChartValue(1_234_567, { notation: 'compact', locale: 'de' })).toBe(
+        formatNumber(1_234_567, { locale: 'de', notation: 'compact', digits: 1 }),
+      );
+      expect(formatChartValue(-1234.5, { prefix: '$', locale: 'de' })).toBe('-$1.234,5');
+      expect(formatChartValue(-0.001, { locale: 'de', notation: 'compact' })).toBe('-0,001');
+      expect(nb(chartChange(110, 100, {}, 'de'))).toBe('+10,0 %');
+      expect(nb(chartChange(90, 100, {}, 'de'))).toBe('-10,0 %');
+      expect(nb(chartChange(0, 0, {}, 'de'))).toBe('0,0 %');
+      const donut = chartGeometry([{ name: 'Share', data: [1, 3] }], {
+        type: 'donut',
+        labels: ['A', 'B'],
+        locale: 'de',
+      });
+      expect(nb(donut.marks[0]!.body)).toBe('1 · 25,0 %');
+    });
+
+    it('takes Laravel-style locales, and prints English without a valid one', () => {
+      expect(formatChartValue(1234.5, { locale: 'pt_BR' })).toBe('1.234,5');
+      const english = chartGeometry([{ name: 'Revenue', data: [1234.5, 2000] }], {
+        type: 'bar',
+        labels: ['A', 'B'],
+      });
+      expect(english.marks[0]!.body).toBe('1,234.5');
+      expect(formatChartValue(1234.5, { locale: '' })).toBe('1,234.5');
+      expect(formatChartValue(1234.5, { locale: 'not a locale!' })).toBe('1,234.5');
+      expect(chartChange(110, 100)).toBe('+10.0%');
+    });
   });
 });
 

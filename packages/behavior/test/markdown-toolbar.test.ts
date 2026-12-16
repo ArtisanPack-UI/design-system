@@ -106,6 +106,15 @@ describe('markdownEdit: delimiters that render', () => {
     expect(edit('«foo\nbar»baz', 'italic')).toBe('«_foo_\n*bar*»baz');
   });
 
+  it('never reads an underscore inside a word as an italic marker', () => {
+    expect(edit('foo_«bar»_baz', 'italic')).toBe('foo_*«bar»*_baz');
+    expect(edit('foo«_bar_»baz', 'italic')).toBe('foo*«_bar_»*baz');
+    expect(edit('a _«b»_ c', 'italic')).toBe('a «b» c');
+    expect(edit('a «_b_» c', 'italic')).toBe('a «b» c');
+    expect(edit('x __«y»__ z', 'italic')).toBe('x __*«y»*__ z');
+    expect(edit('x «__y__» z', 'italic')).toBe('x _«__y__»_ z');
+  });
+
   it('toggles italic off whichever marker it has, and leaves bold alone', () => {
     expect(edit('foo*«bar»*', 'italic')).toBe('foo«bar»');
     expect(edit('«*foo*»bar', 'italic')).toBe('«foo»bar');
@@ -347,5 +356,21 @@ describe('matchesMarkdownShortcut', () => {
         false,
       ),
     ).toBe('focusToolbar');
+  });
+});
+
+describe('markdownEdit: long selections', () => {
+  it('trims whitespace and unwraps code in linear time', () => {
+    const spaces = ' '.repeat(200000) + 'x';
+    let started = performance.now();
+    const bold = markdownEdit(spaces, 0, spaces.length, 'bold');
+    expect(performance.now() - started).toBeLessThan(200);
+    expect(bold.text).toBe(' '.repeat(200000) + '**x**');
+
+    const code = '` ' + 'a'.repeat(200000) + 'x`';
+    started = performance.now();
+    const unwrapped = markdownEdit(code, 0, code.length, 'code');
+    expect(performance.now() - started).toBeLessThan(200);
+    expect(unwrapped.text).toBe(' ' + 'a'.repeat(200000) + 'x');
   });
 });

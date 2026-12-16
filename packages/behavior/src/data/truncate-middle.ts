@@ -107,7 +107,10 @@ export function truncateMiddle(
   const chars = graphemes(text);
   if (chars.length <= room) return { text, truncated: false };
   const ellipsis = options.ellipsis ?? TRUNCATE_MIDDLE_ELLIPSIS;
-  const budget = Math.max(1, room - graphemes(ellipsis).length);
+  const marks = graphemes(ellipsis);
+  // No room for any text beside the ellipsis: as much of the ellipsis as fits.
+  if (room <= marks.length) return { text: marks.slice(0, room).join(''), truncated: true };
+  const budget = room - marks.length;
   const endRoom = Math.min(limit(options.end, TRUNCATE_MIDDLE_END), Math.floor(budget / 2));
   if (endRoom < 1)
     return { text: `${chars.slice(0, budget).join('')}${ellipsis}`, truncated: true };

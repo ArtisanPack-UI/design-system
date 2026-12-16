@@ -40,5 +40,11 @@
       "$type": "dimension",
       "$value": "{nav.group-height-compact}"
     }
+  },
+  "tile": {
+    "height": {
+      "$type": "dimension",
+      "$value": "{tile.height-compact}"
+    }
   }
 }

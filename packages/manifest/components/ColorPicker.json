@@ -315,7 +315,7 @@
       "The area and sliders are keyboard-operable role=slider elements with aria-valuetext (\"72%, 75%\", \"208°\", \"80%\").",
       "The area and sliders mirror under RTL, and ArrowLeft and ArrowRight follow the text direction.",
       "Swatches are buttons named by their value, with aria-pressed on the current one, in a named group.",
-      "The trigger is labelled and reports aria-expanded and aria-controls; the popover is a named dialog.",
+      "The trigger is labeled and reports aria-expanded and aria-controls; the popover is a named dialog.",
       "The eyedropper is hidden where the browser can't pick from the screen.",
       "Every built-in label is a translatable prop.",
       "Hint and error are linked to the text value with aria-describedby; invalid sets aria-invalid.",

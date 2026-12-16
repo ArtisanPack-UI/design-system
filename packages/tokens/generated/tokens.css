@@ -151,9 +151,11 @@
     --apui-field-gap-compact: var(--apui-space-3);
     --apui-field-gap-comfortable: var(--apui-space-6);
     --apui-nav-item-height-compact: var(--apui-control-height-sm);
-    --apui-nav-item-height-comfortable: var(--apui-control-height-lg);
+    --apui-nav-item-height-comfortable: 44px;
     --apui-nav-group-height-compact: 28px;
     --apui-nav-group-height-comfortable: 40px;
+    --apui-tile-height-compact: 51.2px;
+    --apui-tile-height-comfortable: 76.8px;
     --apui-font-family-sans: Geist, ui-sans-serif, system-ui, sans-serif;
     --apui-font-family-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
     --apui-font-family-display: var(--apui-font-family-sans);
@@ -164,6 +166,7 @@
     --apui-motion-duration-fast: var(--apui-duration-150);
     --apui-motion-duration-moderate: var(--apui-duration-200);
     --apui-motion-duration-slow: var(--apui-duration-300);
+    --apui-motion-duration-highlight: var(--apui-duration-1000);
     --apui-motion-ease-standard: var(--apui-ease-in-out);
     --apui-motion-ease-enter: var(--apui-ease-out);
     --apui-motion-ease-exit: var(--apui-ease-in);
@@ -296,10 +299,14 @@
     --apui-card-radius: var(--apui-radius-surface);
     --apui-checkbox-radius: var(--apui-radius-xs);
     --apui-chip-radius: var(--apui-radius-control);
+    --apui-dashboard-columns: 12;
+    --apui-dashboard-columns-md: 6;
+    --apui-dashboard-columns-sm: 1;
     --apui-dialog-radius: var(--apui-radius-overlay);
     --apui-dialog-width: 480px;
     --apui-drawer-width: 400px;
     --apui-drawer-radius: var(--apui-radius-overlay);
+    --apui-filter-chip-value-max: 24ch;
     --apui-input-radius: var(--apui-radius-field);
     --apui-kbd-radius: var(--apui-radius-xs);
     --apui-menu-radius: var(--apui-radius-overlay);
@@ -768,7 +775,10 @@
     --apui-field-gap: var(--apui-space-4);
     --apui-nav-item-height: var(--apui-control-height-md);
     --apui-nav-group-height: 28px;
+    --apui-tile-height: 64px;
     --apui-card-padding: var(--apui-panel-padding);
+    --apui-dashboard-row: var(--apui-tile-height);
+    --apui-dashboard-gap: var(--apui-panel-gap);
     --apui-menu-item-height: var(--apui-row-height);
     --apui-table-row-height: var(--apui-row-height);
     --apui-table-cell-padding-x: var(--apui-cell-padding-x);
@@ -783,7 +793,10 @@
     --apui-field-gap: var(--apui-field-gap-compact);
     --apui-nav-item-height: var(--apui-nav-item-height-compact);
     --apui-nav-group-height: var(--apui-nav-group-height-compact);
+    --apui-tile-height: var(--apui-tile-height-compact);
     --apui-card-padding: var(--apui-panel-padding);
+    --apui-dashboard-row: var(--apui-tile-height);
+    --apui-dashboard-gap: var(--apui-panel-gap);
     --apui-menu-item-height: var(--apui-row-height);
     --apui-table-row-height: var(--apui-row-height);
     --apui-table-cell-padding-x: var(--apui-cell-padding-x);
@@ -798,7 +811,10 @@
     --apui-field-gap: var(--apui-field-gap-comfortable);
     --apui-nav-item-height: var(--apui-nav-item-height-comfortable);
     --apui-nav-group-height: var(--apui-nav-group-height-comfortable);
+    --apui-tile-height: var(--apui-tile-height-comfortable);
     --apui-card-padding: var(--apui-panel-padding);
+    --apui-dashboard-row: var(--apui-tile-height);
+    --apui-dashboard-gap: var(--apui-panel-gap);
     --apui-menu-item-height: var(--apui-row-height);
     --apui-table-row-height: var(--apui-row-height);
     --apui-table-cell-padding-x: var(--apui-cell-padding-x);

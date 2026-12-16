@@ -87,9 +87,9 @@
       "a11y": "Name it after the page's dashboard, such as \"Store overview\", when there's more than one."
     },
     {
-      "name": "labels",
+      "name": "strings",
       "type": "object",
-      "description": "Replacement strings, translated: grip (\"Move {name}\"), remove (\"Remove {name}\"), instructions, grabbed, grabbedOrder, moved, movedOrder, resized, limit, dropped, droppedOrder, cancelled and removed. {name} is the widget's title, {row} and {column} its cell, {position} of {count} its place in a narrow grid, and {size}, {columns} by {rows} its size."
+      "description": "Replacement strings, translated: grip (\"Move {name}\"), remove (\"Remove {name}\"), sizeButton (\"Change size of {name}, now {size}\", the size chip button's name), instructions, grabbed, grabbedOrder, moved, movedOrder, resized, limit, dropped, droppedOrder, cancelled and removed. {name} is the widget's title, {row} and {column} its cell, {position} of {count} its place in a narrow grid, and {size}, {columns} by {rows} its size."
     },
     {
       "name": "classes",
@@ -160,7 +160,9 @@
     "requirements": [
       "The grid is a list named by label, and each widget a listitem named by its title. Widgets render in reading order, so the tab order follows the screen in every grid width.",
       "Every move works without dragging: the grip is a button named \"Move {title}\", described by the instructions, with aria-pressed while held.",
-      "Each step is announced through the shared polite live region (the drag-and-drop engine's): pick-up, each cell or place, each size, the edge, the drop, a cancel and a removal.",
+      "Every drag has a single-pointer alternative (WCAG 2.5.7), which touch screen readers can use too: clicking the grip picks the widget up and a second click drops it, a click on the grid puts a held widget there, and the size chip is a button that steps to the next size.",
+      "Each step is announced through the page's Announcer when there is one (D-073), else the drag-and-drop engine's polite live region: pick-up, each cell or place, each size, the edge, the drop, a cancel and a removal.",
+      "A held widget is let go (and that's announced) when focus leaves it for nothing, and Escape lets go wherever focus is.",
       "ArrowLeft and ArrowRight follow the text direction: in RTL, ArrowRight moves toward the start (D-004). Columns count from the inline start.",
       "While editing, the widgets' content is inert, so a drag never activates it and the tab order is only the edit tools.",
       "On touch a long-press picks a widget up, so a swipe still scrolls; the page auto-scrolls near its edges during a drag.",

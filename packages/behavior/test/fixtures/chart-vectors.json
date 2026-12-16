@@ -8617,6 +8617,332 @@
           ]
         }
       }
+    },
+    {
+      "name": "line in German: values and ticks through Intl (CHART-4)",
+      "series": [
+        {
+          "name": "Revenue",
+          "data": [1234.5, -250.25, 900]
+        },
+        {
+          "name": "Target",
+          "data": [1000, 1500, 1200]
+        }
+      ],
+      "options": {
+        "type": "line",
+        "labels": ["W1", "W2", "W3"],
+        "locale": "de"
+      },
+      "expected": {
+        "type": "line",
+        "width": 520,
+        "height": 220,
+        "left": "40.0",
+        "right": "512.0",
+        "tickX": "32.0",
+        "labelY": "214.0",
+        "ticks": [
+          {
+            "y": "196.0",
+            "textY": "200.0",
+            "label": "-500"
+          },
+          {
+            "y": "150.0",
+            "textY": "154.0",
+            "label": "0"
+          },
+          {
+            "y": "104.0",
+            "textY": "108.0",
+            "label": "500"
+          },
+          {
+            "y": "58.0",
+            "textY": "62.0",
+            "label": "1.000"
+          },
+          {
+            "y": "12.0",
+            "textY": "16.0",
+            "label": "1.500"
+          }
+        ],
+        "categories": [
+          {
+            "x": "40.0",
+            "label": "W1"
+          },
+          {
+            "x": "276.0",
+            "label": "W2"
+          },
+          {
+            "x": "512.0",
+            "label": "W3"
+          }
+        ],
+        "legend": [
+          {
+            "name": "Revenue",
+            "series": 1,
+            "value": null
+          },
+          {
+            "name": "Target",
+            "series": 2,
+            "value": null
+          }
+        ],
+        "marks": [
+          {
+            "index": 0,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "40.0",
+            "y": "12.0",
+            "width": "118.0",
+            "height": "184.0",
+            "title": "W1",
+            "body": "Revenue 1.234,5 · Target 1.000",
+            "label": "W1: Revenue 1.234,5, Target 1.000",
+            "anchorX": "40.0",
+            "anchorY": "36.4"
+          },
+          {
+            "index": 1,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "158.0",
+            "y": "12.0",
+            "width": "236.0",
+            "height": "184.0",
+            "title": "W2",
+            "body": "Revenue -250,25 · Target 1.500",
+            "label": "W2: Revenue -250,25, Target 1.500",
+            "anchorX": "276.0",
+            "anchorY": "12.0"
+          },
+          {
+            "index": 2,
+            "series": 1,
+            "shape": "rect",
+            "d": "",
+            "x": "394.0",
+            "y": "12.0",
+            "width": "118.0",
+            "height": "184.0",
+            "title": "W3",
+            "body": "Revenue 900 · Target 1.200",
+            "label": "W3: Revenue 900, Target 1.200",
+            "anchorX": "512.0",
+            "anchorY": "39.6"
+          }
+        ],
+        "lines": [
+          {
+            "series": 1,
+            "d": "M40.0,36.4 L276.0,173.0 L512.0,67.2"
+          },
+          {
+            "series": 2,
+            "d": "M40.0,58.0 L276.0,12.0 L512.0,39.6"
+          }
+        ],
+        "areas": [],
+        "points": [
+          {
+            "index": 0,
+            "x": "40.0",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "40.0",
+                "cy": "36.4"
+              },
+              {
+                "series": 2,
+                "cx": "40.0",
+                "cy": "58.0"
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "x": "276.0",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "276.0",
+                "cy": "173.0"
+              },
+              {
+                "series": 2,
+                "cx": "276.0",
+                "cy": "12.0"
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "x": "512.0",
+            "top": "12.0",
+            "bottom": "196.0",
+            "dots": [
+              {
+                "series": 1,
+                "cx": "512.0",
+                "cy": "67.2"
+              },
+              {
+                "series": 2,
+                "cx": "512.0",
+                "cy": "39.6"
+              }
+            ]
+          }
+        ],
+        "value": {
+          "x": "40.0",
+          "y": "26.4",
+          "text": "1.234,5"
+        },
+        "table": {
+          "columns": ["", "Revenue", "Target"],
+          "rows": [
+            {
+              "label": "W1",
+              "cells": ["1.234,5", "1.000"]
+            },
+            {
+              "label": "W2",
+              "cells": ["-250,25", "1.500"]
+            },
+            {
+              "label": "W3",
+              "cells": ["900", "1.200"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "donut in Arabic: values and shares through Intl (CHART-4)",
+      "series": [
+        {
+          "name": "Browsers",
+          "data": [8100, 5230, 1900]
+        }
+      ],
+      "options": {
+        "type": "donut",
+        "labels": ["Chrome", "Safari", "Firefox"],
+        "locale": "ar"
+      },
+      "expected": {
+        "type": "donut",
+        "width": 160,
+        "height": 160,
+        "left": "0.0",
+        "right": "160.0",
+        "tickX": "0.0",
+        "labelY": "160.0",
+        "ticks": [],
+        "categories": [],
+        "legend": [
+          {
+            "name": "Chrome",
+            "series": 1,
+            "value": "53.2‎%‎"
+          },
+          {
+            "name": "Safari",
+            "series": 2,
+            "value": "34.3‎%‎"
+          },
+          {
+            "name": "Firefox",
+            "series": 3,
+            "value": "12.5‎%‎"
+          }
+        ],
+        "marks": [
+          {
+            "index": 0,
+            "series": 1,
+            "shape": "path",
+            "d": "M80.00,16.00 A64,64 0 1 1 67.28,142.72 L71.25,123.12 A44,44 0 1 0 80.00,36.00 Z",
+            "x": "",
+            "y": "",
+            "width": "",
+            "height": "",
+            "title": "Chrome",
+            "body": "8,100 · 53.2‎%‎",
+            "label": "Chrome: 8,100, 53.2‎%‎",
+            "anchorX": "143.68",
+            "anchorY": "86.39"
+          },
+          {
+            "index": 1,
+            "series": 2,
+            "shape": "path",
+            "d": "M67.28,142.72 A64,64 0 0 1 34.82,34.68 L48.94,48.84 A44,44 0 0 0 71.25,123.12 Z",
+            "x": "",
+            "y": "",
+            "width": "",
+            "height": "",
+            "title": "Safari",
+            "body": "5,230 · 34.3‎%‎",
+            "label": "Safari: 5,230, 34.3‎%‎",
+            "anchorX": "18.71",
+            "anchorY": "98.42"
+          },
+          {
+            "index": 2,
+            "series": 3,
+            "shape": "path",
+            "d": "M34.82,34.68 A64,64 0 0 1 80.00,16.00 L80.00,36.00 A44,44 0 0 0 48.94,48.84 Z",
+            "x": "",
+            "y": "",
+            "width": "",
+            "height": "",
+            "title": "Firefox",
+            "body": "1,900 · 12.5‎%‎",
+            "label": "Firefox: 1,900, 12.5‎%‎",
+            "anchorX": "55.55",
+            "anchorY": "20.85"
+          }
+        ],
+        "lines": [],
+        "areas": [],
+        "points": [],
+        "value": null,
+        "table": {
+          "columns": ["", "Browsers"],
+          "rows": [
+            {
+              "label": "Chrome",
+              "cells": ["8,100 (53.2‎%‎)"]
+            },
+            {
+              "label": "Safari",
+              "cells": ["5,230 (34.3‎%‎)"]
+            },
+            {
+              "label": "Firefox",
+              "cells": ["1,900 (12.5‎%‎)"]
+            }
+          ]
+        }
+      }
     }
   ],
   "ticks": [
@@ -8899,6 +9225,76 @@
         "suffix": ""
       },
       "expected": "0"
+    },
+    {
+      "value": 1234.5,
+      "options": {
+        "notation": "standard",
+        "prefix": "",
+        "suffix": "",
+        "locale": "de"
+      },
+      "expected": "1.234,5"
+    },
+    {
+      "value": -4100,
+      "options": {
+        "notation": "compact",
+        "prefix": "€",
+        "suffix": "",
+        "locale": "de"
+      },
+      "expected": "-€4100"
+    },
+    {
+      "value": 1234567,
+      "options": {
+        "notation": "compact",
+        "prefix": "",
+        "suffix": "",
+        "locale": "de"
+      },
+      "expected": "1,2 Mio."
+    },
+    {
+      "value": 0.0012,
+      "options": {
+        "notation": "standard",
+        "prefix": "",
+        "suffix": "",
+        "locale": "de"
+      },
+      "expected": "0,0012"
+    },
+    {
+      "value": 1234.5,
+      "options": {
+        "notation": "standard",
+        "prefix": "",
+        "suffix": "",
+        "locale": "ar"
+      },
+      "expected": "1,234.5"
+    },
+    {
+      "value": -4100,
+      "options": {
+        "notation": "compact",
+        "prefix": "$",
+        "suffix": "",
+        "locale": "ar"
+      },
+      "expected": "-$4.1 ألف"
+    },
+    {
+      "value": 1234.5,
+      "options": {
+        "notation": "standard",
+        "prefix": "",
+        "suffix": "",
+        "locale": "pt_BR"
+      },
+      "expected": "1.234,5"
     }
   ],
   "tickLabels": [
@@ -8946,6 +9342,92 @@
         "suffix": ""
       },
       "expected": ["0M", "2M", "4M", "6M", "8M"]
+    },
+    {
+      "ticks": [0, 2500, 5000, 7500, 10000],
+      "options": {
+        "notation": "standard",
+        "prefix": "",
+        "suffix": "",
+        "locale": "de"
+      },
+      "expected": ["0", "2.500", "5.000", "7.500", "10.000"]
+    },
+    {
+      "ticks": [0, 0.5, 1, 1.5],
+      "options": {
+        "notation": "standard",
+        "prefix": "",
+        "suffix": "%",
+        "locale": "de"
+      },
+      "expected": ["0%", "0,5%", "1%", "1,5%"]
+    },
+    {
+      "ticks": [0, 2500, 5000, 7500, 10000],
+      "options": {
+        "notation": "compact",
+        "prefix": "$",
+        "suffix": "",
+        "locale": "ar"
+      },
+      "expected": ["$0", "$2.5 ألف", "$5 آلاف", "$7.5 ألف", "$10 ألف"]
+    }
+  ],
+  "changes": [
+    {
+      "current": 110,
+      "previous": 100,
+      "expected": "+10.0%"
+    },
+    {
+      "current": 90,
+      "previous": 100,
+      "expected": "-10.0%"
+    },
+    {
+      "current": 0,
+      "previous": 0,
+      "expected": "0.0%"
+    },
+    {
+      "current": 5,
+      "previous": 0,
+      "expected": "New"
+    },
+    {
+      "current": 1e30,
+      "previous": 1,
+      "expected": "+100000000000000005366162204393472.0%"
+    },
+    {
+      "current": 1e308,
+      "previous": -1e308,
+      "expected": "—"
+    },
+    {
+      "current": 110,
+      "previous": 100,
+      "locale": "de",
+      "expected": "+10,0 %"
+    },
+    {
+      "current": 90,
+      "previous": 100,
+      "locale": "de",
+      "expected": "-10,0 %"
+    },
+    {
+      "current": 0,
+      "previous": 0,
+      "locale": "de",
+      "expected": "0,0 %"
+    },
+    {
+      "current": 110,
+      "previous": 100,
+      "locale": "ar",
+      "expected": "‎+10.0‎%‎"
     }
   ]
 }

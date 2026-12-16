@@ -13,6 +13,7 @@
  * (`validateConditions`), map properties to columns or JSON paths through the
  * registry, and never use a property key as a column name or a value as SQL.
  */
+import { normalizeLocale, pluralForm } from '../i18n';
 
 /** How a property's value is entered and compared. */
 export type ConditionValueType = 'text' | 'url' | 'number' | 'enum' | 'boolean';
@@ -80,6 +81,8 @@ export const CONDITION_STRINGS = {
   remove: 'Remove condition {index}: {condition}',
   /** Shown once max is reached, in place of Add. */
   limit: 'Up to {max} conditions.',
+  /** `limit` when `max` is one (the locale's `one` plural category). */
+  limitOne: 'Up to {max} condition.',
   hint: 'Only properties the registry marks as filterable.',
   /** A row whose property isn't chosen yet reads as this in remove's name. */
   empty: 'empty',
@@ -116,6 +119,19 @@ export type ConditionStrings = Partial<Omit<typeof CONDITION_STRINGS, 'operators
 
 const KEY = /^[A-Za-z0-9_.-]+$/;
 
+/** Whether `key` is the object's own, never one it inherits (`constructor`, `toString`). */
+const own = (object: object, key: string): boolean =>
+  Object.prototype.hasOwnProperty.call(object, key);
+
+/** A property's type, or `text` for none or one this module doesn't know (`date`, `string`). */
+const typeOf = (property: ConditionProperty): ConditionValueType =>
+  typeof property.type === 'string' && own(CONDITION_OPERATORS, property.type)
+    ? property.type
+    : 'text';
+
+/** A plain decimal: digits with an optional sign and fraction. No hex, binary, octal or exponent. */
+const DECIMAL = /^-?(?:\d+(?:\.\d+)?|\.\d+)$/;
+
 const strings = (overrides: ConditionStrings = {}) => ({
   ...CONDITION_STRINGS,
   ...overrides,
@@ -124,7 +140,7 @@ const strings = (overrides: ConditionStrings = {}) => ({
 
 const fill = (template: string, values: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (match, name: string) =>
-    name in values ? String(values[name]) : match,
+    own(values, name) ? String(values[name]) : match,
   );
 
 /**
@@ -142,7 +158,12 @@ export function conditionProperties(
       if (typeof property.label !== 'string' || property.filterable === false) continue;
       if (seen.has(property.key)) continue;
       seen.add(property.key);
-      out.push(property);
+      // An unknown type is treated as text everywhere, so list it as text.
+      out.push(
+        property.type === undefined || typeOf(property) === property.type
+          ? property
+          : { ...property, type: 'text' },
+      );
     }
   }
   return out;
@@ -155,7 +176,7 @@ const find = (properties: readonly ConditionProperty[], key: string) =>
 export function conditionOperators(property: ConditionProperty | undefined): string[] {
   if (!property) return [];
   const listed = property.operators?.filter((operator) => typeof operator === 'string' && operator);
-  return listed?.length ? listed : CONDITION_OPERATORS[property.type ?? 'text'];
+  return listed?.length ? listed : CONDITION_OPERATORS[typeOf(property)];
 }
 
 /** An operator's label: the property's own, then the strings', then the key. */
@@ -164,7 +185,14 @@ export function conditionOperatorLabel(
   property?: ConditionProperty,
   overrides: ConditionStrings = {},
 ): string {
-  return property?.operatorLabels?.[operator] ?? strings(overrides).operators[operator] ?? operator;
+  const labels = property?.operatorLabels;
+  if (labels && own(labels, operator) && typeof labels[operator] === 'string') {
+    return labels[operator];
+  }
+  const operators = strings(overrides).operators;
+  return own(operators, operator) && typeof operators[operator] === 'string'
+    ? operators[operator]
+    : operator;
 }
 
 /** The control a row's value uses, chosen by the property's type. */
@@ -184,7 +212,7 @@ export function conditionValueControl(
   overrides: ConditionStrings = {},
 ): ConditionValueControl {
   if (!property) return { control: 'none' };
-  const type = property.type ?? 'text';
+  const type = typeOf(property);
   if (type === 'boolean') {
     const text = strings(overrides);
     return {
@@ -254,6 +282,50 @@ export function removeCondition(
 }
 
 /**
+ * The fewest rows to keep: `min` as a finite whole number, never under 0 and
+ * never over `max`, so `min > max`, `Infinity` or `NaN` can't make a pad loop
+ * run forever.
+ */
+export function conditionMin(min: number | undefined, max?: number): number {
+  const whole = Math.max(0, Math.floor(Number(min) || 0));
+  if (typeof max === 'number' && Number.isFinite(max))
+    return Math.min(whole, Math.max(0, Math.floor(max)));
+  return Number.isFinite(whole) ? whole : 0;
+}
+
+/** Pads `conditions` with new rows up to `min` (clamped by `conditionMin`, so never past `max`). */
+export function padConditions(
+  conditions: readonly Condition[],
+  properties: readonly ConditionProperty[],
+  options: { min?: number; max?: number } = {},
+): Condition[] {
+  const min = conditionMin(options.min, options.max);
+  const rows = [...conditions];
+  while (rows.length < min) rows.push(createCondition(properties));
+  return rows;
+}
+
+/**
+ * A bound value as rows the adapters can render: not an array gives `[]`,
+ * rows without a string id go through `sanitizeConditions`, and the result is
+ * padded to `min`. The same array comes back when nothing needed repair, so
+ * an adapter can tell whether to report the repaired value.
+ */
+export function repairConditions(
+  input: unknown,
+  properties: readonly ConditionProperty[],
+  options: { min?: number; max?: number } = {},
+): Condition[] {
+  let rows = Array.isArray(input) ? (input as Condition[]) : [];
+  if (rows.some((row) => !row || typeof row.id !== 'string' || !row.id)) {
+    rows = sanitizeConditions(rows, properties);
+  }
+  return rows.length < conditionMin(options.min, options.max)
+    ? padConditions(rows, properties, options)
+    : rows;
+}
+
+/**
  * The rows with `id` changed. A new property keeps the operator only if the
  * property takes it, else takes its first; it keeps the value only when the
  * type is the same and an enum still lists it.
@@ -277,7 +349,7 @@ export function updateCondition(
           : (operators[0] ?? '');
       }
       if (patch.value === undefined) {
-        const sameType = (before?.type ?? 'text') === (after?.type ?? 'text');
+        const sameType = (before ? typeOf(before) : 'text') === (after ? typeOf(after) : 'text');
         const listed =
           !after?.values?.length || after.values.some((option) => option.value === condition.value);
         if (!sameType || !listed) next.value = '';
@@ -379,11 +451,11 @@ export function validateConditions(
       if (!conditionOperators(property).includes(condition.operator))
         row.operator = text.operatorInvalid;
       const value = String(condition.value ?? '').trim();
-      const type = property.type ?? 'text';
+      const type = typeOf(property);
       if (!value) row.value = text.valueRequired;
       else if (String(condition.value ?? '').length > maxLength)
         row.value = text.valueTooLong.replace('{max}', String(maxLength));
-      else if (type === 'number' && !Number.isFinite(Number(value))) row.value = text.valueNumber;
+      else if (type === 'number' && !DECIMAL.test(value)) row.value = text.valueNumber;
       else if (type === 'boolean' && value !== 'true' && value !== 'false')
         row.value = text.valueNotListed;
       else if (
@@ -433,7 +505,35 @@ export function conditionRemoveLabel(
   });
 }
 
-/** The text shown in place of Add once `max` is reached. */
-export function conditionLimitText(max: number, overrides: ConditionStrings = {}): string {
-  return fill(strings(overrides).limit, { max });
+/**
+ * The text shown in place of Add once `max` is reached: "Up to 1 condition."
+ * or "Up to 5 conditions.", by the locale's plural rules. A translated
+ * `limit` may carry more forms separated by `|` (D-093).
+ */
+export function conditionLimitText(
+  max: number,
+  overrides: ConditionStrings = {},
+  locale?: string | null,
+): string {
+  const loc = normalizeLocale(locale);
+  let category: Intl.LDMLPluralRule;
+  try {
+    category = new Intl.PluralRules(loc).select(max);
+  } catch {
+    category = new Intl.PluralRules().select(max);
+  }
+  const ownOne = overrides.limitOne;
+  const ownBase = overrides.limit;
+  // The caller's own forms win; an English `limitOne` never shadows a translated `limit`.
+  const text =
+    category === 'one'
+      ? typeof ownOne === 'string' && ownOne !== ''
+        ? ownOne
+        : typeof ownBase === 'string' && ownBase !== ''
+          ? ownBase
+          : CONDITION_STRINGS.limitOne
+      : typeof ownBase === 'string' && ownBase !== ''
+        ? ownBase
+        : CONDITION_STRINGS.limit;
+  return fill(pluralForm(text, max, loc), { max });
 }

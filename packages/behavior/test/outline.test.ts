@@ -394,4 +394,104 @@ describe('useOutline', () => {
     expect(api!.isCurrent('intro')).toBe(false);
     app.unmount();
   });
+  it('React: a collapsible outline opens, toggles and closes after a jump that lands', async () => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    document.body.innerHTML = '<article id="doc"><h2 id="intro">Intro</h2></article>';
+    const changes: boolean[] = [];
+    let api: ReturnType<typeof useReactOutline> | undefined;
+    let panel: ReturnType<typeof useReactOutline> | undefined;
+    const Probe = () => {
+      api = useReactOutline({
+        items: ITEMS,
+        layout: 'collapsible',
+        defaultOpen: true,
+        onOpenChange: (open) => changes.push(open),
+      });
+      panel = useReactOutline({ items: ITEMS });
+      return null;
+    };
+    const el = document.createElement('div');
+    document.body.append(el);
+    const root = createRoot(el);
+    await act(() => root.render(createElement(Probe)));
+    expect(api!.layout).toBe('collapsible');
+    expect(api!.open).toBe(true);
+    expect(panel!.open).toBe(true);
+    // A failed jump leaves it open.
+    await act(async () => void api!.jump('missing'));
+    expect(api!.open).toBe(true);
+    let jumped = false;
+    await act(async () => void (jumped = api!.jump('intro')));
+    expect(jumped).toBe(true);
+    expect(api!.open).toBe(false);
+    await act(async () => api!.toggle());
+    expect(api!.open).toBe(true);
+    expect(changes).toEqual([false, true]);
+    // A panel never closes.
+    await act(async () => panel!.toggle());
+    expect(panel!.open).toBe(true);
+    await act(() => root.unmount());
+  });
+
+  it('Vue: a collapsible outline opens, toggles and closes after a jump that lands', async () => {
+    document.body.innerHTML = '<article id="doc"><h2 id="intro">Intro</h2></article>';
+    const changes: boolean[] = [];
+    const open = ref(true);
+    let api: ReturnType<typeof useVueOutline> | undefined;
+    const Host = defineComponent({
+      setup() {
+        api = useVueOutline(() => ({
+          items: ITEMS,
+          layout: 'collapsible',
+          open: open.value,
+          onOpenChange: (next: boolean) => {
+            changes.push(next);
+            open.value = next;
+          },
+        }));
+        return () => h('span');
+      },
+    });
+    const app = createApp(Host);
+    app.mount(document.createElement('div'));
+    expect(api!.open.value).toBe(true);
+    expect(api!.jump('missing')).toBe(false);
+    expect(api!.open.value).toBe(true);
+    expect(api!.jump('intro')).toBe(true);
+    expect(api!.open.value).toBe(false);
+    api!.toggle();
+    expect(api!.open.value).toBe(true);
+    expect(changes).toEqual([false, true]);
+    app.unmount();
+  });
+
+  it('Vue: follows a selector target that a v-if replaces', async () => {
+    const which = ref<'none' | 'a' | 'b'>('none');
+    let api: ReturnType<typeof useVueOutline> | undefined;
+    const Host = defineComponent({
+      setup() {
+        api = useVueOutline({ target: '#doc' });
+        return () =>
+          which.value === 'none'
+            ? h('p')
+            : h('article', { id: 'doc', key: which.value }, [
+                h('h2', which.value === 'a' ? 'First' : 'Second'),
+              ]);
+      },
+    });
+    const el = document.createElement('div');
+    document.body.append(el);
+    const app = createApp(Host);
+    app.mount(el);
+    expect(outlineIds(api!.tree.value)).toEqual([]);
+    which.value = 'a';
+    await nextTick();
+    await nextTick();
+    expect(outlineIds(api!.tree.value)).toEqual(['first']);
+    which.value = 'b';
+    await nextTick();
+    await nextTick();
+    expect(outlineIds(api!.tree.value)).toEqual(['second']);
+    app.unmount();
+  });
 });

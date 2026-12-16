@@ -23,8 +23,9 @@ const dimensions: ReportDimension[] = [
 ];
 
 export default function ReportExample() {
+  // On the server there is no window: pass the request's query string instead.
   const [report, setReport] = useState<ReportState>(() =>
-    parseReportState(window.location.search, { dimensions }),
+    parseReportState(typeof window === 'undefined' ? '' : window.location.search, { dimensions }),
   );
 
   // Back and Forward restore the state the URL holds.

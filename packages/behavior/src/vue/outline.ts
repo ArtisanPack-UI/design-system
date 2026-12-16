@@ -13,7 +13,14 @@
  *     @click="outline.click($event, node.id)">{{ node.label }}</a>
  *
  * With `items` the server renders the list; with `target` it renders after
- * mount, since the headings are only in the browser's DOM.
+ * mount, since the headings are only in the browser's DOM. A selector target
+ * is looked up again after each update, so a container a `v-if` replaced is
+ * followed.
+ *
+ * A `collapsible` layout keeps `open` (controlled, or from `defaultOpen`):
+ * bind the trigger to `toggle()` and `:aria-expanded="outline.open.value"`. A
+ * successful jump closes it, and both call `onOpenChange`, as Alpine
+ * dispatches `open-change`. A `panel` is always open.
  */
 import {
   computed,
@@ -21,6 +28,7 @@ import {
   type MaybeRefOrGetter,
   onBeforeUnmount,
   onMounted,
+  onUpdated,
   ref,
   type Ref,
   shallowRef,
@@ -35,11 +43,13 @@ import {
   outlineIds,
   outlineItems,
   outlineJump,
+  outlineLayout,
   outlineLevels,
   outlineSame,
   outlineTree,
   watchOutlineTarget,
   type OutlineItem,
+  type OutlineLayout,
   type OutlineNode,
   type OutlineSpy,
 } from '../widgets/outline';
@@ -58,6 +68,14 @@ export interface UseOutlineOptions {
   offset?: number;
   /** Put before every id given to a target's headings, such as `user-content-`. @defaultValue '' */
   idPrefix?: string;
+  /** panel: always open. collapsible: `open` shows and hides the list; a jump closes it. @defaultValue 'panel' */
+  layout?: OutlineLayout;
+  /** Whether a collapsible outline shows its list, controlled. Pair with `onOpenChange`. */
+  open?: boolean;
+  /** Whether a collapsible outline starts open when `open` isn't controlled. @defaultValue false */
+  defaultOpen?: boolean;
+  /** Called when `toggle()` or a jump opens or closes a collapsible outline; setting `open` doesn't call it. */
+  onOpenChange?: (open: boolean) => void;
 }
 
 /** What `useOutline` returns. */
@@ -66,9 +84,15 @@ export interface UseOutlineResult {
   tree: ComputedRef<OutlineNode[]>;
   /** The id of the section being read. */
   current: Ref<string | null>;
+  /** The layout, normalized. */
+  layout: ComputedRef<OutlineLayout>;
+  /** Whether the list shows: always for a panel. */
+  open: ComputedRef<boolean>;
+  /** Shows or hides a collapsible outline's list. */
+  toggle(): void;
   /** Whether `id` is the section being read. */
   isCurrent(id: string): boolean;
-  /** Jumps to a section; false when there's no such heading. */
+  /** Jumps to a section; false when there's no such heading. A collapsible outline closes. */
   jump(id: string): boolean;
   /** A link's click handler: a plain click jumps, modified clicks keep the browser's meaning. */
   click(event: MouseEvent, id: string): void;
@@ -99,13 +123,23 @@ export function useOutline(options: MaybeRefOrGetter<UseOutlineOptions> = {}): U
   const tree = computed(() => outlineTree(passed.value ?? found.value));
   const ids = computed(() => outlineIds(tree.value));
   const offset = () => toValue(options).offset;
+  const layout = computed(() => outlineLayout(toValue(options).layout));
+  const ownOpen = ref(toValue(options).defaultOpen ?? false);
+  const open = computed(() => layout.value === 'panel' || (toValue(options).open ?? ownOpen.value));
+  const setOpen = (next: boolean) => {
+    if (layout.value !== 'collapsible' || next === open.value) return;
+    if (toValue(options).open === undefined) ownOpen.value = next;
+    toValue(options).onOpenChange?.(next);
+  };
 
   let spy: OutlineSpy | undefined;
   let unwatch: (() => void) | undefined;
+  let watched: Element | null = null;
 
   const unobserve = () => {
     unwatch?.();
     unwatch = undefined;
+    watched = null;
   };
 
   /** Lists the target's headings and watches it; nothing while `items` are passed. */
@@ -116,6 +150,7 @@ export function useOutline(options: MaybeRefOrGetter<UseOutlineOptions> = {}): U
       found.value = [];
       return;
     }
+    watched = container;
     const collect = () => {
       const next = outlineFromHeadings(container, {
         ...levels.value,
@@ -155,6 +190,14 @@ export function useOutline(options: MaybeRefOrGetter<UseOutlineOptions> = {}): U
     watch([() => ids.value.join('\n'), offset], () => spy?.refresh(), { flush: 'post' });
   });
 
+  // A selector names whichever element matches now: after a render, follow a
+  // container that appeared, or one a `v-if` replaced.
+  onUpdated(() => {
+    if (passed.value !== null || typeof toValue(options).target !== 'string') return;
+    const next = resolve(toValue(options).target);
+    if (next !== watched || (watched !== null && !watched.isConnected)) observe();
+  });
+
   onBeforeUnmount(() => {
     unobserve();
     spy?.destroy();
@@ -164,12 +207,16 @@ export function useOutline(options: MaybeRefOrGetter<UseOutlineOptions> = {}): U
   const jump = (id: string): boolean => {
     if (!outlineJump(id, { offset: offset() })) return false;
     spy?.hold(id);
+    setOpen(false);
     return true;
   };
 
   return {
     tree,
     current,
+    layout,
+    open,
+    toggle: () => setOpen(!open.value),
     isCurrent: (id: string) => current.value === id,
     jump,
     click(event: MouseEvent, id: string) {

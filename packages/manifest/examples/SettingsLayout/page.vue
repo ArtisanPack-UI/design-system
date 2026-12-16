@@ -77,7 +77,7 @@ async function save() {
         <Toggle
           v-model:checked="events.video"
           label="Video"
-          hint="Plays and progress for embedded videos."
+          description="Plays and progress for embedded videos."
         />
       </SettingsSection>
     </Card>

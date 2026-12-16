@@ -13,7 +13,7 @@
  * Anything else on the page asks it to speak with `announceFrom(element, message)`,
  * which dispatches the bubbling `announce` event.
  */
-import { type RefObject, useCallback, useEffect, useRef } from 'react';
+import { type RefObject, useCallback, useRef } from 'react';
 
 import {
   attachAnnouncer,
@@ -21,6 +21,7 @@ import {
   type AnnouncerOptions,
   type AnnouncerPoliteness,
 } from '../widgets/announcer';
+import { useRootEffect } from './root-effect';
 
 /** Reads a message through the announcer. */
 export type AnnounceFunction = (message: string, politeness?: AnnouncerPoliteness) => void;
@@ -34,9 +35,7 @@ export function useAnnouncer(
   latest.current = options;
   const announcer = useRef<Announcer | null>(null);
 
-  useEffect(() => {
-    const root = ref.current;
-    if (!root) return undefined;
+  useRootEffect(ref, (root) => {
     // Getters, so a re-render's options apply without reattaching.
     const live = (announcer.current = attachAnnouncer(root, {
       get delay() {
@@ -54,7 +53,7 @@ export function useAnnouncer(
       live.destroy();
       if (announcer.current === live) announcer.current = null;
     };
-  }, [ref]);
+  });
 
   return useCallback<AnnounceFunction>((message, politeness = 'polite') => {
     announcer.current?.announce(message, { politeness });

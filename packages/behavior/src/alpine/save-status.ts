@@ -3,8 +3,9 @@
  *
  * The server renders SaveStatus's state as attributes on the root, and the
  * text and icon for it; the component reads them back, keeps "Saved 2
- * minutes ago" current, and fills the live region by the announcer's rules
- * (see `widgets/save-status`). When Livewire re-renders the root with a new
+ * minutes ago" current, and announces by the announcer's rules (see
+ * `widgets/save-status`): through the page's Announcer (D-073), or the
+ * component's own live region when no Announcer heard it. When Livewire re-renders the root with a new
  * `data-state`, `data-saved-at`, `data-queued` or `data-message`, the
  * component sees the change and announces it. Script on the page can call
  * `set()` instead, which writes the same attributes.
@@ -32,7 +33,7 @@ import {
   saveStatusTicks,
   saveStatusTimestamp,
   type SaveStatusAnnouncer,
-  type SaveStatusLabels,
+  type SaveStatusStrings,
   type SaveStatusState,
   type SaveStatusTime,
 } from '../widgets/save-status';
@@ -42,7 +43,7 @@ export interface SaveStatusAlpineOptions {
   /** BCP 47 locale for the relative time. */
   locale?: string;
   /** Replacement strings. */
-  labels?: SaveStatusLabels;
+  strings?: SaveStatusStrings;
   /** The minimum time between two announcements, in ms. @defaultValue 2000 */
   throttle?: number;
 }
@@ -98,7 +99,7 @@ export function saveStatusComponent(options: SaveStatusAlpineOptions = {}) {
     queued: data.queued,
     message: data.message,
     locale: options.locale,
-    labels: options.labels,
+    strings: options.strings,
     now: data.now,
   });
 
@@ -116,7 +117,7 @@ export function saveStatusComponent(options: SaveStatusAlpineOptions = {}) {
     savedAt: null as string | null,
     queued: 0,
     message: null as string | null,
-    /** The live region's text. */
+    /** The fallback live region's text: empty while the page's Announcer speaks. */
     announcement: '',
     /** The clock the relative time reads; refreshed while it's shown. */
     now: Date.now(),
@@ -125,6 +126,8 @@ export function saveStatusComponent(options: SaveStatusAlpineOptions = {}) {
       const root = this.$root;
       announcer = createSaveStatusAnnouncer({
         throttle: options.throttle,
+        // The page's Announcer (D-073) first; the own region is the fallback.
+        announceFrom: root ?? null,
         onMessage: (text) => {
           this.announcement = text;
         },

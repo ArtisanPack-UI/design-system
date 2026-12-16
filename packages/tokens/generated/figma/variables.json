@@ -4343,7 +4343,7 @@
         {
           "name": "semantic/nav/item-height-comfortable",
           "type": "FLOAT",
-          "description": "AppShell and Menu navigation item height, comfortable: the 44px touch size.\nCSS: --apui-nav-item-height-comfortable",
+          "description": "AppShell and Menu navigation item height, comfortable: the 44px touch size. A literal, not control-height.lg, which presets such as Ledger shrink to 38px (D-088, as D-061 does for FilterChip).\nCSS: --apui-nav-item-height-comfortable",
           "scopes": [
             "WIDTH_HEIGHT",
             "GAP"
@@ -4352,30 +4352,10 @@
             "WEB": "var(--apui-nav-item-height-comfortable)"
           },
           "values": {
-            "Strata": {
-              "alias": {
-                "collection": "Tokens",
-                "name": "semantic/control-height/lg"
-              }
-            },
-            "Forest": {
-              "alias": {
-                "collection": "Tokens",
-                "name": "semantic/control-height/lg"
-              }
-            },
-            "Harbor": {
-              "alias": {
-                "collection": "Tokens",
-                "name": "semantic/control-height/lg"
-              }
-            },
-            "Ledger": {
-              "alias": {
-                "collection": "Tokens",
-                "name": "semantic/control-height/lg"
-              }
-            }
+            "Strata": 44,
+            "Forest": 44,
+            "Harbor": 44,
+            "Ledger": 44
           }
         },
         {
@@ -4412,6 +4392,42 @@
             "Forest": 40,
             "Harbor": 40,
             "Ledger": 40
+          }
+        },
+        {
+          "name": "semantic/tile/height-compact",
+          "type": "FLOAT",
+          "description": "Height of one row of a tiled grid of panels (DashboardGrid), compact.\nCSS: --apui-tile-height-compact",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-tile-height-compact)"
+          },
+          "values": {
+            "Strata": 51.2,
+            "Forest": 51.2,
+            "Harbor": 51.2,
+            "Ledger": 51.2
+          }
+        },
+        {
+          "name": "semantic/tile/height-comfortable",
+          "type": "FLOAT",
+          "description": "Height of one row of a tiled grid of panels (DashboardGrid), comfortable.\nCSS: --apui-tile-height-comfortable",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-tile-height-comfortable)"
+          },
+          "values": {
+            "Strata": 76.8,
+            "Forest": 76.8,
+            "Harbor": 76.8,
+            "Ledger": 76.8
           }
         },
         {
@@ -4650,6 +4666,41 @@
               "alias": {
                 "collection": "Tokens",
                 "name": "primitive/duration/300"
+              }
+            }
+          }
+        },
+        {
+          "name": "semantic/motion/duration-highlight",
+          "type": "FLOAT",
+          "description": "How long a just-arrived item's highlight takes to fade (EventLog's new rows, D-079).\nCSS: --apui-motion-duration-highlight",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-motion-duration-highlight)"
+          },
+          "values": {
+            "Strata": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/duration/1000"
+              }
+            },
+            "Forest": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/duration/1000"
+              }
+            },
+            "Harbor": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/duration/1000"
+              }
+            },
+            "Ledger": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/duration/1000"
               }
             }
           }
@@ -7977,6 +8028,127 @@
           }
         },
         {
+          "name": "component/dashboard/columns",
+          "type": "FLOAT",
+          "description": "DashboardGrid's columns at 64rem and wider; the stored layout uses this many (D-063).\nCSS: --apui-dashboard-columns",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-dashboard-columns)"
+          },
+          "values": {
+            "Strata": 12,
+            "Forest": 12,
+            "Harbor": 12,
+            "Ledger": 12
+          }
+        },
+        {
+          "name": "component/dashboard/columns-md",
+          "type": "FLOAT",
+          "description": "DashboardGrid's columns under 64rem of its own width, never more than dashboard.columns.\nCSS: --apui-dashboard-columns-md",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-dashboard-columns-md)"
+          },
+          "values": {
+            "Strata": 6,
+            "Forest": 6,
+            "Harbor": 6,
+            "Ledger": 6
+          }
+        },
+        {
+          "name": "component/dashboard/columns-sm",
+          "type": "FLOAT",
+          "description": "DashboardGrid's columns under 36rem of its own width, never more than dashboard.columns.\nCSS: --apui-dashboard-columns-sm",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-dashboard-columns-sm)"
+          },
+          "values": {
+            "Strata": 1,
+            "Forest": 1,
+            "Harbor": 1,
+            "Ledger": 1
+          }
+        },
+        {
+          "name": "component/dashboard/row",
+          "type": "FLOAT",
+          "description": "The height of one DashboardGrid row. Follows density through --apui-tile-height.\nCSS: --apui-dashboard-row",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-dashboard-row)"
+          },
+          "values": {
+            "Strata": {
+              "alias": {
+                "collection": "Density",
+                "name": "tile/height"
+              }
+            },
+            "Forest": {
+              "alias": {
+                "collection": "Density",
+                "name": "tile/height"
+              }
+            },
+            "Harbor": {
+              "alias": {
+                "collection": "Density",
+                "name": "tile/height"
+              }
+            },
+            "Ledger": {
+              "alias": {
+                "collection": "Density",
+                "name": "tile/height"
+              }
+            }
+          }
+        },
+        {
+          "name": "component/dashboard/gap",
+          "type": "FLOAT",
+          "description": "The gap between DashboardGrid cells. Follows density through --apui-panel-gap.\nCSS: --apui-dashboard-gap",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-dashboard-gap)"
+          },
+          "values": {
+            "Strata": {
+              "alias": {
+                "collection": "Density",
+                "name": "panel/gap"
+              }
+            },
+            "Forest": {
+              "alias": {
+                "collection": "Density",
+                "name": "panel/gap"
+              }
+            },
+            "Harbor": {
+              "alias": {
+                "collection": "Density",
+                "name": "panel/gap"
+              }
+            },
+            "Ledger": {
+              "alias": {
+                "collection": "Density",
+                "name": "panel/gap"
+              }
+            }
+          }
+        },
+        {
           "name": "component/dialog/radius",
           "type": "FLOAT",
           "description": "CSS: --apui-dialog-radius",
@@ -8084,6 +8256,21 @@
                 "name": "semantic/radius/overlay"
               }
             }
+          }
+        },
+        {
+          "name": "component/filter-chip/value-max",
+          "type": "STRING",
+          "description": "The widest a FilterChip's value runs before it is cut with an ellipsis.\nCSS: --apui-filter-chip-value-max",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-filter-chip-value-max)"
+          },
+          "values": {
+            "Strata": "24ch",
+            "Forest": "24ch",
+            "Harbor": "24ch",
+            "Ledger": "24ch"
           }
         },
         {
@@ -16046,6 +16233,33 @@
               "alias": {
                 "collection": "Tokens",
                 "name": "semantic/nav/group-height-comfortable"
+              }
+            }
+          }
+        },
+        {
+          "name": "tile/height",
+          "type": "FLOAT",
+          "description": "Height of one row of a tiled grid of panels (DashboardGrid). Follows data-density.\nCSS: --apui-tile-height",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-tile-height)"
+          },
+          "values": {
+            "Compact": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/tile/height-compact"
+              }
+            },
+            "Default": 64,
+            "Comfortable": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/tile/height-comfortable"
               }
             }
           }

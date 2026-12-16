@@ -34,7 +34,7 @@
       "type": "string",
       "required": true,
       "description": "The filter's name, such as Label or Milestone. Always shown; it names the trigger (with the value) and the panel.",
-      "a11y": "The panel is labelled by it, and the clear button is named after it."
+      "a11y": "The panel is labeled by it, and the clear button is named after it."
     },
     {
       "name": "value",
@@ -104,7 +104,7 @@
       "description": "Disables the trigger and the clear button. Emitted as data-disabled on the root, which keeps the sunken disabled look on any surface, glass included."
     },
     {
-      "name": "labels",
+      "name": "strings",
       "type": "object",
       "default": {
         "separator": ":",
@@ -172,7 +172,7 @@
   "slots": [
     {
       "name": "default",
-      "description": "The panel's content: the control that sets the filter. It renders in a Popover panel (Popover's parts and scope), labelled by the chip's label."
+      "description": "The panel's content: the control that sets the filter. It renders in a Popover panel (Popover's parts and scope), labeled by the chip's label."
     }
   ],
   "events": [
@@ -206,7 +206,7 @@
       "The trigger is a button with aria-haspopup=dialog, aria-expanded and aria-controls; its name is its text, the label and the value (\"Label: Bug, Docs and 1 more\").",
       "Active isn't carried by color alone: an active chip shows its value, and its tint, edge and clear button reinforce it.",
       "The clear button is a separate button beside the trigger, named after the filter (\"Clear Label filter\"). After clearing, focus moves to the trigger.",
-      "The panel is Popover's non-modal role=dialog, labelled by the chip's label unless it has a title.",
+      "The panel is Popover's non-modal role=dialog, labeled by the chip's label unless it has a title.",
       "The trigger and the clear button are at least 24px (WCAG 2.5.8), and the chip is at least 44px in comfortable density.",
       "Text keeps 4.5:1 and the edge 3:1 against the chip's fill in every theme. On glass a resting chip has an opaque fill, so neither depends on the picture behind.",
       "The visible focus ring follows each button's shape; in forced colors an active chip's edge is Highlight."

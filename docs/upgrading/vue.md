@@ -355,7 +355,7 @@ Every 1.x prop, slot and event that changed. "Automatic" says whether the codemo
 | `end` | Now `side="end"`. | Yes |
 | `persistent` | Removed: Escape and the backdrop always close the drawer. To keep it open, bind `v-model:open` and ignore the close; `hideClose` hides the close button. | By hand |
 | `aria-label` | No longer a prop. Pass `aria-label` as a plain kebab-case attribute; it names the panel when there is no `title`. | By hand |
-| `aria-labelledby` | Removed: the panel is labelled by its own `title`. Use `title` (or the `title` slot), or an `aria-label` attribute. | By hand |
+| `aria-labelledby` | Removed: the panel is labeled by its own `title`. Use `title` (or the `title` slot), or an `aria-label` attribute. | By hand |
 
 ### `<Dropdown>` → `<DropdownMenu>`
 

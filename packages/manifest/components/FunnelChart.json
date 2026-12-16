@@ -91,7 +91,12 @@
       "description": "standard prints counts with thousands separators; compact shortens them to k, M and B, as Chart does."
     },
     {
-      "name": "labels",
+      "name": "locale",
+      "type": "string",
+      "description": "The locale counts and percentages print in, through Intl.NumberFormat (D-067), such as de for 1.930 and 40,0 %. Laravel's pt_BR form is accepted. Unset, they print in the built-in English form (1,930, 40.0%)."
+    },
+    {
+      "name": "strings",
       "type": "object",
       "description": "Replacement strings for translation, by name: start, fromPreviousStep, continued, droppedOff, step, value (the count column, such as \"Visitors\"), fromPrevious, fromStart, dropped, time, stepName, stepLabel, dropOff, group, groupSummary, groupCell, missing. Placeholders such as {count} and {label} are filled in."
     },
@@ -318,7 +323,7 @@
     },
     {
       "name": "group-select",
-      "description": "A group's header was chosen: filter the page by its value.",
+      "description": "A group's header was chosen: filter the page by its value. name is the display text: filter by index or your own key.",
       "payload": "{ name: string, index: number }"
     }
   ],
@@ -387,6 +392,7 @@
       ]
     },
     "parts": {
+      "locale": "de",
       "title": "Signup funnel",
       "description": "Visitors who reached each step within 7 days of step 1",
       "steps": [

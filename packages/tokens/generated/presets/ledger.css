@@ -32,7 +32,6 @@
     --apui-row-height-compact: 28px;
     --apui-row-height-comfortable: 44px;
     --apui-nav-item-height-compact: var(--apui-control-height-sm);
-    --apui-nav-item-height-comfortable: var(--apui-control-height-lg);
     --apui-font-family-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
     --apui-font-family-mono: "IBM Plex Mono", ui-monospace, monospace;
     --apui-font-family-display: var(--apui-font-family-sans);
@@ -278,6 +277,7 @@
     --apui-row-height: 36px;
     --apui-nav-item-height: var(--apui-control-height-md);
     --apui-card-padding: var(--apui-panel-padding);
+    --apui-dashboard-gap: var(--apui-panel-gap);
     --apui-menu-item-height: var(--apui-row-height);
     --apui-table-row-height: var(--apui-row-height);
   }
@@ -290,6 +290,7 @@
     --apui-row-height: var(--apui-row-height-compact);
     --apui-nav-item-height: var(--apui-nav-item-height-compact);
     --apui-card-padding: var(--apui-panel-padding);
+    --apui-dashboard-gap: var(--apui-panel-gap);
     --apui-menu-item-height: var(--apui-row-height);
     --apui-table-row-height: var(--apui-row-height);
   }
@@ -302,6 +303,7 @@
     --apui-row-height: var(--apui-row-height-comfortable);
     --apui-nav-item-height: var(--apui-nav-item-height-comfortable);
     --apui-card-padding: var(--apui-panel-padding);
+    --apui-dashboard-gap: var(--apui-panel-gap);
     --apui-menu-item-height: var(--apui-row-height);
     --apui-table-row-height: var(--apui-row-height);
   }

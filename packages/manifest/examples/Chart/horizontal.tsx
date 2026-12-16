@@ -1,6 +1,6 @@
 import { Chart } from '@artisanpack-ui/react';
 
-// Largest first: past the limit, the rest are summed into a grey Other row.
+// Largest first: past the limit, the rest are summed into a gray Other row.
 const sources = [
   'google.com',
   'Direct',

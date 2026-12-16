@@ -14,6 +14,7 @@
  * data in value order in a square-ish grid, for regions without a layout.
  * The grid never mirrors in RTL: a map isn't a reading order.
  */
+import { normalizeLocale } from '../i18n';
 import {
   CHART_SCALE_STEPS,
   formatChartLabel,
@@ -75,7 +76,11 @@ export interface GeoMapOptions {
   layout?: GeoMapLayout;
   /** The app's own tiles, for regions with a layout of their own. Given, `layout` is ignored. */
   tiles?: readonly GeoTileInput[];
-  /** The locale for names (`Intl.DisplayNames`). Unset, the runtime's. */
+  /**
+   * The locale for names (`Intl.DisplayNames`) and for values (D-067,
+   * `Intl.NumberFormat`). Laravel's `pt_BR` form is accepted. Unset, names
+   * are the runtime's and values print in the built-in English form.
+   */
   locale?: string;
   /** Names the map, in its accessible name and table. */
   title?: string;
@@ -279,7 +284,8 @@ const shortOf = (code: string): string => (code.includes('-') ? code.split('-')[
 function regionName(code: string, locale?: string): string | null {
   if (!GEO_COUNTRY_CODE.test(code)) return null;
   try {
-    const name = new Intl.DisplayNames(locale ? [locale] : undefined, { type: 'region' }).of(code);
+    const tag = normalizeLocale(locale);
+    const name = new Intl.DisplayNames(tag ? [tag] : undefined, { type: 'region' }).of(code);
     return name && name !== code ? name : null;
   } catch {
     return null;
@@ -297,7 +303,12 @@ function autoLayout(codes: string[]): 'world' | 'us' | 'rank' {
 export function geoMapGeometry(data: unknown, options: GeoMapOptions = {}): GeoMapGeometry {
   const text = (key: keyof typeof GEO_MAP_STRINGS) =>
     options.strings?.[key] ?? GEO_MAP_STRINGS[key];
-  const format = { prefix: options.prefix, suffix: options.suffix, notation: options.notation };
+  const format = {
+    prefix: options.prefix,
+    suffix: options.suffix,
+    notation: options.notation,
+    locale: options.locale,
+  };
   const state: GeoMapState =
     options.state === 'unknown' || options.state === 'unavailable' ? options.state : 'ready';
 

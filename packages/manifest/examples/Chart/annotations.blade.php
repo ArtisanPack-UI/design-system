@@ -1,8 +1,9 @@
+{{-- Needs livewire-ui-components with ChartGeometry 1.1 (livewire-ui-components#173); earlier 3.0 releases draw a plain chart. --}}
 {{-- The markers are buttons: open the app's own Popover with the annotation's details. --}}
 <x-artisanpack-chart
 	type="area"
 	:title="__( 'Visitors per day' )"
-	:description="__( '17 Nov – 14 Dec 2026 · :count annotations', [ 'count' => count( $annotations ) ] )"
+	:description="trans_choice( '17 Nov – 14 Dec 2026 · :count annotation|17 Nov – 14 Dec 2026 · :count annotations', count( $annotations ), [ 'count' => count( $annotations ) ] )"
 	:labels="$days"
 	:series="[ [ 'name' => __( 'Visitors' ), 'data' => $visitors ] ]"
 	:annotations="$annotations"

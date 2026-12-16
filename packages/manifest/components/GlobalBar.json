@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/component.schema.json",
   "name": "GlobalBar",
-  "description": "A report's scope and filters in one card above the page header: the site, the date range, the comparison, the time zone and Copy link in row one, and the filters as removable chips with Add filter and Clear all in row two. Its state lives in the URL. While a report mode is on (such as bots included), a strip under it says so and offers the way back. Narrow, it collapses into a bottom Drawer.",
+  "description": "A report's scope and filters in one card above the page header: the site, the date range, the comparison, the time zone and Copy link in row one, and the filters as removable chips with Add filter and Clear all in row two. Its state lives in the URL. While a report mode is on (such as bots included), a strip under it says so and offers the way back. Narrow, it collapses into a bottom Drawer. It never has a live region of its own: changes are announced through the page's Announcer with a bubbling announce event, { message, politeness }.",
   "status": "draft",
   "issue": 176,
   "rootClass": "apui-global-bar",
@@ -90,7 +90,7 @@
       "description": "Names the bar's region. Livewire translates the default with __()."
     },
     {
-      "name": "labels",
+      "name": "strings",
       "type": "object",
       "default": {
         "filters": "Filters",
@@ -100,6 +100,7 @@
         "clearAllCount": "Clear all {count}",
         "more": "+{count} more",
         "moreAccessible": "Show {count} more filters",
+        "moreAccessibleOne": "Show {count} more filter",
         "moreTitle": "{count} more filters",
         "remove": "Remove filter: {filter}",
         "copyLink": "Copy link",
@@ -127,7 +128,7 @@
         "cleared": "All filters cleared. Report updating.",
         "updating": "Report updating."
       },
-      "description": "Built-in text. {count} is a number of filters, {filter} a filter as read (\"Country is any of United States, Germany\") and {site} the site's name. Keys you leave out keep their defaults; Livewire translates them through __()."
+      "description": "Built-in text. {count} is a number of filters, {filter} a filter as read (\"Country is any of United States, Germany\") and {site} the site's name. moreAccessibleOne names the more chip when one filter is folded; a translated moreAccessible may carry more plural forms separated by |. Keys you leave out keep their defaults; Livewire translates them through __()."
     },
     {
       "name": "classes",
@@ -199,7 +200,7 @@
     {
       "name": "linkPanel",
       "element": "div",
-      "description": "Copy link's fallback when the clipboard can't be used: a panel under the button with the URL in a read-only field, selected. data-state is open or closed."
+      "description": "Copy link's fallback when the clipboard can't be used: a panel under the button with the URL in a read-only field, selected. data-state is open or closed; rendered with hidden while closed, which the controller toggles with data-state."
     },
     {
       "name": "linkInput",
@@ -224,7 +225,7 @@
     {
       "name": "filter",
       "element": "div",
-      "description": "One filter, with data-key: a FilterChip (always active) whose trigger reads dimension, operator and value and edits the filter, and whose clear button is named \"Remove filter: Country is United States\". data-overflow while it's folded into the more chip; data-added for 2 seconds after it's added."
+      "description": "One filter, with data-key: a FilterChip (always active) whose trigger reads dimension, operator and value and edits the filter, and whose clear button is named \"Remove filter: Country is United States\". data-overflow and hidden while it's folded into the more chip (the controller sets both); data-added for 2 seconds after it's added."
     },
     {
       "name": "filterDimension",
@@ -244,7 +245,7 @@
     {
       "name": "more",
       "element": "div",
-      "description": "The \"+N more\" chip, shown while chips are folded into it (data-count)."
+      "description": "The \"+N more\" chip, shown while chips are folded into it (data-count). Rendered with hidden; the controller removes it while data-count is set."
     },
     {
       "name": "moreTrigger",
@@ -264,7 +265,7 @@
     {
       "name": "overflowItem",
       "element": "li",
-      "description": "A filter's chip in the Popover, still removable, with the same data-key as its filter. Shown only while that filter is folded (data-overflow)."
+      "description": "A filter's chip in the Popover, still removable, with the same data-key as its filter. Shown only while that filter is folded (data-overflow): rendered with hidden, which the controller removes while it's folded."
     },
     {
       "name": "addFilter",
@@ -313,7 +314,7 @@
     },
     {
       "name": "modeAction",
-      "element": "a",
+      "element": "a | button",
       "description": "The way back, such as Exclude bots: a link with mode.href, else a button that fires mode-exit."
     }
   ],
@@ -345,10 +346,6 @@
       "name": "link-copy",
       "description": "Copy link copied the URL, or opened the panel when it couldn't. Bubbles from the root; named apart from the native copy event.",
       "payload": "{ url: string, copied: boolean }"
-    },
-    {
-      "name": "announce",
-      "description": "A bubbling DOM event, { message, politeness }, for the page's Announcer (G15): the bar never has a live region of its own."
     }
   ],
   "a11y": {

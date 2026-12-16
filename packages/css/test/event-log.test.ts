@@ -184,9 +184,34 @@ describe('EventLog', () => {
   it('fades the new-row tint, and ends it without a fade under reduced motion', async () => {
     let page = await open(log(row('a', '/pricing')));
     expect(await style(page, '#a', 'transition-duration')).toBe('1s');
+    // The highlight's timing comes from the motion tokens, so presets can change it.
+    expect(await style(page, '#a', 'transition-timing-function')).toBe(
+      await page.evaluate(() =>
+        getComputedStyle(document.documentElement)
+          .getPropertyValue('--apui-motion-ease-exit')
+          .trim(),
+      ),
+    );
+    await page.evaluate(() =>
+      document.documentElement.style.setProperty('--apui-motion-duration-highlight', '400ms'),
+    );
+    expect(await style(page, '#a', 'transition-duration')).toBe('0.4s');
     await page.close();
     page = await open(log(row('a', '/pricing')), 'data-theme="light"', { reducedMotion: 'reduce' });
     expect(await style(page, '#a', 'transition-duration')).toBe('0s');
+    await page.close();
+  });
+
+  it('draws the list focus ring from the ring tokens', async () => {
+    const page = await open(
+      `<style>:root { --apui-focus-ring-width: 3px; --apui-focus-ring-offset: 1px; }</style>${log(row('a', '/pricing'))}`,
+    );
+    await page.$eval('#list', (el) => el.setAttribute('tabindex', '0'));
+    await page.focus('#list');
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    expect(await style(page, '#list', 'outline-width')).toBe('3px');
+    expect(await style(page, '#list', 'outline-offset')).toBe('1px');
     await page.close();
   });
 

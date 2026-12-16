@@ -92,3 +92,18 @@ describe('truncateMiddle', () => {
     });
   });
 });
+
+describe('truncateMiddle with very little room', () => {
+  it.each([1, 2, 3])('never returns more than %i graphemes', (max) => {
+    for (const value of ['abcdef', '/a/b/c/d']) {
+      const result = truncateMiddle(value, max);
+      expect(Array.from(result.text).length).toBeLessThanOrEqual(max);
+      expect(result.truncated).toBe(true);
+    }
+  });
+
+  it('gives just the ellipsis at max 1, and cuts a longer ellipsis to fit', () => {
+    expect(truncateMiddle('abcdef', 1).text).toBe('…');
+    expect(truncateMiddle('abcdef', 2, { ellipsis: '...' }).text).toBe('..');
+  });
+});

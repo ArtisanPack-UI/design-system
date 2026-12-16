@@ -87,13 +87,13 @@ export type ToastApi = zag.Api<PropTypes> & {
 export type ToastGroupProps = zag.GroupProps;
 export type ToastGroupApi = zag.GroupApi<PropTypes>;
 
-/** The status icon each color shows when a toast names none (registry names, D-017). */
 /** The toaster's built-in strings: the region's name and the close button's. */
 export const TOAST_LABELS = {
   group: 'Notifications',
   close: 'Dismiss notification',
 } as const;
 
+/** The status icon each color shows when a toast names none (registry names, D-017). */
 export const TOAST_ICONS: Readonly<Record<ToastColor, string>> = {
   primary: 'info',
   secondary: 'info',

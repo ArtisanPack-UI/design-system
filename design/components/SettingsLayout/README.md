@@ -49,7 +49,7 @@ The text is built by `settingsSaveBarStatus`, `settingsErrorsTitle`, `settingsLe
 | nav | A Menu that sticks 16px under the top. Under 48rem: underline links in a row that scrolls sideways, with no icons, over a muted line. |
 | title | heading-lg, semibold, `--apui-text-default` |
 | description | body-md, `--apui-text-muted` |
-| save-bar | `--apui-surface-raised` with a muted edge, `--apui-radius-lg` and `--apui-elevation-raised`, sticky 16px above the viewport's bottom. Hidden while `data-state="clean"`. Under 48rem: flush with the bottom, with square bottom corners. |
+| save-bar | `--apui-surface-raised` with a muted edge, `--apui-radius-lg` and `--apui-elevation-raised`, sticky 16px above the viewport's bottom. Rendered with `hidden` while `data-state="clean"` (the controller keeps it in step), so headless mode hides it too (D-012). While it shows, the page reserves its height with `scroll-padding-block-end`, so a focused field is never under it (WCAG 2.4.11). Under 48rem: flush with the bottom, with square bottom corners. |
 | save-bar-icon | A 14px pencil in `--apui-text-muted`; an alert in `--apui-color-error-soft-foreground` while invalid |
 | save-bar-status | body-md, medium weight |
 | save-bar-actions | Discard (ghost neutral sm Button) and Save changes (solid primary sm Button, loading while saving) |

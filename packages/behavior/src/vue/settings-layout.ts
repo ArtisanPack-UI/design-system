@@ -23,8 +23,6 @@ import {
   nextTick,
   type ComputedRef,
   type MaybeRefOrGetter,
-  onBeforeUnmount,
-  onMounted,
   onUpdated,
   type Ref,
   ref,
@@ -36,6 +34,7 @@ import {
   type SettingsLayoutController,
   type SettingsLayoutOptions,
 } from '../widgets/settings-layout';
+import { watchRoot } from './root-effect';
 
 /** Options for `useSettingsLayout`. */
 export type UseSettingsLayoutOptions = Omit<SettingsLayoutOptions, 'onLeaveRequest'>;
@@ -62,10 +61,8 @@ export function useSettingsLayout(
   let controller: SettingsLayoutController | null = null;
   const leaveHref = ref<string | null>(null);
 
-  onMounted(() => {
-    const el = root.value;
-    if (!el) return;
-    controller = attachSettingsLayout(el, {
+  watchRoot(root, (el) => {
+    const live = attachSettingsLayout(el, {
       get guard() {
         return toValue(options).guard;
       },
@@ -94,13 +91,14 @@ export function useSettingsLayout(
         else window.location.assign(href);
       },
     });
+    controller = live;
+    return () => {
+      live.destroy();
+      if (controller === live) controller = null;
+    };
   });
   // The bar's attributes come from the template: read them after each update.
   onUpdated(() => controller?.update());
-  onBeforeUnmount(() => {
-    controller?.destroy();
-    controller = null;
-  });
 
   return {
     leaving: computed(() => leaveHref.value !== null),

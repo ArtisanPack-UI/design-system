@@ -107,6 +107,24 @@ describe('attachSettingsLayout: the save bar', () => {
     controller.destroy();
   });
 
+  it('hides a clean bar with `hidden`, so headless mode hides it too (D-012)', async () => {
+    const { controller } = attach();
+    const bar = document.getElementById('bar')!;
+    expect(bar.hidden).toBe(true);
+
+    setBar('dirty', 1);
+    await flush();
+    expect(bar.hidden).toBe(false);
+    setBar('saving', 1);
+    await flush();
+    expect(bar.hidden).toBe(false);
+
+    setBar('clean', 0);
+    await flush();
+    expect(bar.hidden).toBe(true);
+    controller.destroy();
+  });
+
   it('works out the state when the bar has none, and ignores an unknown one', async () => {
     const { controller } = attach();
     const bar = document.getElementById('bar')!;
@@ -435,6 +453,25 @@ describe('apuiSettingsLayout (Alpine)', () => {
     click('away');
     await expect(data.saveAndLeave.call(data as never)).resolves.toBe(true);
     expect(call).toHaveBeenCalledWith('save');
+    data.destroy();
+  });
+
+  it('clears leaveHref on discardAndLeave, even when a leave listener cancels it', () => {
+    const root = layout('dirty', 1);
+    const navigate = vi.fn();
+    const data = settingsLayoutComponent({ navigate } as never) as ReturnType<
+      typeof settingsLayoutComponent
+    > & { $el: HTMLElement };
+    Object.assign(data, { $el: root });
+    data.init.call(data as never);
+    root.addEventListener('leave', (event) => event.preventDefault());
+
+    click('away');
+    expect(data.leaveHref).not.toBeNull();
+    data.discardAndLeave.call(data as never);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(data.leaving).toBe(false);
+    expect(data.leaveHref).toBeNull();
     data.destroy();
   });
 });

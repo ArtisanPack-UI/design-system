@@ -1,4 +1,8 @@
-<div class="relative bg-cover" style="background-image: url( '{{ $photo }}' )">
+{{-- $photo is an app-controlled URL; quote and escape it so it stays one CSS string. --}}
+@php
+	$photoCss = 'url("' . addcslashes( $photo, "\"\\\n\r" ) . '")';
+@endphp
+<div class="relative bg-cover" style="background-image: {{ $photoCss }}">
 	<div class="absolute inset-0" style="background: var( --apui-backdrop-scrim )"></div>
 	<x-artisanpack-navbar surface="glass-subtle" class="relative">
 		<x-slot:brand>{{ __( 'Reports' ) }}</x-slot:brand>

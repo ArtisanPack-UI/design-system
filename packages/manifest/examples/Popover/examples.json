@@ -2,7 +2,7 @@
   {
     "id": "basic",
     "title": "Below a trigger",
-    "description": "Text in trigger renders an outline Button. The panel is a labelled, non-modal dialog: focus moves in, Escape and an outside click close it."
+    "description": "Text in trigger renders an outline Button. The panel is a labeled, non-modal dialog: focus moves in, Escape and an outside click close it."
   },
   {
     "id": "info",

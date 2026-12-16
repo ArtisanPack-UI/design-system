@@ -24,7 +24,30 @@
  * value) is percent-encoded on its own, so a value holding `:` or `,`
  * (`/docs:v2`, `Washington, D.C.`) round-trips; the separators between
  * them stay literal. Every other value is percent-encoded whole.
+ *
+ * Limits: someone else writes a shared link, and React and Vue parse it on
+ * the server too, so parsing keeps at most `REPORT_MAX_FILTERS` filters,
+ * `REPORT_MAX_VALUES` values a filter, `REPORT_MAX_PARAMS` `view.*` entries
+ * and `REPORT_MAX_PARAMS` other parameters, and drops a value longer than
+ * `REPORT_MAX_VALUE_LENGTH` characters. Dates run from 1000 to 9999, and a
+ * custom range or comparison longer than `REPORT_MAX_RANGE_DAYS` falls back
+ * to the default.
  */
+
+/** The most filters `parseReportState` keeps; later ones are dropped. */
+export const REPORT_MAX_FILTERS = 20;
+
+/** The most values a filter keeps; later ones are dropped. */
+export const REPORT_MAX_VALUES = 50;
+
+/** The longest filter value or parameter value kept, in characters; longer ones are dropped. */
+export const REPORT_MAX_VALUE_LENGTH = 500;
+
+/** The most `view.*` entries, and the most other parameters, kept. */
+export const REPORT_MAX_PARAMS = 50;
+
+/** The longest custom range or comparison, in days (about ten years). */
+export const REPORT_MAX_RANGE_DAYS = 3660;
 
 /** The range presets, in the order the date range lists them. */
 export const REPORT_RANGE_PRESETS = ['today', '7d', '28d', '90d', 'month'] as const;
@@ -140,6 +163,11 @@ const OWN = new Set<string>([
 
 /** Dimension keys and operators: what a filter's first two parts may be. */
 const TOKEN = /^[A-Za-z0-9_.-]+$/;
+
+/** Whether `key` is the object's own, never one it inherits (`constructor`, `toString`). */
+const own = (object: object, key: string): boolean =>
+  Object.prototype.hasOwnProperty.call(object, key);
+
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** Options for `parseReportState`. */
@@ -156,12 +184,23 @@ export interface ParseReportStateOptions {
   defaultComparison?: ReportComparison;
 }
 
-/** True for a real calendar date in ISO form (`2026-02-30` is not). */
+/** A UTC date for year `y`, month `m` (1–12) and day `d`; years below 100 aren't read as 19xx. */
+function utcDate(y: number, m: number, d: number): Date {
+  const date = new Date(0);
+  date.setUTCFullYear(y, m - 1, d);
+  return date;
+}
+
+/**
+ * True for a real calendar date in ISO form between the years 1000 and
+ * 9999 (`2026-02-30` is not, nor is `0100-01-01`).
+ */
 export function isReportDate(value: string): boolean {
   const match = ISO_DATE.exec(value);
   if (!match) return false;
   const [, y, m, d] = match.map(Number) as [number, number, number, number];
-  const date = new Date(Date.UTC(y, m - 1, d));
+  if (y < 1000 || y > 9999) return false;
+  const date = utcDate(y, m, d);
   return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
 }
 
@@ -200,9 +239,10 @@ function parseFilter(raw: string): ReportFilter | null {
   if (!dimension || !operator || !TOKEN.test(dimension) || !TOKEN.test(operator)) return null;
   const values: string[] = [];
   for (const piece of parts[2]!.split(',')) {
+    if (values.length >= REPORT_MAX_VALUES) break;
     const value = decode(piece);
     if (value === null) return null;
-    if (value !== '') values.push(value);
+    if (value !== '' && value.length <= REPORT_MAX_VALUE_LENGTH) values.push(value);
   }
   return values.length ? { dimension, operator, values } : null;
 }
@@ -217,6 +257,13 @@ function allowed(filter: ReportFilter, dimensions: ReportDimension[] | undefined
 /** Two ISO dates in order. */
 function ordered(from: string, to: string): { from: string; to: string } {
   return from <= to ? { from, to } : { from: to, to: from };
+}
+
+/** Two valid dates, in order, when they span no more than `REPORT_MAX_RANGE_DAYS`; else null. */
+function customRange(from: string, to: string): { from: string; to: string } | null {
+  if (!isReportDate(from) || !isReportDate(to)) return null;
+  const range = ordered(from, to);
+  return reportRangeLength(range) <= REPORT_MAX_RANGE_DAYS ? range : null;
 }
 
 /**
@@ -243,29 +290,35 @@ export function parseReportState(
     timeZone: null,
     comparison: options.defaultComparison ?? 'previous',
     filters: [],
-    view: {},
+    // No prototype, so a widget named `constructor` or `toString` is a key like any other.
+    view: Object.create(null) as Record<string, string>,
     params: [],
   };
+  let views = 0;
   const first = new Map<string, string>();
 
   for (const [key, raw] of rawPairs(query)) {
     if (key === REPORT_PARAMS.filter) {
+      if (state.filters.length >= REPORT_MAX_FILTERS) continue;
       const filter = parseFilter(raw);
       if (filter && allowed(filter, options.dimensions)) state.filters.push(filter);
       continue;
     }
     const value = decode(raw);
-    if (value === null) continue;
+    if (value === null || value.length > REPORT_MAX_VALUE_LENGTH) continue;
     if (key.startsWith(REPORT_PARAMS.view) && key.length > REPORT_PARAMS.view.length) {
       const widget = key.slice(REPORT_PARAMS.view.length);
-      if (!(widget in state.view)) state.view[widget] = value;
+      if (!own(state.view, widget) && views < REPORT_MAX_PARAMS) {
+        state.view[widget] = value;
+        views += 1;
+      }
       continue;
     }
     if (OWN.has(key)) {
       if (!first.has(key)) first.set(key, value);
       continue;
     }
-    state.params.push([key, value]);
+    if (state.params.length < REPORT_MAX_PARAMS) state.params.push([key, value]);
   }
 
   const site = first.get(REPORT_PARAMS.site);
@@ -279,14 +332,9 @@ export function parseReportState(
   const to = first.get(REPORT_PARAMS.to);
   if (range && (REPORT_RANGE_PRESETS as readonly string[]).includes(range)) {
     state.range = { preset: range as ReportRangePreset };
-  } else if (
-    (!range || range === 'custom') &&
-    from &&
-    to &&
-    isReportDate(from) &&
-    isReportDate(to)
-  ) {
-    state.range = ordered(from, to);
+  } else if ((!range || range === 'custom') && from && to) {
+    const custom = customRange(from, to);
+    if (custom) state.range = custom;
   }
 
   const comparison = first.get(REPORT_PARAMS.comparison);
@@ -294,14 +342,9 @@ export function parseReportState(
   const comparisonTo = first.get(REPORT_PARAMS.comparisonTo);
   if (comparison && (REPORT_COMPARISON_PRESETS as readonly string[]).includes(comparison)) {
     state.comparison = comparison as ReportComparisonPreset;
-  } else if (
-    (!comparison || comparison === 'custom') &&
-    comparisonFrom &&
-    comparisonTo &&
-    isReportDate(comparisonFrom) &&
-    isReportDate(comparisonTo)
-  ) {
-    state.comparison = ordered(comparisonFrom, comparisonTo);
+  } else if ((!comparison || comparison === 'custom') && comparisonFrom && comparisonTo) {
+    const custom = customRange(comparisonFrom, comparisonTo);
+    if (custom) state.comparison = custom;
   }
 
   return state;
@@ -351,7 +394,7 @@ export function serializeReportState(state: ReportState): string {
 
 function toUtc(iso: string): Date {
   const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
-  return new Date(Date.UTC(y, m - 1, d));
+  return utcDate(y, m, d);
 }
 
 function toIso(date: Date): string {
@@ -415,7 +458,7 @@ export function resolveReportRange(
 /** The same day a year earlier; 29 February becomes the 28th. */
 function lastYear(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
-  const date = new Date(Date.UTC(y - 1, m - 1, d));
+  const date = utcDate(y - 1, m, d);
   if (date.getUTCMonth() !== m - 1) date.setUTCDate(0);
   return toIso(date);
 }
@@ -423,7 +466,8 @@ function lastYear(iso: string): string {
 /**
  * The comparison's dates for a resolved range: `previous` is the period of
  * the same length that ends the day before it starts; `year` is the same
- * dates a year earlier; two dates are returned as they are; `off` is null.
+ * dates a year earlier; two dates are returned as they are; `off` is null,
+ * and so is a period that would start before the year 1000.
  */
 export function comparisonRange(
   range: { from: string; to: string },
@@ -432,9 +476,14 @@ export function comparisonRange(
   if (comparison === 'off') return null;
   if (typeof comparison !== 'string') return ordered(comparison.from, comparison.to);
   range = ordered(range.from, range.to);
-  if (comparison === 'year') return { from: lastYear(range.from), to: lastYear(range.to) };
-  const length = reportRangeLength(range);
-  return { from: addReportDays(range.from, -length), to: addReportDays(range.from, -1) };
+  const dates =
+    comparison === 'year'
+      ? { from: lastYear(range.from), to: lastYear(range.to) }
+      : {
+          from: addReportDays(range.from, -reportRangeLength(range)),
+          to: addReportDays(range.from, -1),
+        };
+  return isReportDate(dates.from) && isReportDate(dates.to) ? dates : null;
 }
 
 /* Filters */
@@ -573,7 +622,9 @@ export type ReportStateStrings = Partial<Omit<typeof REPORT_STATE_STRINGS, 'oper
 };
 
 const fill = (template: string, values: Record<string, string>) =>
-  template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
+  template.replace(/\{(\w+)\}/g, (match, key: string) =>
+    own(values, key) ? (values[key] ?? match) : match,
+  );
 
 /** A filter's three parts as people read them: "Country", "is any of", "United States, Germany". */
 export function describeReportFilter(
@@ -589,8 +640,10 @@ export function describeReportFilter(
       ? strings.isAnyOf
       : several && filter.operator === 'is_not'
         ? strings.isNoneOf
-        : (operators[filter.operator] ??
-          dimension?.operatorLabels?.[filter.operator] ??
+        : ((own(operators, filter.operator) ? operators[filter.operator] : undefined) ??
+          (dimension?.operatorLabels && own(dimension.operatorLabels, filter.operator)
+            ? dimension.operatorLabels[filter.operator]
+            : undefined) ??
           filter.operator.replace(/_/g, ' '));
   const value = filter.values
     .map((v) => dimension?.values?.find((known) => known.value === v)?.label ?? v)

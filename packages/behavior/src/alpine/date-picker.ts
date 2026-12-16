@@ -76,7 +76,7 @@ export interface DatePickerAlpineOptions extends Omit<
   open?: boolean;
   /** Minutes between times in the time list. Default 30. */
   step?: number;
-  /** The time list's accessible name. Default `Time`. */
+  /** The time list's accessible name; wins over `labels.time`. Default `Time`. */
   timeLabel?: string;
 }
 
@@ -243,6 +243,9 @@ export function datePickerComponent(options: DatePickerAlpineOptions = {}) {
           apuiSelecting: props.apuiSelecting ?? 'range',
           apuiMatchLength: props.apuiMatchLength,
           apuiComparisonLabel: props.apuiComparisonLabel,
+          apuiComparisonPicked: props.apuiComparisonPicked,
+          apuiComparisonStarted: props.apuiComparisonStarted,
+          apuiComparisonRefused: props.apuiComparisonRefused,
           apuiOnComparisonChange: props.apuiOnComparisonChange,
         } as Partial<DatePickerProps>;
       };
@@ -297,7 +300,9 @@ export function datePickerComponent(options: DatePickerAlpineOptions = {}) {
 
     apuiPart(part: string, el: Element, args: () => PartArgs) {
       if (!widget) return () => {};
-      return widget.bind(el, (api) => partProps(api, part, args(), step, options.timeLabel));
+      return widget.bind(el, (api) =>
+        partProps(api, part, args(), step, options.timeLabel ?? options.labels?.time),
+      );
     },
   };
 }

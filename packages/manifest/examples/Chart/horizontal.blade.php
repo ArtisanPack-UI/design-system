@@ -1,3 +1,4 @@
+{{-- Needs livewire-ui-components with ChartGeometry 1.1 (livewire-ui-components#173); earlier 3.0 releases draw a plain chart. --}}
 <x-artisanpack-chart
 	type="bar"
 	orientation="horizontal"

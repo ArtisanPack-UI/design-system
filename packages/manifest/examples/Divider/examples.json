@@ -1,8 +1,8 @@
 [
   {
     "id": "basic",
-    "title": "Horizontal, strong and labelled",
-    "description": "A muted rule, a strong one, and labels in the middle or at the start. A labelled divider is named by its label."
+    "title": "Horizontal, strong and labeled",
+    "description": "A muted rule, a strong one, and labels in the middle or at the start. A labeled divider is named by its label."
   },
   {
     "id": "vertical",

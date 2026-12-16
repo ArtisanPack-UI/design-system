@@ -17,7 +17,14 @@
  * usual range, horizontal bars with an Other row, the heatmap (D-064), pattern
  * fills, direct labels and interactive marks (D-069), and a bar chart's
  * threshold and band (D-070).
+ *
+ * Numbers print in the built-in English form (`1,234.5`, `40.0%`) unless
+ * `locale` is set: then values, axis ticks, shares and changes go through
+ * `Intl.NumberFormat` in that locale (D-067), so a German report reads
+ * `1.234,5` and `40,0 %` beside its KPIs.
  */
+
+import { normalizeLocale } from '../i18n';
 
 /** The kind of chart. Emitted as `data-type`. */
 export type ChartType = 'bar' | 'line' | 'area' | 'donut' | 'heatmap';
@@ -43,10 +50,10 @@ export const CHART_STRINGS = {
   other: 'Other ({count})',
   /** A comparison tooltip's title when the comparison has its own dates (#164). */
   position: '{position} of {count}',
-  /** An annotation marker's name (#165). */
-  annotation: 'Annotation {number}: {title}',
+  /** An annotation marker's name (#165): `{date}` is the tooltip's title. */
+  annotation: 'Annotation {number}, {date}: {title}',
   /** A cluster of annotation markers' name. */
-  annotations: '{count} annotations: {title}',
+  annotations: '{count} annotations, {date}: {title}',
   /** The table column that lists annotation numbers. */
   annotationsColumn: 'Annotations',
   /** An unusual day's name, without a usual range (#165). */
@@ -229,6 +236,12 @@ export interface ChartOptions {
    * every category either way.
    */
   labelEvery?: number;
+  /**
+   * The locale numbers print in (D-067): values, axis ticks, shares and
+   * changes, through `Intl.NumberFormat`. Laravel's `pt_BR` form is accepted.
+   * Unset or not valid, they print in the built-in English form.
+   */
+  locale?: string;
   /** Replacement strings. */
   strings?: ChartStrings;
 }
@@ -424,7 +437,12 @@ export interface ChartAnnotations {
 
 /** An unusual day's marker (#165): a diamond with "!" above the plot, rings on its points. */
 export interface ChartAnomaly {
+  /** The first unusual day's id: `anomaly-select`'s `id`. */
   id: string;
+  /** Every id it stands for, in date order: one, or a cluster's (`data-ids`). */
+  ids: string[];
+  /** Several unusual days too close to draw apart, as one marker. */
+  cluster: boolean;
   index: number;
   /** The diamond's center. */
   cx: string;
@@ -798,17 +816,55 @@ function signed(value: number, digits: string, prefix: string, suffix: string): 
   return `${sign}${prefix}${digits}${suffix}`;
 }
 
+/** What a chart's numbers print with. */
+type NumberOptions = Pick<ChartOptions, 'prefix' | 'suffix' | 'notation' | 'locale'>;
+
+const intlFormats = new Map<string, Intl.NumberFormat>();
+
+/** A cached `Intl.NumberFormat` for a normalized locale. */
+function intlFormat(locale: string, options: Intl.NumberFormatOptions): Intl.NumberFormat {
+  const key = `${locale}|${JSON.stringify(options)}`;
+  let format = intlFormats.get(key);
+  if (!format) {
+    format = new Intl.NumberFormat(locale, options);
+    intlFormats.set(key, format);
+  }
+  return format;
+}
+
+/**
+ * A magnitude through `Intl`, signed like `signed`: the sign goes before the
+ * prefix, and a value that rounds to zero has none (whatever digits the
+ * locale writes).
+ */
+function intlSigned(
+  value: number,
+  formatter: Intl.NumberFormat,
+  options: NumberOptions,
+  magnitude = Math.abs(value),
+): string {
+  const digits = formatter.format(magnitude);
+  const sign = value < 0 && digits !== formatter.format(0) ? '-' : '';
+  return `${sign}${options.prefix ?? ''}${digits}${options.suffix ?? ''}`;
+}
+
 /**
  * A value as the tooltip, value label and table print it: compact values
  * keep one decimal (`$4.1k`, `$10.0k`), others up to two, or two significant
  * digits below 1 (`0.0012`).
  */
-export function formatChartValue(
-  value: number,
-  options: Pick<ChartOptions, 'prefix' | 'suffix' | 'notation'> = {},
-): string {
+export function formatChartValue(value: number, options: NumberOptions = {}): string {
   const magnitude = Math.abs(value);
   const level = options.notation === 'compact' ? compactLevel(magnitude) : -1;
+  const locale = normalizeLocale(options.locale);
+  if (locale !== undefined) {
+    // Compact as formatNumber's counts: up to one decimal, in the locale's own units.
+    const formatter =
+      level < 0
+        ? intlFormat(locale, { maximumFractionDigits: valueDigits(magnitude) })
+        : intlFormat(locale, { notation: 'compact', maximumFractionDigits: 1 });
+    return intlSigned(value, formatter, options);
+  }
   const unit = level < 0 ? null : LADDER[level]!;
   const digits = unit
     ? plain(magnitude / unit[0], 1, false) + unit[1]
@@ -821,16 +877,24 @@ export function formatChartValue(
  * `$10k`). They print up to two decimals, or as many as the step between
  * ticks needs (`0.001`, `0.002`, …).
  */
-export function formatChartTicks(
-  ticks: readonly number[],
-  options: Pick<ChartOptions, 'prefix' | 'suffix' | 'notation'> = {},
-): string[] {
+export function formatChartTicks(ticks: readonly number[], options: NumberOptions = {}): string[] {
   const largest = Math.max(0, ...ticks.map((tick) => Math.abs(tick)));
   const unit =
     options.notation === 'compact' ? (UNITS.find(([size]) => largest >= size) ?? null) : null;
   const step = ticks.length > 1 ? Math.abs(ticks[1]! - ticks[0]!) / (unit ? unit[0] : 1) : 0;
   const digits =
     step > 0 ? Math.min(MAX_DIGITS, Math.max(2, -exponentOf(niceNumber(step, true)))) : 2;
+  const locale = normalizeLocale(options.locale);
+  if (locale !== undefined) {
+    // The locale's own compact form: it may not abbreviate thousands (German).
+    const formatter = intlFormat(
+      locale,
+      unit
+        ? { notation: 'compact', maximumFractionDigits: digits }
+        : { maximumFractionDigits: digits },
+    );
+    return ticks.map((tick) => intlSigned(tick, formatter, options));
+  }
   return ticks.map((tick) => {
     const magnitude = Math.abs(tick);
     const text = unit
@@ -843,15 +907,32 @@ export function formatChartTicks(
 /** The series color number, 1 to 6, for the series or slice at `index`. */
 export const chartColor = (index: number): number => (index % CHART_COLORS) + 1;
 
+/**
+ * A percentage (40 is 40%) with one decimal: written out in full however
+ * large (never `1e+32%`), or in `locale` through `Intl` (`40,0 %`).
+ */
+export function formatChartPercent(percent: number, locale?: string): string {
+  const tag = normalizeLocale(locale);
+  if (tag !== undefined) {
+    return intlFormat(tag, {
+      style: 'percent',
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    }).format(percent / 100);
+  }
+  const text = toDecimal(percent, 1);
+  return `${/^-0\.0+$/.test(text) ? text.slice(1) : text}%`;
+}
+
 /** A slice's share of the total, with one decimal. */
-const share = (value: number, total: number): string =>
-  `${fixed(total > 0 ? (value / total) * 100 : 0)}%`;
+const share = (value: number, total: number, locale?: string): string =>
+  formatChartPercent(total > 0 ? (value / total) * 100 : 0, locale);
 
 /** A viewBox size: `value` if it's a finite number above `padding`, else `fallback`. */
 const sizeOf = (value: number | undefined, padding: number, fallback: number): number =>
   typeof value === 'number' && Number.isFinite(value) && value > padding ? value : fallback;
 
-type Format = Pick<ChartOptions, 'prefix' | 'suffix' | 'notation'>;
+type Format = NumberOptions;
 type Strings = (key: keyof typeof CHART_STRINGS) => string;
 
 /** The index `at` names: a whole index below `count`, or a category label. */
@@ -878,18 +959,33 @@ function rangeOf(
 /**
  * The change from the comparison value to the current one (#164): a signed
  * percentage with one decimal, `New` when the comparison is 0, and the
- * missing mark when either is missing.
+ * missing mark when either is missing or the change overflows. In `locale`
+ * when given (D-067), keeping the explicit sign.
  */
 export function chartChange(
   current: number | null,
   previous: number | null,
   strings: ChartStrings = {},
+  locale?: string,
 ): string {
   const text = (key: keyof typeof CHART_STRINGS) => strings[key] ?? CHART_STRINGS[key];
   if (current === null || previous === null) return text('missing');
-  if (previous === 0) return current === 0 ? '0.0%' : text('new');
+  const tag = normalizeLocale(locale);
+  if (previous === 0) {
+    if (current !== 0) return text('new');
+    return tag === undefined ? '0.0%' : formatChartPercent(0, tag);
+  }
   const percent = ((current - previous) / Math.abs(previous)) * 100;
-  const shown = fixed(percent);
+  if (!Number.isFinite(percent)) return text('missing');
+  if (tag !== undefined) {
+    return intlFormat(tag, {
+      style: 'percent',
+      signDisplay: 'exceptZero',
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    }).format(percent / 100);
+  }
+  const shown = formatChartPercent(percent).slice(0, -1);
   return `${percent > 0 && shown !== '0.0' ? '+' : ''}${shown}%`;
 }
 
@@ -991,6 +1087,7 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
     prefix: options.prefix,
     suffix: options.suffix,
     notation: options.notation,
+    locale: options.locale,
   };
   const text: Strings = (key) => options.strings?.[key] ?? CHART_STRINGS[key];
   const parsed = chartSeries(series, options.title ?? '');
@@ -1110,7 +1207,14 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
   const thresholdRow =
     threshold && typeof threshold.label === 'string' && threshold.label !== '' ? THRESHOLD_ROW : 0;
 
-  const width = sizeOf(options.width, PAD_LEFT + PAD_RIGHT, CHART_WIDTH);
+  // Interactive bars get a target-wide slot each (D-069): their centers are
+  // at least 24 apart, the target-size spacing, however many there are.
+  const width = Math.max(
+    sizeOf(options.width, PAD_LEFT + PAD_RIGHT, CHART_WIDTH),
+    dimension !== null && type === 'bar'
+      ? PAD_LEFT + PAD_RIGHT + count * CHART_CLUSTER_DISTANCE
+      : 0,
+  );
   // Unusual days get their own row above the annotations, so the two never collide.
   const markerRow =
     (annotations.length > 0 ? MARKER_ROW : 0) + (anomalies.length > 0 ? MARKER_ROW : 0);
@@ -1128,7 +1232,14 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
       return lowValue !== null && highValue !== null ? [lowValue, highValue] : [];
     }),
   ];
-  const ticks = chartTicks(Math.min(0, ...values), Math.max(0, ...values));
+  // A loop, not a spread: a long series would pass the engine's argument limit.
+  let lowest = 0;
+  let highest = 0;
+  for (const value of values) {
+    if (value < lowest) lowest = value;
+    if (value > highest) highest = value;
+  }
+  const ticks = chartTicks(lowest, highest);
   const tickLabels = formatChartTicks(ticks, format);
   const low = ticks[0]!;
   const high = ticks[ticks.length - 1]!;
@@ -1208,7 +1319,7 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
     });
     rows.push({
       name: text('change'),
-      value: chartChange(drawn[0]?.data[index] ?? null, prior, options.strings),
+      value: chartChange(drawn[0]?.data[index] ?? null, prior, options.strings, options.locale),
       change: true,
     });
     const title = own
@@ -1269,6 +1380,14 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
         const only = group.entries[0]!;
         // Numbered in date order, the same numbers as the table's column.
         const number = annotations.indexOf(only) + 1;
+        // The tooltip's title, in the name too: the tooltip is hidden from
+        // assistive technology. Categories without labels go by number.
+        const span: [number, number] = cluster
+          ? [group.entries[0]!.range[0], Math.max(...group.entries.map((entry) => entry.range[1]))]
+          : only.range;
+        const date = dateOf(span);
+        const said = (index: number) => label(index) || String(index + 1);
+        const spoken = span[0] === span[1] ? said(span[0]) : `${said(span[0])} – ${said(span[1])}`;
         layer.markers.push({
           ids: group.entries.map((entry) =>
             entry.annotation.id === undefined ? String(entry.order) : String(entry.annotation.id),
@@ -1278,19 +1397,19 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
           kind: cluster ? null : (only.annotation.kind ?? null),
           cx: fixed(cx),
           cy: fixed(markerY),
-          title: cluster
-            ? dateOf([
-                group.entries[0]!.range[0],
-                Math.max(...group.entries.map((entry) => entry.range[1])),
-              ])
-            : dateOf(only.range),
+          title: date,
           body: titles.join('; '),
           label: cluster
             ? formatChartLabel(text('annotations'), {
                 count: group.entries.length,
+                date: spoken,
                 title: titles.join('; '),
               })
-            : formatChartLabel(text('annotation'), { number, title: only.annotation.title }),
+            : formatChartLabel(text('annotation'), {
+                number,
+                date: spoken,
+                title: only.annotation.title,
+              }),
           anchorX: fixed(cx),
           anchorY: fixed(markerY - MARKER_RADIUS),
         });
@@ -1358,9 +1477,10 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
       geometry.anomalies = anomalies.map(({ anomaly, order, range }) => {
         const [from, to] = range;
         const cx = (at.center(from) + at.center(to)) / 2;
-        const value = series[from] ?? null;
-        const lowValue = expectedLow[from] ?? null;
-        const highValue = expectedHigh[from] ?? null;
+        const shownAt = anomalyPeak(series, expectedLow, expectedHigh, from, to);
+        const value = series[shownAt] ?? null;
+        const lowValue = expectedLow[shownAt] ?? null;
+        const highValue = expectedHigh[shownAt] ?? null;
         const shown = value === null ? text('missing') : formatChartValue(value, format);
         const said =
           (typeof anomaly.label === 'string' ? anomaly.label : undefined) ??
@@ -1372,8 +1492,11 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
                 high: formatChartValue(Math.max(lowValue, highValue), format),
               })
             : formatChartLabel(text('anomaly'), { value: shown, date: dateOf(range) }));
+        const id = anomaly.id === undefined ? String(order) : String(anomaly.id);
         return {
-          id: anomaly.id === undefined ? String(order) : String(anomaly.id),
+          id,
+          ids: [id],
+          cluster: false,
           index: from,
           cx: fixed(cx),
           cy: fixed(anomalyY),
@@ -1389,6 +1512,7 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
       });
       // Diamonds at the same place would hide each other: move each one at
       // least a hit target's width past the one before it.
+      const natural = geometry.anomalies.map((anomaly) => Number(anomaly.cx));
       const placed = [...geometry.anomalies].sort((a, b) => Number(a.cx) - Number(b.cx));
       for (let i = 1; i < placed.length; i += 1) {
         const before = Number(placed[i - 1]!.cx);
@@ -1396,6 +1520,20 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
           placed[i]!.cx = fixed(before + CHART_CLUSTER_DISTANCE);
           placed[i]!.anchorX = placed[i]!.cx;
         }
+      }
+      // Pushed past the plot's end: walk back from it, keeping the spacing.
+      const last = placed.length - 1;
+      if (last >= 0 && Number(placed[last]!.cx) > right) {
+        for (let i = last; i >= 0; i -= 1) {
+          const limit = i === last ? right : Number(placed[i + 1]!.cx) - CHART_CLUSTER_DISTANCE;
+          if (Number(placed[i]!.cx) <= limit) break;
+          placed[i]!.cx = fixed(limit);
+          placed[i]!.anchorX = placed[i]!.cx;
+        }
+      }
+      // Too many to fit apart, even walked back: cluster them as annotations do.
+      if (last >= 0 && Number(placed[0]!.cx) < left) {
+        geometry.anomalies = clusterAnomalies(geometry.anomalies, natural);
       }
     }
   };
@@ -1812,6 +1950,86 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
   return geometry;
 }
 
+/**
+ * Unusual-day markers too many to draw a hit target apart (CHART-8): grouped
+ * like annotation markers, each joining the group before it while it sits
+ * less than a target's width past that group's middle. A group is one marker
+ * at its middle that carries every id, rings and name.
+ */
+function clusterAnomalies(anomalies: ChartAnomaly[], natural: number[]): ChartAnomaly[] {
+  const order = anomalies
+    .map((anomaly, position) => ({ anomaly, x: natural[position]! }))
+    .sort((a, b) => a.x - b.x || a.anomaly.index - b.anomaly.index);
+  const groups: { xs: number[]; members: ChartAnomaly[] }[] = [];
+  for (const { anomaly, x } of order) {
+    const group = groups[groups.length - 1];
+    const drawnAt = group ? group.xs.reduce((sum, each) => sum + each, 0) / group.xs.length : 0;
+    if (group && x - drawnAt < CHART_CLUSTER_DISTANCE) {
+      group.xs.push(x);
+      group.members.push(anomaly);
+    } else {
+      groups.push({ xs: [x], members: [anomaly] });
+    }
+  }
+  return groups.map(({ xs, members }) => {
+    const first = members[0]!;
+    if (members.length === 1) {
+      const cx = fixed(xs[0]!);
+      return { ...first, cx, anchorX: cx };
+    }
+    const cx = fixed(xs.reduce((sum, x) => sum + x, 0) / xs.length);
+    // Each day's own sentence, once: two markers on one day say the same thing.
+    const said = [...new Set(members.map((member) => member.label))].join(' ');
+    return {
+      ...first,
+      ids: members.flatMap((member) => member.ids),
+      cluster: true,
+      cx,
+      // Two days on the same point ring it once.
+      rings: [
+        ...new Map(
+          members.flatMap((member) => member.rings).map((ring) => [`${ring.cx},${ring.cy}`, ring]),
+        ).values(),
+      ],
+      body: said,
+      label: said,
+      anchorX: cx,
+    };
+  });
+}
+
+/**
+ * The index an unusual run reports (CHART-6): the value furthest outside its
+ * own usual range, or, with no range in the run, the largest absolute value.
+ * Ties keep the first; a run of one is its own index.
+ */
+function anomalyPeak(
+  series: readonly (number | null)[],
+  low: readonly (number | null)[],
+  high: readonly (number | null)[],
+  from: number,
+  to: number,
+): number {
+  if (to <= from) return from;
+  const banded = (index: number) => (low[index] ?? null) !== null && (high[index] ?? null) !== null;
+  const scored: number[] = [];
+  for (let index = from; index <= to; index += 1) {
+    if ((series[index] ?? null) !== null) scored.push(index);
+  }
+  const withBand = scored.filter(banded);
+  const pool = withBand.length > 0 ? withBand : scored;
+  const score = (index: number): number => {
+    const value = series[index]!;
+    if (!banded(index)) return Math.abs(value);
+    const a = low[index]!;
+    const b = high[index]!;
+    return Math.max(Math.min(a, b) - value, value - Math.max(a, b), 0);
+  };
+  let best = pool[0] ?? from;
+  for (const index of pool) if (score(index) > score(best)) best = index;
+  return best;
+}
+
 /** The whole numbers from `from` to `to`. */
 const indexes = (from: number, to: number): number[] =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i);
@@ -1850,10 +2068,12 @@ function chartTable(
         if (priorDates) cells.push(priorDates[index] ?? '');
         cells.push(
           cell(prior),
-          chartChange(drawn[0]?.data[index] ?? null, prior, {
-            new: text('new'),
-            missing: text('missing'),
-          }),
+          chartChange(
+            drawn[0]?.data[index] ?? null,
+            prior,
+            { new: text('new'), missing: text('missing') },
+            format.locale,
+          ),
         );
       }
       if (annotations.length) {
@@ -1953,7 +2173,7 @@ function rowsGeometry(
         { name: item.priorLabel ?? previous.name, value: prior, comparison: true },
         {
           name: text('change'),
-          value: chartChange(item.value, item.prior, options.strings),
+          value: chartChange(item.value, item.prior, options.strings, options.locale),
           change: true,
         },
       ];
@@ -2021,12 +2241,18 @@ function heatmapGeometry(
   let columns = 0;
   for (const entry of all) columns = Math.max(columns, entry.data.length);
   columns = Math.max(columns, labels.length);
+  // Row labels end 8 before the cells: room for the longest, by the same
+  // estimate the x axis uses, so a long name ("Wednesday") stays in the viewBox.
+  let rowLabelWidth = 0;
+  for (const entry of all) {
+    rowLabelWidth = Math.max(rowLabelWidth, [...entry.name].length * CHART_LABEL_CHAR_WIDTH);
+  }
+  const left = Math.max(PAD_LEFT, Math.ceil(rowLabelWidth) + 8 + 8);
   // At least 2 units a column, so no cell rounds away to nothing.
   const width = Math.max(
     sizeOf(options.width, PAD_LEFT + PAD_RIGHT, CHART_WIDTH),
-    PAD_LEFT + PAD_RIGHT + columns * 2,
+    left + PAD_RIGHT + columns * 2,
   );
-  const left = PAD_LEFT;
   const right = width - PAD_RIGHT;
   // The gap shrinks with narrow columns, so a cell keeps at least 80% of its pitch.
   const gap = columns > 0 ? Math.min(HEAT_GAP, ((right - left) / columns) * 0.2) : HEAT_GAP;
@@ -2159,7 +2385,7 @@ function donutGeometry(all: ChartSeries[], labels: string[], format: Format): Ch
   let angle = -Math.PI / 2;
   values.forEach((value, index) => {
     const amount = value !== null && value > 0 ? value : 0;
-    const percent = share(amount, total);
+    const percent = share(amount, total, format.locale);
     geometry.legend.push({ name: label(index), series: chartColor(index), value: percent });
     geometry.table.rows.push({
       label: label(index),

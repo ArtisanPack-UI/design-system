@@ -17,7 +17,7 @@
   {
     "id": "comparison",
     "title": "This period against the previous",
-    "description": "Mark a series { comparison: true } to draw the previous period dashed and grey, lined up by day offset, with its own legend key. Its labels name its own dates, so the tooltip rows read both days and a Change row; the table gets Previous and Change columns."
+    "description": "Mark a series { comparison: true } to draw the previous period dashed and gray, lined up by day offset, with its own legend key. Its labels name its own dates, so the tooltip rows read both days and a Change row; the table gets Previous and Change columns."
   },
   {
     "id": "annotations",
@@ -27,7 +27,7 @@
   {
     "id": "horizontal",
     "title": "Ranked horizontal bars",
-    "description": "orientation=\"horizontal\" draws a row per category with its value at the end, mirrored in RTL. limit sums the rest into a grey Other row, last; a comparison series draws a dashed outline in each track."
+    "description": "orientation=\"horizontal\" draws a row per category with its value at the end, mirrored in RTL. limit sums the rest into a gray Other row, last; a comparison series draws a dashed outline in each track."
   },
   {
     "id": "heatmap",
@@ -37,7 +37,7 @@
   {
     "id": "histogram",
     "title": "Histogram with a threshold",
-    "description": "Bars by score bucket with threshold: a labelled line at the start of its bucket, the bars from it on in series 2 and named by their side. band outlines the borderline buckets and names them in the legend. The label follows the reading direction; the axis stays left to right."
+    "description": "Bars by score bucket with threshold: a labeled line at the start of its bucket, the bars from it on in series 2 and named by their side. band outlines the borderline buckets and names them in the legend. The label follows the reading direction; the axis stays left to right."
   },
   {
     "id": "filter",

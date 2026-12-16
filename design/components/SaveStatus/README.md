@@ -17,7 +17,7 @@ Root `.apui-save-status`. Each part carries `data-part`, scoped by `data-scope`,
 | `size` | 'sm' \| 'md' | md |
 | `locale` | string — For the relative time | app or browser locale |
 | `throttle` | ms — Minimum gap between announcements | 2000 |
-| `labels` | object — The built-in text, by state; the queued count has a form per plural category | — |
+| `strings` | object — The built-in text, by state; the queued count has a form per plural category | — |
 
 ## States
 

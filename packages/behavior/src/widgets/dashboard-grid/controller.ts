@@ -13,7 +13,8 @@
  *         style="--apui-_col: 1; --apui-_row: 1; --apui-_w: 4; --apui-_h: 4">
  *         <div data-scope="dashboard-widget" data-part="header">
  *           <button data-scope="dashboard-widget" data-part="grip" aria-label="Move Revenue">…</button>
- *           <h3 data-scope="dashboard-widget" data-part="title">Revenue</h3> …
+ *           <h3 data-scope="dashboard-widget" data-part="title">Revenue</h3>
+ *           <button type="button" data-scope="dashboard-widget" data-part="sizeChip">Medium</button> …
  *         </div>
  *         <div data-scope="dashboard-widget" data-part="body" inert>…</div>
  *         <span data-scope="dashboard-widget" data-part="resize" aria-hidden="true"></span>
@@ -28,16 +29,25 @@
  * count is read from the grid's `--apui-_cols`, which the CSS sets per
  * container width.
  *
+ * Every drag has a single-click alternative (WCAG 2.5.7): clicking the
+ * grip picks the widget up (arrow keys then move it, as after Space), a
+ * click on the grid puts it there, a second click on the grip drops it in
+ * place, and a size chip rendered as a button steps to the next size.
+ *
+ * Announcements go to the page's Announcer (D-073) when one heard them,
+ * else to the drag-and-drop engine's live region.
+ *
  * Controlled: `layout` in, `onLayoutChange(layout, change)` out. The
  * controller shows previews while a widget is held and reports a change only
  * on a drop, a resize step's drop or a removal; it shows the committed
  * layout again until the consumer passes the new one back (`setLayout`).
  */
 import { autoScrollAt } from '../drag-and-drop/pointer';
-import { announce } from '../drag-and-drop/dom';
+import { announce, ensureDragLiveRegion } from '../drag-and-drop/dom';
 import {
   DASHBOARD_COLUMNS,
   DASHBOARD_SIZES,
+  dashboardColumnCount,
   dashboardNearestSize,
   dashboardNormalize,
   dashboardOrder,
@@ -46,9 +56,11 @@ import {
   dashboardReadingOrder,
   dashboardRemove,
   dashboardReorder,
+  dashboardResize,
   dashboardSameLayout,
   dashboardSize,
   dashboardStepSize,
+  dashboardSupportedSizes,
   type DashboardItem,
   type DashboardLayout,
   type DashboardSize,
@@ -70,19 +82,21 @@ const DRAG_THRESHOLD = 4;
 const TOUCH_SLOP = 8;
 
 /**
- * The built-in strings. Translate them through `labels`. `{name}` is the
+ * The built-in strings. Translate them through `strings`. `{name}` is the
  * widget's title, `{row}` and `{column}` its one-based cell, `{position}`
  * and `{count}` its place in a narrow grid, `{size}` the size's label and
  * `{columns}` by `{rows}` its span.
  */
-export const DASHBOARD_GRID_LABELS = {
+export const DASHBOARD_GRID_STRINGS = {
   /** The grip button's name. */
   grip: 'Move {name}',
   /** The remove button's name. */
   remove: 'Remove {name}',
   /** How to use the grip, read after its name (aria-describedby). */
   instructions:
-    'Press Space or Enter to pick up. Arrow keys move, Shift and arrow keys resize, Space or Enter drops, Escape cancels, Delete removes.',
+    'Press Space or Enter, or click, to pick up. Arrow keys move, Shift and arrow keys resize, Space or Enter drops, Escape cancels, Delete removes. Or click where it should go.',
+  /** The size chip's name, when the chip is a button that steps to the next size. */
+  sizeButton: 'Change size of {name}, now {size}',
   /** Announced on pick-up in the widest grid. */
   grabbed: '{name} picked up, row {row}, column {column}.',
   /** Announced on pick-up in a narrower grid. */
@@ -106,7 +120,7 @@ export const DASHBOARD_GRID_LABELS = {
 } as const;
 
 /** Replacement strings, by name. */
-export type DashboardGridLabels = Partial<Record<keyof typeof DASHBOARD_GRID_LABELS, string>>;
+export type DashboardGridStrings = Partial<Record<keyof typeof DASHBOARD_GRID_STRINGS, string>>;
 
 /** Fills `{key}` placeholders. */
 export function formatDashboardLabel(
@@ -138,7 +152,7 @@ export interface DashboardGridOptions {
   /** Whether widgets can be moved, resized and removed. Unset, the root's `data-editing` decides. */
   editing?: boolean;
   /** Replacement strings. */
-  labels?: DashboardGridLabels;
+  strings?: DashboardGridStrings;
   /** Called with the new layout after a drop, a resize or a removal. */
   onLayoutChange?: (layout: DashboardLayout, change: DashboardLayoutChange) => void;
   /** Called with a widget's id when it's removed, before `onLayoutChange`. */
@@ -232,10 +246,10 @@ export function createDashboardGrid(
   initial: DashboardGridOptions = {},
 ): DashboardGrid {
   const options: DashboardGridOptions = { ...initial };
-  const wide = () => Math.max(1, Math.round(options.columns ?? DASHBOARD_COLUMNS));
+  const wide = () => dashboardColumnCount(options.columns ?? DASHBOARD_COLUMNS);
   const sizes = () => options.sizes ?? DASHBOARD_SIZES;
-  const label = (key: keyof typeof DASHBOARD_GRID_LABELS) =>
-    options.labels?.[key] ?? DASHBOARD_GRID_LABELS[key];
+  const label = (key: keyof typeof DASHBOARD_GRID_STRINGS) =>
+    options.strings?.[key] ?? DASHBOARD_GRID_STRINGS[key];
 
   let layout = dashboardNormalize(options.layout, wide(), sizes());
   let session: Session | null = null;
@@ -249,6 +263,16 @@ export function createDashboardGrid(
     timer?: ReturnType<typeof setTimeout>;
   } | null = null;
   let scrolling = false;
+  /** When Space or Enter last picked up or dropped, so the click a key can follow with doesn't toggle again. */
+  let keyToggledAt = -Infinity;
+  /** Swallows the click that ends a pointer drag or a click-to-place. */
+  let suppressClick = false;
+  const suppressNextClick = () => {
+    suppressClick = true;
+    setTimeout(() => {
+      suppressClick = false;
+    }, 0);
+  };
   let columns = wide();
   /** Until when a re-render that loses focus gives it back to `pendingFocus`. */
   let focusUntil = 0;
@@ -333,6 +357,12 @@ export function createDashboardGrid(
   const project = (shown: DashboardLayout) =>
     dashboardProject(shown, columns, narrow() ? Infinity : wide());
 
+  /**
+   * Says a message through the page's Announcer (D-073), or the
+   * drag-and-drop engine's live region when no Announcer heard it.
+   */
+  const speak = (text: string) => announce(text, 'polite', root);
+
   /** The cell, or the place in a narrow grid, announced for an item. */
   const where = (shown: DashboardLayout, id: string) => {
     const projected = project(shown);
@@ -346,19 +376,27 @@ export function createDashboardGrid(
     };
   };
   const say = (
-    wideKey: keyof typeof DASHBOARD_GRID_LABELS,
-    orderKey: keyof typeof DASHBOARD_GRID_LABELS,
+    wideKey: keyof typeof DASHBOARD_GRID_STRINGS,
+    orderKey: keyof typeof DASHBOARD_GRID_STRINGS,
     shown: DashboardLayout,
     id: string,
-  ) => announce(formatDashboardLabel(label(narrow() ? orderKey : wideKey), where(shown, id)));
+  ) => speak(formatDashboardLabel(label(narrow() ? orderKey : wideKey), where(shown, id)));
 
   // --- Rendering -----------------------------------------------------------
+
+  /** What `writeItem` last wrote on each element, to tell a morph's reset from our own writes. */
+  const written = new WeakMap<Element, string>();
+  const positionOf = (el: HTMLElement) =>
+    ['--apui-_col', '--apui-_row', '--apui-_w', '--apui-_h']
+      .map((name) => el.style.getPropertyValue(name).trim())
+      .join(',');
 
   const writeItem = (el: HTMLElement, item: DashboardItem) => {
     el.style.setProperty('--apui-_col', String(item.x + 1));
     el.style.setProperty('--apui-_row', String(item.y + 1));
     el.style.setProperty('--apui-_w', String(item.w));
     el.style.setProperty('--apui-_h', String(item.h));
+    written.set(el, positionOf(el));
   };
 
   /**
@@ -387,7 +425,17 @@ export function createDashboardGrid(
       if (size) el.setAttribute('data-size', size);
       const chip = part(el, 'sizeChip');
       const named = dashboardSize(sizes(), size);
-      if (chip && named) chip.textContent = named.label ?? named.name;
+      if (chip && named) {
+        const text = named.label ?? named.name;
+        if (chip.textContent !== text) chip.textContent = text;
+        // A chip rendered as a button steps to the next size when clicked.
+        if (chip instanceof HTMLButtonElement) {
+          chip.setAttribute(
+            'aria-label',
+            formatDashboardLabel(label('sizeButton'), { name: nameOf(id), size: text }),
+          );
+        }
+      }
     }
     container.setAttribute('data-placed', '');
     renderPreview();
@@ -527,17 +575,19 @@ export function createDashboardGrid(
   const drop = () => {
     if (!session) return;
     const { id, draft, mode, kind } = session;
+    if (mode === 'pointer') suppressNextClick();
     end();
     say('dropped', 'droppedOrder', draft, id);
     commit(draft, { type: kind, id, method: mode });
   };
 
-  const cancel = (speak = true, refocus = true) => {
+  const cancel = (say = true, refocus = true) => {
     if (!session) return;
     const { id, mode } = session;
+    if (mode === 'pointer') suppressNextClick();
     end();
     render();
-    if (speak) announce(formatDashboardLabel(label('cancelled'), { name: nameOf(id) }));
+    if (say) speak(formatDashboardLabel(label('cancelled'), { name: nameOf(id) }));
     if (mode === 'keyboard' && refocus) {
       focusLater(id);
       restoreFocus(true);
@@ -553,7 +603,7 @@ export function createDashboardGrid(
     const name = nameOf(id);
     options.onRemove?.(id);
     root.dispatchEvent(new CustomEvent('remove', { bubbles: true, detail: { id } }));
-    announce(formatDashboardLabel(label('removed'), { name }));
+    speak(formatDashboardLabel(label('removed'), { name }));
     focusLater(next);
     commit(dashboardRemove(layout, id), { type: 'remove', id, method });
   };
@@ -617,7 +667,7 @@ export function createDashboardGrid(
     const item = session?.draft.find((candidate) => candidate.id === id);
     const size = dashboardSize(sizes(), item?.size);
     if (!item) return;
-    announce(
+    speak(
       formatDashboardLabel(label('resized'), {
         name: nameOf(id),
         size: size?.label ?? size?.name ?? '',
@@ -627,8 +677,7 @@ export function createDashboardGrid(
     );
   };
 
-  const limit = (id: string) =>
-    announce(formatDashboardLabel(label('limit'), { name: nameOf(id) }));
+  const limit = (id: string) => speak(formatDashboardLabel(label('limit'), { name: nameOf(id) }));
 
   const grab = (id: string) => {
     session = begin(id, 'keyboard', 'move');
@@ -681,6 +730,7 @@ export function createDashboardGrid(
 
     if (key === ' ' || key === 'Enter') {
       event.preventDefault();
+      keyToggledAt = Date.now();
       if (held) drop();
       else {
         if (session) cancel(false);
@@ -721,8 +771,26 @@ export function createDashboardGrid(
     const next = event.relatedTarget as Node | null;
     // A re-render can blur the grip; only leaving the widget cancels.
     if (next && widget(session.id)?.contains(next)) return;
-    if (!next) return;
-    cancel(true, false);
+    if (next) {
+      cancel(true, false);
+      return;
+    }
+    // Focus went nowhere: a click on the page, another window, or a
+    // re-render that replaced the grip. Wait a frame: a replaced grip gets
+    // focus back and the widget stays held; otherwise it's let go.
+    const id = session.id;
+    const left = event.target as Element | null;
+    requestAnimationFrame(() => {
+      if (!session || session.mode !== 'keyboard' || session.id !== id) return;
+      const active = document.activeElement;
+      if (active && active !== document.body && widget(id)?.contains(active)) return;
+      const grip = part(widget(id), 'grip');
+      if (left && !left.isConnected && grip) {
+        grip.focus();
+        return;
+      }
+      cancel(true, false);
+    });
   };
 
   /** Focus moved to another control in the grid on purpose: stop giving it back. */
@@ -732,9 +800,70 @@ export function createDashboardGrid(
     if (target && event.target !== target) pendingFocus = null;
   };
 
+  /** A click on a size chip that is a button: the next supported size, wrapping to the smallest. */
+  const cycleSize = (id: string) => {
+    const item = layout.find((candidate) => candidate.id === id);
+    if (!item) return;
+    const size =
+      dashboardStepSize(sizes(), supported(id), item, 1) ??
+      dashboardSupportedSizes(sizes(), supported(id))[0];
+    if (!size || size.name === item.size) return;
+    if (session) cancel(false);
+    const next = dashboardResize(layout, id, size, wide());
+    const resized = next.find((candidate) => candidate.id === id)!;
+    speak(
+      formatDashboardLabel(label('resized'), {
+        name: nameOf(id),
+        size: size.label ?? size.name,
+        columns: resized.w,
+        rows: resized.h,
+      }),
+    );
+    commit(next, { type: 'resize', id, method: 'pointer' });
+  };
+
+  /**
+   * Clicks (WCAG 2.5.7: everything dragging does works with single clicks or
+   * taps, which touch screen readers send too): the grip picks a widget up
+   * and drops it, a size chip that is a button steps the size, and the
+   * remove button removes.
+   */
   const onClick = (event: MouseEvent) => {
     if (!editing()) return;
+    if (suppressClick) {
+      suppressClick = false;
+      event.preventDefault();
+      return;
+    }
     const target = event.target as Element | null;
+    const grip = target?.closest<HTMLElement>(
+      `[data-scope="${DASHBOARD_WIDGET_SCOPE}"][data-part="grip"]`,
+    );
+    const gripWidget = widgetOf(grip ?? null);
+    if (grip && gripWidget) {
+      // The click a Space keyup sends (Firefox) after the keydown already toggled.
+      if (event.detail === 0 && Date.now() - keyToggledAt < 500) return;
+      event.preventDefault();
+      const id = gripWidget.getAttribute('data-widget-id')!;
+      if (session?.id === id && session.mode === 'keyboard') {
+        session.mode = 'pointer';
+        drop();
+      } else {
+        if (session) cancel(false);
+        grab(id);
+        if (document.activeElement !== grip) grip.focus();
+      }
+      return;
+    }
+    const chip = target?.closest<HTMLElement>(
+      `button[data-scope="${DASHBOARD_WIDGET_SCOPE}"][data-part="sizeChip"]`,
+    );
+    const chipWidget = widgetOf(chip ?? null);
+    if (chip && chipWidget) {
+      event.preventDefault();
+      cycleSize(chipWidget.getAttribute('data-widget-id')!);
+      return;
+    }
     const button = target?.closest(`[data-scope="${DASHBOARD_WIDGET_SCOPE}"][data-part="remove"]`);
     const el = widgetOf(button ?? null);
     if (!button || !el) return;
@@ -902,9 +1031,41 @@ export function createDashboardGrid(
     return 'move';
   };
 
+  /** A widget held from its grip (click or keyboard) goes where the grid is clicked. */
+  const placeAt = (point: { x: number; y: number }) => {
+    if (!session) return;
+    const { id } = session;
+    const cell = cellAt(point, { x: 0, y: 0, end: 0 });
+    if (narrow()) {
+      const others = project(session.base).filter((candidate) => candidate.id !== id);
+      session.index = others.filter(
+        (candidate) => candidate.y < cell.y || (candidate.y === cell.y && candidate.x < cell.x),
+      ).length;
+    } else {
+      session.target = {
+        ...session.target,
+        x: Math.min(Math.max(0, cell.x), wide() - session.target.w),
+        y: Math.max(0, cell.y),
+      };
+    }
+    apply();
+    session.mode = 'pointer';
+    drop();
+  };
+
   const onPointerdown = (event: PointerEvent) => {
     if (!editing() || event.button !== 0 || !event.isPrimary) return;
     const target = event.target as Element | null;
+    if (
+      session?.mode === 'keyboard' &&
+      target &&
+      grid()?.contains(target) &&
+      !widget(session.id)?.contains(target)
+    ) {
+      event.preventDefault();
+      placeAt({ x: event.clientX, y: event.clientY });
+      return;
+    }
     const el = widgetOf(target);
     if (!el || !target) return;
     const kind = handleOf(target);
@@ -981,11 +1142,11 @@ export function createDashboardGrid(
     if (session?.mode === 'pointer' && event.cancelable) event.preventDefault();
   };
 
+  /** Escape lets go of a held widget wherever focus is (the grip's own keydown handles it there). */
   const onDocumentKeydown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape' && session?.mode === 'pointer') {
-      event.preventDefault();
-      cancel();
-    }
+    if (event.key !== 'Escape' || !session || event.defaultPrevented) return;
+    event.preventDefault();
+    cancel(true, session.mode === 'keyboard');
   };
 
   // --- Wiring --------------------------------------------------------------
@@ -1013,19 +1174,42 @@ export function createDashboardGrid(
   const container = grid();
   if (resize && container) resize.observe(container);
 
-  // A framework re-render (Livewire's morph, React, Vue) can replace widgets
-  // or reset their style: write positions back and restore focus.
+  // A framework re-render (Livewire's morph, React, Vue) can replace widgets,
+  // or keep them and reset their style to the server's wide cells and drop
+  // the grid's `data-placed`: write positions back and restore focus. Our
+  // own writes are told apart by what `writeItem` last wrote.
   const mutations =
     typeof MutationObserver === 'undefined'
       ? null
       : new MutationObserver((records) => {
-          if (records.some((record) => record.type === 'childList')) {
+          const container = grid();
+          const stale = records.some((record) => {
+            if (record.type === 'childList') return record.target === container;
+            const el = record.target as HTMLElement;
+            if (el === container) return !el.hasAttribute('data-placed');
+            return (
+              el.parentElement === container &&
+              el.hasAttribute('data-widget-id') &&
+              written.get(el) !== positionOf(el)
+            );
+          });
+          if (stale) {
             render();
             setState();
           }
           restoreFocus();
         });
-  if (mutations && container) mutations.observe(container, { childList: true });
+  if (mutations && container) {
+    mutations.observe(container, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['style', 'data-placed'],
+    });
+  }
+
+  // The fallback live region exists before the first pick-up is said.
+  if (typeof document !== 'undefined' && document.body) ensureDragLiveRegion();
 
   render();
   reorderDom();

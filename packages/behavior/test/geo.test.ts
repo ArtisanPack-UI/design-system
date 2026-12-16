@@ -3,6 +3,7 @@
  * tab stop, the grey states and the table.
  */
 import { geoMapNeighbor } from '../src/data/geo-map';
+import { formatNumber } from '../src/data/number';
 import {
   GEO_COUNTRY_CODE,
   GEO_MAP_STRINGS,
@@ -124,9 +125,28 @@ describe('geoMapGeometry', () => {
       locale: 'en',
     });
     const us = geometry.tiles.find((t) => t.code === 'US')!;
-    expect(us.value).toBe('$12.5k');
-    expect([us.title, us.body]).toEqual(['United States', '$12.5k']);
-    expect(us.label).toBe('United States: $12.5k');
+    // With a locale, values are Intl's (D-067): English compact is `12.5K`.
+    expect(us.value).toBe('$12.5K');
+    expect([us.title, us.body]).toEqual(['United States', '$12.5K']);
+    expect(us.label).toBe('United States: $12.5K');
+    const plain = geoMapGeometry([{ code: 'US', value: 12500 }], {
+      prefix: '$',
+      notation: 'compact',
+    });
+    expect(plain.tiles.find((t) => t.code === 'US')!.value).toBe('$12.5k');
+  });
+
+  it('prints values in the locale, as formatNumber does (CHART-4, D-067)', () => {
+    const de = geoMapGeometry([{ code: 'DE', value: 1234.5 }], { locale: 'de' });
+    const tile = de.tiles.find((t) => t.code === 'DE')!;
+    expect(tile.value).toBe('1.234,5');
+    expect(tile.value).toBe(formatNumber(1234.5, { locale: 'de', notation: 'standard' }));
+    expect(de.table.rows[0]!.cells).toContain('1.234,5');
+    const laravel = geoMapGeometry([{ code: 'DE', value: 1234.5 }], { locale: 'pt_BR' });
+    const br = laravel.tiles.find((t) => t.code === 'DE')!;
+    expect([br.name, br.value]).toEqual(['Alemanha', '1.234,5']);
+    const none = geoMapGeometry([{ code: 'DE', value: 1234.5 }]);
+    expect(none.tiles.find((t) => t.code === 'DE')!.value).toBe('1,234.5');
   });
 
   it('ignores codes in any case, duplicates after the first, and values that are not numbers', () => {

@@ -82,3 +82,71 @@ function translateValue(value: unknown, catalogue?: TranslationCatalogue | null)
   }
   return value;
 }
+
+/**
+ * A BCP 47 locale tag `Intl` accepts, or `undefined` when there is none.
+ * Laravel writes locales with an underscore (`pt_BR`, `zh_CN`), which `Intl`
+ * rejects with a RangeError, so every helper that takes a locale from the app
+ * passes it through here first.
+ *
+ * @param locale - The app's locale, in Laravel (`pt_BR`) or BCP 47 (`pt-BR`) form.
+ * @returns The canonical tag (`pt-BR`), or `undefined` for an empty or invalid locale.
+ */
+export function normalizeLocale(locale: string | null | undefined): string | undefined {
+  if (typeof locale !== 'string' || locale.trim() === '') return undefined;
+  try {
+    return Intl.getCanonicalLocales(locale.trim().replace(/_/g, '-'))[0];
+  } catch {
+    return undefined;
+  }
+}
+
+/** CLDR's plural categories, in the order a `|`-separated translation lists them. */
+const PLURAL_ORDER: readonly Intl.LDMLPluralRule[] = ['zero', 'one', 'two', 'few', 'many', 'other'];
+
+/** Laravel's explicit range at the start of a segment: `{0}`, `[2,10]`, `[11,*]`. */
+const PLURAL_RANGE = /^\s*(?:\{(\d+)\}|\[(\d+|\*)\s*,\s*(\d+|\*)\])\s*/;
+
+/**
+ * One plural form of a translated string. A translation may hold several
+ * forms separated by `|`, in Laravel's syntax, because the catalogue is
+ * keyed by English text and English has only two forms (D-093):
+ *
+ * - Segments that start with an explicit count or range (`{0} none|[1,9]
+ *   a few|[10,*] many`) are matched against `count` first.
+ * - Otherwise the segments are the locale's `Intl.PluralRules` categories in
+ *   CLDR order (zero, one, two, few, many, other), keeping only those the
+ *   locale has: Arabic lists six, Polish four, English two.
+ *
+ * A string without `|` comes back as it is.
+ *
+ * @param text - The string, possibly with `|`-separated forms.
+ * @param count - The number the form is chosen for.
+ * @param locale - BCP 47 or Laravel locale for the plural rules; the host's when unset.
+ * @returns The chosen form, without its range prefix.
+ */
+export function pluralForm(text: string, count: number, locale?: string | null): string {
+  if (!text.includes('|')) return text;
+  const segments = text.split('|');
+  for (const segment of segments) {
+    const range = PLURAL_RANGE.exec(segment);
+    if (!range) continue;
+    const from = range[1] ?? range[2]!;
+    const to = range[1] ?? range[3]!;
+    if ((from === '*' || count >= Number(from)) && (to === '*' || count <= Number(to))) {
+      return segment.slice(range[0].length);
+    }
+  }
+  const forms = segments.map((segment) => segment.replace(PLURAL_RANGE, ''));
+  let rules: Intl.PluralRules;
+  try {
+    rules = new Intl.PluralRules(normalizeLocale(locale));
+  } catch {
+    rules = new Intl.PluralRules();
+  }
+  const categories = PLURAL_ORDER.filter((category) =>
+    rules.resolvedOptions().pluralCategories.includes(category),
+  );
+  const index = categories.indexOf(rules.select(count));
+  return forms[index] ?? forms[forms.length - 1]!;
+}

@@ -36,7 +36,7 @@ import {
   liveIndicatorState,
   liveIndicatorTicks,
   liveIndicatorTimestamp,
-  type LiveIndicatorLabels,
+  type LiveIndicatorStrings,
   type LiveIndicatorState,
   type LiveIndicatorTime,
 } from '../widgets/live-indicator';
@@ -52,7 +52,7 @@ export interface UseLiveIndicatorOptions {
   /** BCP 47 locale for the relative time. */
   locale?: string;
   /** Replacement strings. */
-  labels?: LiveIndicatorLabels;
+  strings?: LiveIndicatorStrings;
   /** Sends state changes to the page's Announcer. @defaultValue true */
   announce?: boolean;
 }
@@ -77,8 +77,8 @@ export function useLiveIndicator(
 
   announcer.assume(state.value);
   watch(state, (next) => {
-    const { retryIn, labels, locale, announce } = toValue(options);
-    const message = announcer.update(next, { retryIn, labels, locale });
+    const { retryIn, strings, locale, announce } = toValue(options);
+    const message = announcer.update(next, { retryIn, strings, locale });
     if (message && announce !== false && root.value) announceFrom(root.value, message);
   });
 
@@ -109,11 +109,11 @@ export function useLiveIndicator(
   return {
     state,
     label: computed(() => {
-      const { locale, labels } = toValue(options);
+      const { locale, strings } = toValue(options);
       return liveIndicatorLabel(state.value, {
         updatedAt: now.value === null ? undefined : time.value,
         locale,
-        labels,
+        strings,
         now: now.value ?? undefined,
       });
     }),

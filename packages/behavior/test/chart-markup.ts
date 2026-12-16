@@ -224,10 +224,10 @@ function plot(geometry: ChartGeometry, id: string, title: string): string {
     const cx = Number(anomaly.cx);
     const cy = Number(anomaly.cy);
     out.push(
-      `<g ${part('anomaly')} role="button" tabindex="0" aria-label="${esc(anomaly.label)}" data-id="${esc(anomaly.id)}" data-index="${anomaly.index}" ${tip(anomaly)}><circle ${part('hit')} cx="${cx}" cy="${cy}" r="12"></circle><path d="M${cx} ${cy - 9} l9 9 l-9 9 l-9 -9 Z"></path><text x="${cx}" y="${cy + 4}">!</text></g>`,
+      `<g ${part('anomaly')} role="button" tabindex="0" aria-label="${esc(anomaly.label)}" data-id="${esc(anomaly.id)}"${anomaly.cluster ? ` data-ids="${esc(JSON.stringify(anomaly.ids))}" data-cluster` : ''} data-index="${anomaly.index}" ${tip(anomaly)}><circle ${part('hit')} cx="${cx}" cy="${cy}" r="12"></circle><path d="M${cx} ${cy - 9} l9 9 l-9 9 l-9 -9 Z"></path><text x="${cx}" y="${cy + 4}">!</text></g>`,
     );
   }
-  return `<svg ${part('plot')} viewBox="0 0 ${geometry.width} ${geometry.height}" role="group" aria-label="${esc(title)}">${out.join('')}</svg>`;
+  return `<svg ${part('plot')} viewBox="0 0 ${geometry.width} ${geometry.height}" style="--apui-_plot-width: ${geometry.width}" role="group" aria-label="${esc(title)}">${out.join('')}</svg>`;
 }
 
 function rows(geometry: ChartGeometry): string {

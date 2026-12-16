@@ -453,11 +453,11 @@ export {
 export { useSaveStatus, type UseSaveStatusOptions, type UseSaveStatusResult } from './save-status';
 export {
   SAVE_STATUS_ICONS,
-  SAVE_STATUS_LABELS,
+  SAVE_STATUS_STRINGS,
   SAVE_STATUS_STATES,
   saveStatusLabel,
   saveStatusMessage,
-  type SaveStatusLabels,
+  type SaveStatusStrings,
   type SaveStatusState,
   type SaveStatusTime,
 } from '../widgets/save-status';
@@ -468,8 +468,8 @@ export {
   type UseLiveIndicatorResult,
 } from './live-indicator';
 export {
-  LIVE_INDICATOR_LABELS,
-  type LiveIndicatorLabels,
+  LIVE_INDICATOR_STRINGS,
+  type LiveIndicatorStrings,
   type LiveIndicatorState,
 } from '../widgets/live-indicator';
 export { useEventLog, type UseEventLogOptions } from './event-log';
@@ -507,11 +507,11 @@ export {
 } from '../widgets/outline';
 export { useFilterChip, type FilterChipApi, type UseFilterChipOptions } from './filter-chip';
 export {
-  FILTER_CHIP_LABELS,
+  FILTER_CHIP_STRINGS,
   FILTER_CHIP_MAX_VALUES,
   filterChipClearLabel,
   filterChipSummary,
-  type FilterChipLabels,
+  type FilterChipStrings,
   type FilterChipOptions,
   type FilterChipParts,
   type FilterChipSummary,
@@ -548,13 +548,13 @@ export {
 } from './dashboard-grid';
 export {
   DASHBOARD_COLUMNS,
-  DASHBOARD_GRID_LABELS,
+  DASHBOARD_GRID_STRINGS,
   DASHBOARD_SIZES,
   dashboardNormalize,
   dashboardReadingOrder,
   dashboardRenderOrder,
   formatDashboardLabel,
-  type DashboardGridLabels,
+  type DashboardGridStrings,
   type DashboardItem,
   type DashboardLayout,
   type DashboardLayoutChange,

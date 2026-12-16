@@ -24,14 +24,14 @@ import { computed, type ComputedRef, nextTick, onBeforeUnmount, type Ref, watch 
 import {
   createDashboardGrid,
   DASHBOARD_COLUMNS,
-  DASHBOARD_GRID_LABELS,
+  DASHBOARD_GRID_STRINGS,
   DASHBOARD_SIZES,
   dashboardNormalize,
   dashboardReadingOrder,
   dashboardSize,
   formatDashboardLabel,
   type DashboardGrid,
-  type DashboardGridLabels,
+  type DashboardGridStrings,
   type DashboardItem,
   type DashboardLayout,
   type DashboardLayoutChange,
@@ -49,7 +49,7 @@ export interface UseDashboardGridOptions {
   /** The named sizes, smallest first. */
   sizes?: readonly DashboardSize[];
   /** Replacement strings. */
-  labels?: DashboardGridLabels;
+  strings?: DashboardGridStrings;
   /** Called with the new layout after a drop, a resize or a removal. */
   onLayoutChange?: (layout: DashboardLayout, change: DashboardLayoutChange) => void;
   /** Called with a widget's id when it's removed. */
@@ -84,8 +84,8 @@ export function useDashboardGrid(
   const sizes = computed(() => options().sizes ?? DASHBOARD_SIZES);
   const layout = computed(() => dashboardNormalize(options().layout, columns.value, sizes.value));
   const byId = computed(() => new Map(layout.value.map((item) => [item.id, item])));
-  const label = (key: keyof typeof DASHBOARD_GRID_LABELS) =>
-    options().labels?.[key] ?? DASHBOARD_GRID_LABELS[key];
+  const label = (key: keyof typeof DASHBOARD_GRID_STRINGS) =>
+    options().strings?.[key] ?? DASHBOARD_GRID_STRINGS[key];
 
   // The controller follows the root: one that renders later (behind a v-if)
   // gets one then, and a replaced root gets a new one.
@@ -101,7 +101,7 @@ export function useDashboardGrid(
         editing: current.editing ?? false,
         columns: current.columns,
         sizes: current.sizes,
-        labels: current.labels,
+        strings: current.strings,
         onLayoutChange: (next, change) => {
           options().onLayoutChange?.(next, change);
           // Controlled: once Vue has re-rendered, show the layout the consumer
@@ -117,10 +117,10 @@ export function useDashboardGrid(
   watch(
     () => {
       const current = options();
-      return [current.editing, current.columns, current.sizes, current.labels] as const;
+      return [current.editing, current.columns, current.sizes, current.strings] as const;
     },
-    ([editing, cols, list, labels]) => {
-      controller?.update({ editing: editing ?? false, columns: cols, sizes: list, labels });
+    ([editing, cols, list, strings]) => {
+      controller?.update({ editing: editing ?? false, columns: cols, sizes: list, strings });
     },
   );
 

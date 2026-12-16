@@ -123,6 +123,28 @@ describe('grid', () => {
     await page.close();
   });
 
+  it('reads its size from component tokens, with the defaults the tokens package defines', async () => {
+    const page = await open(
+      grid(1200).replace('--apui-dashboard-row:40px;--apui-dashboard-gap:8px', ''),
+    );
+    const tokens = await page.evaluate(() => {
+      const root = getComputedStyle(document.documentElement);
+      return ['columns', 'columns-md', 'columns-sm', 'row', 'gap'].map((name) =>
+        root.getPropertyValue(`--apui-dashboard-${name}`).trim(),
+      );
+    });
+    expect(tokens.slice(0, 3)).toEqual(['12', '6', '1']);
+    expect(tokens[3]).not.toBe('');
+    expect(tokens[4]).not.toBe('');
+    const [columns, rows] = await page.$eval('[data-part="grid"]', (el) => [
+      getComputedStyle(el).gridTemplateColumns.split(' ').length,
+      getComputedStyle(el).gridAutoRows,
+    ]);
+    expect(columns).toBe(12);
+    expect(rows).toBe('64px');
+    await page.close();
+  });
+
   it('follows density in its gap and default row height', async () => {
     const page = await open(
       `<div data-density="compact">${grid(1200).replace('--apui-dashboard-row:40px;--apui-dashboard-gap:8px', '')}</div>

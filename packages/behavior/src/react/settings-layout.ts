@@ -25,6 +25,7 @@ import {
   type SettingsLayoutController,
   type SettingsLayoutOptions,
 } from '../widgets/settings-layout';
+import { useRootEffect } from './root-effect';
 
 /** Options for `useSettingsLayout`. */
 export type UseSettingsLayoutOptions = Omit<SettingsLayoutOptions, 'onLeaveRequest'>;
@@ -68,9 +69,7 @@ export function useSettingsLayout(
     [],
   );
 
-  useEffect(() => {
-    const root = ref.current;
-    if (!root) return undefined;
+  useRootEffect(ref, (root) => {
     let active = true;
     // Getters, so a re-render's options apply without reattaching.
     const live = (controller.current = attachSettingsLayout(root, {
@@ -103,7 +102,7 @@ export function useSettingsLayout(
       // Nothing renders after unmount: let a save in flight settle.
       for (const resolve of committed.current.splice(0)) resolve();
     };
-  }, [ref, nextCommit]);
+  });
 
   // The bar's attributes come from this render: read them after it commits.
   useEffect(() => {

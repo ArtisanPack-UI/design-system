@@ -13,7 +13,7 @@
  * Anything else on the page asks it to speak with `announceFrom(element, message)`,
  * which dispatches the bubbling `announce` event.
  */
-import { type MaybeRefOrGetter, onBeforeUnmount, onMounted, type Ref, toValue } from 'vue';
+import { type MaybeRefOrGetter, type Ref, toValue } from 'vue';
 
 import {
   attachAnnouncer,
@@ -21,6 +21,7 @@ import {
   type AnnouncerOptions,
   type AnnouncerPoliteness,
 } from '../widgets/announcer';
+import { watchRoot } from './root-effect';
 
 /** Reads a message through the announcer. */
 export type AnnounceFunction = (message: string, politeness?: AnnouncerPoliteness) => void;
@@ -31,10 +32,8 @@ export function useAnnouncer(
   options: MaybeRefOrGetter<AnnouncerOptions> = {},
 ): AnnounceFunction {
   let announcer: Announcer | null = null;
-  onMounted(() => {
-    const el = root.value;
-    if (!el) return;
-    announcer = attachAnnouncer(el, {
+  watchRoot(root, (el) => {
+    const live = attachAnnouncer(el, {
       get delay() {
         return toValue(options).delay;
       },
@@ -46,10 +45,11 @@ export function useAnnouncer(
       },
       listen: toValue(options).listen,
     });
-  });
-  onBeforeUnmount(() => {
-    announcer?.destroy();
-    announcer = null;
+    announcer = live;
+    return () => {
+      live.destroy();
+      if (announcer === live) announcer = null;
+    };
   });
   return (message, politeness = 'polite') => {
     announcer?.announce(message, { politeness });

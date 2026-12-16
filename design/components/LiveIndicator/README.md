@@ -16,7 +16,7 @@ Root `.apui-live-indicator`. Each part carries `data-part`, scoped by `data-scop
 | `size` | 'sm' \| 'md' | md |
 | `locale` | string — For the relative time | app or browser locale |
 | `announce` | boolean — Send changes to the page's Announcer | true |
-| `labels` | object — The text by state, and what's announced | — |
+| `strings` | object — The text by state, and what's announced | — |
 
 ## States
 
@@ -38,7 +38,7 @@ A realtime page polls while the tab is visible (analytics polls every 5 seconds)
 
 - The text always names the state; the dot's color and shape (solid or hollow) only reinforce it.
 - No live region (D-073). Each pause, failure and resume is announced once through the page's Announcer: the root dispatches a bubbling `announce` event. `hidden`, `updating` and the ticking time are never announced, and `hidden` doesn't count as a change, so a failure the tab was hidden through still announces the resume. The state the page loads with isn't announced.
-- Name the feed in the announcements when a page has more than one: `labels.announcePaused` "Realtime paused."
+- Name the feed in the announcements when a page has more than one: `strings.announcePaused` "Realtime paused."
 - The pulse is a ring around a still dot: it stops under reduced motion and in forced colors, and the dot stays.
 - No single-key shortcuts.
 - Text 4.5:1 and the dot 3:1 on the page and on a card, in every theme.

@@ -1,6 +1,7 @@
 {{--
 	$pages is the registry: the app's pages plus those packages register, such as
 	[ 'id' => 'forms', 'label' => __( 'Forms' ), 'href' => route( 'analytics.forms' ), 'icon' => 'file-text', 'group' => 'reports', 'package' => 'artisanpack-ui/forms' ].
+	current defaults to the request's path, so the page only passes it to highlight a different one.
 --}}
 <x-artisanpack-report-shell
 	:pages="$pages"

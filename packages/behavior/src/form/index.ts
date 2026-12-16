@@ -75,7 +75,7 @@ export {
   type MarkdownShortcuts,
   type MarkdownToolbarItem,
 } from './markdown-toolbar';
-export { rovingItems, rovingKeydown, syncRovingTabIndex } from './roving';
+export { keepRovingTabIndex, rovingItems, rovingKeydown, syncRovingTabIndex } from './roving';
 export {
   initialSignatureMode,
   isSignatureValue,

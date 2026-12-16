@@ -5,6 +5,7 @@
  */
 import {
   DASHBOARD_SIZES,
+  dashboardColumnCount,
   dashboardMove,
   dashboardNearestSize,
   dashboardNormalize,
@@ -322,5 +323,28 @@ describe('fewer than one column', () => {
       x: 0,
       w: 1,
     });
+  });
+});
+
+describe("a column count that isn't a number", () => {
+  const layout = [item('a', 0, 0, 4, 2), item('b', 4, 0, 4, 2)];
+
+  it('is the default, 12', () => {
+    expect(dashboardColumnCount(Number.NaN)).toBe(12);
+    expect(dashboardColumnCount('six')).toBe(12);
+    expect(dashboardColumnCount('6')).toBe(6);
+    expect(dashboardColumnCount(0)).toBe(1);
+  });
+
+  it('places and moves in 12 columns, never NaN', () => {
+    const placed = dashboardPlace(layout, 'a', { x: 9, y: 0 }, Number.NaN);
+    expect(placed.find((candidate) => candidate.id === 'a')).toMatchObject({ x: 8, y: 0, w: 4 });
+    const moved = dashboardMove(layout, 'b', { x: 20, y: 1 }, Number.NaN);
+    expect(moved.find((candidate) => candidate.id === 'b')).toMatchObject({ x: 8, y: 1 });
+    for (const shown of [placed, moved]) {
+      for (const candidate of shown) {
+        expect(Number.isFinite(candidate.x) && Number.isFinite(candidate.w)).toBe(true);
+      }
+    }
   });
 });

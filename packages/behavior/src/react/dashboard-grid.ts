@@ -32,14 +32,14 @@ import {
 import {
   createDashboardGrid,
   DASHBOARD_COLUMNS,
-  DASHBOARD_GRID_LABELS,
+  DASHBOARD_GRID_STRINGS,
   DASHBOARD_SIZES,
   dashboardNormalize,
   dashboardReadingOrder,
   dashboardSize,
   formatDashboardLabel,
   type DashboardGrid,
-  type DashboardGridLabels,
+  type DashboardGridStrings,
   type DashboardItem,
   type DashboardLayout,
   type DashboardLayoutChange,
@@ -60,7 +60,7 @@ export interface UseDashboardGridOptions {
   /** The named sizes, smallest first. */
   sizes?: readonly DashboardSize[];
   /** Replacement strings. */
-  labels?: DashboardGridLabels;
+  strings?: DashboardGridStrings;
   /** Called with the new layout after a drop, a resize or a removal. */
   onLayoutChange?: (layout: DashboardLayout, change: DashboardLayoutChange) => void;
   /** Called with a widget's id when it's removed. */
@@ -117,7 +117,7 @@ export function useDashboardGrid(options: UseDashboardGridOptions = {}): UseDash
       editing: current.editing ?? false,
       columns: current.columns,
       sizes: current.sizes,
-      labels: current.labels,
+      strings: current.strings,
       onLayoutChange: (next, change) => {
         latest.current.onLayoutChange?.(next, change);
         // Controlled: once React has rendered, show the layout the consumer
@@ -133,9 +133,9 @@ export function useDashboardGrid(options: UseDashboardGridOptions = {}): UseDash
       editing: options.editing ?? false,
       columns: options.columns,
       sizes: options.sizes,
-      labels: options.labels,
+      strings: options.strings,
     });
-  }, [options.editing, options.columns, options.sizes, options.labels]);
+  }, [options.editing, options.columns, options.sizes, options.strings]);
 
   // After every render: the consumer's layout wins over what the controller
   // showed, and re-rendered widgets get their projected positions back.
@@ -145,8 +145,8 @@ export function useDashboardGrid(options: UseDashboardGridOptions = {}): UseDash
   });
 
   const byId = useMemo(() => new Map(layout.map((item) => [item.id, item])), [layout]);
-  const label = (key: keyof typeof DASHBOARD_GRID_LABELS) =>
-    options.labels?.[key] ?? DASHBOARD_GRID_LABELS[key];
+  const label = (key: keyof typeof DASHBOARD_GRID_STRINGS) =>
+    options.strings?.[key] ?? DASHBOARD_GRID_STRINGS[key];
 
   return {
     ref,

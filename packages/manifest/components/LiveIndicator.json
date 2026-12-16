@@ -66,7 +66,7 @@
       "description": "Sends each pause, failure and resume to the page's Announcer as a bubbling announce event. Turn it off when the page announces these itself, or for a second indicator of the same feed."
     },
     {
-      "name": "labels",
+      "name": "strings",
       "type": "object",
       "default": {
         "live": "Live",
@@ -81,9 +81,10 @@
         "announcePaused": "Live updates paused.",
         "announceResumed": "Live updates resumed.",
         "announceError": "Live updates failed. Retrying in {seconds} seconds.",
+        "announceErrorOne": "Live updates failed. Retrying in {seconds} second.",
         "announceErrorNow": "Live updates failed."
       },
-      "description": "Built-in text: the visible text by state ({time} is the relative time; the keys without At are for no updatedAt), and what's announced ({seconds} is retryIn, formatted for the locale; announceErrorNow is used without it). Name the feed in the announcements when the page has more than one, such as \"Realtime paused.\" Keys you leave out keep their defaults; Livewire translates them through __()."
+      "description": "Built-in text: the visible text by state ({time} is the relative time; the keys without At are for no updatedAt), and what's announced ({seconds} is retryIn, formatted for the locale; announceErrorOne is used when it is one, and a translated announceError may carry more plural forms separated by |; announceErrorNow is used without it). Name the feed in the announcements when the page has more than one, such as \"Realtime paused.\" Keys you leave out keep their defaults; Livewire translates them through __()."
     },
     {
       "name": "classes",

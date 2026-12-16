@@ -168,7 +168,12 @@
     {
       "name": "scope",
       "element": "p",
-      "description": "Site, range and comparison, then the report link."
+      "description": "Site, range and comparison (scopeText), then the report link. In a compact widget it is one line: only scopeText is cut with an ellipsis, so the link keeps its whole label and focus ring."
+    },
+    {
+      "name": "scopeText",
+      "element": "span",
+      "description": "The scope line's text, before the report link: site, range and comparison."
     },
     {
       "name": "reportLink",
@@ -272,7 +277,7 @@
       "loading and refreshing set aria-busy on the root. The frame never announces: the page's Announcer says when new numbers land.",
       "The loading skeleton is hidden from screen readers; loadingLabel is the state's hidden text.",
       "Refreshing keeps the old content in place, dimmed, until the new content replaces it in one paint, so nothing moves; the dimmed values are a passing state, marked busy, and the status reads refreshingLabel.",
-      "The filter line is a list named with filtersLabel; its separators are never read. The scope and filters are text, never colour alone.",
+      "The filter line is a list named with filtersLabel; its separators are never read. The scope and filters are text, never color alone.",
       "Empty and error are text; the error keeps 4.5:1 in --apui-color-error-text.",
       "The progress line is hidden from screen readers, stops under reduced motion, and is Highlight in forced colors."
     ],

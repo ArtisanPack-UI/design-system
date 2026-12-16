@@ -202,3 +202,102 @@ describe('keyboard', () => {
     await page.close();
   });
 });
+
+describe('1.1 release review fixes', () => {
+  it('keeps interactive tiles at least 24px on a narrow card, scrolling the map (CHART-2)', async () => {
+    const world = [
+      ...visitors,
+      { code: 'BR', value: 300 },
+      { code: 'JP', value: 700 },
+      { code: 'AU', value: 500 },
+      { code: 'NZ', value: 90 },
+      { code: 'ZA', value: 120 },
+    ];
+    const { page } = await open(
+      `<div style="inline-size: 360px">${geoMapMarkup(world, { title: 'Visitors', dimension: 'Country', layout: 'world' })}</div>`,
+    );
+    const sizes = await page.$$eval('button[data-part="tile"]', (els) =>
+      els.map((el) => {
+        const box = el.getBoundingClientRect();
+        return [box.width, box.height];
+      }),
+    );
+    expect(sizes.length).toBe(world.length);
+    for (const [width, height] of sizes) {
+      expect(width).toBeGreaterThanOrEqual(24);
+      expect(height).toBeGreaterThanOrEqual(24);
+    }
+    // A tile scrolled into view still gets its tooltip above it, in the body.
+    await page.$eval(tile('NZ'), (el) => el.scrollIntoView({ inline: 'end' }));
+    await page.hover(tile('NZ'));
+    const placed = await page.evaluate(() => {
+      const tip = document.querySelector('[data-part="tooltip"]')!.getBoundingClientRect();
+      const own = document.querySelector('[data-code="NZ"]')!.getBoundingClientRect();
+      return { center: tip.left + tip.width / 2, tile: own.left + own.width / 2 };
+    });
+    expect(Math.abs(placed.center - placed.tile)).toBeLessThan(40);
+    await page.close();
+  });
+
+  it('keeps the tooltip while the pointer moves onto it, and hides when it leaves (CHART-3)', async () => {
+    const { page } = await open(geoMapMarkup(visitors, { title: 'Visitors', locale: 'en' }));
+    await page.hover(tile('DE'));
+    expect((await tooltip(page)).hidden).toBe(false);
+    expect(
+      await page.$eval('[data-part="tooltip"]', (el) => getComputedStyle(el).pointerEvents),
+    ).not.toBe('none');
+    // Through the gap, then onto the tooltip.
+    const box = (await page.$eval('[data-part="tooltip"]', (el) => {
+      const rect = el.getBoundingClientRect();
+      return { x: rect.left + rect.width / 2, bottom: rect.bottom, top: rect.top };
+    }))!;
+    await page.mouse.move(box.x, box.bottom + 4);
+    expect((await tooltip(page)).hidden).toBe(false);
+    await page.mouse.move(box.x, (box.top + box.bottom) / 2);
+    expect((await tooltip(page)).hidden).toBe(false);
+    expect(await page.$eval(tile('DE'), (el) => el.getAttribute('data-state'))).toBe('active');
+    // Leaving the tooltip for the page hides it.
+    await page.mouse.move(box.x, 0);
+    await page.mouse.move(0, 800);
+    expect((await tooltip(page)).hidden).toBe(true);
+    // Dispatched: mouseout to the tooltip keeps it, from it to outside hides it.
+    await page.hover(tile('GB'));
+    const kept = await page.evaluate(() => {
+      const tip = document.querySelector('[data-part="tooltip"]') as HTMLElement;
+      document
+        .querySelector('[data-code="GB"]')!
+        .dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: tip }));
+      const after = tip.hidden;
+      tip.dispatchEvent(
+        new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body }),
+      );
+      return [after, tip.hidden];
+    });
+    expect(kept).toEqual([false, true]);
+    await page.close();
+  });
+
+  it('fires tile-select once for a held Enter (CHART-12)', async () => {
+    const { page } = await open(
+      geoMapMarkup(visitors, { title: 'Visitors', dimension: 'Country' }),
+    );
+    await page.focus(tile('US'));
+    await page.$eval(tile('US'), (el) => {
+      for (let i = 0; i < 3; i += 1) {
+        const event = new KeyboardEvent('keydown', {
+          key: 'Enter',
+          repeat: true,
+          bubbles: true,
+          cancelable: true,
+        });
+        el.dispatchEvent(event);
+        // A real held key clicks the button only when its keydown isn't prevented.
+        if (!event.defaultPrevented) (el as HTMLElement).click();
+      }
+    });
+    expect(await events(page)).toEqual([]);
+    await page.keyboard.press('Enter');
+    expect(await events(page)).toHaveLength(1);
+    await page.close();
+  });
+});

@@ -249,7 +249,7 @@
     ],
     "requirements": [
       "The trigger is a button with aria-haspopup=menu, aria-expanded and the person's name as its accessible name, also when compact.",
-      "Workspace and theme options are menuitemradio in labelled groups, with aria-checked.",
+      "Workspace and theme options are menuitemradio in labeled groups, with aria-checked.",
       "The theme options show icons; their names stay in the accessibility tree.",
       "Log out is always the last item, after a separator.",
       "The avatars inside are decorative: the trigger and the header already say the name.",

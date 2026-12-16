@@ -26,5 +26,5 @@ const german = [
     :selected="region ? [region] : []"
     @tile-select="region = $event.code === region ? null : $event.code"
   />
-  <GeoMap title="Visitors by state" layout="rank" :data="german" />
+  <GeoMap title="Visitors by German state" layout="rank" :data="german" />
 </template>

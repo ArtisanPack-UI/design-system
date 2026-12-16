@@ -158,7 +158,7 @@
     {
       "name": "saveBar",
       "element": "div",
-      "description": "The save bar: role=region named with saveBarLabel. data-state is clean (hidden), dirty, invalid or saving; data-changes and data-errors hold the counts the controller reads. It sticks 16px above the bottom of the viewport, or flush with it under 48rem."
+      "description": "The save bar: role=region named with saveBarLabel. data-state is clean, dirty, invalid or saving; rendered with hidden while clean (the controller keeps hidden in step with data-state, so headless mode hides it too); data-changes and data-errors hold the counts the controller reads. It sticks 16px above the bottom of the viewport, or flush with it under 48rem."
     },
     {
       "name": "saveBarIcon",
@@ -225,7 +225,7 @@
       "The navigation is a nav landmark named \"Settings\", with the current section aria-current=\"page\".",
       "The save bar is a region named \"Unsaved changes\", after the content in reading order, so Tab reaches Discard and Save after the fields.",
       "The first time the bar appears, the page's Announcer reads \"2 unsaved changes. Save or discard them with the bar at the bottom of the page.\" once; later counts aren't read, and nothing is read on load.",
-      "Errors are listed at the top in an alert ValidationSummary linked to their fields, and shown under each field; the bar also counts them, in text, never by colour alone.",
+      "Errors are listed at the top in an alert ValidationSummary linked to their fields, and shown under each field; the bar also counts them, in text, never by color alone.",
       "The leave confirmation is a modal alert Dialog: focus moves into it, Escape and Stay close it and put focus back on the link that opened it.",
       "Values a config file fixes are LockedFields, which Save skips.",
       "The guard is a courtesy: the server saves only what it's sent, and validates it."

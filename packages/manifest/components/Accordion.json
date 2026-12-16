@@ -107,7 +107,7 @@
     {
       "name": "content",
       "element": "div",
-      "description": "The item's panel: role region, labelled by its trigger and hidden while closed. The spec calls it panel; Zag's itemContent, named content as in Tabs (D-019)."
+      "description": "The item's panel: role region, labeled by its trigger and hidden while closed. The spec calls it panel; Zag's itemContent, named content as in Tabs (D-019)."
     }
   ],
   "events": [
@@ -133,7 +133,7 @@
     ],
     "requirements": [
       "Each trigger is a button inside a heading (headingLevel), with aria-expanded and aria-controls pointing at its panel.",
-      "Each panel is role=region, labelled by its trigger, and hidden while its item is closed.",
+      "Each panel is role=region, labeled by its trigger, and hidden while its item is closed.",
       "Disabled items set disabled on the trigger and are skipped by the arrow keys.",
       "The chevron is aria-hidden; the open state is in aria-expanded, not in the icon alone.",
       "Don't hide required form fields in collapsed items.",

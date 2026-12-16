@@ -16,7 +16,7 @@ import { useLiveIndicator as useVueLiveIndicator } from '../src/vue/live-indicat
 import {
   attachLiveIndicator,
   createLiveIndicatorAnnouncer,
-  LIVE_INDICATOR_LABELS,
+  LIVE_INDICATOR_STRINGS,
   liveIndicatorLabel,
   liveIndicatorRefresh,
   liveIndicatorRetryIn,
@@ -77,11 +77,11 @@ describe('liveIndicatorTime and liveIndicatorLabel', () => {
       liveIndicatorLabel('live', {
         updatedAt: ago(0),
         now: NOW,
-        labels: { liveAt: 'En direct · {time}', justNow: "à l'instant", hidden: '' },
+        strings: { liveAt: 'En direct · {time}', justNow: "à l'instant", hidden: '' },
       }),
     ).toBe("En direct · à l'instant");
-    expect(liveIndicatorLabel('hidden', { labels: { hidden: '' } })).toBe(
-      LIVE_INDICATOR_LABELS.hidden,
+    expect(liveIndicatorLabel('hidden', { strings: { hidden: '' } })).toBe(
+      LIVE_INDICATOR_STRINGS.hidden,
     );
   });
 
@@ -152,9 +152,38 @@ describe('createLiveIndicatorAnnouncer', () => {
       announcer.update('error', {
         retryIn: 1500,
         locale: 'de',
-        labels: { announceError: 'Realtime: neuer Versuch in {seconds} Sekunden.' },
+        strings: { announceError: 'Realtime: neuer Versuch in {seconds} Sekunden.' },
       }),
     ).toBe(`Realtime: neuer Versuch in ${new Intl.NumberFormat('de').format(1500)} Sekunden.`);
+  });
+
+  it('says one second in the singular', () => {
+    const announcer = createLiveIndicatorAnnouncer();
+    announcer.assume('live');
+    expect(announcer.update('error', { retryIn: 1, locale: 'en' })).toBe(
+      'Live updates failed. Retrying in 1 second.',
+    );
+  });
+
+  it('never lets the English singular shadow a translated announcement', () => {
+    const announcer = createLiveIndicatorAnnouncer();
+    announcer.assume('live');
+    expect(
+      announcer.update('error', {
+        retryIn: 1,
+        locale: 'de',
+        strings: { announceError: 'Neuer Versuch in {seconds} Sekunden.' },
+      }),
+    ).toBe('Neuer Versuch in 1 Sekunden.');
+  });
+
+  it('picks a |-separated plural form for Arabic', () => {
+    const announcer = createLiveIndicatorAnnouncer();
+    announcer.assume('live');
+    const strings = {
+      announceError: 'z|o|ثانيتين|{seconds} ثوانٍ|{seconds} ثانية|{seconds} ثانية',
+    };
+    expect(announcer.update('error', { retryIn: 2, locale: 'ar', strings })).toBe('ثانيتين');
   });
 });
 
@@ -251,7 +280,7 @@ describe('attachLiveIndicator', () => {
     const live = attachLiveIndicator(root, { locale: 'en', announce: false });
     live.update({ state: 'paused' });
     expect(heard).toEqual([]);
-    live.update({ labels: { pausedAt: 'Angehalten · {time}' } });
+    live.update({ strings: { pausedAt: 'Angehalten · {time}' } });
     expect(labelOf(root)).toBe(`Angehalten · ${narrow(-3, 'second')}`);
     expect(live.label).toBe(labelOf(root));
     live.destroy();
@@ -260,9 +289,9 @@ describe('attachLiveIndicator', () => {
     stop();
   });
 
-  it('writes text, never markup, from labels', () => {
+  it('writes text, never markup, from strings', () => {
     const root = rendered('live');
-    attachLiveIndicator(root, { labels: { live: '<img src=x onerror=alert(1)>' } }).destroy();
+    attachLiveIndicator(root, { strings: { live: '<img src=x onerror=alert(1)>' } }).destroy();
     expect(root.querySelector('img')).toBeNull();
     expect(labelOf(root)).toBe('<img src=x onerror=alert(1)>');
   });

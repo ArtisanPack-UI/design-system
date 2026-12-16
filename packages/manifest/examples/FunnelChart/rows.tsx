@@ -24,7 +24,7 @@ export default function RowsExample() {
         title="Steps and drop-off"
         description="Visitors who reached each step within 7 days of step 1"
         steps={steps}
-        labels={{ value: 'Visitors' }}
+        strings={{ value: 'Visitors' }}
         onDropOffSelect={({ index }) => setDropOff(index)}
       />
       {/* The app's panel: where the people who dropped off after this step went. */}

@@ -94,13 +94,13 @@ final class BladeFixtureHost
 	 *
 	 * @param  string $component The component name, such as `Button`.
 	 *
-	 * @throws InvalidArgumentException When the file is missing or malformed.
+	 * @throws InvalidArgumentException When the name isn't a safe file name, or the file is missing or malformed.
 	 *
 	 * @return array{version: int, component: string, rootClass: string, stacks: list<string>, names: array<string, string>, cases: list<array{id: string, props: array<string, mixed>, state: string, content: string|null}>, sheets: list<array{id: string, theme: string, density: string, dir: string}>} The fixtures.
 	 */
 	public function fixtures( string $component ): array
 	{
-		$file = $this->fixtures . '/' . $component . '.json';
+		$file = $this->fixtures . '/' . self::safeSegment( $component, 'Component' ) . '.json';
 		if ( ! is_file( $file ) ) {
 			throw new InvalidArgumentException( sprintf( 'No fixtures for "%s" in %s.', $component, $this->fixtures ) );
 		}
@@ -154,7 +154,8 @@ final class BladeFixtureHost
 	 * @param  list<string> $components Component names.
 	 * @param  string       $out        The directory `apui-gates` reads (`stacks.livewire.html`).
 	 *
-	 * @throws RuntimeException When a directory can't be created.
+	 * @throws InvalidArgumentException When a component name or sheet id isn't a safe file name.
+	 * @throws RuntimeException         When a directory can't be created.
 	 *
 	 * @return list<string> The files written.
 	 */
@@ -168,13 +169,13 @@ final class BladeFixtureHost
 			}
 
 			$html      = $this->render( $component );
-			$directory = $out . '/' . $component;
+			$directory = $out . '/' . self::safeSegment( $component, 'Component' );
 			if ( ! is_dir( $directory ) && ! mkdir( $directory, 0777, true ) && ! is_dir( $directory ) ) {
 				throw new RuntimeException( sprintf( 'Could not create %s.', $directory ) );
 			}
 
 			foreach ( $fixtures['sheets'] as $sheet ) {
-				$file = $directory . '/' . $sheet['id'] . '.html';
+				$file = $directory . '/' . self::safeSegment( (string) $sheet['id'], 'Sheet id' ) . '.html';
 				file_put_contents( $file, $html );
 				$written[] = $file;
 			}
@@ -251,5 +252,28 @@ final class BladeFixtureHost
 		}
 
 		return [ $attributes, $data ];
+	}
+
+	/**
+	 * A component name or sheet id that is safe as one path segment: no
+	 * separators and no `..`, so a satellite's names and fixture files can't
+	 * read or write outside the fixtures and output directories.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param  string $value The name or id.
+	 * @param  string $what  What it is, for the message.
+	 *
+	 * @throws InvalidArgumentException When the value isn't a safe file name.
+	 *
+	 * @return string The value.
+	 */
+	private static function safeSegment( string $value, string $what ): string
+	{
+		if ( 1 !== preg_match( '/^[A-Za-z0-9][A-Za-z0-9_.=-]*$/', $value ) || str_contains( $value, '..' ) ) {
+			throw new InvalidArgumentException( sprintf( '%s "%s" is not a safe file name.', $what, $value ) );
+		}
+
+		return $value;
 	}
 }

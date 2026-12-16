@@ -72,8 +72,8 @@
   [data-scope='truncate-middle'][data-part='tooltip'] {
     z-index: var(--apui-z-tooltip);
     position: fixed;
-    inset-block-start: 0;
-    inset-inline-start: 0;
+    /* stylelint-disable-next-line apui/mirror-safe-shorthand -- floating-ui writes physical x/y from the viewport's top-left (positioning.ts); logical insets put it off screen in RTL */
+    inset: 0 auto auto 0;
     inline-size: max-content;
     max-inline-size: min(480px, calc(100vw - 16px));
     white-space: normal;

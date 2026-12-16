@@ -8,7 +8,8 @@
  * scoped settings-layout.
  *
  * The save bar is a region that sticks to the bottom of the viewport. Its
- * data-state is clean (hidden: nothing has changed), dirty, invalid (changes
+ * data-state is clean (nothing has changed: the markup carries `hidden`,
+ * which the controller keeps in step, D-012), dirty, invalid (changes
  * with errors to fix) or saving. Its parts: save-bar-icon, save-bar-status
  * ("2 unsaved changes · 2 to fix") and save-bar-actions (Discard and Save
  * Buttons). The root mirrors it as data-dirty while anything is unsaved.
@@ -97,8 +98,20 @@
     color: var(--apui-text-default);
   }
 
-  [data-scope='settings-layout'][data-part='save-bar'][data-state='clean'] {
+  [data-scope='settings-layout'][data-part='save-bar'][hidden] {
     display: none;
+  }
+
+  /*
+   * Keep a field that gets focus clear of the stuck bar (WCAG 2.4.11): the
+   * page's scroll container reserves the bar's room (its button, padding,
+   * edges and offset). This estimate works without JavaScript; the
+   * controller replaces it with the bar's measured height.
+   */
+  :root:has([data-scope='settings-layout'][data-part='save-bar']:not([hidden])) {
+    scroll-padding-block-end: calc(
+      var(--apui-control-height-md) + 32px + 2 * var(--apui-border-width)
+    );
   }
 
   [data-scope='settings-layout'][data-part='save-bar-icon'] {
@@ -188,6 +201,14 @@
       inset-block-end: 0;
       border-end-start-radius: 0;
       border-end-end-radius: 0;
+    }
+
+    /* Flush with the bottom, the bar wraps: the status, then the buttons. */
+    :root:has([data-scope='settings-layout'][data-part='save-bar']:not([hidden])) {
+      scroll-padding-block-end: calc(
+        var(--apui-control-height-md) + var(--apui-type-body-md-line-height) + 24px + 2 *
+          var(--apui-border-width)
+      );
     }
   }
 

@@ -5352,7 +5352,7 @@
             },
             "ariaLabelledby": {
               "kind": "manual",
-              "note": "Removed: the panel is labelled by its own `title`. Use `title` (or the `title` slot), or an `aria-label` attribute."
+              "note": "Removed: the panel is labeled by its own `title`. Use `title` (or the `title` slot), or an `aria-label` attribute."
             }
           }
         },

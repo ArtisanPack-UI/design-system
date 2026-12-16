@@ -89,7 +89,8 @@ describe('Chart', () => {
   it('puts the tooltip on the overlay surface, above the plot', async () => {
     const page = await open(chart('bar'));
     expect(await style(page, '#tooltip', 'position')).toBe('absolute');
-    expect(await style(page, '#tooltip', 'pointer-events')).toBe('none');
+    // Hoverable (SC 1.4.13, CHART-3): the pointer can move onto it.
+    expect(await style(page, '#tooltip', 'pointer-events')).toBe('auto');
     expect(await style(page, '#strong', 'display')).toBe('block');
   });
 });

@@ -101,7 +101,7 @@ Under a base of 100, `formatShare` writes counts so `1 of 2` never reads as 50%,
 
 ## Live status
 
-`attachLiveIndicator(root, { locale, labels, announce })` keeps a LiveIndicator current: it reads `data-state`, `data-updated-at` and `data-retry-in` from the root (and sees a re-render change them), writes the label's text, refreshes the time every second under a minute and every 30 seconds after, and sends each pause, failure and resume once to the page's Announcer as a bubbling `announce` event. `update({ state, updatedAt, retryIn })` writes the same attributes from script; `destroy()` stops it. Livewire gets it through the `apuiLiveIndicator` Alpine component; React and Vue use `useLiveIndicator(ref, options)`, which returns the state and the text.
+`attachLiveIndicator(root, { locale, strings, announce })` keeps a LiveIndicator current: it reads `data-state`, `data-updated-at` and `data-retry-in` from the root (and sees a re-render change them), writes the label's text, refreshes the time every second under a minute and every 30 seconds after, and sends each pause, failure and resume once to the page's Announcer as a bubbling `announce` event. `update({ state, updatedAt, retryIn })` writes the same attributes from script; `destroy()` stops it. Livewire gets it through the `apuiLiveIndicator` Alpine component; React and Vue use `useLiveIndicator(ref, options)`, which returns the state and the text.
 
 | Helper | Does |
 |---|---|
@@ -110,20 +110,20 @@ Under a base of 100, `formatShare` writes counts so `1 of 2` never reads as 50%,
 | `createLiveIndicatorAnnouncer()` | Decides what a change announces: `assume(state)`, then `update(state, { retryIn })` returns the message or `''` |
 | `liveIndicatorTicks`, `liveIndicatorRefresh` | Whether the text shows a time, and how long until it changes |
 
-`LIVE_INDICATOR_LABELS` holds the text; pass `labels` to translate it, and to name the feed ("Realtime paused.").
+`LIVE_INDICATOR_STRINGS` holds the text; pass `strings` to translate it, and to name the feed ("Realtime paused.").
 
 ## Report state
 
-Exported from `@artisanpack-ui/behavior`. GlobalBar's state lives in the URL (D-074); these read, write and change it the same way in every stack.
+Exported from `@artisanpack-ui/behavior`. GlobalBar's state lives in the URL; these read, write and change it the same way in every stack.
 
 | Helper | Does |
 |---|---|
-| `parseReportState(query, options)` | A `ReportState` from a query string or URL: `site`, `range` (`today`, `7d`, `28d`, `90d`, `month`, or `from`/`to`), `tz`, `cmp` (`off`, `previous`, `year`, or `cmp_from`/`cmp_to`), each `f=dimension:operator:value[,value…]`, each `view.*`, and every other parameter in `params`. With `dimensions`, filters the registry doesn't allow are dropped |
+| `parseReportState(query, options)` | A `ReportState` from a query string or URL: `site`, `range` (`today`, `7d`, `28d`, `90d`, `month`, or `from`/`to`), `tz`, `cmp` (`off`, `previous`, `year`, or `cmp_from`/`cmp_to`), each `f=dimension:operator:value[,value…]`, each `view.*`, and every other parameter in `params`. With `dimensions`, filters the registry doesn't allow are dropped. A shared link is untrusted, so the parse is capped (see below) |
 | `serializeReportState(state)` | The query string, without `?`, in a fixed order; each filter part is percent-encoded on its own |
 | `pushReportState(state, options)` | One `history.pushState` per committed change (or `replace`), skipped when the URL already holds it |
 | `resolveReportRange(range, today)` | The dates a range covers, both ends included |
 | `reportToday(timeZone)` | Today's ISO date in a time zone |
-| `comparisonRange(range, comparison)` | The comparison's dates: the previous period of the same length, the same dates last year, custom, or null |
+| `comparisonRange(range, comparison)` | The comparison's dates: the previous period of the same length, the same dates last year, custom, or null (also when the period would start before the year 1000) |
 | `addReportFilter`, `removeReportFilter`, `clearReportFilters` | New states with a filter added (replacing one on the same dimension and operator), removed or all cleared |
 | `toggleReportFilter(state, dimension, value)` | Click-to-filter: the same value removes, another replaces, a new dimension adds; returns `{ state, reason, filter }` |
 | `mergeReportDimensions(...lists)`, `groupReportDimensions(dimensions)` | The registered dimensions, first registration wins, grouped for Add filter |
@@ -133,11 +133,13 @@ Exported from `@artisanpack-ui/behavior`. GlobalBar's state lives in the URL (D-
 
 `REPORT_STATE_STRINGS` holds the text; pass `strings` to translate it.
 
+`parseReportState` reads a link someone else wrote, on the server too in React and Vue, so it keeps at most `REPORT_MAX_FILTERS` (20) filters, `REPORT_MAX_VALUES` (50) values a filter, and `REPORT_MAX_PARAMS` (50) `view.*` entries and other parameters, and drops any value longer than `REPORT_MAX_VALUE_LENGTH` (500) characters. Dates run from the year 1000 to 9999, and a custom range or comparison longer than `REPORT_MAX_RANGE_DAYS` (3660 days) falls back to the default.
+
 The parser keeps only well-formed parts, but the server sees whatever a request sends. Validate `dimension` and `operator` against the registered dimensions and map dimensions to columns through the registry, authorize `site` against the user's sites, accept only known time zones, and cap the number of filters and values.
 
 ## Event log
 
-Exported from `@artisanpack-ui/behavior`. EventLog (D-079) runs on one store, so every stack batches, groups and pauses the same way.
+Exported from `@artisanpack-ui/behavior`. EventLog runs on one store, so every stack batches, groups and pauses the same way.
 
 | Helper | Does |
 |---|---|
@@ -153,11 +155,11 @@ Exported from `@artisanpack-ui/behavior`. EventLog (D-079) runs on one store, so
 
 ## Timeline sessions
 
-`groupTimelineSessions(sessions, { locale, timeZone })` turns a flat list of `{ id, start, end?, device: { key?, label, icon? }, badge?, linked?, meta?, events? }` into Timeline's `days` (D-080): days in the time zone and newest first, named in the locale; devices by their newest session; each session's time range from `formatRange`; events oldest first. Every value it returns is text.
+`groupTimelineSessions(sessions, { locale, timeZone })` turns a flat list of `{ id, start, end?, device: { key?, label, icon? }, badge?, linked?, meta?, events? }` into Timeline's `days`: days in the time zone and newest first, named in the locale; devices by their newest session; each session's time range from `formatRange`; events oldest first. Every value it returns is text.
 
 ## Middle truncation
 
-Exported from `@artisanpack-ui/behavior`. TruncateMiddle (D-083) renders a value as a start the CSS cuts and an end it keeps; these decide where the end begins, the same way in every stack and in Livewire's PHP port.
+Exported from `@artisanpack-ui/behavior`. TruncateMiddle renders a value as a start the CSS cuts and an end it keeps; these decide where the end begins, the same way in every stack and in Livewire's PHP port.
 
 | Helper | Does |
 |---|---|
@@ -168,7 +170,7 @@ Exported from `@artisanpack-ui/behavior`. TruncateMiddle (D-083) renders a value
 
 ## Conditions
 
-Exported from `@artisanpack-ui/behavior`. ConditionBuilder's rows (D-084): `{ id, property, operator, value }` against a registry of `{ key, label, type, operators, operatorLabels, values, group, filterable, package }`.
+Exported from `@artisanpack-ui/behavior`. ConditionBuilder's rows: `{ id, property, operator, value }` against a registry of `{ key, label, type, operators, operatorLabels, values, group, filterable, package }`.
 
 | Helper | Does |
 |---|---|
@@ -177,6 +179,7 @@ Exported from `@artisanpack-ui/behavior`. ConditionBuilder's rows (D-084): `{ id
 | `conditionOperatorLabel(operator, property, strings)` | The operator's label |
 | `conditionValueControl(property, strings)` | `{ control, inputType, dir, options }`: an Input (number, or url left to right), a Select, or a Combobox over 12 values |
 | `createCondition`, `addCondition`, `removeCondition`, `updateCondition` | New rows within `min` and `max`; a changed property keeps its operator and value only when they still fit |
+| `conditionMin(min, max)`, `padConditions(conditions, properties, { min, max })`, `repairConditions(input, properties, { min, max })` | `min` as a whole number from 0 to `max`; the rows padded with new ones up to it; a bound value with rows missing ids sanitized and padded (the same array when nothing changed) |
 | `sanitizeConditions(input, properties, { max, maxLength })` | Untrusted input as rows: at most `max` rows, values as strings cut to `maxLength` (1000), safe unique ids, unknown properties and operators emptied (not dropped) |
 | `validateConditions(conditions, properties, strings, { maxLength })` | Per-row messages keyed by id, in an object with no prototype; empty when every row is complete. A server rejects the request when it has any key |
 | `describeCondition`, `conditionRowLabel`, `conditionRemoveLabel`, `conditionLimitText` | "Plan is Pro", "Condition 2", "Remove condition 2: Plan is Pro", "Up to 5 conditions." |
@@ -190,13 +193,13 @@ Exported from `@artisanpack-ui/behavior`. `lockedFieldReason({ source, file, str
 
 ## Settings pages
 
-Exported from `@artisanpack-ui/behavior`. SettingsLayout's text: `settingsSaveBarState({ changes, errors, saving })` gives the save bar's state (`clean`, `dirty`, `invalid` or `saving`); `settingsSaveBarStatus` its line ("2 unsaved changes · 2 to fix", "Saving…"); `settingsErrorsTitle` the error summary's title; `settingsLeaveDescription({ changes, section })` the leave confirmation's line ("2 unsaved changes in What gets tracked."); `settingsChangeText({ label, summary })` one change ("Video tracking: off"); `settingsAnnouncement` what the page's Announcer reads when the bar appears. `changes` and `errors` are numbers or lists. Counts use the locale's digits and plural forms; `SETTINGS_LAYOUT_STRINGS` holds the text, and `strings` translates it, a plural name taking a category suffix (`changesFew`).
+Exported from `@artisanpack-ui/behavior`. SettingsLayout's text: `settingsSaveBarState({ changes, errors, saving })` gives the save bar's state (`clean`, `dirty`, `invalid` or `saving`); `settingsSaveBarStatus` its line ("2 unsaved changes · 2 to fix", "Saving…"); `settingsErrorsTitle` the error summary's title; `settingsLeaveDescription({ changes, section })` the leave confirmation's line ("2 unsaved changes in What gets tracked."); `settingsChangeText({ label, summary })` one change ("Video tracking: off"); `settingsAnnouncement` what the page's Announcer reads when the bar appears. `changes` and `errors` are numbers or lists. Counts use the locale's digits and plural forms; `SETTINGS_LAYOUT_STRINGS` holds the text, and `strings` translates it, a plural name taking a category suffix (`changesFew`), or a translation holding every form separated by `|` (`zero|one|two|few|many|other` for Arabic).
 
 `attachSettingsLayout(root, options)` reads the save bar's `data-state`, `data-changes` and `data-errors`, sets `data-dirty` on the root, announces the bar once when it appears, and while dirty holds links that leave the page and `livewire:navigate` for the leave confirmation; a reload or tab close gets only the browser's own prompt. Its `stay()`, `discardAndLeave()` and `saveAndLeave()` answer the confirmation; `onSave` saves and `navigate` goes. Alpine has `apuiSettingsLayout`, React and Vue `useSettingsLayout`.
 
 ## Email
 
-Exported from `@artisanpack-ui/behavior`. `renderEmailHtml(document, options)` writes an email's HTML part: a table layout with inline styles in fixed colours from `@artisanpack-ui/tokens/email`, a `<style>` block that switches dark clients to the dark palette, a hidden preheader, headline numbers that wrap from four across to two at 360px, and a bulletproof button. `renderEmailText(document, options)` writes the plain-text part from the same document: headings in capitals, rows as bullets, changes in words ("up 12.4%"), each link's address on its own line, wrapped at 72 characters. A document is `{ lang, dir, subject, preheader, brand, title, subtitle, blocks, footer }` with `stats`, `summary`, `notice`, `rows`, `paragraph` and `button` blocks. Options: `theme` (`light` or `dark` inline), `palette` and `darkPalette` (hex overrides), `width` (320 to 800, default 600), `fragment` (the card alone, for previews), `lineLength` and `strings`. Every value is escaped, and only `http:`, `https:` and `mailto:` addresses are linked (`safeEmailHref`). `emailChangeText` words a change; `emailUnsubscribeHeaders(url, mailto)` returns `List-Unsubscribe` and, only for an `https:` address (not a `mailto:` alone), `List-Unsubscribe-Post: List-Unsubscribe=One-Click`. `EMAIL_STRINGS` holds the words the renderer adds; pass `strings` to translate them.
+Exported from `@artisanpack-ui/behavior`. `renderEmailHtml(document, options)` writes an email's HTML part: a table layout with inline styles in fixed colors from `@artisanpack-ui/tokens/email`, a `<style>` block that switches dark clients to the dark palette, a hidden preheader, headline numbers that wrap from four across to two at 360px, and a bulletproof button. `renderEmailText(document, options)` writes the plain-text part from the same document: headings in capitals, rows as bullets, changes in words ("up 12.4%"), each link's address on its own line, wrapped at 72 characters. A document is `{ lang, dir, subject, preheader, brand, title, subtitle, blocks, footer }` with `stats`, `summary`, `notice`, `rows`, `paragraph` and `button` blocks. Options: `theme` (`light` or `dark` inline), `palette` and `darkPalette` (hex overrides), `width` (320 to 800, default 600), `fragment` (the card alone, for previews), `lineLength` and `strings`. Every value is escaped, and only `http:`, `https:` and `mailto:` addresses are linked (`safeEmailHref`). `emailChangeText` words a change; `emailUnsubscribeHeaders(url, mailto)` returns `List-Unsubscribe` and, only for an `https:` address (not a `mailto:` alone), `List-Unsubscribe-Post: List-Unsubscribe=One-Click`. `EMAIL_STRINGS` holds the words the renderer adds; pass `strings` to translate them.
 
 ## Markdown toolbar
 
@@ -226,3 +229,21 @@ Exported from `@artisanpack-ui/behavior`. Markdown's formatting toolbar runs on 
 `options` takes `linkUrl`, the placeholder URL a new link gets (translate it), and for the keydown handlers `shortcuts` (from `resolveMarkdownShortcuts`) and `apple`.
 
 Shortcuts are spelled like Spotlight's: modifiers and a key joined with `+`, where `mod` is ⌘ on Apple platforms and Ctrl elsewhere. The defaults avoid keys browsers and operating systems reserve. While the source has focus, `mod+k` inserts a link and doesn't reach a page-wide ⌘K; to keep ⌘K global, set `link` to `false` or another key.
+
+## Translations
+
+Exported from `@artisanpack-ui/behavior`. Every string the engine writes on its own (names, hints, announcements, errors) sits in an exported table such as `CHART_STRINGS` or `CONDITION_STRINGS`, and the components take replacements through their `labels` or `strings` option or a prop ending in `Label`. The package ships catalogues for nine languages as `@artisanpack-ui/behavior/lang/<locale>.json`: `en`, `es`, `fr`, `de`, `it`, `ja`, `pt_BR`, `zh_CN` and `ar`. Each is a Laravel JSON catalogue keyed by the English text.
+
+`translateStrings(table, catalogue)` returns the table with every string looked up in a catalogue; `translateText(text, catalogue)` does one string. Spread your own overrides over a shipped catalogue and pass the result to the component:
+
+```ts
+import { CHART_STRINGS, translateStrings } from '@artisanpack-ui/behavior';
+import es from '@artisanpack-ui/behavior/lang/es.json';
+
+const strings = translateStrings(CHART_STRINGS, { ...es, Unusual: 'Atípico' });
+// <Chart strings={strings} … />
+```
+
+Livewire translates the same English keys with `__()`, so the catalogues also work as your app's `lang/<locale>.json`. Placeholders keep each table's own syntax (`{count}`, or `:count` in the form editors), and a translation keeps the same ones.
+
+Plural strings carry English's forms, such as `rate` and `rateOne`. A language with more forms, such as Arabic's few and many, passes them with the form's name added (`rateFew`, `rateMany`) through the component's option.

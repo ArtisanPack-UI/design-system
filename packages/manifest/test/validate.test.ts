@@ -232,6 +232,20 @@ describe('part fixtures', () => {
       ]),
     );
   });
+
+  it("checks a part fixture's enum values as the top-level fixture does", () => {
+    const m = button();
+    m.parts[1] = { ...m.parts[1]!, fixture: { variant: 'nope' } };
+    expect(messages(m)).toContain(
+      `/parts/1/fixture/variant: "nope" is not one of the prop's values`,
+    );
+  });
+
+  it("checks a prop fixture's boolean values as the top-level fixture does", () => {
+    const m = button();
+    m.props[0] = { ...m.props[0]!, fixture: { disabled: 'yes' } };
+    expect(messages(m)).toContain('/props/0/fixture/disabled: a boolean prop needs a boolean');
+  });
 });
 
 describe('external manifests (#144)', () => {

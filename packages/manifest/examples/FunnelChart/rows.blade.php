@@ -8,7 +8,7 @@
 		[ 'label' => __( 'Verified email' ), 'value' => 1210, 'description' => __( 'Event' ), 'time' => __( '1 d 2 h' ) ],
 		[ 'label' => __( 'Signup' ), 'value' => 604, 'description' => __( 'Event' ) ],
 	]"
-	:labels="[ 'value' => __( 'Visitors' ) ]"
+	:strings="[ 'value' => __( 'Visitors' ) ]"
 	x-on:drop-off-select="$wire.showDropOff( $event.detail.index )"
 	x-on:coverage-select="$wire.showCoverage()"
 />

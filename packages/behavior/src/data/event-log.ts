@@ -36,6 +36,7 @@
  * rows are never announced (analytics#163).
  */
 import { formatNumber } from './number';
+import { normalizeLocale, pluralForm } from '../i18n';
 
 /** One event as the app passes it in. Only what's shown: no visitor ids, IPs or user agents. */
 export interface EventLogEntry {
@@ -194,9 +195,10 @@ const PLURAL_SUFFIX: Record<Intl.LDMLPluralRule, string> = {
 
 /** A locale `Intl` accepts, else `undefined`. */
 function safeLocale(locale: string | undefined): string | undefined {
-  if (!locale) return undefined;
+  const tag = normalizeLocale(locale);
+  if (!tag) return undefined;
   try {
-    return Intl.PluralRules.supportedLocalesOf(locale).length ? locale : undefined;
+    return Intl.PluralRules.supportedLocalesOf(tag).length ? tag : undefined;
   } catch {
     return undefined;
   }
@@ -235,7 +237,10 @@ export function eventLogPlural(
       : typeof strings?.[name] === 'string' && strings[name] !== ''
         ? (strings[name] as string)
         : (builtIn ?? eventLogString(strings, name));
-  return fill(text, { ...values, count: new Intl.NumberFormat(loc).format(count) });
+  return fill(pluralForm(text, count, loc), {
+    ...values,
+    count: new Intl.NumberFormat(loc).format(count),
+  });
 }
 
 /** An entry's time as epoch ms, or `null`. */

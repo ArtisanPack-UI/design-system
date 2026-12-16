@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { buildGuide } from '../scripts/build-guides.mjs';
@@ -63,6 +63,12 @@ describe('upgrade guides', () => {
     expect(guide('react')).toContain('| `onClose` | Now `onOpenChange`.');
     expect(guide('vue')).toContain('| `#actions` | Now `#footer`. | Yes |');
   });
+
+  it("doesn't promise that dotless Font Awesome names still render in Livewire", () => {
+    const text = guide('livewire');
+    expect(text).not.toContain('`fa-user`) still render');
+    expect(text).toContain('a dotless name such as `fa-user` is looked up as a Heroicon');
+  });
 });
 
 describe('guide titles', () => {
@@ -84,4 +90,27 @@ describe('guide titles', () => {
       expect(build(heading)).toThrow(/can't be a plain YAML title/);
     },
   );
+});
+
+describe('public docs', () => {
+  const docsRoot = join(root, '../../docs');
+  const pages = (readdirSync(docsRoot, { recursive: true }) as string[])
+    .filter((file) => file.endsWith('.md'))
+    .map((file) => ({ file, text: readFileSync(join(docsRoot, file), 'utf8') }));
+
+  it('cite no internal decision numbers: the docs site does not publish contributing/', () => {
+    expect(pages.filter(({ text }) => /\bD-0\d\d\b/.test(text)).map((page) => page.file)).toEqual(
+      [],
+    );
+  });
+
+  it('use US spellings in prose', () => {
+    // Code spans keep API names as they are (`aria-labelled-by`).
+    const prose = (text: string) => text.replace(/`[^`\n]*`/g, '');
+    expect(
+      pages
+        .filter(({ text }) => /\b(?:colour(?:s|ed)?|grey|labelled|centre)\b/i.test(prose(text)))
+        .map((page) => page.file),
+    ).toEqual([]);
+  });
 });

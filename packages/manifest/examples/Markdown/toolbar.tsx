@@ -10,7 +10,7 @@ export default function ToolbarExample({ initial }: { initial: string }) {
       onSourceChange={setNotes}
       mode="write"
       toolbar={['bold', 'italic', '|', 'bulletList', 'taskList', '|', 'link']}
-      shortcuts={{ link: 'mod+shift+k', focusToolbar: 'alt+shift+f' }}
+      shortcuts={{ link: false }}
     />
   );
 }

@@ -326,6 +326,31 @@ function a11yErrors(manifest: ComponentManifest): ManifestError[] {
   return errors;
 }
 
+/**
+ * The prop values a fixture sets must name real props, and enum and boolean
+ * props must get one of their values: the same check for the top-level
+ * fixture and for a prop's or part's own fixture.
+ */
+function fixtureValueErrors(
+  manifest: ComponentManifest,
+  entries: Record<string, unknown> | undefined,
+  base: string,
+): ManifestError[] {
+  const errors: ManifestError[] = [];
+  for (const [name, value] of Object.entries(entries ?? {})) {
+    const path = `${base}/${name}`;
+    const prop = manifest.props.find((p) => p.name === name);
+    if (!prop) {
+      errors.push({ path, message: `"${name}" is not a prop of ${manifest.name}` });
+    } else if (prop.type === 'enum' && !prop.values?.includes(value as string)) {
+      errors.push({ path, message: `${JSON.stringify(value)} is not one of the prop's values` });
+    } else if (prop.type === 'boolean' && typeof value !== 'boolean') {
+      errors.push({ path, message: 'a boolean prop needs a boolean' });
+    }
+  }
+  return errors;
+}
+
 /** The fixture block must name real props, values and states (#39). */
 function fixtureErrors(manifest: ComponentManifest): ManifestError[] {
   const errors: ManifestError[] = [];
@@ -333,37 +358,13 @@ function fixtureErrors(manifest: ComponentManifest): ManifestError[] {
   // Every check runs with or without a top-level fixture: a prop's or part's
   // own fixture is checked either way.
   for (const key of ['props', 'parts'] as const) {
-    for (const [name, value] of Object.entries(fixture?.[key] ?? {})) {
-      const path = `/fixture/${key}/${name}`;
-      const prop = manifest.props.find((p) => p.name === name);
-      if (!prop) {
-        errors.push({ path, message: `"${name}" is not a prop of ${manifest.name}` });
-      } else if (prop.type === 'enum' && !prop.values?.includes(value as string)) {
-        errors.push({ path, message: `${JSON.stringify(value)} is not one of the prop's values` });
-      } else if (prop.type === 'boolean' && typeof value !== 'boolean') {
-        errors.push({ path, message: 'a boolean prop needs a boolean' });
-      }
-    }
+    errors.push(...fixtureValueErrors(manifest, fixture?.[key], `/fixture/${key}`));
   }
   manifest.props.forEach((prop, i) => {
-    for (const name of Object.keys(prop.fixture ?? {})) {
-      if (!manifest.props.some((p) => p.name === name)) {
-        errors.push({
-          path: `/props/${i}/fixture/${name}`,
-          message: `"${name}" is not a prop of ${manifest.name}`,
-        });
-      }
-    }
+    errors.push(...fixtureValueErrors(manifest, prop.fixture, `/props/${i}/fixture`));
   });
   manifest.parts.forEach((part, i) => {
-    for (const name of Object.keys(part.fixture ?? {})) {
-      if (!manifest.props.some((p) => p.name === name)) {
-        errors.push({
-          path: `/parts/${i}/fixture/${name}`,
-          message: `"${name}" is not a prop of ${manifest.name}`,
-        });
-      }
-    }
+    errors.push(...fixtureValueErrors(manifest, part.fixture, `/parts/${i}/fixture`));
   });
   fixture?.states?.forEach((state, i) => {
     const pseudo = (PSEUDO_STATES as readonly string[]).includes(state);

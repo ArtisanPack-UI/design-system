@@ -28,6 +28,8 @@ beforeAll(async () => {
   const result = await build({
     stdin: {
       contents: `import { conditionBuilderComponent } from './src/alpine/condition-builder';
+import { attachConditionBuilder } from './src/widgets/condition-builder';
+window.attachConditionBuilder = attachConditionBuilder;
 document.addEventListener('alpine:init', () => window.Alpine.data('apuiConditionBuilder', conditionBuilderComponent));`,
       resolveDir: join(__dirname, '..'),
       loader: 'ts',
@@ -68,7 +70,7 @@ const ROWS = [
 const builder = (options: Record<string, unknown>) => `
 <fieldset id="root" class="apui-condition-builder" data-scope="condition-builder" data-part="root" data-size="sm"
   x-data='apuiConditionBuilder(${JSON.stringify(options)})'>
-  <legend data-scope="condition-builder" data-part="legend">Conditions</legend>
+  <legend data-scope="condition-builder" data-part="label">Conditions</legend>
   <div data-scope="condition-builder" data-part="list" role="list">
     <template x-for="(row, index) in value" :key="row.id">
       <div data-scope="condition-builder" data-part="row" role="group" :data-id="row.id" :aria-label="rowLabel(index)">
@@ -105,7 +107,7 @@ async function open(options: Record<string, unknown>): Promise<{ page: Page; err
 <div style="inline-size: 720px">${builder(options)}</div>
 <script>window.announced = []; window.changes = [];
 document.addEventListener('announce', (e) => window.announced.push(e.detail.message));
-document.addEventListener('value-change', (e) => window.changes.push(e.detail));</script>
+document.addEventListener('value-change', (e) => window.changes.push({ value: e.detail.value, target: e.target.id }));</script>
 <script>${script}</script>
 <script>${readFileSync(require.resolve('alpinejs/dist/cdn.min.js'), 'utf8')}</script>
 </body></html>`);
@@ -148,9 +150,74 @@ describe('ConditionBuilder', () => {
     expect(await focused(page)).toBe(`p-${rows[1]}`);
     expect(await announced(page)).toEqual(['Condition added.']);
     const changes = await page.evaluate(
-      () => (window as unknown as { changes: unknown[][] }).changes,
+      () => (window as unknown as { changes: { value: unknown[]; target: string }[] }).changes,
     );
-    expect(changes.at(-1)).toHaveLength(2);
+    // `{ value }` like every other Alpine value-change, from the root, not the Add button.
+    expect(changes.at(-1)?.value).toHaveLength(2);
+    expect(changes.at(-1)?.target).toBe('root');
+    await page.close();
+  });
+
+  it("sends value-change from the root after a row's remove button", async () => {
+    const { page } = await open({ value: ROWS, properties: PROPERTIES });
+    await page.click('#r-b');
+    await page.waitForTimeout(30);
+    const changes = await page.evaluate(
+      () => (window as unknown as { changes: { value: unknown[]; target: string }[] }).changes,
+    );
+    expect(changes.at(-1)?.value).toHaveLength(2);
+    expect(changes.at(-1)?.target).toBe('root');
+    await page.close();
+  });
+
+  it('settles at max rows when min is over max, without hanging', async () => {
+    const { page, errors } = await open({ value: [], properties: PROPERTIES, min: 3, max: 2 });
+    expect(await ids(page)).toHaveLength(2);
+    // Clamped to max, so remove stays hidden at two rows.
+    const first = (await ids(page))[0];
+    expect(await page.$eval(`#r-${first}`, (el) => getComputedStyle(el).display)).toBe('none');
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it("ignores a nested builder's Add and remove, so focus and announcements stay with it", async () => {
+    const page = await browser.newPage();
+    const part = (name: string, extra = '') =>
+      `data-scope="condition-builder" data-part="${name}" ${extra}`;
+    await page.setContent(`<!doctype html><html lang="en"><body>
+<fieldset id="outer" ${part('root')}>
+  <div ${part('row', 'data-id="o1"')}>
+    <select id="o1-p"><option>Plan</option></select>
+    <fieldset id="inner" ${part('root')}>
+      <div ${part('row', 'data-id="i1"')}><input id="i1-v"><button type="button" id="i1-r" ${part('remove')}>×</button></div>
+      <div ${part('row', 'data-id="i2"')}><input id="i2-v"><button type="button" id="i2-r" ${part('remove')}>×</button></div>
+      <button type="button" id="inner-add" ${part('add')}>Add</button>
+    </fieldset>
+    <button type="button" id="o1-r" ${part('remove')}>×</button>
+  </div>
+  <button type="button" id="outer-add" ${part('add')}>Add</button>
+</fieldset>
+<script>window.announced = [];
+document.addEventListener('announce', (e) => window.announced.push(e.target.id + ':' + e.detail.message));</script>
+<script>${script}</script>
+<script>
+attachConditionBuilder(document.getElementById('outer'));
+attachConditionBuilder(document.getElementById('inner'));
+document.getElementById('inner').addEventListener('click', (e) => {
+  const remove = e.target.closest('[data-part="remove"]');
+  if (remove) remove.closest('[data-part="row"]').remove();
+});
+</script></body></html>`);
+    await page.click('#i1-r');
+    await page.waitForTimeout(30);
+    expect(await focused(page)).toBe('i2-v');
+    // Something else changes the outer rows later: nothing pending there to settle.
+    await page.evaluate(() =>
+      document.getElementById('o1-p')!.after(document.createElement('span')),
+    );
+    await page.waitForTimeout(30);
+    expect(await focused(page)).toBe('i2-v');
+    expect(await announced(page)).toEqual(['inner:Condition removed.']);
     await page.close();
   });
 

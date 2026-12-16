@@ -6,8 +6,11 @@
  *
  * - **Overflow (G13).** The filter chips stay in one row. When the next chip
  *   would wrap, it and the rest move into the "+N more" chip's Popover: each
- *   row chip past the fold gets `data-overflow` (hidden), and the matching
- *   overflow item (same `data-key`) gets `data-overflow` (shown). The more
+ *   row chip past the fold gets `data-overflow` and `hidden`, and the
+ *   matching overflow item (same `data-key`) gets `data-overflow` and loses
+ *   `hidden`. The more chip has `hidden` while nothing is folded. State is
+ *   in the markup, so headless mode (D-012) hides the same things; without
+ *   the component CSS the list isn't a flex row, so nothing folds. The more
  *   trigger reads "+N more" and is named "Show N more filters". It runs
  *   again whenever the bar resizes or its chips change, so Livewire's morph
  *   and a React or Vue re-render keep it right. Inside the bottom sheet
@@ -17,7 +20,8 @@
  *   `aria-controls` and marks, observes and listens to it there too.
  * - **Copy link.** Copies the report's URL. The button's label reads
  *   "Copied" for 2 seconds and the change is announced. Without clipboard
- *   access it opens the link panel with the URL selected; Escape or a click
+ *   access it opens the link panel (rendered with `hidden`, which the
+ *   controller toggles with its `data-state`) with the URL selected; Escape or a click
  *   outside closes it and returns focus to the button. Either way the root
  *   dispatches a bubbling `link-copy` event, `{ url, copied }` (named apart
  *   from the native `copy` event).
@@ -36,12 +40,13 @@
  *
  *   <div class="apui-global-bar" data-scope="global-bar" data-part="root">
  *     <section data-part="bar" aria-label="Report scope and filters">
- *       <div data-part="scope">…site, range, comparison, extra, timeZone, copyLink, linkPanel…</div>
+ *       <div data-part="scope">…site, range, comparison, extra, timeZone, copyLink,
+ *         <div data-part="linkPanel" data-state="closed" hidden>…linkInput…</div></div>
  *       <div data-part="filters" role="group" aria-label="Filters, 2 active">
  *         <span data-part="filtersLabel">Filters</span>
  *         <div data-part="filterList">
  *           <div data-part="filter" data-key="country:is">…a FilterChip…</div>
- *           <div data-part="more"><button data-part="moreTrigger"><span data-part="moreLabel"></span></button></div>
+ *           <div data-part="more" hidden><button data-part="moreTrigger"><span data-part="moreLabel"></span></button></div>
  *         </div>
  *         <button data-part="addFilter">Add filter</button>
  *         <button data-part="clearAll">Clear all</button>
@@ -52,8 +57,10 @@
  *   </div>
  *
  * The more chip's Popover content holds `overflowItem` parts, one per
- * filter with the same `data-key`, each a removable chip.
+ * filter with the same `data-key`, each a removable chip, rendered with
+ * `hidden` until the controller folds its chip.
  */
+import { normalizeLocale, pluralForm } from '../i18n';
 
 /** The part scope. */
 export const GLOBAL_BAR_SCOPE = 'global-bar';
@@ -62,8 +69,10 @@ export const GLOBAL_BAR_SCOPE = 'global-bar';
 export const GLOBAL_BAR_STRINGS = {
   /** The more chip's visible text. */
   more: '+{count} more',
-  /** The more chip's name. */
+  /** The more chip's name. A translation may hold more plural forms separated by `|` (D-093). */
   moreAccessible: 'Show {count} more filters',
+  /** The more chip's name when the count is one (the locale's `one` plural category). */
+  moreAccessibleOne: 'Show {count} more filter',
   /** The copy button's label after a copy. */
   copied: 'Copied',
   /** What the announcer reads after a copy. */
@@ -106,7 +115,31 @@ export interface GlobalBarController {
   destroy(): void;
 }
 
-const fill = (template: string, count: number) => template.replace('{count}', String(count));
+const fill = (template: string, count: number) =>
+  template.replace(/\{count\}/g, () => String(count));
+
+/**
+ * The more chip's name in the count's plural form, in the page's language.
+ * The caller's own forms win, and the English `moreAccessibleOne` never
+ * shadows a translated `moreAccessible`.
+ */
+function moreName(overrides: GlobalBarStrings | undefined, count: number, lang: string | null) {
+  const locale = normalizeLocale(lang);
+  let one: boolean;
+  try {
+    one = new Intl.PluralRules(locale).select(count) === 'one';
+  } catch {
+    one = count === 1;
+  }
+  const own = (name: 'moreAccessible' | 'moreAccessibleOne') => {
+    const value = overrides?.[name];
+    return typeof value === 'string' && value !== '' ? value : undefined;
+  };
+  const text = one
+    ? (own('moreAccessibleOne') ?? own('moreAccessible') ?? GLOBAL_BAR_STRINGS.moreAccessibleOne)
+    : (own('moreAccessible') ?? GLOBAL_BAR_STRINGS.moreAccessible);
+  return fill(pluralForm(text, count, locale), count);
+}
 
 const CHIP_TRIGGER = '[data-scope="filter-chip"][data-part="trigger"]';
 const CHIP_CLEAR = '[data-scope="filter-chip"][data-part="clear"]';
@@ -169,12 +202,17 @@ export function attachGlobalBar(
     if (!more) return;
     if (count > 0) more.setAttribute('data-count', String(count));
     else more.removeAttribute('data-count');
+    more.hidden = count === 0;
     const strings = text();
     const label = part('moreLabel', more);
     const visible = fill(strings.more, count);
     if (label && label.textContent !== visible) label.textContent = visible;
     const trigger = part('moreTrigger', more);
-    const name = fill(strings.moreAccessible, count);
+    const name = moreName(
+      typeof options.strings === 'function' ? options.strings() : options.strings,
+      count,
+      root.closest('[lang]')?.getAttribute('lang') ?? null,
+    );
     if (trigger && trigger.getAttribute('aria-label') !== name)
       trigger.setAttribute('aria-label', name);
   }
@@ -199,14 +237,22 @@ export function attachGlobalBar(
     if (moved) part('moreTrigger')?.focus();
   }
 
+  /** Folds or unfolds a row chip (`over` false) or an overflow item (`over` true), in the markup. */
+  function setFolded(item: HTMLElement, folded: boolean, over: boolean): void {
+    item.toggleAttribute('data-overflow', folded);
+    item.hidden = over ? !folded : folded;
+  }
+
   function foldChips(): void {
     const list = part('filterList');
     const items = rowItems();
-    for (const item of items) item.removeAttribute('data-overflow');
+    for (const item of items) setFolded(item, false, false);
     const overflow = overflowItems();
-    for (const item of overflow) item.removeAttribute('data-overflow');
+    for (const item of overflow) setFolded(item, false, true);
     setCount(0);
     if (!list || !items.length || !shown(list)) return;
+    // Headless (no component CSS): the list isn't a row, so there's nothing to fold.
+    if (!/flex/.test(view?.getComputedStyle(list).display ?? 'flex')) return;
 
     const first = items[0]!.getBoundingClientRect();
     const fits = (el: HTMLElement) => el.getBoundingClientRect().top < first.top + first.height / 2;
@@ -216,7 +262,7 @@ export function attachGlobalBar(
     let visible = items.length;
     while (visible > 0) {
       visible -= 1;
-      items[visible]!.setAttribute('data-overflow', '');
+      setFolded(items[visible]!, true, false);
       setCount(items.length - visible);
       const last = visible > 0 ? items[visible - 1]! : null;
       if ((!last || fits(last)) && (!more || !shown(more) || fits(more))) break;
@@ -224,7 +270,7 @@ export function attachGlobalBar(
 
     const folded = new Set(items.slice(visible).map((item, i) => keyOf(item, visible + i)));
     overflow.forEach((item, index) => {
-      if (folded.has(keyOf(item, index))) item.setAttribute('data-overflow', '');
+      if (folded.has(keyOf(item, index))) setFolded(item, true, true);
     });
   }
 
@@ -324,6 +370,7 @@ export function attachGlobalBar(
     const button = part('copyLink');
     if (!panel) return;
     panel.setAttribute('data-state', 'open');
+    panel.hidden = false;
     button?.setAttribute('aria-expanded', 'true');
     const input = part('linkInput', panel) as HTMLInputElement | null;
     if (input) {
@@ -337,6 +384,7 @@ export function attachGlobalBar(
     const panel = part('linkPanel');
     if (!panel || panel.getAttribute('data-state') !== 'open') return;
     panel.setAttribute('data-state', 'closed');
+    panel.hidden = true;
     const button = part('copyLink');
     button?.setAttribute('aria-expanded', 'false');
     if (focus) button?.focus();
@@ -472,6 +520,8 @@ export function attachGlobalBar(
   const resizes = ResizeObserverCtor ? new ResizeObserverCtor(() => schedule()) : null;
   resizes?.observe(root);
 
+  const linkPanel = part('linkPanel');
+  if (linkPanel) linkPanel.hidden = linkPanel.getAttribute('data-state') !== 'open';
   layout();
 
   return {

@@ -9,6 +9,10 @@
  *   // after Add filter commits:
  *   bar.current?.markAdded('country:is');
  *
+ * Render the link panel, the more chip and every overflow item with
+ * `hidden`: the controller toggles it (and on folded row chips), so the
+ * markup carries the state in headless mode too (D-012).
+ *
  * The controller folds the chips again after every render (it observes the
  * root). It reads the latest `strings` and `url` each time it uses them, and
  * folds again when `strings` change, so the "+N more" text follows them.
@@ -20,6 +24,7 @@ import {
   type GlobalBarController,
   type GlobalBarOptions,
 } from '../widgets/global-bar';
+import { useRootEffect } from './root-effect';
 
 /** Options for `useGlobalBar`: the controller's. */
 export type UseGlobalBarOptions = GlobalBarOptions;
@@ -33,9 +38,7 @@ export function useGlobalBar(
   const latest = useRef(options);
   latest.current = options;
 
-  useEffect(() => {
-    const element = root.current;
-    if (!element) return;
+  useRootEffect(root, (element) => {
     const attached = attachGlobalBar(element, {
       ...latest.current,
       strings: () => {
@@ -47,9 +50,9 @@ export function useGlobalBar(
     controller.current = attached;
     return () => {
       attached.destroy();
-      controller.current = null;
+      if (controller.current === attached) controller.current = null;
     };
-  }, [root]);
+  });
 
   // Depend on the strings' content, not their identity: inline objects are new every render.
   const { strings } = options;

@@ -25,10 +25,13 @@ import { resetDragAndDropConfig as resetConfig } from './config';
 import {
   decorateContext,
   decorateItem,
+  ensureDragLiveRegion,
+  isRegisteredItem,
   rehydrate,
   resetDom,
   setContextSource,
   setItemId,
+  undecorateItem,
   unregisterContext,
 } from './dom';
 import type { DragContextOptions, DragId } from './dom';
@@ -141,7 +144,10 @@ let uninstall: (() => void) | null = null;
 
 /** Installs the document listeners once. Registering a context or item does it for you. */
 export function installDragAndDrop(): void {
-  if (uninstall || typeof document === 'undefined') return;
+  if (typeof document === 'undefined') return;
+  // The fallback live region exists before anything is said (and again after a body swap).
+  if (document.body) ensureDragLiveRegion();
+  if (uninstall) return;
   const offPointer = installPointerListeners();
   const offKeyboard = installKeyboardListeners();
   uninstall = () => {
@@ -181,7 +187,8 @@ export interface DragItemCleanupOptions {
  * Makes an element a drag item with an id. Returns the function that undoes
  * it. Undoing it cancels a drag of the item when the item is already
  * detached (Alpine's cleanup runs after removal) or `removing` is set, and
- * removes the `data-drag-item` marker if registering added it.
+ * removes the `data-drag-item` marker, `tabindex` and `role` if registering
+ * added them.
  */
 export function registerDragItem(
   item: HTMLElement,
@@ -199,6 +206,11 @@ export function registerDragItem(
     }
     setItemId(item, undefined);
     if (addedMarker) item.removeAttribute('data-drag-item');
+    // Later, so a framework that re-registers the same element at once (a
+    // ref swap, a new id) doesn't strip its tabindex while it has focus.
+    queueMicrotask(() => {
+      if (!isRegisteredItem(item)) undecorateItem(item);
+    });
   };
 }
 

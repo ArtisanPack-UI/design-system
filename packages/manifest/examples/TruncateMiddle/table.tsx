@@ -8,19 +8,19 @@ const pages = [
 
 export default function TableExample() {
   return (
-    <Table
+    <Table<(typeof pages)[number]>
       headers={[
         { key: 'path', label: 'Page' },
         { key: 'views', label: 'Views', numeric: true },
       ]}
       rows={pages}
-      cell={{
-        path: (page: (typeof pages)[number]) => (
-          <a href={`/analytics/pages?path=${encodeURIComponent(page.path)}`}>
-            <TruncateMiddle value={page.path} />
+      renderCell={(row, column) =>
+        column.key === 'path' ? (
+          <a href={`/analytics/pages?path=${encodeURIComponent(row.path)}`}>
+            <TruncateMiddle value={row.path} />
           </a>
-        ),
-      }}
+        ) : undefined
+      }
     />
   );
 }

@@ -62,10 +62,11 @@ onBeforeUnmount(() => {
         :state="state"
         :updated-at="updatedAt"
         :retry-in="retryIn"
-        :labels="{
+        :strings="{
           announcePaused: 'Realtime paused.',
           announceResumed: 'Realtime updating again.',
           announceError: 'Realtime can\'t update. Retrying in {seconds} seconds.',
+          announceErrorOne: 'Realtime can\'t update. Retrying in {seconds} second.',
         }"
       />
       <Button

@@ -93,7 +93,7 @@ const row = (id: string, error = '') => `
 const BUILDER = (width: number) => `
   <div style="inline-size:${width}px">
     <fieldset id="cb" class="apui-condition-builder" data-scope="condition-builder" data-part="root" data-size="sm">
-      <legend id="legend" data-scope="condition-builder" data-part="legend">Conditions</legend>
+      <legend id="legend" data-scope="condition-builder" data-part="label">Conditions</legend>
       <div data-scope="condition-builder" data-part="list" role="list">${row('a')}${row('b', 'Enter a value.')}</div>
       <button id="add" type="button" data-scope="condition-builder" data-part="add">Add condition</button>
       <p id="hint" data-scope="condition-builder" data-part="hint">Only properties the registry marks as filterable.</p>
@@ -152,6 +152,12 @@ describe('TruncateMiddle', () => {
 });
 
 describe('ConditionBuilder', () => {
+  it("styles the vocabulary's label part, never a renamed legend part", () => {
+    const css = readFileSync(join(__dirname, '../src/components/condition-builder.css'), 'utf8');
+    expect(css).not.toContain("[data-part='legend']");
+    expect(css).toContain("[data-part='label']");
+  });
+
   it('lays a row out as property, condition, value and remove, with one visible header row', async () => {
     const page = await open(BUILDER(720));
     const [prop, remove] = [await box(page, '#prop-a'), await box(page, '#remove-a')];
@@ -160,6 +166,21 @@ describe('ConditionBuilder', () => {
     expect((await box(page, '#label-a')).width).toBeGreaterThan(1);
     expect((await box(page, '#label-b')).width).toBeLessThanOrEqual(1);
     expect(await style(page, '#err-b', 'grid-column-start')).toBe('1');
+    await page.close();
+  });
+
+  it("leaves another component's row and label parts inside a value field alone", async () => {
+    const nested =
+      '<div id="nested-row" data-scope="other" data-part="row"><span id="nested-label" data-scope="other" data-part="fieldLabel">Nested</span></div>';
+    const page = await open(
+      BUILDER(720)
+        .replace('data-size="sm"', 'data-size="md" data-disabled')
+        .replace('<input value="pro"></label>', `<input value="pro">${nested}</label>`),
+    );
+    expect(await style(page, '#nested-row', 'display')).not.toBe('grid');
+    expect(await style(page, '#nested-label', 'color')).not.toBe(
+      await style(page, '#label-a', 'color'),
+    );
     await page.close();
   });
 

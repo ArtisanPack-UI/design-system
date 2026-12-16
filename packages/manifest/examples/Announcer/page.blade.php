@@ -4,6 +4,6 @@
 --}}
 <x-artisanpack-announcer />
 
-<x-artisanpack-button x-on:click="$dispatch( 'announce', { message: @js( __( 'Link to this view copied.' ) ) } )">
+<x-artisanpack-button x-on:click="$dispatch( 'announce', { message: {{ \Illuminate\Support\Js::from( __( 'Link to this view copied.' ) ) }} } )">
 	{{ __( 'Copy link' ) }}
 </x-artisanpack-button>

@@ -459,10 +459,11 @@
       "The month is role=grid; each day names its full localized date, and its cell carries aria-selected, aria-disabled and aria-current=date for today.",
       "Arrow keys follow the text direction, and the previous and next arrows mirror in RTL.",
       "Month and weekday names come from Intl in the locale; every built-in label is a translatable prop.",
-      "The calendar button is labelled and reports aria-expanded and aria-controls.",
+      "The calendar button is labeled and reports aria-expanded and aria-controls.",
       "The time list is a listbox of options with roving focus; the time zone is always visible when set.",
       "Unavailable days are struck through as well as muted, never color alone; the selected day is filled, today has a ring.",
       "The comparison range is a dashed edge over a hatch, never color alone, and each of its days is named \"{date}, comparison range\" (comparisonLabel). Where it overlaps the value, the value's fill shows inside the dashed edge.",
+      "While selecting is comparison, each pick is announced through the page's Announcer (\"Comparison range starts {start}\", \"Comparison range: {start} to {end}\", dates in the locale), and a refused same-length pick says why (\"That range goes past the dates you can pick\"). The strings are translatable (the behavior engine's comparisonPicked, comparisonStarted and comparisonRefused labels).",
       "Hint and error are linked to the input with aria-describedby; invalid sets aria-invalid.",
       "Every server-rendered part keeps a stable id in Livewire; the calendar is client-rendered inside wire:ignore (D-015)."
     ],

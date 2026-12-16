@@ -280,4 +280,15 @@ describe('SegmentedControl', () => {
     );
     await page.close();
   });
+
+  it('keeps invalid apart from valid in forced colors, where the error edge is dropped', async () => {
+    const page = await open(control('e', { attrs: 'data-invalid' }) + control('v'));
+    await page.emulateMedia({ forcedColors: 'active' });
+    expect(await style(page, '#e-track', 'outline-style')).toBe('dashed');
+    expect(await style(page, '#v-track', 'outline-style')).toBe('solid');
+    expect(await style(page, '#e-track', 'outline-width')).not.toBe(
+      await style(page, '#v-track', 'outline-width'),
+    );
+    await page.close();
+  });
 });

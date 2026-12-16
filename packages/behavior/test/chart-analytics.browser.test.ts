@@ -187,10 +187,36 @@ describe('annotation and unusual-day markers (#165)', () => {
     );
     await p.keyboard.press('Enter');
     expect(await events(p)).toEqual([
-      { name: 'anomaly-select', detail: { id: 'spike', index: 2 } },
+      { name: 'anomaly-select', detail: { id: 'spike', index: 2, ids: ['spike'] } },
     ]);
     await p.keyboard.press('Escape');
     expect((await tooltip(p)).hidden).toBe(true);
+  });
+
+  it('selects every unusual day of a cluster too many to draw apart (CHART-8)', async () => {
+    const { page: p, errors } = await page(
+      chartMarkup([{ name: 'V', data: [1, 2, 3, 4, 5] }], {
+        type: 'line',
+        width: 160,
+        title: 'T',
+        anomalies: [
+          { id: 'a', at: 0 },
+          { id: 'b', at: 4 },
+          { id: 'c', at: 4 },
+          { id: 'd', at: 4 },
+          { id: 'e', at: 3 },
+          { id: 'f', at: 2 },
+          { id: 'g', at: 1 },
+        ],
+      }),
+    );
+    await listen(p);
+    await p.focus('[data-part="anomaly"][data-cluster]');
+    await p.keyboard.press('Enter');
+    expect(await events(p)).toEqual([
+      { name: 'anomaly-select', detail: { id: 'b', index: 4, ids: ['b', 'c', 'd'] } },
+    ]);
+    expect(errors).toEqual([]);
   });
 
   it("doesn't select a marker by other keys or select marks", async () => {
@@ -275,5 +301,110 @@ describe('review fixes', () => {
         cells.map((c) => c.getAttribute('data-index')),
       ),
     ).toEqual(['2']);
+  });
+});
+
+describe('1.1 release review fixes', () => {
+  const markup = (options: Record<string, unknown> = {}) =>
+    chartMarkup([{ name: 'Sessions', data: [900, 920, 1412, 940, 930] }], {
+      type: 'line',
+      title: 'Sessions',
+      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+      annotations: [
+        { id: 'deploy', at: 1, title: 'Deploy 2.4' },
+        { id: 'goal', at: 4, title: 'Goal edited' },
+      ],
+      anomalies: [{ id: 'spike', at: 'Wed' }],
+      ...options,
+    });
+
+  it('keeps marker targets at least 24px in a 320px card, scrolling the plot (CHART-1)', async () => {
+    const { page: p } = await open(
+      `<style>${css}</style><div style="inline-size: 320px">${markup()}</div>`,
+    );
+    const widths = await p.$$eval('[data-part="hit"]', (hits) =>
+      hits.map((hit) => hit.getBoundingClientRect().width),
+    );
+    expect(widths).toHaveLength(3);
+    for (const width of widths) expect(width).toBeGreaterThanOrEqual(24);
+    expect(await p.$eval('[data-part="body"]', (body) => body.scrollWidth > body.clientWidth)).toBe(
+      true,
+    );
+    // Scrolled to the end, the last marker's tooltip is still above it, inside the body.
+    await p.$eval('[data-part="body"]', (body) => (body.scrollLeft = body.scrollWidth));
+    await p.focus(`[data-part="annotation"][data-ids='["goal"]']`);
+    await settle(p);
+    const placed = await p.evaluate(() => {
+      const body = document.querySelector('[data-part="body"]')!.getBoundingClientRect();
+      const tip = document.querySelector('[data-part="tooltip"]')!.getBoundingClientRect();
+      return { left: tip.left - body.left, right: body.right - tip.right };
+    });
+    expect(placed.left).toBeGreaterThanOrEqual(-0.5);
+    expect(placed.right).toBeGreaterThanOrEqual(-0.5);
+  });
+
+  it('leaves a chart without buttons at the card width', async () => {
+    const { page: p } = await open(
+      `<style>${css}</style><div style="inline-size: 320px">${chartMarkup([1, 2, 3], { type: 'line', labels: ['a', 'b', 'c'] })}</div>`,
+    );
+    expect(
+      await p.$eval('[data-part="plot"]', (plot) => plot.getBoundingClientRect().width),
+    ).toBeLessThanOrEqual(320);
+  });
+
+  it('keeps the tooltip while the pointer moves onto it, and hides when it leaves (CHART-3)', async () => {
+    const { page: p } = await page(markup());
+    const marker = `[data-part="annotation"][data-ids='["deploy"]']`;
+    await p.hover(marker);
+    await settle(p);
+    expect((await tooltip(p)).hidden).toBe(false);
+    const box = await p.$eval('[data-part="tooltip"]', (el) => {
+      const rect = el.getBoundingClientRect();
+      return { x: rect.left + rect.width / 2, top: rect.top, bottom: rect.bottom };
+    });
+    // The tooltip never covers its marker: the marker stays clickable.
+    const hit = await p.$eval(marker, (el) => {
+      const rect = el.getBoundingClientRect();
+      return { top: rect.top, bottom: rect.bottom };
+    });
+    expect(box.bottom <= hit.top + 0.5 || box.top >= hit.bottom - 0.5).toBe(true);
+    await p.mouse.move(box.x, (box.top + box.bottom) / 2, { steps: 4 });
+    expect((await tooltip(p)).hidden).toBe(false);
+    expect(await p.$eval(marker, (el) => el.getAttribute('data-state'))).toBe('active');
+    await p.mouse.move(box.x, 600);
+    expect((await tooltip(p)).hidden).toBe(true);
+    const kept = await p.evaluate(() => {
+      const tip = document.querySelector('[data-part="tooltip"]') as HTMLElement;
+      const mark = document.querySelector('[data-part="mark"][data-index="2"]')!;
+      mark.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      mark.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: tip }));
+      const after = tip.hidden;
+      tip.dispatchEvent(
+        new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body }),
+      );
+      return [after, tip.hidden];
+    });
+    expect(kept).toEqual([false, true]);
+  });
+
+  it('selects a marker once for a held or modified Enter (CHART-12)', async () => {
+    const { page: p } = await page(markup());
+    await listen(p);
+    await p.$eval(`[data-part="annotation"][data-ids='["goal"]']`, (el) => {
+      for (const init of [
+        { repeat: true },
+        { ctrlKey: true },
+        { metaKey: true },
+        { altKey: true },
+      ]) {
+        el.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...init }),
+        );
+      }
+    });
+    expect(await events(p)).toEqual([]);
+    await p.focus(`[data-part="annotation"][data-ids='["goal"]']`);
+    await p.keyboard.press('Enter');
+    expect(await events(p)).toEqual([{ name: 'annotation-select', detail: { ids: ['goal'] } }]);
   });
 });

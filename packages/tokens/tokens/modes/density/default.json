@@ -54,5 +54,15 @@
       },
       "$description": "Height of a navigation group's nested items (a Menu sub-menu). Follows data-density (#147)."
     }
+  },
+  "tile": {
+    "height": {
+      "$type": "dimension",
+      "$value": {
+        "value": 64,
+        "unit": "px"
+      },
+      "$description": "Height of one row of a tiled grid of panels (DashboardGrid). Follows data-density."
+    }
   }
 }

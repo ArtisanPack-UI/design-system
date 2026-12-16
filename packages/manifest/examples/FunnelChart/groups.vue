@@ -2,6 +2,8 @@
 import { FunnelChart } from '@artisanpack-ui/vue';
 
 const emit = defineEmits<{ filter: [device: string] }>();
+// Filter by a stable key, never the translated label: group-select's name is the display text.
+const devices = ['desktop', 'mobile', 'tablet'];
 const steps = [
   { label: 'Viewed pricing', value: 4820 },
   { label: 'Started signup', value: 1930 },
@@ -20,6 +22,6 @@ const groups = [
     title="Funnel by device"
     :steps="steps"
     :groups="groups"
-    @group-select="emit('filter', $event.name)"
+    @group-select="emit('filter', devices[$event.index])"
   />
 </template>
