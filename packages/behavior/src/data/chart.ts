@@ -437,7 +437,12 @@ export interface ChartAnnotations {
 
 /** An unusual day's marker (#165): a diamond with "!" above the plot, rings on its points. */
 export interface ChartAnomaly {
+  /** The first unusual day's id: `anomaly-select`'s `id`. */
   id: string;
+  /** Every id it stands for, in date order: one, or a cluster's (`data-ids`). */
+  ids: string[];
+  /** Several unusual days too close to draw apart, as one marker. */
+  cluster: boolean;
   index: number;
   /** The diamond's center. */
   cx: string;
@@ -1487,8 +1492,11 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
                 high: formatChartValue(Math.max(lowValue, highValue), format),
               })
             : formatChartLabel(text('anomaly'), { value: shown, date: dateOf(range) }));
+        const id = anomaly.id === undefined ? String(order) : String(anomaly.id);
         return {
-          id: anomaly.id === undefined ? String(order) : String(anomaly.id),
+          id,
+          ids: [id],
+          cluster: false,
           index: from,
           cx: fixed(cx),
           cy: fixed(anomalyY),
@@ -1504,6 +1512,7 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
       });
       // Diamonds at the same place would hide each other: move each one at
       // least a hit target's width past the one before it.
+      const natural = geometry.anomalies.map((anomaly) => Number(anomaly.cx));
       const placed = [...geometry.anomalies].sort((a, b) => Number(a.cx) - Number(b.cx));
       for (let i = 1; i < placed.length; i += 1) {
         const before = Number(placed[i - 1]!.cx);
@@ -1521,6 +1530,10 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
           placed[i]!.cx = fixed(limit);
           placed[i]!.anchorX = placed[i]!.cx;
         }
+      }
+      // Too many to fit apart, even walked back: cluster them as annotations do.
+      if (last >= 0 && Number(placed[0]!.cx) < left) {
+        geometry.anomalies = clusterAnomalies(geometry.anomalies, natural);
       }
     }
   };
@@ -1937,7 +1950,54 @@ export function chartGeometry(series: unknown, options: ChartOptions = {}): Char
   return geometry;
 }
 
-/** The whole numbers from `from` to `to`. */
+/**
+ * Unusual-day markers too many to draw a hit target apart (CHART-8): grouped
+ * like annotation markers, each joining the group before it while it sits
+ * less than a target's width past that group's middle. A group is one marker
+ * at its middle that carries every id, rings and name.
+ */
+function clusterAnomalies(anomalies: ChartAnomaly[], natural: number[]): ChartAnomaly[] {
+  const order = anomalies
+    .map((anomaly, position) => ({ anomaly, x: natural[position]! }))
+    .sort((a, b) => a.x - b.x || a.anomaly.index - b.anomaly.index);
+  const groups: { xs: number[]; members: ChartAnomaly[] }[] = [];
+  for (const { anomaly, x } of order) {
+    const group = groups[groups.length - 1];
+    const drawnAt = group ? group.xs.reduce((sum, each) => sum + each, 0) / group.xs.length : 0;
+    if (group && x - drawnAt < CHART_CLUSTER_DISTANCE) {
+      group.xs.push(x);
+      group.members.push(anomaly);
+    } else {
+      groups.push({ xs: [x], members: [anomaly] });
+    }
+  }
+  return groups.map(({ xs, members }) => {
+    const first = members[0]!;
+    if (members.length === 1) {
+      const cx = fixed(xs[0]!);
+      return { ...first, cx, anchorX: cx };
+    }
+    const cx = fixed(xs.reduce((sum, x) => sum + x, 0) / xs.length);
+    // Each day's own sentence, once: two markers on one day say the same thing.
+    const said = [...new Set(members.map((member) => member.label))].join(' ');
+    return {
+      ...first,
+      ids: members.flatMap((member) => member.ids),
+      cluster: true,
+      cx,
+      // Two days on the same point ring it once.
+      rings: [
+        ...new Map(
+          members.flatMap((member) => member.rings).map((ring) => [`${ring.cx},${ring.cy}`, ring]),
+        ).values(),
+      ],
+      body: said,
+      label: said,
+      anchorX: cx,
+    };
+  });
+}
+
 /**
  * The index an unusual run reports (CHART-6): the value furthest outside its
  * own usual range, or, with no range in the run, the largest absolute value.
@@ -1970,6 +2030,7 @@ function anomalyPeak(
   return best;
 }
 
+/** The whole numbers from `from` to `to`. */
 const indexes = (from: number, to: number): number[] =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i);
 

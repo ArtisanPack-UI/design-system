@@ -797,6 +797,70 @@ describe('1.1 release review fixes', () => {
     for (const anomaly of geometry.anomalies!) expect(anomaly.anchorX).toBe(anomaly.cx);
   });
 
+  it('clusters unusual-day diamonds too many to fit apart, as annotations do (CHART-8)', () => {
+    const geometry = chartGeometry([{ name: 'V', data: [1, 2, 3, 4, 5] }], {
+      type: 'line',
+      width: 160,
+      labels: DAYS,
+      anomalies: [0, 1, 2, 3, 4, 4, 4].map((at, i) => ({ id: `a${i}`, at })),
+    });
+    const markers = geometry.anomalies!;
+    const xs = markers.map((anomaly) => Number(anomaly.cx));
+    // Inside the plot (40 to 152), a hit target apart, every id still reachable.
+    for (const x of xs) {
+      expect(x).toBeGreaterThanOrEqual(40);
+      expect(x).toBeLessThanOrEqual(geometry.width - 8);
+    }
+    for (let i = 1; i < xs.length; i += 1) {
+      expect(xs[i]! - xs[i - 1]!).toBeGreaterThanOrEqual(CHART_CLUSTER_DISTANCE);
+    }
+    expect(markers.flatMap((anomaly) => anomaly.ids)).toEqual([
+      'a0',
+      'a1',
+      'a2',
+      'a3',
+      'a4',
+      'a5',
+      'a6',
+    ]);
+    const cluster = markers.at(-1)!;
+    expect(cluster).toMatchObject({
+      id: 'a4',
+      ids: ['a4', 'a5', 'a6'],
+      cluster: true,
+      index: 4,
+      cx: '152.0',
+      anchorX: '152.0',
+      label: `Unusual: 5 on ${DAYS[4]}.`,
+    });
+    expect(cluster.rings).toHaveLength(1);
+    expect(
+      markers.slice(0, -1).every((anomaly) => !anomaly.cluster && anomaly.ids.length === 1),
+    ).toBe(true);
+  });
+
+  it('names a cluster of different unusual days by each of them', () => {
+    const geometry = chartGeometry([{ name: 'V', data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }], {
+      type: 'line',
+      width: 100,
+      anomalies: [
+        { id: 'x', at: 8 },
+        { id: 'y', at: 9 },
+        { id: 'z', at: 9 },
+        { id: 'w', at: 7 },
+      ],
+    });
+    const markers = geometry.anomalies!;
+    for (const anomaly of markers) {
+      expect(Number(anomaly.cx)).toBeGreaterThanOrEqual(40);
+      expect(Number(anomaly.cx)).toBeLessThanOrEqual(geometry.width - 8);
+    }
+    const all = markers.flatMap((anomaly) => anomaly.ids).sort();
+    expect(all).toEqual(['w', 'x', 'y', 'z']);
+    const cluster = markers.find((anomaly) => anomaly.cluster)!;
+    expect(cluster.label.split('. ').length).toBeGreaterThan(1);
+  });
+
   it('never prints an exponent or Infinity for a change (CHART-9)', () => {
     expect(chartChange(1e308, -1e308)).toBe('—');
     expect(chartChange(1e30, 1)).not.toMatch(/e/);

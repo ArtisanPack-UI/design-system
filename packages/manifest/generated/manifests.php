@@ -2089,7 +2089,7 @@ return [
 			[
 				'name'        => 'anomalies',
 				'type'        => 'array',
-				'description' => 'Unusual days: [{ id, at, end, label }]. A warning diamond with "!" sits above the day (the middle of a run of days) with a ring on each point, distinct from numbered annotations. Each is a button named by label, or by "Unusual: value on date" with the usual range when expected has one; a click, Enter or Space fires anomaly-select. The table view gets an Unusual column.',
+				'description' => 'Unusual days: [{ id, at, end, label }]. A warning diamond with "!" sits above the day (the middle of a run of days) with a ring on each point, distinct from numbered annotations. Each is a button named by label, or by "Unusual: value on date" with the usual range when expected has one; a click, Enter or Space fires anomaly-select. Diamonds too close together move a hit target apart; when there are too many to fit, they cluster as annotations do into one marker named by each day, with data-ids and data-cluster. The table view gets an Unusual column.',
 				'a11y'        => 'The marker is a shape and a glyph, never color alone, and a focusable button with the value and usual range in its name.',
 			],
 			[
@@ -2299,7 +2299,7 @@ return [
 			[
 				'name'        => 'anomaly',
 				'element'     => 'g',
-				'description' => 'An unusual day\'s marker: role=button, tabindex=0, a hit circle, a diamond and "!", data-id, data-index and the tooltip attributes.',
+				'description' => 'An unusual day\'s marker: role=button, tabindex=0, a hit circle, a diamond and "!", data-id, data-index and the tooltip attributes; a cluster adds data-ids (a JSON list) and data-cluster.',
 			],
 			[
 				'name'        => 'hit',
@@ -2502,8 +2502,8 @@ return [
 			],
 			[
 				'name'        => 'anomaly-select',
-				'description' => 'An unusual-day marker was clicked or chosen with Enter or Space: open its panel under the chart. A bubbling DOM event from the root in Livewire.',
-				'payload'     => '{ id: string, index: number }',
+				'description' => 'An unusual-day marker was clicked or chosen with Enter or Space: open its panel under the chart. id and index are the first day\'s; ids lists every day a cluster stands for, in date order (one id otherwise). A bubbling DOM event from the root in Livewire.',
+				'payload'     => '{ id: string, index: number, ids: string[] }',
 			],
 			[
 				'name'        => 'mark-select',

@@ -187,10 +187,36 @@ describe('annotation and unusual-day markers (#165)', () => {
     );
     await p.keyboard.press('Enter');
     expect(await events(p)).toEqual([
-      { name: 'anomaly-select', detail: { id: 'spike', index: 2 } },
+      { name: 'anomaly-select', detail: { id: 'spike', index: 2, ids: ['spike'] } },
     ]);
     await p.keyboard.press('Escape');
     expect((await tooltip(p)).hidden).toBe(true);
+  });
+
+  it('selects every unusual day of a cluster too many to draw apart (CHART-8)', async () => {
+    const { page: p, errors } = await page(
+      chartMarkup([{ name: 'V', data: [1, 2, 3, 4, 5] }], {
+        type: 'line',
+        width: 160,
+        title: 'T',
+        anomalies: [
+          { id: 'a', at: 0 },
+          { id: 'b', at: 4 },
+          { id: 'c', at: 4 },
+          { id: 'd', at: 4 },
+          { id: 'e', at: 3 },
+          { id: 'f', at: 2 },
+          { id: 'g', at: 1 },
+        ],
+      }),
+    );
+    await listen(p);
+    await p.focus('[data-part="anomaly"][data-cluster]');
+    await p.keyboard.press('Enter');
+    expect(await events(p)).toEqual([
+      { name: 'anomaly-select', detail: { id: 'b', index: 4, ids: ['b', 'c', 'd'] } },
+    ]);
+    expect(errors).toEqual([]);
   });
 
   it("doesn't select a marker by other keys or select marks", async () => {

@@ -22,10 +22,11 @@
  * - A mark outside the SVG (a horizontal bar's row) is anchored above its own
  *   box, so it needs no `data-anchor-*`.
  * - Annotation markers (`data-part="annotation"`, `data-ids`) and unusual-day
- *   markers (`data-part="anomaly"`, `data-id`) show their tooltip too, and
- *   are buttons: a click, Enter or Space dispatches a bubbling
- *   `annotation-select` (`detail: { ids }`) or `anomaly-select`
- *   (`detail: { id, index }`) from the root, for the app's panel. As with
+ *   markers (`data-part="anomaly"`, `data-id`, and `data-ids` on a cluster)
+ *   show their tooltip too, and are buttons: a click, Enter or Space
+ *   dispatches a bubbling `annotation-select` (`detail: { ids }`) or
+ *   `anomaly-select` (`detail: { id, index, ids }`) from the root, for the
+ *   app's panel. As with
  *   marks, a held (repeating) or modified key dispatches nothing.
  * - In a heatmap (`data-type="heatmap"`) only one cell is in the tab order;
  *   the arrow keys, Home and End move between cells by `data-row` and
@@ -78,7 +79,7 @@ function tooltipRows(mark: Element): TooltipRow[] | null {
 }
 
 /**
- * An annotation marker's ids: a JSON list of strings, so an id may hold a
+ * A marker's ids (an annotation's, or an unusual-day cluster's): a JSON list of strings, so an id may hold a
  * space. A value that isn't JSON is read as space-separated ids.
  */
 export function markerIds(raw: string | null): string[] {
@@ -320,12 +321,16 @@ export function attachChartTooltip(root: HTMLElement): () => void {
       const ids = markerIds(marker.getAttribute('data-ids'));
       root.dispatchEvent(new CustomEvent('annotation-select', { bubbles: true, detail: { ids } }));
     } else if (marker.matches(ANOMALY)) {
+      const id = marker.getAttribute('data-id') ?? '';
+      // A cluster lists every day it stands for; one day is its own id.
+      const ids = markerIds(marker.getAttribute('data-ids'));
       root.dispatchEvent(
         new CustomEvent('anomaly-select', {
           bubbles: true,
           detail: {
-            id: marker.getAttribute('data-id') ?? '',
+            id,
             index: Number(marker.getAttribute('data-index') ?? -1),
+            ids: ids.length > 0 ? ids : [id],
           },
         }),
       );
