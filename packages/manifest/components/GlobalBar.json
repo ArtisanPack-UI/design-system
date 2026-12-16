@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/component.schema.json",
   "name": "GlobalBar",
-  "description": "A report's scope and filters in one card above the page header: the site, the date range, the comparison, the time zone and Copy link in row one, and the filters as removable chips with Add filter and Clear all in row two. Its state lives in the URL. While a report mode is on (such as bots included), a strip under it says so and offers the way back. Narrow, it collapses into a bottom Drawer.",
+  "description": "A report's scope and filters in one card above the page header: the site, the date range, the comparison, the time zone and Copy link in row one, and the filters as removable chips with Add filter and Clear all in row two. Its state lives in the URL. While a report mode is on (such as bots included), a strip under it says so and offers the way back. Narrow, it collapses into a bottom Drawer. It never has a live region of its own: changes are announced through the page's Announcer with a bubbling announce event, { message, politeness }.",
   "status": "draft",
   "issue": 176,
   "rootClass": "apui-global-bar",
@@ -313,7 +313,7 @@
     },
     {
       "name": "modeAction",
-      "element": "a",
+      "element": "a | button",
       "description": "The way back, such as Exclude bots: a link with mode.href, else a button that fires mode-exit."
     }
   ],
@@ -345,10 +345,6 @@
       "name": "link-copy",
       "description": "Copy link copied the URL, or opened the panel when it couldn't. Bubbles from the root; named apart from the native copy event.",
       "payload": "{ url: string, copied: boolean }"
-    },
-    {
-      "name": "announce",
-      "description": "A bubbling DOM event, { message, politeness }, for the page's Announcer (G15): the bar never has a live region of its own."
     }
   ],
   "a11y": {

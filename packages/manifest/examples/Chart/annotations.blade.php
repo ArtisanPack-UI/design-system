@@ -1,3 +1,4 @@
+{{-- Needs livewire-ui-components with ChartGeometry 1.1 (livewire-ui-components#173); earlier 3.0 releases draw a plain chart. --}}
 {{-- The markers are buttons: open the app's own Popover with the annotation's details. --}}
 <x-artisanpack-chart
 	type="area"

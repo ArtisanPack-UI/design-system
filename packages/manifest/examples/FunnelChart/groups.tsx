@@ -1,5 +1,8 @@
 import { FunnelChart } from '@artisanpack-ui/react';
 
+// Filter by a stable key, never the translated label: onGroupSelect's name is the display text.
+const devices = ['desktop', 'mobile', 'tablet'];
+
 export default function GroupsExample({ onFilter }: { onFilter: (device: string) => void }) {
   return (
     <FunnelChart
@@ -15,7 +18,7 @@ export default function GroupsExample({ onFilter }: { onFilter: (device: string)
         { name: 'Mobile', values: [1960, 660, 370, 150] },
         { name: 'Tablet', values: [210, 80, 50, 24] },
       ]}
-      onGroupSelect={({ name }) => onFilter(name)}
+      onGroupSelect={({ index }) => onFilter(devices[index])}
     />
   );
 }

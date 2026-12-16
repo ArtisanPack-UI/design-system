@@ -1936,7 +1936,8 @@ return [
 		'stacks'      => [
 			'livewire' => [
 				'name'         => 'chart',
-				'capabilities' => [ 'Rendered on the server: wire:poll and Livewire updates redraw it, and the tooltip (apuiChart) keeps working through the morph', 'The actions slot holds header controls, such as a range switch bound with wire:model.live', '2.x series in ApexCharts\' shape still work: [{ name, data }] or a plain array of values, with labels', 'The 1.1 additions (comparison, annotations, gaps, processing, unusual days, horizontal bars and the heatmap) wait for ChartGeometry\'s PHP port to take them on; until then Livewire draws the charts it drew before' ],
+				'capabilities' => [ 'Rendered on the server: wire:poll and Livewire updates redraw it, and the tooltip (apuiChart) keeps working through the morph', 'The actions slot holds header controls, such as a range switch bound with wire:model.live', '2.x series in ApexCharts\' shape still work: [{ name, data }] or a plain array of values, with labels' ],
+				'differences'  => [ 'Until ChartGeometry\'s PHP port takes on the 1.1 additions (livewire-ui-components#173 and #174), Livewire draws the charts it drew before and ignores the comparison series, annotations, gaps, processing, anomalies, expected, orientation, limit, other, type heatmap, patterns, directLabels, dimension, selected, threshold, band, labelEvery and strings; annotation-select, anomaly-select and mark-select don\'t fire. The Blade examples that use them say so.' ],
 			],
 			'react'    => [
 				'name'         => 'Chart',
@@ -2501,7 +2502,7 @@ return [
 			],
 			[
 				'name'        => 'mark-select',
-				'description' => 'A mark of a chart with a dimension was clicked or chosen with Enter or Space: filter the page by its category. The Other row never fires it. A bubbling DOM event from the root in Livewire.',
+				'description' => 'A mark of a chart with a dimension was clicked or chosen with Enter or Space: filter the page by its category. The Other row never fires it. A bubbling DOM event from the root in Livewire. value is the display text: filter by index or your own key.',
 				'payload'     => '{ dimension: string, value: string, index: number, series: number }',
 			],
 		],
@@ -4552,7 +4553,7 @@ return [
 		'stacks'      => [
 			'livewire' => [
 				'name'         => 'condition-builder',
-				'capabilities' => [ 'wire:model binds value through $wire.entangle(); the apuiConditionBuilder Alpine component adds, removes and edits rows with the shared helpers and dispatches value-change', 'Server validation errors per row come in through errors, keyed by row id; validate them with a PHP port of validateConditions' ],
+				'capabilities' => [ 'wire:model binds value through $wire.entangle(); the apuiConditionBuilder Alpine component adds, removes and edits rows with the shared helpers and dispatches value-change', 'Server validation errors per row come in through errors, keyed by row id; validate them on the server against the registry (the server-validation example shows the checks; a PHP port of validateConditions is planned)' ],
 			],
 			'react'    => [
 				'name'         => 'ConditionBuilder',
@@ -8395,7 +8396,7 @@ return [
 			],
 			[
 				'name'        => 'group-select',
-				'description' => 'A group\'s header was chosen: filter the page by its value.',
+				'description' => 'A group\'s header was chosen: filter the page by its value. name is the display text: filter by index or your own key.',
 				'payload'     => '{ name: string, index: number }',
 			],
 		],
@@ -8769,7 +8770,7 @@ return [
 	],
 	'GlobalBar'         => [
 		'name'        => 'GlobalBar',
-		'description' => 'A report\'s scope and filters in one card above the page header: the site, the date range, the comparison, the time zone and Copy link in row one, and the filters as removable chips with Add filter and Clear all in row two. Its state lives in the URL. While a report mode is on (such as bots included), a strip under it says so and offers the way back. Narrow, it collapses into a bottom Drawer.',
+		'description' => 'A report\'s scope and filters in one card above the page header: the site, the date range, the comparison, the time zone and Copy link in row one, and the filters as removable chips with Add filter and Clear all in row two. Its state lives in the URL. While a report mode is on (such as bots included), a strip under it says so and offers the way back. Narrow, it collapses into a bottom Drawer. It never has a live region of its own: changes are announced through the page\'s Announcer with a bubbling announce event, { message, politeness }.',
 		'status'      => 'draft',
 		'issue'       => 176,
 		'rootClass'   => 'apui-global-bar',
@@ -9072,7 +9073,7 @@ return [
 			],
 			[
 				'name'        => 'modeAction',
-				'element'     => 'a',
+				'element'     => 'a | button',
 				'description' => 'The way back, such as Exclude bots: a link with mode.href, else a button that fires mode-exit.',
 			],
 		],
@@ -9104,10 +9105,6 @@ return [
 				'name'        => 'link-copy',
 				'description' => 'Copy link copied the URL, or opened the panel when it couldn\'t. Bubbles from the root; named apart from the native copy event.',
 				'payload'     => '{ url: string, copied: boolean }',
-			],
-			[
-				'name'        => 'announce',
-				'description' => 'A bubbling DOM event, { message, politeness }, for the page\'s Announcer (G15): the bar never has a live region of its own.',
 			],
 		],
 		'a11y'        => [

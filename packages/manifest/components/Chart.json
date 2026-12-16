@@ -11,8 +11,10 @@
       "capabilities": [
         "Rendered on the server: wire:poll and Livewire updates redraw it, and the tooltip (apuiChart) keeps working through the morph",
         "The actions slot holds header controls, such as a range switch bound with wire:model.live",
-        "2.x series in ApexCharts' shape still work: [{ name, data }] or a plain array of values, with labels",
-        "The 1.1 additions (comparison, annotations, gaps, processing, unusual days, horizontal bars and the heatmap) wait for ChartGeometry's PHP port to take them on; until then Livewire draws the charts it drew before"
+        "2.x series in ApexCharts' shape still work: [{ name, data }] or a plain array of values, with labels"
+      ],
+      "differences": [
+        "Until ChartGeometry's PHP port takes on the 1.1 additions (livewire-ui-components#173 and #174), Livewire draws the charts it drew before and ignores the comparison series, annotations, gaps, processing, anomalies, expected, orientation, limit, other, type heatmap, patterns, directLabels, dimension, selected, threshold, band, labelEvery and strings; annotation-select, anomaly-select and mark-select don't fire. The Blade examples that use them say so."
       ]
     },
     "react": {
@@ -611,7 +613,7 @@
     },
     {
       "name": "mark-select",
-      "description": "A mark of a chart with a dimension was clicked or chosen with Enter or Space: filter the page by its category. The Other row never fires it. A bubbling DOM event from the root in Livewire.",
+      "description": "A mark of a chart with a dimension was clicked or chosen with Enter or Space: filter the page by its category. The Other row never fires it. A bubbling DOM event from the root in Livewire. value is the display text: filter by index or your own key.",
       "payload": "{ dimension: string, value: string, index: number, series: number }"
     }
   ],

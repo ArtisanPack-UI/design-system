@@ -10,7 +10,7 @@
       "name": "condition-builder",
       "capabilities": [
         "wire:model binds value through $wire.entangle(); the apuiConditionBuilder Alpine component adds, removes and edits rows with the shared helpers and dispatches value-change",
-        "Server validation errors per row come in through errors, keyed by row id; validate them with a PHP port of validateConditions"
+        "Server validation errors per row come in through errors, keyed by row id; validate them on the server against the registry (the server-validation example shows the checks; a PHP port of validateConditions is planned)"
       ]
     },
     "react": {

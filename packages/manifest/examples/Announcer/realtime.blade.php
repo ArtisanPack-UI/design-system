@@ -7,7 +7,7 @@
 <div wire:poll.5s="refresh">
 	<x-artisanpack-stat :label="__( 'Visitors right now' )" :value="$now" live />
 
-	<x-artisanpack-button variant="ghost" size="sm" x-on:click="$dispatch( 'announce', { message: @js( $summary ) } )">
+	<x-artisanpack-button variant="ghost" size="sm" x-on:click="$dispatch( 'announce', { message: {{ \Illuminate\Support\Js::from( $summary ) }} } )">
 		{{ __( 'Read summary' ) }}
 	</x-artisanpack-button>
 </div>

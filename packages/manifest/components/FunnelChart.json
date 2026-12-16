@@ -318,7 +318,7 @@
     },
     {
       "name": "group-select",
-      "description": "A group's header was chosen: filter the page by its value.",
+      "description": "A group's header was chosen: filter the page by its value. name is the display text: filter by index or your own key.",
       "payload": "{ name: string, index: number }"
     }
   ],

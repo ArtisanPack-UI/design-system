@@ -1,4 +1,5 @@
 {{-- The same funnel per device, lined up by step; a header filters the page. --}}
+{{-- Filter by a stable key, never the translated label: group-select's name is the display text. --}}
 <x-artisanpack-funnel-chart
 	:title="__( 'Funnel by device' )"
 	:steps="[
@@ -12,5 +13,5 @@
 		[ 'name' => __( 'Mobile' ), 'values' => [ 1960, 660, 370, 150 ] ],
 		[ 'name' => __( 'Tablet' ), 'values' => [ 210, 80, 50, 24 ] ],
 	]"
-	x-on:group-select="$wire.filterBy( 'device', $event.detail.name )"
+	x-on:group-select="$wire.filterBy( 'device', [ 'desktop', 'mobile', 'tablet' ][ $event.detail.index ] )"
 />
