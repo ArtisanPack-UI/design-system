@@ -119,7 +119,7 @@ const fill = (template: string, count: number) =>
  */
 function moreName(overrides: GlobalBarStrings | undefined, count: number, lang: string | null) {
   const locale = normalizeLocale(lang);
-  let one = false;
+  let one: boolean;
   try {
     one = new Intl.PluralRules(locale).select(count) === 'one';
   } catch {

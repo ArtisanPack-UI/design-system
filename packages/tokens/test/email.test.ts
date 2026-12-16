@@ -109,7 +109,7 @@ describe('the email palette build', () => {
       ...raised,
       axis: null,
       values: undefined,
-      references: [],
+      references: new Set<string>(),
       value: { colorSpace: 'srgb', components: [1, 1, 1], alpha: 0.5, hex: '#ffffff' },
     });
     expect(() => build({ ...model, tokens })).toThrow(TokenError);
