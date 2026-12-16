@@ -20,7 +20,6 @@ use DOMElement;
 use DOMNode;
 use DOMXPath;
 use Illuminate\Support\Facades\Blade;
-use Illuminate\View\AnonymousComponent;
 use Illuminate\View\Compilers\ComponentTagCompiler;
 use Illuminate\View\View;
 use InvalidArgumentException;
@@ -462,7 +461,8 @@ final class ManifestParity
 			return null;
 		}
 
-		return AnonymousComponent::class === $class ? null : $class;
+		// An anonymous component resolves to a view name, not a class.
+		return class_exists( $class ) ? $class : null;
 	}
 
 	/**
