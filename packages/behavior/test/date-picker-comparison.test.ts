@@ -210,6 +210,57 @@ describe('comparison range (Alpine)', () => {
     await page.close();
   });
 
+  it('says each comparison pick, and a refused one, through the Announcer', async () => {
+    const { page } = await open(
+      `<div x-data="apuiAnnouncer({ delay: 10, clearAfter: 0 })" data-scope="announcer" data-part="root">
+        <div id="polite" data-scope="announcer" data-part="polite" role="status" aria-live="polite" aria-atomic="true"></div>
+        <div data-scope="announcer" data-part="assertive" aria-live="assertive" aria-atomic="true"></div>
+      </div>
+      <div id="events" x-data x-on:comparison-change="$el.dataset.count = Number($el.dataset.count ?? 0) + 1"></div>` +
+        markup(
+          "{ locale: 'en-US', mode: 'range', value: ['2026-11-17', '2026-11-20'], selecting: 'comparison' }",
+          { range: true },
+        ),
+    );
+    const polite = () => page.$eval('#polite', (el) => el.textContent?.trim() ?? '');
+    await openCalendar(page);
+    await page.focus('[data-part="table-cell-trigger"][data-value="2026-11-17"]');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(60);
+    expect(await polite()).toBe('Comparison range starts November 10, 2026');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(60);
+    expect(await polite()).toBe('Comparison range: November 10, 2026 to November 12, 2026');
+    await page.close();
+  });
+
+  it('says why a same-length pick was refused, and reports no change', async () => {
+    const { page } = await open(
+      `<div x-data="apuiAnnouncer({ delay: 10, clearAfter: 0 })" data-scope="announcer" data-part="root">
+        <div id="polite" data-scope="announcer" data-part="polite" role="status" aria-live="polite" aria-atomic="true"></div>
+        <div data-scope="announcer" data-part="assertive" aria-live="assertive" aria-atomic="true"></div>
+      </div>
+      <div id="events" x-data x-on:comparison-change="$el.dataset.count = Number($el.dataset.count ?? 0) + 1"></div>` +
+        markup(
+          "{ locale: 'en-US', mode: 'range', value: ['2026-11-17', '2026-11-20'], selecting: 'comparison', matchLength: true, max: '2026-11-25', labels: { comparisonRefused: 'Too far' } }",
+          { range: true },
+        ),
+    );
+    await openCalendar(page);
+    await page.focus('[data-part="table-cell-trigger"][data-value="2026-11-17"]');
+    // Down a week to the 24th: four days from there run past max.
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(60);
+    expect(await page.$eval('#polite', (el) => el.textContent?.trim())).toBe('Too far');
+    expect(await page.$eval('#events', (el) => el.getAttribute('data-count'))).toBeNull();
+    expect(await data(page, '#dp', 'comparison')).toEqual([]);
+    await page.close();
+  });
+
   it("doesn't mark another month's filler days", async () => {
     const { page } = await open(
       markup(

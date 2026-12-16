@@ -243,6 +243,9 @@ export function datePickerComponent(options: DatePickerAlpineOptions = {}) {
           apuiSelecting: props.apuiSelecting ?? 'range',
           apuiMatchLength: props.apuiMatchLength,
           apuiComparisonLabel: props.apuiComparisonLabel,
+          apuiComparisonPicked: props.apuiComparisonPicked,
+          apuiComparisonStarted: props.apuiComparisonStarted,
+          apuiComparisonRefused: props.apuiComparisonRefused,
           apuiOnComparisonChange: props.apuiOnComparisonChange,
         } as Partial<DatePickerProps>;
       };
