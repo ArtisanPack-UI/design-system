@@ -461,3 +461,22 @@ describe('review fixes (#169, #170)', () => {
     expect(geometry.marks.map((mark) => mark.category)).toEqual(['a', 'b', undefined]);
   });
 });
+
+describe('target size (CHART-1)', () => {
+  const thirty = Array.from({ length: 30 }, (_, i) => i);
+
+  it('widens interactive bar charts so bar centers are a target apart', () => {
+    const geometry = chartGeometry(thirty, { type: 'bar', dimension: 'Day' });
+    expect(geometry.width).toBeGreaterThanOrEqual(48 + 30 * 24);
+    const centers = geometry.marks.map((mark) => Number(mark.anchorX));
+    for (let i = 1; i < centers.length; i += 1) {
+      expect(centers[i]! - centers[i - 1]!).toBeGreaterThanOrEqual(24 - 0.1);
+    }
+  });
+
+  it('leaves the width alone without a dimension, or when the bars already fit', () => {
+    expect(chartGeometry(thirty, { type: 'bar' }).width).toBe(520);
+    expect(chartGeometry(thirty, { type: 'line', dimension: 'Day' }).width).toBe(520);
+    expect(chartGeometry(VISITORS, { labels: BROWSERS, dimension: 'Browser' }).width).toBe(520);
+  });
+});
