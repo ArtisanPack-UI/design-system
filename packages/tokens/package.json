@@ -24,14 +24,26 @@
   },
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.mjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./css": "./generated/tokens.css",
     "./php": "./generated/tokens.php",
     "./email": {
-      "types": "./dist/email.d.ts",
-      "import": "./dist/email.mjs"
+      "import": {
+        "types": "./dist/email.d.ts",
+        "default": "./dist/email.mjs"
+      },
+      "require": {
+        "types": "./dist/email.d.cts",
+        "default": "./dist/email.cjs"
+      }
     },
     "./email/php": "./generated/email.php",
     "./presets/php": "./generated/presets.php",

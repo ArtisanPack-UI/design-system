@@ -92,6 +92,20 @@ it( 'reports a missing or malformed fixture file', function (): void {
 		->toThrow( InvalidArgumentException::class, 'is not a version 1 fixture file' );
 } );
 
+it( 'refuses a component name or sheet id that would leave its directory', function (): void {
+	$out = sys_get_temp_dir() . '/apui-out-' . bin2hex( random_bytes( 4 ) );
+
+	expect( fn () => ( new BladeFixtureHost( probeFixtures() ) )->fixtures( '../Probe' ) )
+		->toThrow( InvalidArgumentException::class, 'Component "../Probe" is not a safe file name.' )
+		->and( fn () => ( new BladeFixtureHost( probeFixtures() ) )->write( [ '../Probe' ], $out ) )
+		->toThrow( InvalidArgumentException::class, 'is not a safe file name' );
+
+	$dir = probeFixtures( [ 'sheets' => [ [ 'id' => '../x', 'theme' => 'light', 'density' => 'default', 'dir' => 'ltr' ] ] ] );
+	expect( fn () => ( new BladeFixtureHost( $dir ) )->write( [ 'Probe' ], $out ) )
+		->toThrow( InvalidArgumentException::class, 'Sheet id "../x" is not a safe file name.' )
+		->and( file_exists( $out . '/x.html' ) )->toBeFalse();
+} );
+
 it( 'reads the shipped fixtures by default', function (): void {
 	expect( ( new BladeFixtureHost() )->fixtures( 'Button' ) )
 		->toHaveKey( 'names.livewire', 'button' )
