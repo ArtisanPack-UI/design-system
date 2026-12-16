@@ -22,7 +22,6 @@ import {
   toIsoValue,
 } from '../widgets/date-picker';
 
-/** The accessible names the machine writes. Every stack passes them translated. */
 /** The date picker's built-in strings (`time` is the time list's name). Translate them through `labels`. */
 export const DATE_PICKER_LABELS = {
   trigger: 'Choose date',
@@ -33,6 +32,7 @@ export const DATE_PICKER_LABELS = {
   time: 'Time',
 } as const;
 
+/** The accessible names the machine writes. Every stack passes them translated. */
 export interface DatePickerLabels {
   /** The calendar button. Default `Choose date`. */
   trigger?: string;
@@ -44,6 +44,8 @@ export interface DatePickerLabels {
   calendar?: string;
   /** Added to a comparison day's name, after a comma. Default `comparison range`. */
   comparison?: string;
+  /** The time list. Default `Time`. */
+  time?: string;
 }
 
 export interface DatePickerOptions {
