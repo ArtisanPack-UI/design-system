@@ -914,7 +914,7 @@ The package tests repeat these in Chromium with Alpine's morph plugin, plus RTL 
 - **Unusual days (G78).** A warning diamond with "!" sits in the marker row, with a ring on each point, over the shaded usual range (`expected`). It is a shape and a glyph, never color alone, and a focusable button named by the value and the usual range (for a run of days, the value furthest outside its usual range, or the largest without one); `anomaly-select` opens the app's panel under the chart. Detection is the app's.
 - **Horizontal bars (G3).** `orientation="horizontal"` draws HTML rows, not SVG: the category at the inline start, the bar growing from it and its value at the end. Ranked bars aren't a time axis, so they mirror in RTL. This is an exception to the plot rule in D-004, and time axes still never mirror. `limit` sums what is past it into an Other row (grey, last, never a filter); `other` marks a bucket the app grouped itself.
 - **Heatmap (G5).** `type="heatmap"` draws a row per series and a column per label, each cell one of five equal steps of `--apui-chart-sequential-1…5` between the smallest and largest value, with a Fewer to More scale. 168 cells would be 168 tab stops, so only one cell is in the tab order; the arrow keys, Home and End move it, and the table view lists every value.
-- **Strings.** Chart's `labels` already holds the categories, so its translatable strings are `strings` (`CHART_STRINGS`). Other components keep `labels` for strings.
+- **Strings.** Chart's `labels` already holds the categories, so its translatable strings are `strings` (`CHART_STRINGS`). Components older than 1.1 keep `labels` for strings; components new in 1.1 take `strings` too (D-092).
 - **Tokens (G7).** `--apui-chart-comparison`, `--apui-chart-other`, `--apui-chart-hatch`, `--apui-chart-sequential-1…5` and `--apui-chart-diverging-1…5`, in light, dark and high contrast. The first three and the strong end of each ramp are contrast pairs at 3:1 on every surface. In dark, the sequential ramp runs from the surface up, so the most is always the most contrast.
 
 **Why.** Analytics 2.0 builds its reports only from design-system components, and forms and ecommerce-analytics will reuse them. Keeping the additions out of charts that don't use them lets the stacks take them on one at a time without a flag day for the PHP port.
@@ -1275,6 +1275,16 @@ The package tests repeat these in Chromium with Alpine's morph plugin, plus RTL 
 - **Known limits.** Kbd's key caps (Ctrl, Esc, Del) stay as the keyboard prints them; only their text alternatives are translatable. Plural tables carry English's categories (`rate`, `rateOne`); a locale with more (Arabic's `few`, `many`) passes the extra category-suffixed names (`rateFew`) through the component's options, since the catalogue is keyed by English text. D-093 lets a catalogue carry those forms itself.
 
 **Why.** The strings were already replaceable one prop at a time, but nothing listed them, so a stack couldn't tell when it missed one and the language issues had nothing to translate. A generated catalogue gives translators one file and makes a forgotten string fail CI.
+
+## D-092: New components take their translatable strings through `strings`
+
+**Decision.**
+
+- **`strings` for new components (MANIFEST-11).** A component's table of replacement built-in strings is its `strings` prop (`strings` option in the behavior package), and the table it fills is a `*_STRINGS` constant with a `*Strings` type. The six 1.1 components that had taken `labels` are renamed before release: DashboardGrid, FilterChip, FunnelChart, GlobalBar, LiveIndicator and SaveStatus. In the behavior package `DASHBOARD_GRID_LABELS`, `FILTER_CHIP_LABELS`, `FUNNEL_CHART_LABELS`, `LIVE_INDICATOR_LABELS` and `SAVE_STATUS_LABELS` become `*_STRINGS` (their types `*Strings`, and `filterChipLabels` becomes `filterChipStrings`). They were never released, so there is no alias and no codemod rule.
+- **Older `labels` props stay.** Components that shipped before 1.1 (Calendar, Kbd and Password, and the `labels` options of DatePicker, Combobox, Carousel and the rest in the behavior package) keep `labels`: renaming them would break apps for no gain. A `*Label` prop for one string is unchanged.
+- **The gate.** A manifest test fails when a component that is new since 1.0 declares an object-typed `labels` prop.
+
+**Why.** Six components new in 1.1 took `labels` and six took `strings`, so a page translating a report had to remember which was which per component, and D-064's "other components keep `labels`" contradicted GeoMap, EventLog, ConditionBuilder, Email and SettingsLayout. Unifying after the stacks implemented them would have been a breaking rename in three stacks.
 
 ## D-093: A catalogue carries extra plural forms with `|`, and punctuation-only strings are translatable
 

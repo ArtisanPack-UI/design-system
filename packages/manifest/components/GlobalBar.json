@@ -90,7 +90,7 @@
       "description": "Names the bar's region. Livewire translates the default with __()."
     },
     {
-      "name": "labels",
+      "name": "strings",
       "type": "object",
       "default": {
         "filters": "Filters",

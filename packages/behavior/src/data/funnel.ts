@@ -23,8 +23,8 @@ import {
   type ChartTable,
 } from './chart';
 
-/** The built-in strings. Translate them through `labels`. */
-export const FUNNEL_CHART_LABELS = {
+/** The built-in strings. Translate them through `strings`. */
+export const FUNNEL_CHART_STRINGS = {
   /** The first step's conversion, in place of a percentage (bars). */
   start: 'Start',
   /** A step's conversion from the one before (bars). */
@@ -57,7 +57,7 @@ export const FUNNEL_CHART_LABELS = {
 } as const;
 
 /** Replacement strings, by name. */
-export type FunnelChartLabels = Partial<Record<keyof typeof FUNNEL_CHART_LABELS, string>>;
+export type FunnelChartStrings = Partial<Record<keyof typeof FUNNEL_CHART_STRINGS, string>>;
 
 /** How a funnel is drawn: stepped bars (G4, up to four steps) or step rows (G48). */
 export type FunnelLayout = 'bars' | 'rows';
@@ -99,7 +99,7 @@ export interface FunnelOptions {
    * `Intl.NumberFormat`. Unset, the built-in English form (`1,190`, `40.0%`).
    */
   locale?: string;
-  labels?: FunnelChartLabels;
+  strings?: FunnelChartStrings;
 }
 
 /** One step, drawn. Percentages are text, sizes are 0 to 100 with one decimal. */
@@ -212,8 +212,8 @@ export function funnelGeometry(
   steps: readonly FunnelStepInput[],
   options: FunnelOptions = {},
 ): FunnelGeometry {
-  const text = (key: keyof typeof FUNNEL_CHART_LABELS) =>
-    options.labels?.[key] ?? FUNNEL_CHART_LABELS[key];
+  const text = (key: keyof typeof FUNNEL_CHART_STRINGS) =>
+    options.strings?.[key] ?? FUNNEL_CHART_STRINGS[key];
   const format = {
     prefix: options.prefix,
     suffix: options.suffix,

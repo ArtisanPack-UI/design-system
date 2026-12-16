@@ -63,7 +63,7 @@ export default function RealtimeExample({
             state={state}
             updatedAt={updatedAt}
             retryIn={retryIn}
-            labels={{
+            strings={{
               announcePaused: 'Realtime paused.',
               announceResumed: 'Realtime updating again.',
               announceError: "Realtime can't update. Retrying in {seconds} seconds.",

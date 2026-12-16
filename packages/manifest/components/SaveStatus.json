@@ -74,7 +74,7 @@
       "a11y": "Keeps flapping states (offline, back, offline) from flooding the live region."
     },
     {
-      "name": "labels",
+      "name": "strings",
       "type": "object",
       "default": {
         "idle": "All changes saved",

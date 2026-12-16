@@ -87,7 +87,7 @@
       "a11y": "Name it after the page's dashboard, such as \"Store overview\", when there's more than one."
     },
     {
-      "name": "labels",
+      "name": "strings",
       "type": "object",
       "description": "Replacement strings, translated: grip (\"Move {name}\"), remove (\"Remove {name}\"), sizeButton (\"Change size of {name}, now {size}\", the size chip button's name), instructions, grabbed, grabbedOrder, moved, movedOrder, resized, limit, dropped, droppedOrder, cancelled and removed. {name} is the widget's title, {row} and {column} its cell, {position} of {count} its place in a narrow grid, and {size}, {columns} by {rows} its size."
     },

@@ -4,7 +4,7 @@
  * segments (G48), small multiples (G51), the coverage marker and the table,
  * on the analytics design's signup funnel.
  */
-import { FUNNEL_CHART_LABELS, funnelGeometry, type FunnelStepInput } from '../src/data/funnel';
+import { FUNNEL_CHART_STRINGS, funnelGeometry, type FunnelStepInput } from '../src/data/funnel';
 
 const SIGNUP: FunnelStepInput[] = [
   { label: 'Viewed pricing', value: 4820, description: 'Page view', time: '4 min' },
@@ -146,11 +146,11 @@ describe('funnel geometry', () => {
     expect(funnelGeometry([]).steps).toEqual([]);
   });
 
-  it('translates through labels and formats counts like the Chart', () => {
+  it('translates through strings and formats counts like the Chart', () => {
     const geometry = funnelGeometry(SIGNUP, {
       prefix: '$',
       notation: 'compact',
-      labels: { start: 'Inicio', stepName: '{number}. {label}', missing: 'n/d' },
+      strings: { start: 'Inicio', stepName: '{number}. {label}', missing: 'n/d' },
     });
     expect(geometry.steps[0]).toMatchObject({
       conversion: 'Inicio',
@@ -158,7 +158,7 @@ describe('funnel geometry', () => {
       fromPrevious: 'n/d',
     });
     expect(geometry.table.rows[0]!.label).toBe('1. Viewed pricing');
-    expect(Object.keys(FUNNEL_CHART_LABELS)).toContain('dropOff');
+    expect(Object.keys(FUNNEL_CHART_STRINGS)).toContain('dropOff');
   });
 
   it('caps drawn sizes at the whole track, keeping the percentage exact', () => {

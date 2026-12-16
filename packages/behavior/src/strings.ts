@@ -19,7 +19,7 @@ import { CONDITION_STRINGS } from './data/conditions';
 import { DIFF_COUNTS_LABEL, DIFF_EMPTY_LABEL } from './data/diff';
 import { EMAIL_STRINGS } from './data/email';
 import { EVENT_LOG_STRINGS } from './data/event-log';
-import { FUNNEL_CHART_LABELS } from './data/funnel';
+import { FUNNEL_CHART_STRINGS } from './data/funnel';
 import { GEO_MAP_STRINGS, GEO_US_NAMES } from './data/geo';
 import { KBD_LABELS } from './data/kbd';
 import { LOCKED_FIELD_STRINGS } from './data/locked-field';
@@ -38,16 +38,16 @@ import { CAROUSEL_LABELS } from './widgets/carousel';
 import { CLIPBOARD_LABELS } from './widgets/clipboard';
 import { COLOR_PICKER_LABELS } from './widgets/color-picker';
 import { COMBOBOX_LABELS } from './widgets/combobox';
-import { DASHBOARD_GRID_LABELS } from './widgets/dashboard-grid/controller';
+import { DASHBOARD_GRID_STRINGS } from './widgets/dashboard-grid/controller';
 import { DASHBOARD_SIZES } from './widgets/dashboard-grid/layout';
 import { DRAG_MESSAGES } from './widgets/drag-and-drop/config';
-import { FILTER_CHIP_LABELS } from './widgets/filter-chip';
+import { FILTER_CHIP_STRINGS } from './widgets/filter-chip';
 import { GLOBAL_BAR_STRINGS } from './widgets/global-bar';
 import { IMAGE_LIBRARY_STRINGS } from './widgets/image-library';
 import { LIGHTBOX_LABELS } from './widgets/lightbox';
-import { LIVE_INDICATOR_LABELS } from './widgets/live-indicator';
+import { LIVE_INDICATOR_STRINGS } from './widgets/live-indicator';
 import { OUTLINE_LABELS } from './widgets/outline';
-import { SAVE_STATUS_LABELS } from './widgets/save-status';
+import { SAVE_STATUS_STRINGS } from './widgets/save-status';
 import { SPOTLIGHT_DEFAULTS } from './widgets/spotlight';
 import { TOAST_LABELS } from './widgets/toast';
 
@@ -65,7 +65,7 @@ export const BEHAVIOR_STRINGS = {
   colorPicker: COLOR_PICKER_LABELS,
   combobox: COMBOBOX_LABELS,
   conditions: CONDITION_STRINGS,
-  dashboardGrid: DASHBOARD_GRID_LABELS,
+  dashboardGrid: DASHBOARD_GRID_STRINGS,
   /** The default sizes' labels, by size name. */
   dashboardSizes: Object.fromEntries(DASHBOARD_SIZES.map((size) => [size.name, size.label])),
   datePicker: DATE_PICKER_LABELS,
@@ -73,8 +73,8 @@ export const BEHAVIOR_STRINGS = {
   dragAndDrop: DRAG_MESSAGES,
   email: EMAIL_STRINGS,
   eventLog: EVENT_LOG_STRINGS,
-  filterChip: FILTER_CHIP_LABELS,
-  funnel: FUNNEL_CHART_LABELS,
+  filterChip: FILTER_CHIP_STRINGS,
+  funnel: FUNNEL_CHART_STRINGS,
   geoMap: GEO_MAP_STRINGS,
   /** The `us` layout's state names, by ISO 3166-2 code. */
   geoUsNames: GEO_US_NAMES,
@@ -82,7 +82,7 @@ export const BEHAVIOR_STRINGS = {
   imageLibrary: IMAGE_LIBRARY_STRINGS,
   kbd: KBD_LABELS,
   lightbox: LIGHTBOX_LABELS,
-  liveIndicator: LIVE_INDICATOR_LABELS,
+  liveIndicator: LIVE_INDICATOR_STRINGS,
   lockedField: LOCKED_FIELD_STRINGS,
   markdown: MARKDOWN_LABELS,
   number: NUMBER_STRINGS,
@@ -90,7 +90,7 @@ export const BEHAVIOR_STRINGS = {
   reportPages: { credit: REPORT_PAGE_CREDIT },
   reportState: REPORT_STATE_STRINGS,
   richText: RICH_TEXT_TRANSLATIONS,
-  saveStatus: SAVE_STATUS_LABELS,
+  saveStatus: SAVE_STATUS_STRINGS,
   settingsLayout: SETTINGS_LAYOUT_STRINGS,
   signature: SIGNATURE_TRANSLATIONS,
   sparkline: { label: SPARKLINE_LABEL },

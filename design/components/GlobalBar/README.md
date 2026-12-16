@@ -35,7 +35,7 @@ Root `.apui-global-bar`: the bar and the mode strip, and a size container for th
 | `copyLink` | boolean | true |
 | `mode` | { label, description, action, href, icon } | — |
 | `label` | string | Report scope and filters |
-| `labels` | object of built-in text | see the manifest |
+| `strings` | object of built-in text | see the manifest |
 
 Events: `value-change` ({ state, reason, filter }), `mode-exit`, `link-copy` ({ url, copied }, named apart from the native `copy` event), and the bubbling DOM `announce` ({ message, politeness }) for the page's Announcer.
 

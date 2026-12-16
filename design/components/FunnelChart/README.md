@@ -14,7 +14,7 @@ Root class `.apui-funnel-chart`, `data-layout="rows"` or `"bars"`, with `data-gr
 | `layout` | rows · bars | rows |
 | `groups` | `[{ name, values }]`: small multiples | — |
 | `tabular` | boolean: table view (bars) | false |
-| `labels` | translatable strings | — |
+| `strings` | translatable strings | — |
 
 ## Step rows (G48)
 

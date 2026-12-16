@@ -10,7 +10,7 @@
 			:state="$state"
 			:updated-at="$updatedAt"
 			:retry-in="$retryIn"
-			:labels="[
+			:strings="[
 				'announcePaused' => __( 'Realtime paused.' ),
 				'announceResumed' => __( 'Realtime updating again.' ),
 				'announceError' => __( 'Realtime can\'t update. Retrying in {seconds} seconds.' ),

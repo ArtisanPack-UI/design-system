@@ -96,7 +96,7 @@
       "description": "The locale counts and percentages print in, through Intl.NumberFormat (D-067), such as de for 1.930 and 40,0 %. Laravel's pt_BR form is accepted. Unset, they print in the built-in English form (1,930, 40.0%)."
     },
     {
-      "name": "labels",
+      "name": "strings",
       "type": "object",
       "description": "Replacement strings for translation, by name: start, fromPreviousStep, continued, droppedOff, step, value (the count column, such as \"Visitors\"), fromPrevious, fromStart, dropped, time, stepName, stepLabel, dropOff, group, groupSummary, groupCell, missing. Placeholders such as {count} and {label} are filled in."
     },

@@ -24,7 +24,7 @@
 import {
   createDashboardGrid,
   type DashboardGrid,
-  type DashboardGridLabels,
+  type DashboardGridStrings,
   type DashboardItem,
   type DashboardLayout,
   type DashboardSize,
@@ -41,7 +41,7 @@ export interface DashboardGridAlpineOptions {
   /** The named sizes, smallest first. */
   sizes?: DashboardSize[];
   /** Replacement strings. */
-  labels?: DashboardGridLabels;
+  strings?: DashboardGridStrings;
 }
 
 interface AlpineMagics {
@@ -70,7 +70,7 @@ export function dashboardGridComponent(options: DashboardGridAlpineOptions = {})
         editing: this.editing,
         columns: options.columns,
         sizes: options.sizes,
-        labels: options.labels,
+        strings: options.strings,
         reorder: true,
         onLayoutChange: (layout) => {
           this.layout = layout;

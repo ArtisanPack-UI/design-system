@@ -14,7 +14,7 @@ import { renderToString as renderVue } from 'vue/server-renderer';
 import {
   createSaveStatusAnnouncer,
   SAVE_STATUS_ICONS,
-  SAVE_STATUS_LABELS,
+  SAVE_STATUS_STRINGS,
   SAVE_STATUS_STATES,
   saveStatusDelay,
   saveStatusLabel,
@@ -65,10 +65,10 @@ describe('states, text and icons', () => {
   });
 
   it('picks a |-separated plural form, and takes a Laravel locale (D-093)', () => {
-    const labels = { queued: 'zero|one|two {count}|few {count}|many {count}|other {count}' };
+    const strings = { queued: 'zero|one|two {count}|few {count}|many {count}|other {count}' };
     const n = (count: number) => new Intl.NumberFormat('ar').format(count);
-    expect(saveStatusLabel('offline', { queued: 2, labels, locale: 'ar' })).toBe(`two ${n(2)}`);
-    expect(saveStatusLabel('offline', { queued: 11, labels, locale: 'ar' })).toBe(`many ${n(11)}`);
+    expect(saveStatusLabel('offline', { queued: 2, strings, locale: 'ar' })).toBe(`two ${n(2)}`);
+    expect(saveStatusLabel('offline', { queued: 11, strings, locale: 'ar' })).toBe(`many ${n(11)}`);
     expect(saveStatusLabel('offline', { queued: 1000, locale: 'pt_BR' })).toBe(
       'Offline · 1.000 changes waiting',
     );
@@ -101,16 +101,16 @@ describe('states, text and icons', () => {
     expect(saveStatusLabel('idle', { message: 'Ignored' })).toBe('All changes saved');
   });
 
-  it('translates through labels and keeps the defaults for unset ones', () => {
-    const labels = { savedAt: 'Enregistré {time}', justNow: 'à l’instant', queued: '' };
-    expect(saveStatusLabel('saved', { savedAt: NOW, now: NOW, labels })).toBe(
+  it('translates through strings and keeps the defaults for unset ones', () => {
+    const strings = { savedAt: 'Enregistré {time}', justNow: 'à l’instant', queued: '' };
+    expect(saveStatusLabel('saved', { savedAt: NOW, now: NOW, strings })).toBe(
       'Enregistré à l’instant',
     );
-    expect(saveStatusLabel('saved', { savedAt: ago(300), now: NOW, labels, locale: 'fr' })).toBe(
+    expect(saveStatusLabel('saved', { savedAt: ago(300), now: NOW, strings, locale: 'fr' })).toBe(
       'Enregistré il y a 5 minutes',
     );
-    expect(saveStatusLabel('offline', { queued: 2, labels })).toBe(
-      SAVE_STATUS_LABELS.queued.replace('{count}', '2'),
+    expect(saveStatusLabel('offline', { queued: 2, strings })).toBe(
+      SAVE_STATUS_STRINGS.queued.replace('{count}', '2'),
     );
   });
 });
@@ -337,7 +337,7 @@ describe('apuiSaveStatus', () => {
   it('set() writes the attributes, as a server render would', async () => {
     const { root, component } = await mount(
       { 'data-state': 'idle' },
-      { throttle: 0, labels: { error: 'Échec' } },
+      { throttle: 0, strings: { error: 'Échec' } },
     );
     component.set('error', { message: 'Network down' });
     await flush();
@@ -458,7 +458,7 @@ describe('review fixes', () => {
       queued: 'Офлайн · {count} изм.',
     };
     const label = (queued: number) =>
-      saveStatusLabel('offline', { queued, locale: 'ru', labels: ru });
+      saveStatusLabel('offline', { queued, locale: 'ru', strings: ru });
     expect([label(1), label(3), label(5), label(21)]).toEqual([
       'Офлайн · 1 изменение',
       'Офлайн · 3 изменения',
@@ -467,7 +467,7 @@ describe('review fixes', () => {
     ]);
     // A category with no label of its own falls back to queued.
     expect(
-      saveStatusLabel('offline', { queued: 2, locale: 'ar', labels: { queued: '{count} x' } }),
+      saveStatusLabel('offline', { queued: 2, locale: 'ar', strings: { queued: '{count} x' } }),
     ).toBe(`${new Intl.NumberFormat('ar').format(2)} x`);
     expect(saveStatusLabel('offline', { queued: 1200, locale: 'en' })).toBe(
       'Offline · 1,200 changes waiting',

@@ -101,7 +101,7 @@ Under a base of 100, `formatShare` writes counts so `1 of 2` never reads as 50%,
 
 ## Live status
 
-`attachLiveIndicator(root, { locale, labels, announce })` keeps a LiveIndicator current: it reads `data-state`, `data-updated-at` and `data-retry-in` from the root (and sees a re-render change them), writes the label's text, refreshes the time every second under a minute and every 30 seconds after, and sends each pause, failure and resume once to the page's Announcer as a bubbling `announce` event. `update({ state, updatedAt, retryIn })` writes the same attributes from script; `destroy()` stops it. Livewire gets it through the `apuiLiveIndicator` Alpine component; React and Vue use `useLiveIndicator(ref, options)`, which returns the state and the text.
+`attachLiveIndicator(root, { locale, strings, announce })` keeps a LiveIndicator current: it reads `data-state`, `data-updated-at` and `data-retry-in` from the root (and sees a re-render change them), writes the label's text, refreshes the time every second under a minute and every 30 seconds after, and sends each pause, failure and resume once to the page's Announcer as a bubbling `announce` event. `update({ state, updatedAt, retryIn })` writes the same attributes from script; `destroy()` stops it. Livewire gets it through the `apuiLiveIndicator` Alpine component; React and Vue use `useLiveIndicator(ref, options)`, which returns the state and the text.
 
 | Helper | Does |
 |---|---|
@@ -110,7 +110,7 @@ Under a base of 100, `formatShare` writes counts so `1 of 2` never reads as 50%,
 | `createLiveIndicatorAnnouncer()` | Decides what a change announces: `assume(state)`, then `update(state, { retryIn })` returns the message or `''` |
 | `liveIndicatorTicks`, `liveIndicatorRefresh` | Whether the text shows a time, and how long until it changes |
 
-`LIVE_INDICATOR_LABELS` holds the text; pass `labels` to translate it, and to name the feed ("Realtime paused.").
+`LIVE_INDICATOR_STRINGS` holds the text; pass `strings` to translate it, and to name the feed ("Realtime paused.").
 
 ## Report state
 

@@ -82,12 +82,12 @@ const DRAG_THRESHOLD = 4;
 const TOUCH_SLOP = 8;
 
 /**
- * The built-in strings. Translate them through `labels`. `{name}` is the
+ * The built-in strings. Translate them through `strings`. `{name}` is the
  * widget's title, `{row}` and `{column}` its one-based cell, `{position}`
  * and `{count}` its place in a narrow grid, `{size}` the size's label and
  * `{columns}` by `{rows}` its span.
  */
-export const DASHBOARD_GRID_LABELS = {
+export const DASHBOARD_GRID_STRINGS = {
   /** The grip button's name. */
   grip: 'Move {name}',
   /** The remove button's name. */
@@ -120,7 +120,7 @@ export const DASHBOARD_GRID_LABELS = {
 } as const;
 
 /** Replacement strings, by name. */
-export type DashboardGridLabels = Partial<Record<keyof typeof DASHBOARD_GRID_LABELS, string>>;
+export type DashboardGridStrings = Partial<Record<keyof typeof DASHBOARD_GRID_STRINGS, string>>;
 
 /** Fills `{key}` placeholders. */
 export function formatDashboardLabel(
@@ -152,7 +152,7 @@ export interface DashboardGridOptions {
   /** Whether widgets can be moved, resized and removed. Unset, the root's `data-editing` decides. */
   editing?: boolean;
   /** Replacement strings. */
-  labels?: DashboardGridLabels;
+  strings?: DashboardGridStrings;
   /** Called with the new layout after a drop, a resize or a removal. */
   onLayoutChange?: (layout: DashboardLayout, change: DashboardLayoutChange) => void;
   /** Called with a widget's id when it's removed, before `onLayoutChange`. */
@@ -248,8 +248,8 @@ export function createDashboardGrid(
   const options: DashboardGridOptions = { ...initial };
   const wide = () => dashboardColumnCount(options.columns ?? DASHBOARD_COLUMNS);
   const sizes = () => options.sizes ?? DASHBOARD_SIZES;
-  const label = (key: keyof typeof DASHBOARD_GRID_LABELS) =>
-    options.labels?.[key] ?? DASHBOARD_GRID_LABELS[key];
+  const label = (key: keyof typeof DASHBOARD_GRID_STRINGS) =>
+    options.strings?.[key] ?? DASHBOARD_GRID_STRINGS[key];
 
   let layout = dashboardNormalize(options.layout, wide(), sizes());
   let session: Session | null = null;
@@ -376,8 +376,8 @@ export function createDashboardGrid(
     };
   };
   const say = (
-    wideKey: keyof typeof DASHBOARD_GRID_LABELS,
-    orderKey: keyof typeof DASHBOARD_GRID_LABELS,
+    wideKey: keyof typeof DASHBOARD_GRID_STRINGS,
+    orderKey: keyof typeof DASHBOARD_GRID_STRINGS,
     shown: DashboardLayout,
     id: string,
   ) => speak(formatDashboardLabel(label(narrow() ? orderKey : wideKey), where(shown, id)));

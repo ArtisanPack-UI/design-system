@@ -75,6 +75,21 @@ describe('components/', () => {
     );
   });
 
+  it('gives no component new since 1.0 a labels table: its strings go in `strings` (D-092)', () => {
+    // 1.0's components were built from issues up to #65; 1.1's start at #141.
+    const withLabels = files
+      .map((file) => JSON.parse(readFileSync(join(root, 'components', file), 'utf8')))
+      .filter((manifest) => manifest.issue >= 141)
+      .filter((manifest) =>
+        (manifest.props ?? []).some(
+          (prop: { name: string; type: string | string[] }) =>
+            prop.name === 'labels' && [prop.type].flat().includes('object'),
+        ),
+      )
+      .map((manifest) => manifest.name);
+    expect(withLabels).toEqual([]);
+  });
+
   it('keeps generated/manifests.php up to date', () => {
     expect(readFileSync(join(root, OUTPUT), 'utf8')).toBe(buildPhp());
   });

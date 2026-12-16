@@ -28,10 +28,10 @@ export const FILTER_CHIP_SCOPE = 'filter-chip';
 export const FILTER_CHIP_MAX_VALUES = 2;
 
 /**
- * The built-in strings. Translate them through `labels`. `{label}` is the
+ * The built-in strings. Translate them through `strings`. `{label}` is the
  * filter's name and `{count}` the number of values not spelled out.
  */
-export const FILTER_CHIP_LABELS = {
+export const FILTER_CHIP_STRINGS = {
   /** Between the filter's name and its value: "Label: Bug". */
   separator: ':',
   /** Between two values: "Bug, Docs". */
@@ -45,7 +45,7 @@ export const FILTER_CHIP_LABELS = {
 } as const;
 
 /** FilterChip's strings, all optional; missing keys keep their defaults. */
-export type FilterChipLabels = { -readonly [K in keyof typeof FILTER_CHIP_LABELS]: string };
+export type FilterChipStrings = { -readonly [K in keyof typeof FILTER_CHIP_STRINGS]: string };
 
 /** A filter's value: one, several or none. */
 export type FilterChipValue = string | number | ReadonlyArray<string | number> | null | undefined;
@@ -56,7 +56,7 @@ export interface FilterChipSummaryOptions {
   maxValues?: number;
   /** Overrides `active`, which otherwise follows whether there's a value. */
   active?: boolean | null;
-  labels?: Partial<FilterChipLabels>;
+  strings?: Partial<FilterChipStrings>;
 }
 
 /** What a chip shows for its value. */
@@ -85,11 +85,11 @@ export function filterChipFormat(
   );
 }
 
-/** The labels with defaults for any left out. */
-export function filterChipLabels(labels: Partial<FilterChipLabels> = {}): FilterChipLabels {
-  const merged: FilterChipLabels = { ...FILTER_CHIP_LABELS };
-  for (const key of Object.keys(FILTER_CHIP_LABELS) as (keyof FilterChipLabels)[]) {
-    const value = labels[key];
+/** The strings with defaults for any left out. */
+export function filterChipStrings(strings: Partial<FilterChipStrings> = {}): FilterChipStrings {
+  const merged: FilterChipStrings = { ...FILTER_CHIP_STRINGS };
+  for (const key of Object.keys(FILTER_CHIP_STRINGS) as (keyof FilterChipStrings)[]) {
+    const value = strings[key];
     if (typeof value === 'string') merged[key] = value;
   }
   return merged;
@@ -114,7 +114,7 @@ export function filterChipSummary(
   value: FilterChipValue,
   options: FilterChipSummaryOptions = {},
 ): FilterChipSummary {
-  const labels = filterChipLabels(options.labels);
+  const strings = filterChipStrings(options.strings);
   const values = filterChipValues(value);
   const max = Math.max(1, Math.floor(options.maxValues ?? FILTER_CHIP_MAX_VALUES) || 1);
   const shown = values.slice(0, max);
@@ -126,19 +126,19 @@ export function filterChipSummary(
   return {
     active,
     values,
-    text: shown.join(labels.join),
+    text: shown.join(strings.join),
     more,
-    moreText: more > 0 ? filterChipFormat(labels.more, { count: more }) : '',
-    moreAccessible: more > 0 ? filterChipFormat(labels.moreAccessible, { count: more }) : '',
+    moreText: more > 0 ? filterChipFormat(strings.more, { count: more }) : '',
+    moreAccessible: more > 0 ? filterChipFormat(strings.moreAccessible, { count: more }) : '',
   };
 }
 
 /** The clear button's accessible name: "Clear Label filter". */
 export function filterChipClearLabel(
   label: string,
-  labels: Partial<FilterChipLabels> = {},
+  strings: Partial<FilterChipStrings> = {},
 ): string {
-  return filterChipFormat(filterChipLabels(labels).clear, { label: label.trim() });
+  return filterChipFormat(filterChipStrings(strings).clear, { label: label.trim() });
 }
 
 /** The chip's trigger, from any element inside the chip. */
@@ -208,7 +208,7 @@ export function filterChipParts(
   options: FilterChipOptions,
 ): FilterChipParts {
   const summary = filterChipSummary(options.value, options);
-  const clearLabel = filterChipClearLabel(options.label, options.labels);
+  const clearLabel = filterChipClearLabel(options.label, options.strings);
   const showClear = summary.active && options.clearable !== false;
   const active = summary.active ? '' : undefined;
   const disabled = options.disabled === true;

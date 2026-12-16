@@ -4881,7 +4881,7 @@ return [
 				'a11y'        => 'Name it after the page\'s dashboard, such as "Store overview", when there\'s more than one.',
 			],
 			[
-				'name'        => 'labels',
+				'name'        => 'strings',
 				'type'        => 'object',
 				'description' => 'Replacement strings, translated: grip ("Move {name}"), remove ("Remove {name}"), sizeButton ("Change size of {name}, now {size}", the size chip button\'s name), instructions, grabbed, grabbedOrder, moved, movedOrder, resized, limit, dropped, droppedOrder, cancelled and removed. {name} is the widget\'s title, {row} and {column} its cell, {position} of {count} its place in a narrow grid, and {size}, {columns} by {rows} its size.',
 			],
@@ -5109,7 +5109,7 @@ return [
 			[
 				'name'        => 'sizeChip',
 				'element'     => 'button',
-				'description' => 'The current size\'s label, such as Medium, in edit mode. A button (type=button) named "Change size of {title}, now {size}" (the grid\'s sizeButton label) that steps to the next supported size, wrapping to the smallest: resizing without dragging.',
+				'description' => 'The current size\'s label, such as Medium, in edit mode. A button (type=button) named "Change size of {title}, now {size}" (the grid\'s sizeButton string) that steps to the next supported size, wrapping to the smallest: resizing without dragging.',
 			],
 			[
 				'name'        => 'actions',
@@ -7911,7 +7911,7 @@ return [
 				'description' => 'Disables the trigger and the clear button. Emitted as data-disabled on the root, which keeps the sunken disabled look on any surface, glass included.',
 			],
 			[
-				'name'        => 'labels',
+				'name'        => 'strings',
 				'type'        => 'object',
 				'default'     => [
 					'separator'      => ':',
@@ -8180,7 +8180,7 @@ return [
 				'description' => 'The locale counts and percentages print in, through Intl.NumberFormat (D-067), such as de for 1.930 and 40,0 %. Laravel\'s pt_BR form is accepted. Unset, they print in the built-in English form (1,930, 40.0%).',
 			],
 			[
-				'name'        => 'labels',
+				'name'        => 'strings',
 				'type'        => 'object',
 				'description' => 'Replacement strings for translation, by name: start, fromPreviousStep, continued, droppedOff, step, value (the count column, such as "Visitors"), fromPrevious, fromStart, dropped, time, stepName, stepLabel, dropOff, group, groupSummary, groupCell, missing. Placeholders such as {count} and {label} are filled in.',
 			],
@@ -8862,7 +8862,7 @@ return [
 				'description' => 'Names the bar\'s region. Livewire translates the default with __().',
 			],
 			[
-				'name'        => 'labels',
+				'name'        => 'strings',
 				'type'        => 'object',
 				'default'     => [
 					'filters'            => 'Filters',
@@ -11267,7 +11267,7 @@ return [
 				'description' => 'Sends each pause, failure and resume to the page\'s Announcer as a bubbling announce event. Turn it off when the page announces these itself, or for a second indicator of the same feed.',
 			],
 			[
-				'name'        => 'labels',
+				'name'        => 'strings',
 				'type'        => 'object',
 				'default'     => [
 					'live'             => 'Live',
@@ -15198,7 +15198,7 @@ Bring **photo ID** and proof of income.
 				'a11y'        => 'Keeps flapping states (offline, back, offline) from flooding the live region.',
 			],
 			[
-				'name'        => 'labels',
+				'name'        => 'strings',
 				'type'        => 'object',
 				'default'     => [
 					'idle'      => 'All changes saved',

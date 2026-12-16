@@ -123,9 +123,9 @@ export {
   type ChartType,
 } from './chart';
 export {
-  FUNNEL_CHART_LABELS,
+  FUNNEL_CHART_STRINGS,
   funnelGeometry,
-  type FunnelChartLabels,
+  type FunnelChartStrings,
   type FunnelGeometry,
   type FunnelGroup,
   type FunnelGroupInput,

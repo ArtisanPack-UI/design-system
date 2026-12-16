@@ -66,7 +66,7 @@
       "description": "Sends each pause, failure and resume to the page's Announcer as a bubbling announce event. Turn it off when the page announces these itself, or for a second indicator of the same feed."
     },
     {
-      "name": "labels",
+      "name": "strings",
       "type": "object",
       "default": {
         "live": "Live",

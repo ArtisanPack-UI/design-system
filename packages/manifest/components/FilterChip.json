@@ -104,7 +104,7 @@
       "description": "Disables the trigger and the clear button. Emitted as data-disabled on the root, which keeps the sunken disabled look on any surface, glass included."
     },
     {
-      "name": "labels",
+      "name": "strings",
       "type": "object",
       "default": {
         "separator": ":",

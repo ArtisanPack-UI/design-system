@@ -27,7 +27,7 @@ import {
   saveStatusState,
   saveStatusTicks,
   type SaveStatusAnnouncer,
-  type SaveStatusLabels,
+  type SaveStatusStrings,
   type SaveStatusState,
   type SaveStatusTime,
 } from '../widgets/save-status';
@@ -45,7 +45,7 @@ export interface UseSaveStatusOptions {
   /** BCP 47 locale for the relative time. */
   locale?: string;
   /** Replacement strings. */
-  labels?: SaveStatusLabels;
+  strings?: SaveStatusStrings;
   /** The minimum time between two announcements, in ms. @defaultValue 2000 */
   throttle?: number;
 }
@@ -79,7 +79,7 @@ export function useSaveStatus(options: UseSaveStatusOptions = {}): UseSaveStatus
     queued: options.queued,
     message: options.message,
     locale: options.locale,
-    labels: options.labels,
+    strings: options.strings,
   };
   const message = saveStatusMessage(status, text);
   const ticks = saveStatusTicks(status, text);

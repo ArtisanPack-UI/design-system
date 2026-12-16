@@ -36,6 +36,7 @@ Livewire's `color` accepts Tailwind names and hex values, resolved by `ColorGene
 | Controlled visibility | `open` | Stack-specific names |
 | Placement is one logical prop (D-029) | `placement`: `top` · `bottom` · `start` · `end` | `position`, `tooltipPosition`, `left`, `right` |
 | A tooltip is a component, not a prop (#59, D-029) | Wrap the control in Tooltip with `content` + `placement` | `tooltip`, `tooltipPosition`, `tooltipLeft`, `tooltipRight`, `tooltipBottom`, React `tip`, Vue `text`, DaisyUI `class="tooltip" data-tip` |
+| A table of the built-in strings is `strings` (D-092) | `strings` (one string: a `*Label` prop) | `labels` in components new since 1.0; Calendar, Kbd and Password keep theirs |
 
 Today's Livewire API uses `no*`, `with*`, `without*`, `hide*`, `show*` and `has*` booleans interchangeably: compare `noIcon`, `withArrows`, `withoutArrows`, `hideProgress` and `showValue`. `hide*` is the one exception to "positive" because the default of showing something is what most components want.
 

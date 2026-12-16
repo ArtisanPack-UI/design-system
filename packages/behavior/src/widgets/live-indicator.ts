@@ -43,10 +43,10 @@ export type LiveIndicatorState = (typeof LIVE_INDICATOR_STATES)[number];
 export type LiveIndicatorTime = SaveStatusTime;
 
 /**
- * The built-in strings. Translate them through `labels`. `{time}` is the
+ * The built-in strings. Translate them through `strings`. `{time}` is the
  * relative time and `{seconds}` the wait before the next try.
  */
-export const LIVE_INDICATOR_LABELS = {
+export const LIVE_INDICATOR_STRINGS = {
   /** Live, with no time yet. */
   live: 'Live',
   /** Live, with the time of the last update. */
@@ -78,7 +78,7 @@ export const LIVE_INDICATOR_LABELS = {
 } as const;
 
 /** Replacement strings, by name. */
-export type LiveIndicatorLabels = Partial<Record<keyof typeof LIVE_INDICATOR_LABELS, string>>;
+export type LiveIndicatorStrings = Partial<Record<keyof typeof LIVE_INDICATOR_STRINGS, string>>;
 
 /** What a state's text depends on besides the state. */
 export interface LiveIndicatorTextOptions {
@@ -87,7 +87,7 @@ export interface LiveIndicatorTextOptions {
   /** BCP 47 locale for the relative time. Defaults to the browser's. */
   locale?: string | null;
   /** Replacement strings. */
-  labels?: LiveIndicatorLabels | null;
+  strings?: LiveIndicatorStrings | null;
   /** The current time in ms, for tests and server renders. Defaults to now. */
   now?: number;
 }
@@ -117,11 +117,11 @@ export function liveIndicatorRetryIn(value: unknown): number | null {
 
 /** A string, or the built-in one when the caller's is unset or empty. */
 function label(
-  labels: LiveIndicatorLabels | null | undefined,
-  name: keyof typeof LIVE_INDICATOR_LABELS,
+  strings: LiveIndicatorStrings | null | undefined,
+  name: keyof typeof LIVE_INDICATOR_STRINGS,
 ): string {
-  const text = labels?.[name];
-  return typeof text === 'string' && text !== '' ? text : LIVE_INDICATOR_LABELS[name];
+  const text = strings?.[name];
+  return typeof text === 'string' && text !== '' ? text : LIVE_INDICATOR_STRINGS[name];
 }
 
 /** Fills `{name}` placeholders. */
@@ -137,18 +137,18 @@ function fill(text: string, values: Record<string, string | number>): string {
  * translated `announceError`.
  */
 function retryText(
-  labels: LiveIndicatorLabels | null | undefined,
+  strings: LiveIndicatorStrings | null | undefined,
   seconds: number,
   locale: string | undefined,
 ): string {
   const own = (name: 'announceError' | 'announceErrorOne') => {
-    const value = labels?.[name];
+    const value = strings?.[name];
     return typeof value === 'string' && value !== '' ? value : undefined;
   };
   const text =
     new Intl.PluralRules(locale).select(seconds) === 'one'
-      ? (own('announceErrorOne') ?? own('announceError') ?? LIVE_INDICATOR_LABELS.announceErrorOne)
-      : (own('announceError') ?? LIVE_INDICATOR_LABELS.announceError);
+      ? (own('announceErrorOne') ?? own('announceError') ?? LIVE_INDICATOR_STRINGS.announceErrorOne)
+      : (own('announceError') ?? LIVE_INDICATOR_STRINGS.announceError);
   return fill(pluralForm(text, seconds, locale), {
     seconds: new Intl.NumberFormat(locale).format(seconds),
   });
@@ -179,7 +179,7 @@ export function liveIndicatorTime(
   if (time === null) return '';
   const now = options.now ?? Date.now();
   const seconds = Math.max(0, Math.floor((now - time) / 1000));
-  if (seconds < JUST_NOW) return label(options.labels, 'justNow');
+  if (seconds < JUST_NOW) return label(options.strings, 'justNow');
   const format = new Intl.RelativeTimeFormat(safeLocale(options.locale), {
     numeric: 'always',
     style: 'narrow',
@@ -221,19 +221,21 @@ export function liveIndicatorLabel(
   const time = liveIndicatorTime(options.updatedAt, options);
   switch (state) {
     case 'hidden':
-      return label(options.labels, 'hidden');
+      return label(options.strings, 'hidden');
     case 'updating':
-      return label(options.labels, 'updating');
+      return label(options.strings, 'updating');
     case 'paused':
       return time
-        ? fill(label(options.labels, 'pausedAt'), { time })
-        : label(options.labels, 'paused');
+        ? fill(label(options.strings, 'pausedAt'), { time })
+        : label(options.strings, 'paused');
     case 'error':
       return time
-        ? fill(label(options.labels, 'errorAt'), { time })
-        : label(options.labels, 'error');
+        ? fill(label(options.strings, 'errorAt'), { time })
+        : label(options.strings, 'error');
     default:
-      return time ? fill(label(options.labels, 'liveAt'), { time }) : label(options.labels, 'live');
+      return time
+        ? fill(label(options.strings, 'liveAt'), { time })
+        : label(options.strings, 'live');
   }
 }
 
@@ -256,7 +258,7 @@ export interface LiveIndicatorAnnouncer {
     state: LiveIndicatorState,
     options?: {
       retryIn?: number | null;
-      labels?: LiveIndicatorLabels | null;
+      strings?: LiveIndicatorStrings | null;
       locale?: string | null;
     },
   ): string;
@@ -274,16 +276,16 @@ export function createLiveIndicatorAnnouncer(): LiveIndicatorAnnouncer {
       if (next === null || next === last) return '';
       const previous = last;
       last = next;
-      if (next === 'paused') return label(options.labels, 'announcePaused');
+      if (next === 'paused') return label(options.strings, 'announcePaused');
       if (next === 'error') {
         const seconds = liveIndicatorRetryIn(options.retryIn);
         return seconds === null
-          ? label(options.labels, 'announceErrorNow')
-          : retryText(options.labels, seconds, safeLocale(options.locale));
+          ? label(options.strings, 'announceErrorNow')
+          : retryText(options.strings, seconds, safeLocale(options.locale));
       }
       // Running again: only worth saying after a pause or a failure.
       return previous === 'paused' || previous === 'error'
-        ? label(options.labels, 'announceResumed')
+        ? label(options.strings, 'announceResumed')
         : '';
     },
   };
@@ -294,7 +296,7 @@ export interface LiveIndicatorOptions {
   /** BCP 47 locale for the relative time. */
   locale?: string | null;
   /** Replacement strings. */
-  labels?: LiveIndicatorLabels | null;
+  strings?: LiveIndicatorStrings | null;
   /** Sends state changes to the page's Announcer. @defaultValue true */
   announce?: boolean;
 }
@@ -347,7 +349,7 @@ export function attachLiveIndicator(
     liveIndicatorLabel(state(), {
       updatedAt: updatedAt(),
       locale: settings.locale,
-      labels: settings.labels,
+      strings: settings.strings,
     });
 
   function render(): void {
@@ -372,7 +374,7 @@ export function attachLiveIndicator(
     schedule();
     const message = announcer.update(state(), {
       retryIn: liveIndicatorRetryIn(root.getAttribute('data-retry-in')),
-      labels: settings.labels,
+      strings: settings.strings,
       locale: settings.locale,
     });
     if (message && settings.announce !== false) announceFrom(root, message);

@@ -76,10 +76,10 @@ export const SAVE_STATUS_REFRESH = 30_000;
 const JUST_NOW = 45;
 
 /**
- * The built-in strings. Translate them through `labels`. `{time}` is the
+ * The built-in strings. Translate them through `strings`. `{time}` is the
  * relative time and `{count}` the number of changes waiting.
  */
-export const SAVE_STATUS_LABELS = {
+export const SAVE_STATUS_STRINGS = {
   /** Nothing has changed since the page loaded. */
   idle: 'All changes saved',
   /** A save is in flight. */
@@ -110,14 +110,14 @@ export const SAVE_STATUS_LABELS = {
 export type SaveStatusPluralLabel = 'queuedZero' | 'queuedTwo' | 'queuedFew' | 'queuedMany';
 
 /** Replacement strings, by name. */
-export type SaveStatusLabels = Partial<
-  Record<keyof typeof SAVE_STATUS_LABELS | SaveStatusPluralLabel, string>
+export type SaveStatusStrings = Partial<
+  Record<keyof typeof SAVE_STATUS_STRINGS | SaveStatusPluralLabel, string>
 >;
 
 /** The label for each plural category of the queued count. */
 const QUEUED_BY_CATEGORY: Record<
   Intl.LDMLPluralRule,
-  keyof typeof SAVE_STATUS_LABELS | SaveStatusPluralLabel
+  keyof typeof SAVE_STATUS_STRINGS | SaveStatusPluralLabel
 > = {
   zero: 'queuedZero',
   one: 'queuedOne',
@@ -144,7 +144,7 @@ export interface SaveStatusTextOptions {
   /** BCP 47 locale for the relative time. Defaults to the browser's. */
   locale?: string | null;
   /** Replacement strings. */
-  labels?: SaveStatusLabels | null;
+  strings?: SaveStatusStrings | null;
   /** The current time in ms, for tests and server renders. Defaults to now. */
   now?: number;
 }
@@ -157,25 +157,28 @@ export function saveStatusState(value: unknown): SaveStatusState {
 }
 
 /** A string, or the built-in one when the caller's is unset or empty. */
-function label(labels: SaveStatusLabels | null | undefined, name: keyof typeof SAVE_STATUS_LABELS) {
-  const text = labels?.[name];
-  return typeof text === 'string' && text !== '' ? text : SAVE_STATUS_LABELS[name];
+function label(
+  strings: SaveStatusStrings | null | undefined,
+  name: keyof typeof SAVE_STATUS_STRINGS,
+) {
+  const text = strings?.[name];
+  return typeof text === 'string' && text !== '' ? text : SAVE_STATUS_STRINGS[name];
 }
 
 /** The queued count's text in the locale's plural form, falling back to `queued`. */
 function queuedLabel(
   count: number,
   locale: string | undefined,
-  labels: SaveStatusLabels | null | undefined,
+  strings: SaveStatusStrings | null | undefined,
 ): string {
   const name = QUEUED_BY_CATEGORY[new Intl.PluralRules(locale).select(count)];
-  const own = labels?.[name];
+  const own = strings?.[name];
   const text =
     typeof own === 'string' && own !== ''
       ? own
-      : name in SAVE_STATUS_LABELS
-        ? label(labels, name as keyof typeof SAVE_STATUS_LABELS)
-        : label(labels, 'queued');
+      : name in SAVE_STATUS_STRINGS
+        ? label(strings, name as keyof typeof SAVE_STATUS_STRINGS)
+        : label(strings, 'queued');
   return fill(pluralForm(text, count, locale), {
     count: new Intl.NumberFormat(locale).format(count),
   });
@@ -250,7 +253,7 @@ export function saveStatusTime(
   if (time === null) return '';
   const now = options.now ?? Date.now();
   const seconds = Math.max(0, Math.round((now - time) / 1000));
-  if (seconds < JUST_NOW) return label(options.labels, 'justNow');
+  if (seconds < JUST_NOW) return label(options.strings, 'justNow');
   const format = new Intl.RelativeTimeFormat(safeLocale(options.locale), { numeric: 'auto' });
   const minutes = Math.round(seconds / 60);
   if (minutes < 60) return format.format(-Math.max(1, minutes), 'minute');
@@ -269,18 +272,18 @@ export function saveStatusTime(
  */
 export function saveStatusLabel(state: unknown, options: SaveStatusTextOptions = {}): string {
   const status = saveStatusState(state);
-  const { labels } = options;
+  const { strings } = options;
   if (status !== 'idle' && status !== 'saving' && options.message) return options.message;
   if (status === 'saved') {
     const time = saveStatusTime(options.savedAt, options);
-    return time === '' ? label(labels, 'saved') : fill(label(labels, 'savedAt'), { time });
+    return time === '' ? label(strings, 'saved') : fill(label(strings, 'savedAt'), { time });
   }
   if (status === 'offline') {
     const count = saveStatusQueued(options.queued);
-    if (count === 0) return label(labels, 'offline');
-    return queuedLabel(count, safeLocale(options.locale), labels);
+    if (count === 0) return label(strings, 'offline');
+    return queuedLabel(count, safeLocale(options.locale), strings);
   }
-  return label(labels, status);
+  return label(strings, status);
 }
 
 /**
@@ -292,7 +295,7 @@ export function saveStatusLabel(state: unknown, options: SaveStatusTextOptions =
 export function saveStatusMessage(state: unknown, options: SaveStatusTextOptions = {}): string {
   const status = saveStatusState(state);
   if (status === 'idle' || status === 'saving') return '';
-  return options.message || label(options.labels, status);
+  return options.message || label(options.strings, status);
 }
 
 /** Whether the visible text changes as time passes, so it needs refreshing. */

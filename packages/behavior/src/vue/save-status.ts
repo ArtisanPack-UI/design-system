@@ -37,7 +37,7 @@ import {
   saveStatusState,
   saveStatusTicks,
   saveStatusTimestamp,
-  type SaveStatusLabels,
+  type SaveStatusStrings,
   type SaveStatusState,
   type SaveStatusTime,
 } from '../widgets/save-status';
@@ -55,7 +55,7 @@ export interface UseSaveStatusOptions {
   /** BCP 47 locale for the relative time. */
   locale?: string;
   /** Replacement strings. */
-  labels?: SaveStatusLabels;
+  strings?: SaveStatusStrings;
   /** The minimum time between two announcements, in ms. @defaultValue 2000 */
   throttle?: number;
 }
@@ -93,8 +93,8 @@ export function useSaveStatus(
 
   const status = computed(() => saveStatusState(toValue(options).status));
   const text = computed(() => {
-    const { savedAt, queued, message, locale, labels } = toValue(options);
-    return { savedAt, queued, message, locale, labels };
+    const { savedAt, queued, message, locale, strings } = toValue(options);
+    return { savedAt, queued, message, locale, strings };
   });
   const message = computed(() => saveStatusMessage(status.value, text.value));
   const ticks = computed(() => saveStatusTicks(status.value, text.value));

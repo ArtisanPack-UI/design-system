@@ -142,7 +142,7 @@
     {
       "name": "sizeChip",
       "element": "button",
-      "description": "The current size's label, such as Medium, in edit mode. A button (type=button) named \"Change size of {title}, now {size}\" (the grid's sizeButton label) that steps to the next supported size, wrapping to the smallest: resizing without dragging."
+      "description": "The current size's label, such as Medium, in edit mode. A button (type=button) named \"Change size of {title}, now {size}\" (the grid's sizeButton string) that steps to the next supported size, wrapping to the smallest: resizing without dragging."
     },
     {
       "name": "actions",
