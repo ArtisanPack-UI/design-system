@@ -118,12 +118,12 @@ Exported from `@artisanpack-ui/behavior`. GlobalBar's state lives in the URL (D-
 
 | Helper | Does |
 |---|---|
-| `parseReportState(query, options)` | A `ReportState` from a query string or URL: `site`, `range` (`today`, `7d`, `28d`, `90d`, `month`, or `from`/`to`), `tz`, `cmp` (`off`, `previous`, `year`, or `cmp_from`/`cmp_to`), each `f=dimension:operator:value[,value…]`, each `view.*`, and every other parameter in `params`. With `dimensions`, filters the registry doesn't allow are dropped |
+| `parseReportState(query, options)` | A `ReportState` from a query string or URL: `site`, `range` (`today`, `7d`, `28d`, `90d`, `month`, or `from`/`to`), `tz`, `cmp` (`off`, `previous`, `year`, or `cmp_from`/`cmp_to`), each `f=dimension:operator:value[,value…]`, each `view.*`, and every other parameter in `params`. With `dimensions`, filters the registry doesn't allow are dropped. A shared link is untrusted, so the parse is capped (see below) |
 | `serializeReportState(state)` | The query string, without `?`, in a fixed order; each filter part is percent-encoded on its own |
 | `pushReportState(state, options)` | One `history.pushState` per committed change (or `replace`), skipped when the URL already holds it |
 | `resolveReportRange(range, today)` | The dates a range covers, both ends included |
 | `reportToday(timeZone)` | Today's ISO date in a time zone |
-| `comparisonRange(range, comparison)` | The comparison's dates: the previous period of the same length, the same dates last year, custom, or null |
+| `comparisonRange(range, comparison)` | The comparison's dates: the previous period of the same length, the same dates last year, custom, or null (also when the period would start before the year 1000) |
 | `addReportFilter`, `removeReportFilter`, `clearReportFilters` | New states with a filter added (replacing one on the same dimension and operator), removed or all cleared |
 | `toggleReportFilter(state, dimension, value)` | Click-to-filter: the same value removes, another replaces, a new dimension adds; returns `{ state, reason, filter }` |
 | `mergeReportDimensions(...lists)`, `groupReportDimensions(dimensions)` | The registered dimensions, first registration wins, grouped for Add filter |
@@ -132,6 +132,8 @@ Exported from `@artisanpack-ui/behavior`. GlobalBar's state lives in the URL (D-
 | `truncateReportValue(value)` | A chip value cut at 24 characters, and whether it was |
 
 `REPORT_STATE_STRINGS` holds the text; pass `strings` to translate it.
+
+`parseReportState` reads a link someone else wrote, on the server too in React and Vue, so it keeps at most `REPORT_MAX_FILTERS` (20) filters, `REPORT_MAX_VALUES` (50) values a filter, and `REPORT_MAX_PARAMS` (50) `view.*` entries and other parameters, and drops any value longer than `REPORT_MAX_VALUE_LENGTH` (500) characters. Dates run from the year 1000 to 9999, and a custom range or comparison longer than `REPORT_MAX_RANGE_DAYS` (3660 days) falls back to the default.
 
 The parser keeps only well-formed parts, but the server sees whatever a request sends. Validate `dimension` and `operator` against the registered dimensions and map dimensions to columns through the registry, authorize `site` against the user's sites, accept only known time zones, and cap the number of filters and values.
 

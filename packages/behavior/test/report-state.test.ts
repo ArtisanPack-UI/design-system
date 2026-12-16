@@ -15,6 +15,10 @@ import {
   parseReportState,
   pushReportState,
   removeReportFilter,
+  REPORT_MAX_FILTERS,
+  REPORT_MAX_PARAMS,
+  REPORT_MAX_VALUE_LENGTH,
+  REPORT_MAX_VALUES,
   reportChangeAnnouncement,
   reportRangeLength,
   reportToday,
@@ -418,5 +422,83 @@ describe('untrusted time zones', () => {
   it('reads today in UTC for an unknown zone', () => {
     const now = new Date('2026-12-15T03:00:00Z');
     expect(reportToday('Not/AZone', now)).toBe(reportToday('UTC', now));
+  });
+});
+
+describe('inherited names', () => {
+  it('reads an operator named after an Object.prototype member as itself', () => {
+    const described = describeReportFilter({
+      dimension: 'country',
+      operator: 'constructor',
+      values: ['US'],
+    });
+    expect(described.operator).toBe('constructor');
+    expect(described.text).toBe('country constructor US');
+    expect(describeReportFilter(parseReportState('f=country:toString:US').filters[0]!).text).toBe(
+      'country toString US',
+    );
+  });
+
+  it('keeps view entries named after Object.prototype members', () => {
+    const state = parseReportState('view.constructor=x&view.toString=y');
+    expect(state.view.constructor).toBe('x');
+    expect(state.view.toString).toBe('y');
+    expect(serializeReportState(state)).toContain('view.constructor=x&view.toString=y');
+  });
+});
+
+describe('date bounds', () => {
+  it('takes only years 1000 to 9999', () => {
+    expect(isReportDate('0999-01-01')).toBe(false);
+    expect(isReportDate('0100-03-01')).toBe(false);
+    expect(isReportDate('1000-01-01')).toBe(true);
+    expect(isReportDate('9999-12-31')).toBe(true);
+  });
+
+  it('falls back to the default range for a span over ten years', () => {
+    expect(parseReportState('from=0100-01-01&to=9999-12-31').range).toEqual({ preset: '28d' });
+    expect(parseReportState('from=1000-01-01&to=9999-12-31').range).toEqual({ preset: '28d' });
+    expect(parseReportState('cmp_from=1000-01-01&cmp_to=9999-12-31').comparison).toBe('previous');
+    expect(parseReportState('from=2020-01-01&to=2026-12-31').range).toEqual({
+      from: '2020-01-01',
+      to: '2026-12-31',
+    });
+  });
+
+  it('keeps comparisons in ISO form near the lower bound, or gives none', () => {
+    const near = comparisonRange({ from: '1000-03-01', to: '1000-03-02' }, 'previous');
+    expect(near).toEqual({ from: '1000-02-27', to: '1000-02-28' });
+    for (const date of Object.values(near!)) expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(comparisonRange({ from: '1000-01-01', to: '1000-01-02' }, 'previous')).toBeNull();
+    expect(comparisonRange({ from: '1000-03-01', to: '1000-03-05' }, 'year')).toBeNull();
+    expect(comparisonRange({ from: '1001-03-01', to: '1001-03-05' }, 'year')).toEqual({
+      from: '1000-03-01',
+      to: '1000-03-05',
+    });
+  });
+});
+
+describe('untrusted query limits', () => {
+  it('keeps at most REPORT_MAX_FILTERS filters', () => {
+    const query = Array.from({ length: 100 }, (_, i) => `f=page:is:p${i}`).join('&');
+    expect(parseReportState(query).filters).toHaveLength(REPORT_MAX_FILTERS);
+  });
+
+  it('keeps at most REPORT_MAX_VALUES values a filter and drops long ones', () => {
+    const values = Array.from({ length: 1000 }, (_, i) => `v${i}`).join(',');
+    expect(parseReportState(`f=page:is:${values}`).filters[0]!.values).toHaveLength(
+      REPORT_MAX_VALUES,
+    );
+    const long = 'x'.repeat(REPORT_MAX_VALUE_LENGTH + 1);
+    expect(parseReportState(`f=page:is:${long},ok`).filters[0]!.values).toEqual(['ok']);
+    expect(parseReportState(`bots=${long}`).params).toEqual([]);
+  });
+
+  it('keeps at most REPORT_MAX_PARAMS view entries and other parameters', () => {
+    const views = Array.from({ length: 80 }, (_, i) => `view.w${i}=a`).join('&');
+    const params = Array.from({ length: 80 }, (_, i) => `p${i}=a`).join('&');
+    const state = parseReportState(`${views}&${params}`);
+    expect(Object.keys(state.view)).toHaveLength(REPORT_MAX_PARAMS);
+    expect(state.params).toHaveLength(REPORT_MAX_PARAMS);
   });
 });
