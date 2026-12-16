@@ -27,7 +27,7 @@
     align-items: center;
     gap: 10px;
     inline-size: 100%;
-    block-size: var(--apui-control-height-md);
+    block-size: var(--apui-nav-item-height);
     margin: 0;
     padding-block: 0;
     padding-inline: 10px;
@@ -153,7 +153,7 @@
   }
 
   [data-scope='menu'][data-part='sub'] [data-scope='menu'][data-part='item'] {
-    block-size: var(--apui-control-height-sm);
+    block-size: var(--apui-nav-group-height);
     padding-inline-start: 18px;
     font-size: var(--apui-type-body-sm-font-size);
     line-height: var(--apui-type-body-sm-line-height);

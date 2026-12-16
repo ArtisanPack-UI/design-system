@@ -1,0 +1,29 @@
+{
+  "dashboard": {
+    "columns": {
+      "$type": "number",
+      "$value": 12,
+      "$description": "DashboardGrid's columns at 64rem and wider; the stored layout uses this many (D-063)."
+    },
+    "columns-md": {
+      "$type": "number",
+      "$value": 6,
+      "$description": "DashboardGrid's columns under 64rem of its own width, never more than dashboard.columns."
+    },
+    "columns-sm": {
+      "$type": "number",
+      "$value": 1,
+      "$description": "DashboardGrid's columns under 36rem of its own width, never more than dashboard.columns."
+    },
+    "row": {
+      "$type": "dimension",
+      "$value": "{tile.height}",
+      "$description": "The height of one DashboardGrid row. Follows density through --apui-tile-height."
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{panel.gap}",
+      "$description": "The gap between DashboardGrid cells. Follows density through --apui-panel-gap."
+    }
+  }
+}

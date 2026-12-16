@@ -1,6 +1,6 @@
 ---
 title: Design Tokens
-menu_order: 1
+menu_order: 10
 ---
 
 # Design Tokens
@@ -43,7 +43,7 @@ Two axes change token values, each switched by an attribute on any element:
 | Theme | `data-theme` | `light`, `dark`, `high-contrast` | `light` |
 | Density | `data-density` | `compact`, `default`, `comfortable` | `default` |
 
-A third attribute, `data-preset`, swaps in a named set of token values (see [Presets](Theming-Presets)). All three combine, and any element can set them for its subtree:
+A third attribute, `data-preset`, swaps in a named set of token values (see [Presets](../theming/presets.md)). All three combine, and any element can set them for its subtree:
 
 ```html
 <html data-theme="dark" data-density="compact">
@@ -73,7 +73,7 @@ The tokens live in the `apui.tokens` cascade layer, so a token you set in your o
 }
 ```
 
-Overriding one color's base value doesn't regenerate its hover, soft and foreground shades. For a full rebrand that keeps every contrast pair passing, generate a [brand preset](Theming-Brand-Presets).
+Overriding one color's base value doesn't regenerate its hover, soft and foreground shades. For a full rebrand that keeps every contrast pair passing, generate a [brand preset](../theming/brand-presets.md).
 
 ## Using tokens in TypeScript
 
@@ -109,4 +109,4 @@ The array has the same fields as the TypeScript map. `@artisanpack-ui/tokens/pre
 | The DTCG source, for design tools | `@artisanpack-ui/tokens/dtcg/*` |
 | Figma variables | `@artisanpack-ui/tokens/figma` |
 
-See [the tokens package](Packages-Tokens) for the full list.
+See [the tokens package](../packages/tokens.md) for the full list.

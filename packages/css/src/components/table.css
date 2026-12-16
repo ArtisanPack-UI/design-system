@@ -26,26 +26,25 @@
     line-height: var(--apui-type-body-md-line-height);
   }
 
-  .apui-table[data-surface='glass'] {
+  .apui-table[data-surface^='glass'] {
     --apui-text-muted: var(--apui-text-muted-glass);
     --apui-focus-ring-offset-color: transparent;
 
     border-color: var(--apui-surface-glass-border);
-    background: var(--apui-surface-glass);
+    background: var(--apui-_glass);
     box-shadow: var(--apui-elevation-glass);
-    backdrop-filter: blur(var(--apui-surface-glass-blur))
-      saturate(var(--apui-surface-glass-saturation));
+    backdrop-filter: blur(var(--apui-_glass-blur)) saturate(var(--apui-surface-glass-saturation));
   }
 
   @supports not (backdrop-filter: blur(1px)) {
-    .apui-table[data-surface='glass'] {
+    .apui-table[data-surface^='glass'] {
       border-color: var(--apui-border-muted);
       background: var(--apui-surface-raised);
     }
   }
 
   @media (prefers-reduced-transparency: reduce) {
-    .apui-table[data-surface='glass'] {
+    .apui-table[data-surface^='glass'] {
       border-color: var(--apui-border-muted);
       background: var(--apui-surface-raised);
       backdrop-filter: none;
@@ -117,12 +116,43 @@
     z-index: 1;
   }
 
-  .apui-table[data-surface='glass']
+  .apui-table[data-surface^='glass']
     [data-scope='table'][data-part='table']
     > thead
     > tr
     > :is(th, td) {
     background: transparent;
+  }
+
+  /* A stuck header on glass is a pane of its own, so rows scrolling under it don't show through. */
+  .apui-table[data-surface^='glass'][data-sticky-header]
+    [data-scope='table'][data-part='table']
+    > thead
+    > tr
+    > :is(th, td) {
+    background: var(--apui-_glass);
+    backdrop-filter: blur(var(--apui-_glass-blur)) saturate(var(--apui-surface-glass-saturation));
+  }
+
+  @supports not (backdrop-filter: blur(1px)) {
+    .apui-table[data-surface^='glass'][data-sticky-header]
+      [data-scope='table'][data-part='table']
+      > thead
+      > tr
+      > :is(th, td) {
+      background: var(--apui-surface-raised);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .apui-table[data-surface^='glass'][data-sticky-header]
+      [data-scope='table'][data-part='table']
+      > thead
+      > tr
+      > :is(th, td) {
+      background: var(--apui-surface-raised);
+      backdrop-filter: none;
+    }
   }
 
   [data-scope='table'][data-part='head-cell'][aria-sort] {
@@ -151,8 +181,9 @@
     color: var(--apui-text-muted);
   }
 
-  /* Body cells. */
-  [data-scope='table'][data-part='table'] > :is(tbody, tfoot) > tr > td {
+  /* Body cells. A row header (`th scope="row"`) is a body cell too: it takes the
+     same box, rules and states, and none of the browser's bold, centred defaults. */
+  [data-scope='table'][data-part='table'] > :is(tbody, tfoot) > tr > :is(th, td) {
     box-sizing: border-box;
     block-size: var(--apui-row-height);
     padding-block: 0;
@@ -162,20 +193,25 @@
     white-space: nowrap;
   }
 
-  [data-scope='table'][data-part='table'] > tbody:last-child > tr:last-child > td,
+  [data-scope='table'][data-part='table'] > :is(tbody, tfoot) > tr > th {
+    font-weight: inherit;
+    text-align: start;
+  }
+
+  [data-scope='table'][data-part='table'] > tbody:last-child > tr:last-child > :is(th, td),
   [data-scope='table'][data-part='table']
     > tbody:last-child
     > tr:has(+ [data-part='expansion'][hidden]:last-child)
-    > td,
-  [data-scope='table'][data-part='table'] > tfoot > tr:last-child > td {
+    > :is(th, td),
+  [data-scope='table'][data-part='table'] > tfoot > tr:last-child > :is(th, td) {
     border-block-end: 0;
   }
 
-  [data-scope='table'][data-part='row']:hover > td {
+  [data-scope='table'][data-part='row']:hover > :is(th, td) {
     background-image: linear-gradient(var(--apui-state-hover), var(--apui-state-hover));
   }
 
-  [data-scope='table'][data-part='row'][aria-selected='true'] > td {
+  [data-scope='table'][data-part='row'][aria-selected='true'] > :is(th, td) {
     background-color: var(--apui-selected-bg);
   }
 
@@ -183,7 +219,7 @@
     cursor: pointer;
   }
 
-  [data-scope='table'][data-part='row'][aria-hidden='true']:hover > td {
+  [data-scope='table'][data-part='row'][aria-hidden='true']:hover > :is(th, td) {
     background-image: none;
   }
 
@@ -343,12 +379,21 @@
   }
 
   @media (forced-colors: active) {
-    .apui-table[data-surface='glass'] {
+    .apui-table[data-surface^='glass'] {
       background: Canvas;
       backdrop-filter: none;
     }
 
-    [data-scope='table'][data-part='row'][aria-selected='true'] > td {
+    .apui-table[data-surface^='glass'][data-sticky-header]
+      [data-scope='table'][data-part='table']
+      > thead
+      > tr
+      > :is(th, td) {
+      background: Canvas;
+      backdrop-filter: none;
+    }
+
+    [data-scope='table'][data-part='row'][aria-selected='true'] > :is(th, td) {
       background: Highlight;
       color: HighlightText;
       forced-color-adjust: none;

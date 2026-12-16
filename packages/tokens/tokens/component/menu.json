@@ -13,7 +13,7 @@
     "item-height": {
       "$type": "dimension",
       "$value": "{row.height}",
-      "$description": "Menu item height. Follows density through --apui-row-height."
+      "$description": "DropdownMenu and listbox item height (navigation Menu items use nav.item-height). Follows density through --apui-row-height."
     }
   }
 }

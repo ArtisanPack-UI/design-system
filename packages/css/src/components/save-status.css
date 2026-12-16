@@ -1,0 +1,88 @@
+/*
+ * SaveStatus (#156). Root `.apui-save-status` is an autosave indicator for a
+ * page header, toolbar or status bar: an icon part and a label part on one
+ * line, with data-state (idle, saving, saved, offline, error, conflict) and
+ * data-size (sm, md). Every state has its own icon and text, so color only
+ * reinforces it: saved tints the check with the success color, offline is
+ * the warning color, error and conflict the error color. The saving icon
+ * spins, and stops under reduced motion. The announcer part is the live
+ * region, visually hidden with `.apui-sr-only` in the markup, so it stays
+ * hidden in headless mode too. See design/components/SaveStatus.
+ */
+@layer apui.components {
+  .apui-save-status {
+    --apui-_tone: var(--apui-text-muted);
+    --apui-_icon: var(--apui-icon-size-md);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    color: var(--apui-text-muted);
+    font-family: var(--apui-font-family-sans);
+    font-size: var(--apui-type-body-sm-font-size);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--apui-type-body-sm-line-height);
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .apui-save-status[data-size='sm'] {
+    --apui-_icon: var(--apui-icon-size-sm);
+
+    gap: 4px;
+    font-size: var(--apui-type-caption-font-size);
+    line-height: var(--apui-type-caption-line-height);
+  }
+
+  [data-scope='save-status'][data-part='icon'] {
+    display: inline-flex;
+    flex: none;
+    color: var(--apui-_tone);
+  }
+
+  [data-scope='save-status'][data-part='icon'] > svg {
+    display: block;
+    inline-size: var(--apui-_icon);
+    block-size: var(--apui-_icon);
+  }
+
+  [data-scope='save-status'][data-part='label'] {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .apui-save-status[data-state='saved'] {
+    --apui-_tone: var(--apui-color-success-text);
+  }
+
+  .apui-save-status[data-state='offline'] {
+    --apui-_tone: var(--apui-color-warning-text);
+
+    color: var(--apui-color-warning-text);
+  }
+
+  .apui-save-status:is([data-state='error'], [data-state='conflict']) {
+    --apui-_tone: var(--apui-color-error-text);
+
+    color: var(--apui-color-error-text);
+  }
+
+  .apui-save-status[data-state='saving'] [data-scope='save-status'][data-part='icon'] > svg {
+    animation: apui-save-status-spin 1s linear infinite;
+  }
+
+  @keyframes apui-save-status-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .apui-save-status[data-state='saving'] [data-scope='save-status'][data-part='icon'] > svg {
+      animation: none;
+    }
+  }
+}

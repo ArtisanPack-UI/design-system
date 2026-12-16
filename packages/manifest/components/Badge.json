@@ -104,7 +104,7 @@
   "a11y": {
     "element": "span",
     "requirements": [
-      "Not interactive: a badge is never a button or a link. Use a Button or a filter chip for that.",
+      "Not interactive: a badge is never a button or a link. Use a Button for that, or a FilterChip for a filter people can open or clear.",
       "The label is always present; the dot and the icon are aria-hidden.",
       "Soft and solid badges keep 4.5:1 text on their fill in every theme; outline and ghost on the surface.",
       "In high contrast, soft badges gain an edge in the tone's border color.",

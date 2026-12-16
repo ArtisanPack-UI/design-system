@@ -248,7 +248,7 @@
     {
       "name": "itemGroup",
       "element": "div",
-      "description": "A group of results, labelled by its label."
+      "description": "A group of results, labeled by its label."
     },
     {
       "name": "itemGroupLabel",
@@ -365,7 +365,7 @@
       "A dialog named by label, holding a combobox (the query) that controls an always-open listbox; the active result is aria-activedescendant and aria-selected.",
       "Focus moves to the query on open and returns to where it was on close.",
       "A modal palette sets aria-modal, hides the rest of the page from assistive technology and locks scroll.",
-      "Groups are role group, labelled by their label with aria-labelledby.",
+      "Groups are role group, labeled by their label with aria-labelledby.",
       "The results count (\"3 results\", \"No results\") is announced politely after typing, inside the panel; the strings are translatable.",
       "The listbox sets aria-busy while loading.",
       "The shortcut is exposed with aria-keyshortcuts, and a single-key shortcut never fires while typing in a field.",

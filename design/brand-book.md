@@ -48,7 +48,7 @@ Any of the three can be set on `<html>` or on a single region.
 | `--apui-surface-default` | Cards, panels, tables, form sections |
 | `--apui-surface-raised` | A container inside a container, a selected segment |
 | `--apui-surface-overlay` | Dialog, DropdownMenu, Toast, popovers, always with `--apui-elevation-overlay` |
-| `--apui-surface-glass` | Opt-in glass for Card, Dialog, DropdownMenu, Toast, Navbar and Alert (see Glass) |
+| `--apui-surface-glass` | Opt-in glass for Card, Dialog, DropdownMenu, Toast, Navbar and Alert, in three levels (see Glass) |
 | `--apui-surface-inverse` | Tooltip, inverse Toast |
 
 **Text:**
@@ -116,7 +116,7 @@ Rules:
 - **Control sizes** (independent of density): `--apui-control-height-xs` 24, `--apui-control-height-sm` 28, `--apui-control-height-md` 36, `--apui-control-height-lg` 44, `--apui-control-height-xl` 52. Anything smaller than `--apui-target-size-min` (24px) extends its hit area.
 - **Icons:** `--apui-icon-size-sm` 14, `--apui-icon-size-md` 16, `--apui-icon-size-lg` 20.
 
-**Density** is set with `data-density`. `--apui-density` (0.8, 1, 1.2) is the multiplier #22 asks for, and five tokens hold the resolved value per mode:
+**Density** is set with `data-density`. `--apui-density` (0.8, 1, 1.2) is the multiplier #22 asks for, and these tokens hold the resolved value per mode:
 
 | Token | compact | default | comfortable |
 |---|---|---|---|
@@ -125,8 +125,10 @@ Rules:
 | `--apui-row-height` | 32 | 40 | 48 |
 | `--apui-cell-padding-x` | 8 | 12 | 16 |
 | `--apui-field-gap` | 12 | 16 | 24 |
+| `--apui-nav-item-height` | 28 | 36 | 44 |
+| `--apui-nav-group-height` | 28 | 28 | 40 |
 
-To make controls smaller in a dense screen, choose a smaller size. Density never shrinks the controls themselves.
+Navigation items (Menu, and the AppShell sidebar it fills) follow density too: in comfortable density, top-level items meet the 44px touch size and sub-menu items are 40px (D-088). To make controls smaller in a dense screen, choose a smaller size. Density never shrinks the controls themselves.
 
 ## Radius
 
@@ -168,7 +170,9 @@ Glass is a **surface option, never the default**. Any container component can ta
 
 The 80% opacity floor was checked against black, white, saturated red and saturated blue backdrops. Body text stays above 9:1 and muted text above 4.5:1.
 
-Under `prefers-reduced-transparency`, or without `backdrop-filter` support, glass becomes `--apui-surface-raised`. It is opaque in high-contrast.
+**Levels (#145).** `surface="glass-subtle"` is chrome over imagery (sidebar, header, tab bar), `glass` is content and `glass-strong` is overlays (menus, dialogs, sheets, Spotlight), which blur harder (`--apui-surface-glass-blur-lg`). Over a photo, lay `--apui-backdrop-scrim` under the glass. Inside any level the glass rule swaps in `--apui-text-muted-glass` for muted and subtle text, `--apui-border-default-glass` for control edges, `--apui-surface-glass-inset` for wells (the sunken surface looks like a hole on glass), each role's `-text-glass` step, status and accent's `-text-glass-subtle` step on the subtle level, and each chart series', the Other bar's and hatching's `-glass` step. Every level holds text 4.5:1 and edges 3:1 over white, black, yellow, cyan, red and green spots under the scrim (D-089).
+
+Under `prefers-reduced-transparency`, or without `backdrop-filter` support, glass becomes `--apui-surface-raised`. It is opaque in high-contrast, at every level, and the scrim is none.
 
 Glass is a surface, not a theme. #23's `glass` theme preset is recorded as a surface option instead: a theme would put glass everywhere, which the brief rules out.
 
@@ -228,6 +232,8 @@ Props for each are in `design/types/components.d.ts` and each component's guidel
 ## Charts
 
 `--apui-chart-1` to `--apui-chart-6` are a categorical palette (steel, teal, brick, marigold, plum, green), assigned in that order and never cycled. It passed the dataviz validator for colorblind separation on adjacent pairs: ΔE 28 in light and 12 in dark, with a normal-vision floor of 30 and 16. Light slots 2, 4 and 6 sit under 3:1 against the surface, so every chart ships hover and focus tooltips, direct labels on key points and a table view. Gridlines use `--apui-chart-grid` and axes use `--apui-chart-axis`. A rebrand can point `--apui-chart-1` at its primary.
+
+The previous period is grey and dashed (`--apui-chart-comparison`), Other is grey and last (`--apui-chart-other`), and incomplete data is hatched (`--apui-chart-hatch`). Heatmaps and maps use the sequential ramp (`--apui-chart-sequential-1…5`, one hue, lightness only); change around zero uses the diverging ramp (`--apui-chart-diverging-1…5`, orange to blue around a surface tone, never red to green). Time axes never mirror in RTL; ranked horizontal bars and funnels aren't time, so they do.
 
 ## Code
 

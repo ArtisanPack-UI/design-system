@@ -31,6 +31,7 @@
     --apui-panel-padding-comfortable: 20px;
     --apui-row-height-compact: 28px;
     --apui-row-height-comfortable: 44px;
+    --apui-nav-item-height-compact: var(--apui-control-height-sm);
     --apui-font-family-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
     --apui-font-family-mono: "IBM Plex Mono", ui-monospace, monospace;
     --apui-font-family-display: var(--apui-font-family-sans);
@@ -93,6 +94,7 @@
     --apui-surface-raised: var(--apui-gray-0);
     --apui-surface-overlay: var(--apui-gray-0);
     --apui-surface-inverse: var(--apui-gray-900);
+    --apui-surface-glass-inset: oklch(23% 0.01 250 / 0.03);
     --apui-text-default: var(--apui-gray-900);
     --apui-text-muted: var(--apui-gray-600);
     --apui-text-subtle: var(--apui-gray-500);
@@ -102,11 +104,24 @@
     --apui-border-muted: var(--apui-gray-200);
     --apui-border-default: var(--apui-gray-500);
     --apui-border-strong: var(--apui-gray-700);
+    --apui-border-default-glass: var(--apui-gray-600);
     --apui-focus-ring-color: #366bd3;
     --apui-focus-ring-offset-color: var(--apui-surface-default);
     --apui-selected-bg: var(--apui-color-primary-soft);
+    --apui-chart-other-glass: var(--apui-gray-600);
+    --apui-chart-hatch-glass: var(--apui-gray-600);
     --apui-chart-grid: var(--apui-border-muted);
     --apui-chart-axis: var(--apui-text-muted);
+    --apui-chart-comparison: var(--apui-gray-600);
+    --apui-chart-other: var(--apui-gray-500);
+    --apui-chart-hatch: var(--apui-gray-500);
+    --apui-chart-pattern: var(--apui-surface-default);
+    --apui-chart-sequential-1-foreground: var(--apui-gray-900);
+    --apui-chart-sequential-2-foreground: var(--apui-gray-900);
+    --apui-chart-sequential-3-foreground: var(--apui-gray-1000);
+    --apui-chart-sequential-4-foreground: var(--apui-gray-25);
+    --apui-chart-sequential-5-foreground: var(--apui-gray-25);
+    --apui-chart-diverging-3: var(--apui-gray-150);
     --apui-syntax-comment: var(--apui-gray-600);
     --apui-color-primary: #366bd3;
     --apui-color-primary-hover: #1f53b8;
@@ -114,6 +129,7 @@
     --apui-color-primary-soft: #dfeafe;
     --apui-color-primary-soft-foreground: #1f53b8;
     --apui-color-primary-text: #1f53b8;
+    --apui-color-primary-text-glass: #1f53b8;
     --apui-color-secondary-foreground: var(--apui-gray-0);
     --apui-color-accent-foreground: var(--apui-marigold-950);
     --apui-color-neutral: var(--apui-gray-900);
@@ -123,6 +139,7 @@
     --apui-color-neutral-soft-foreground: var(--apui-gray-800);
     --apui-color-neutral-border: var(--apui-gray-500);
     --apui-color-neutral-text: var(--apui-gray-700);
+    --apui-color-neutral-text-glass: var(--apui-gray-800);
     --apui-color-success-foreground: var(--apui-gray-0);
     --apui-color-warning-foreground: var(--apui-orange-950);
     --apui-color-error-foreground: var(--apui-gray-0);
@@ -138,6 +155,7 @@
     --apui-surface-raised: var(--apui-gray-900);
     --apui-surface-overlay: var(--apui-gray-850);
     --apui-surface-inverse: var(--apui-gray-50);
+    --apui-surface-glass-inset: oklch(0% 0 0 / 0.22);
     --apui-text-default: var(--apui-gray-50);
     --apui-text-muted: var(--apui-gray-300);
     --apui-text-subtle: var(--apui-gray-500);
@@ -147,11 +165,24 @@
     --apui-border-muted: var(--apui-gray-850);
     --apui-border-default: var(--apui-gray-500);
     --apui-border-strong: var(--apui-gray-300);
+    --apui-border-default-glass: var(--apui-gray-400);
     --apui-focus-ring-color: #a0c1fe;
     --apui-focus-ring-offset-color: var(--apui-surface-default);
     --apui-selected-bg: var(--apui-color-primary-soft);
+    --apui-chart-other-glass: var(--apui-gray-400);
+    --apui-chart-hatch-glass: var(--apui-gray-400);
     --apui-chart-grid: var(--apui-border-muted);
     --apui-chart-axis: var(--apui-text-muted);
+    --apui-chart-comparison: var(--apui-gray-400);
+    --apui-chart-other: var(--apui-gray-500);
+    --apui-chart-hatch: var(--apui-gray-500);
+    --apui-chart-pattern: var(--apui-surface-default);
+    --apui-chart-sequential-1-foreground: var(--apui-gray-50);
+    --apui-chart-sequential-2-foreground: var(--apui-gray-50);
+    --apui-chart-sequential-3-foreground: var(--apui-gray-925);
+    --apui-chart-sequential-4-foreground: var(--apui-gray-925);
+    --apui-chart-sequential-5-foreground: var(--apui-gray-925);
+    --apui-chart-diverging-3: var(--apui-gray-800);
     --apui-syntax-comment: var(--apui-gray-400);
     --apui-color-primary: #72a3fe;
     --apui-color-primary-hover: #a0c1fe;
@@ -159,6 +190,7 @@
     --apui-color-primary-soft: var(--apui-steel-900);
     --apui-color-primary-soft-foreground: var(--apui-steel-300);
     --apui-color-primary-text: #72a3fe;
+    --apui-color-primary-text-glass: var(--apui-color-primary-hover);
     --apui-color-secondary-foreground: var(--apui-gray-975);
     --apui-color-accent-foreground: var(--apui-gray-975);
     --apui-color-neutral: var(--apui-gray-50);
@@ -168,6 +200,7 @@
     --apui-color-neutral-soft-foreground: var(--apui-gray-100);
     --apui-color-neutral-border: var(--apui-gray-500);
     --apui-color-neutral-text: var(--apui-gray-200);
+    --apui-color-neutral-text-glass: var(--apui-gray-200);
     --apui-color-success-foreground: var(--apui-gray-975);
     --apui-color-warning-foreground: var(--apui-gray-975);
     --apui-color-error-foreground: var(--apui-gray-975);
@@ -183,6 +216,7 @@
     --apui-surface-raised: var(--apui-gray-0);
     --apui-surface-overlay: var(--apui-gray-0);
     --apui-surface-inverse: var(--apui-gray-1000);
+    --apui-surface-glass-inset: var(--apui-gray-50);
     --apui-text-default: var(--apui-gray-1000);
     --apui-text-muted: var(--apui-gray-800);
     --apui-text-subtle: var(--apui-gray-700);
@@ -192,11 +226,24 @@
     --apui-border-muted: var(--apui-gray-700);
     --apui-border-default: var(--apui-gray-1000);
     --apui-border-strong: var(--apui-gray-1000);
+    --apui-border-default-glass: var(--apui-gray-1000);
     --apui-focus-ring-color: var(--apui-steel-800);
     --apui-focus-ring-offset-color: var(--apui-surface-default);
     --apui-selected-bg: var(--apui-color-primary-soft);
+    --apui-chart-other-glass: var(--apui-gray-600);
+    --apui-chart-hatch-glass: var(--apui-gray-700);
     --apui-chart-grid: var(--apui-border-muted);
     --apui-chart-axis: var(--apui-text-muted);
+    --apui-chart-comparison: var(--apui-gray-700);
+    --apui-chart-other: var(--apui-gray-600);
+    --apui-chart-hatch: var(--apui-gray-700);
+    --apui-chart-pattern: var(--apui-surface-default);
+    --apui-chart-sequential-1-foreground: var(--apui-gray-1000);
+    --apui-chart-sequential-2-foreground: var(--apui-gray-1000);
+    --apui-chart-sequential-3-foreground: var(--apui-gray-1000);
+    --apui-chart-sequential-4-foreground: var(--apui-gray-0);
+    --apui-chart-sequential-5-foreground: var(--apui-gray-0);
+    --apui-chart-diverging-3: var(--apui-gray-150);
     --apui-syntax-comment: var(--apui-gray-700);
     --apui-color-primary: var(--apui-steel-800);
     --apui-color-primary-hover: var(--apui-steel-900);
@@ -204,6 +251,7 @@
     --apui-color-primary-soft: var(--apui-steel-50);
     --apui-color-primary-soft-foreground: var(--apui-steel-900);
     --apui-color-primary-text: var(--apui-steel-800);
+    --apui-color-primary-text-glass: var(--apui-steel-800);
     --apui-color-secondary-foreground: var(--apui-gray-0);
     --apui-color-accent-foreground: var(--apui-gray-0);
     --apui-color-neutral: var(--apui-gray-1000);
@@ -213,6 +261,7 @@
     --apui-color-neutral-soft-foreground: var(--apui-gray-1000);
     --apui-color-neutral-border: var(--apui-gray-1000);
     --apui-color-neutral-text: var(--apui-gray-1000);
+    --apui-color-neutral-text-glass: var(--apui-gray-1000);
     --apui-color-success-foreground: var(--apui-gray-0);
     --apui-color-warning-foreground: var(--apui-gray-0);
     --apui-color-error-foreground: var(--apui-gray-0);
@@ -226,7 +275,9 @@
     --apui-panel-padding: 16px;
     --apui-panel-gap: 16px;
     --apui-row-height: 36px;
+    --apui-nav-item-height: var(--apui-control-height-md);
     --apui-card-padding: var(--apui-panel-padding);
+    --apui-dashboard-gap: var(--apui-panel-gap);
     --apui-menu-item-height: var(--apui-row-height);
     --apui-table-row-height: var(--apui-row-height);
   }
@@ -237,7 +288,9 @@
     --apui-panel-padding: var(--apui-panel-padding-compact);
     --apui-panel-gap: var(--apui-panel-gap-compact);
     --apui-row-height: var(--apui-row-height-compact);
+    --apui-nav-item-height: var(--apui-nav-item-height-compact);
     --apui-card-padding: var(--apui-panel-padding);
+    --apui-dashboard-gap: var(--apui-panel-gap);
     --apui-menu-item-height: var(--apui-row-height);
     --apui-table-row-height: var(--apui-row-height);
   }
@@ -248,7 +301,9 @@
     --apui-panel-padding: var(--apui-panel-padding-comfortable);
     --apui-panel-gap: var(--apui-panel-gap-comfortable);
     --apui-row-height: var(--apui-row-height-comfortable);
+    --apui-nav-item-height: var(--apui-nav-item-height-comfortable);
     --apui-card-padding: var(--apui-panel-padding);
+    --apui-dashboard-gap: var(--apui-panel-gap);
     --apui-menu-item-height: var(--apui-row-height);
     --apui-table-row-height: var(--apui-row-height);
   }

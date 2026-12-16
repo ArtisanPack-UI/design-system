@@ -194,8 +194,18 @@ export interface PopoverAlpineOptions {
   id?: string;
 }
 
+/**
+ * Rewrites a part's props before they're bound: components built on the
+ * popover (FilterChip) give its parts their own scope or name.
+ */
+export type PopoverPartDecorator = (part: string, attrs: Attrs, root: HTMLElement) => Attrs;
+
 /** The `apuiPopover` Alpine component. `open` is plain state, so it can be entangled with Livewire. */
-export function popoverComponent(options: PopoverAlpineOptions = {}) {
+export function popoverComponent(
+  options: PopoverAlpineOptions = {},
+  decorate?: PopoverPartDecorator,
+) {
+  let root: HTMLElement | undefined;
   let widget: Widget<PopoverProps, PopoverApi> | undefined;
   const placement = options.placement ?? 'bottom';
 
@@ -204,6 +214,7 @@ export function popoverComponent(options: PopoverAlpineOptions = {}) {
 
     init(this: Magics & { open: boolean }) {
       const el = this.$el;
+      root = el;
       const dir = directionOf(el);
       widget = createWidget(popover, {
         id: options.id ?? this.$id('apui-popover'),
@@ -244,7 +255,8 @@ export function popoverComponent(options: PopoverAlpineOptions = {}) {
       if (!widget) return () => {};
       return widget.bind(el, (api) => {
         const attrs = partProps(api, 'popover', part, args());
-        return part === 'content' ? withPlacement(attrs, placement) : attrs;
+        const placed = part === 'content' ? withPlacement(attrs, placement) : attrs;
+        return decorate && root ? decorate(part, placed, root) : placed;
       });
     },
   };

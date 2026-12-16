@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "component": "FilterChip",
+  "rootClass": "apui-filter-chip",
+  "stacks": [
+    "livewire",
+    "react",
+    "vue"
+  ],
+  "names": {
+    "livewire": "filter-chip",
+    "react": "FilterChip",
+    "vue": "FilterChip"
+  },
+  "cases": [
+    {
+      "id": "size=sm state=default",
+      "props": {
+        "label": "Label",
+        "value": [
+          "Bug",
+          "Docs",
+          "Feature"
+        ],
+        "portal": false,
+        "size": "sm"
+      },
+      "state": "default",
+      "content": "Bug"
+    },
+    {
+      "id": "size=sm state=disabled",
+      "props": {
+        "label": "Label",
+        "value": [
+          "Bug",
+          "Docs",
+          "Feature"
+        ],
+        "portal": false,
+        "size": "sm",
+        "disabled": true
+      },
+      "state": "disabled",
+      "content": "Bug"
+    },
+    {
+      "id": "size=sm state=open",
+      "props": {
+        "label": "Label",
+        "value": [
+          "Bug",
+          "Docs",
+          "Feature"
+        ],
+        "portal": false,
+        "size": "sm",
+        "open": true
+      },
+      "state": "open",
+      "content": "Bug"
+    },
+    {
+      "id": "size=md state=default",
+      "props": {
+        "label": "Label",
+        "value": [
+          "Bug",
+          "Docs",
+          "Feature"
+        ],
+        "portal": false,
+        "size": "md"
+      },
+      "state": "default",
+      "content": "Bug"
+    },
+    {
+      "id": "size=md state=disabled",
+      "props": {
+        "label": "Label",
+        "value": [
+          "Bug",
+          "Docs",
+          "Feature"
+        ],
+        "portal": false,
+        "size": "md",
+        "disabled": true
+      },
+      "state": "disabled",
+      "content": "Bug"
+    },
+    {
+      "id": "size=md state=open",
+      "props": {
+        "label": "Label",
+        "value": [
+          "Bug",
+          "Docs",
+          "Feature"
+        ],
+        "portal": false,
+        "size": "md",
+        "open": true
+      },
+      "state": "open",
+      "content": "Bug"
+    }
+  ],
+  "sheets": [
+    {
+      "id": "light",
+      "theme": "light",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "dark",
+      "theme": "dark",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "high-contrast",
+      "theme": "high-contrast",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "rtl",
+      "theme": "light",
+      "density": "default",
+      "dir": "rtl"
+    }
+  ]
+}

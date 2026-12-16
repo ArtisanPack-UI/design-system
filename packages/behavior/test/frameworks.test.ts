@@ -268,6 +268,39 @@ describe.each<Stack>(['react', 'vue'])('%s adapter', (stack) => {
       await page.close();
     });
 
+    it('read-only (#120): shows the value but blocks typing, choosing, clearing and opening', async () => {
+      const { page } = await openStack(stack);
+      await mount(page, 'combobox', {
+        mode: 'controlled',
+        initial: 'fr',
+        readOnly: true,
+        clearable: true,
+      });
+      expect(await page.$eval('#cb-input', (el) => (el as HTMLInputElement).readOnly)).toBe(true);
+      expect(await page.$eval('#cb-input', (el) => el.hasAttribute('disabled'))).toBe(false);
+      expect(await page.$eval('#cb-label', (el) => el.getAttribute('data-readonly'))).toBe('');
+      expect(await page.$eval('#cb-clear', (el) => el.hasAttribute('hidden'))).toBe(true);
+      expect(await page.inputValue('#cb-input')).toBe('France');
+      await page.click('#cb-toggle');
+      await page.click('#cb-input');
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.type('Gh');
+      await page.keyboard.press('Enter');
+      await settle(page);
+      expect(await listOpen(page)).toBe(false);
+      expect(await page.inputValue('#cb-input')).toBe('France');
+      expect(named(await events(page), 'value-change')).toEqual([]);
+      expect(await getParent(page, 'value')).toBe('fr');
+      await page.close();
+    });
+
+    it('shows the clear button while there is a value, when not read-only', async () => {
+      const { page } = await openStack(stack);
+      await mount(page, 'combobox', { mode: 'controlled', initial: 'fr', clearable: true });
+      expect(await page.$eval('#cb-clear', (el) => el.hasAttribute('hidden'))).toBe(false);
+      await page.close();
+    });
+
     it('selects several values with multiple, as arrays', async () => {
       const { page } = await openStack(stack);
       await mount(page, 'combobox', { mode: 'controlled', multiple: true });

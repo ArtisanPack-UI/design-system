@@ -111,6 +111,22 @@ describe('TypeScript', () => {
     });
   });
 
+  it('defines the DashboardGrid and FilterChip component tokens the CSS reads with no fallback', () => {
+    expect(tokens['dashboard.columns'].resolved).toBe('12');
+    expect(tokens['dashboard.columns-md'].resolved).toBe('6');
+    expect(tokens['dashboard.columns-sm'].resolved).toBe('1');
+    expect(tokens['dashboard.row'].resolved).toEqual({
+      compact: '51.2px',
+      default: '64px',
+      comfortable: '76.8px',
+    });
+    expect(tokens['dashboard.gap'].resolved).toEqual(tokens['panel.gap'].resolved);
+    expect(tokens['filter-chip.value-max'].resolved).toBe('24ch');
+    for (const name of ['columns', 'columns-md', 'columns-sm', 'row', 'gap']) {
+      expect(css).toContain(`--apui-dashboard-${name}:`);
+    }
+  });
+
   it('builds var() references', () => {
     expect(cssVar('surface.page')).toBe('var(--apui-surface-page)');
   });

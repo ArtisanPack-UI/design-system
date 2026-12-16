@@ -162,7 +162,7 @@
     {
       "name": "actions",
       "element": "span",
-      "description": "The remove button, labelled with the file name."
+      "description": "The remove button, labeled with the file name."
     },
     { "name": "error", "element": "p", "description": "Validation message, with an icon." }
   ],
@@ -186,7 +186,7 @@
     "requirements": [
       "The native input type=file stays in the DOM, transparent over the drop zone, so it is keyboard and screen-reader operable; drag and drop is an enhancement the platform supplies.",
       "The label, title and hint name and describe the input; error is linked with aria-describedby.",
-      "Each remove button is labelled with its file's name.",
+      "Each remove button is labeled with its file's name.",
       "Progress is a native progress element; a file's error shows in its meta text, not by color alone.",
       "Visible focus ring on the drop zone while the input has :focus-visible.",
       "State the limits (types, size, count) before upload, and never reject a whole batch for one bad file."

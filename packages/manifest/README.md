@@ -81,6 +81,8 @@ Besides the schema, the validator checks that `a11y.wcag` only cites WCAG 2.2 A 
 
 Examples live in `examples/<Name>/`: `examples.json` lists `{ id, title, description }`, and each id has `<id>.blade.php`, `<id>.tsx` (default export) and `<id>.vue` for every stack the component ships in. `checkExamples(manifest)` reports missing, extra and unlisted files; the tests run it on every manifest.
 
+In Blade examples, pass PHP values into a component tag's attributes with `{{ \Illuminate\Support\Js::from( … ) }}`, never `@js()` or `@json()`: Blade doesn't compile directives inside an `<x-…>` tag, so they reach the browser verbatim. `test/examples.test.ts` checks this.
+
 ```ts
 import { docsTables, loadExamples } from '@artisanpack-ui/manifest';
 

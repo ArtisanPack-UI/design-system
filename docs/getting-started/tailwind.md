@@ -1,6 +1,6 @@
 ---
 title: With Tailwind
-menu_order: 5
+menu_order: 50
 ---
 
 # With Tailwind
@@ -23,7 +23,7 @@ The first line matters. It places the design system's `apui` layer between Tailw
 - Tailwind's Preflight reset never restyles a component.
 - A Tailwind utility you put on a component still wins over the component's own styles.
 
-The last import is optional. It adds utilities generated from the tokens, such as `bg-surface-page`, `text-muted` and `rounded-control`. See [Tailwind Utilities](Styling-Tailwind-Utilities) for the full list.
+The last import is optional. It adds utilities generated from the tokens, such as `bg-surface-page`, `text-muted` and `rounded-control`. See [Tailwind Utilities](../styling/tailwind-utilities.md) for the full list.
 
 ## Livewire: let Tailwind see the component views
 
@@ -48,4 +48,4 @@ The token utilities only add names; none of Tailwind's own utilities change. Tai
 
 ## Coming from DaisyUI
 
-Remove `@plugin "daisyui";` and any `@plugin "daisyui/theme"` block. The [upgrade guides](Upgrade) map every DaisyUI class and theme variable to its token or component.
+Remove `@plugin "daisyui";` and any `@plugin "daisyui/theme"` block. The [upgrade guides](../upgrading.md) map every DaisyUI class and theme variable to its token or component.

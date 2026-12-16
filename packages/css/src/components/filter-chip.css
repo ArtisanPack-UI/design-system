@@ -1,0 +1,228 @@
+/*
+ * FilterChip (#154, D-061). Root `.apui-filter-chip`: a pill in a filter bar
+ * that names a filter, shows its value and whether it's applied, and opens a
+ * Popover panel (`.apui-popover`) holding the filter's control.
+ *
+ * Parts: trigger (the button: icon, label, value, more, indicator) and, when
+ * the filter is active, clear (a button of its own, never inside the
+ * trigger). data-active on the root marks an applied filter, data-size (sm,
+ * md) and data-disabled. The trigger's aria-expanded is the open state.
+ *
+ * Comfortable density (data-density on an ancestor) grows the chip to at
+ * least 44px. Inside a glass container (data-surface="glass…") a resting
+ * chip gets an opaque fill, so its text and edge don't depend on the
+ * picture behind the glass.
+ */
+@layer apui.components {
+  .apui-filter-chip {
+    --apui-_h: var(--apui-control-height-md);
+    --apui-_px: 12px;
+    --apui-_gap: 6px;
+    --apui-_fs: var(--apui-type-body-sm-font-size);
+    --apui-_lh: var(--apui-type-body-sm-line-height);
+    --apui-_ic: var(--apui-icon-size-md);
+    --apui-_bg: transparent;
+    --apui-_fg: var(--apui-text-default);
+    --apui-_muted: var(--apui-text-muted);
+    --apui-_edge: var(--apui-border-default);
+
+    display: inline-flex;
+    align-items: stretch;
+    box-sizing: border-box;
+    block-size: var(--apui-_h);
+
+    /*
+     * 44px in comfortable density: --apui-density is 1.2 there, 1 by default
+     * and 0.8 when compact, and it inherits from the nearest data-density. A
+     * literal, not --apui-control-height-lg, which presets shrink (Ledger: 38px).
+     */
+    min-block-size: clamp(0px, (var(--apui-density, 1) - 1) * 220px, 44px);
+    max-inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    border: var(--apui-border-width) solid var(--apui-_edge);
+    border-radius: var(--apui-chip-radius);
+    background-color: var(--apui-_bg);
+    color: var(--apui-_fg);
+    font-family: var(--apui-font-family-sans);
+    font-size: var(--apui-_fs);
+    line-height: var(--apui-_lh);
+    vertical-align: middle;
+    white-space: nowrap;
+    transition:
+      background-color var(--apui-motion-duration-fast) var(--apui-motion-ease-standard),
+      border-color var(--apui-motion-duration-fast) var(--apui-motion-ease-standard);
+  }
+
+  .apui-filter-chip[data-size='sm'] {
+    --apui-_h: var(--apui-control-height-sm);
+    --apui-_px: 10px;
+    --apui-_gap: 4px;
+    --apui-_fs: var(--apui-type-caption-font-size);
+    --apui-_lh: var(--apui-type-caption-line-height);
+    --apui-_ic: var(--apui-icon-size-sm);
+  }
+
+  /* Glass: an opaque fill, so text and edge hold over any picture. */
+  [data-surface^='glass'] .apui-filter-chip:not([data-active], [data-disabled]) {
+    --apui-_bg: var(--apui-surface-default);
+  }
+
+  /* Open: the edge strengthens while its panel shows; an active chip keeps its primary edge. */
+  .apui-filter-chip:not([data-active], [data-disabled]):has(
+      > [data-part='trigger'][aria-expanded='true']
+    ) {
+    --apui-_edge: var(--apui-border-strong);
+  }
+
+  /* Active: the filter is applied. */
+  .apui-filter-chip[data-active] {
+    --apui-_bg: var(--apui-color-primary-soft);
+    --apui-_fg: var(--apui-color-primary-soft-foreground);
+    --apui-_muted: var(--apui-color-primary-soft-foreground);
+    --apui-_edge: var(--apui-color-primary-border);
+  }
+
+  /* Disabled: a sunken surface and disabled text, never opacity alone. */
+  .apui-filter-chip[data-disabled] {
+    --apui-_bg: var(--apui-surface-sunken);
+    --apui-_fg: var(--apui-text-disabled);
+    --apui-_muted: var(--apui-text-disabled);
+    --apui-_edge: var(--apui-border-muted);
+  }
+
+  /* Parts */
+  [data-scope='filter-chip']:is([data-part='trigger'], [data-part='clear']) {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    margin: 0;
+    border: 0;
+    border-radius: var(--apui-radius-full);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  [data-scope='filter-chip'][data-part='trigger'] {
+    flex: 1 1 auto;
+    gap: var(--apui-_gap);
+    min-inline-size: 0;
+    padding-block: 0;
+    padding-inline: var(--apui-_px);
+    text-align: start;
+  }
+
+  /* A trigger followed by the clear button leaves the end cap to it. */
+  [data-scope='filter-chip'][data-part='trigger']:has(+ [data-part='clear']) {
+    padding-inline-end: 4px;
+  }
+
+  /* The clear button is a circle filling the pill's end cap. */
+  [data-scope='filter-chip'][data-part='clear'] {
+    aspect-ratio: 1;
+    padding: 0;
+    color: var(--apui-_muted);
+  }
+
+  [data-scope='filter-chip']:is([data-part='trigger'], [data-part='clear']):focus-visible {
+    z-index: 1;
+    outline: var(--apui-focus-ring-width) solid transparent;
+    box-shadow:
+      0 0 0 var(--apui-focus-ring-offset) var(--apui-focus-ring-offset-color),
+      0 0 0 calc(var(--apui-focus-ring-offset) + var(--apui-focus-ring-width))
+        var(--apui-focus-ring-color);
+  }
+
+  .apui-filter-chip:not([data-disabled])
+    [data-scope='filter-chip']:is([data-part='trigger'], [data-part='clear']):is(
+      :hover,
+      [aria-expanded='true']
+    ) {
+    background-image: linear-gradient(var(--apui-state-hover), var(--apui-state-hover));
+  }
+
+  .apui-filter-chip:not([data-disabled])
+    [data-scope='filter-chip']:is([data-part='trigger'], [data-part='clear']):active {
+    background-image: linear-gradient(var(--apui-state-pressed), var(--apui-state-pressed));
+  }
+
+  .apui-filter-chip[data-disabled]
+    [data-scope='filter-chip']:is([data-part='trigger'], [data-part='clear']) {
+    cursor: not-allowed;
+  }
+
+  [data-scope='filter-chip']:is([data-part='icon'], [data-part='indicator']) {
+    display: inline-flex;
+    flex: none;
+    inline-size: var(--apui-_ic);
+    block-size: var(--apui-_ic);
+    color: var(--apui-_muted);
+  }
+
+  [data-scope='filter-chip'][data-part='clear'] > svg,
+  [data-scope='filter-chip']:is([data-part='icon'], [data-part='indicator']) > svg {
+    inline-size: var(--apui-_ic);
+    block-size: var(--apui-_ic);
+  }
+
+  [data-scope='filter-chip'][data-part='indicator'] {
+    transition: rotate var(--apui-motion-duration-fast) var(--apui-motion-ease-standard);
+  }
+
+  [data-scope='filter-chip'][data-part='trigger'][aria-expanded='true'] > [data-part='indicator'] {
+    rotate: 180deg;
+  }
+
+  [data-scope='filter-chip'][data-part='label'] {
+    flex: none;
+    font-weight: var(--apui-font-weight-medium);
+  }
+
+  /* The separator hugs the label: "Label: Bug". */
+  [data-scope='filter-chip'][data-part='separator'] {
+    flex: none;
+    margin-inline-start: calc(var(--apui-_gap) * -1);
+    font-weight: var(--apui-font-weight-medium);
+  }
+
+  /* The value truncates; its full text stays in the accessible name. */
+  [data-scope='filter-chip'][data-part='value'] {
+    min-inline-size: 0;
+    max-inline-size: var(--apui-filter-chip-value-max);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  [data-scope='filter-chip'][data-part='more'] {
+    flex: none;
+    color: var(--apui-_muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .apui-filter-chip,
+    [data-scope='filter-chip'][data-part='indicator'] {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .apui-filter-chip {
+      border-color: ButtonText;
+    }
+
+    .apui-filter-chip[data-active] {
+      border-color: Highlight;
+    }
+
+    .apui-filter-chip[data-disabled] {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+}

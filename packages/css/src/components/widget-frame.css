@@ -1,0 +1,319 @@
+/*
+ * WidgetFrame (#178, G19, D-076). Root `.apui-widget-frame`: the frame every
+ * report widget shares, a Card with a header (title group: title,
+ * description, a scope line with an optional report link, and a read-only
+ * filter line; then a status and the actions), a progress line, a body and a
+ * footer. data-size is compact or full. data-state is ready, loading,
+ * refreshing, stale, empty or error:
+ *
+ *   loading     the body holds the state part (the app's skeleton in its
+ *               final shape), shown after --apui-_delay (300ms) so fast
+ *               queries never flash; the root is aria-busy.
+ *   refreshing  the old content stays, dimmed, under an indeterminate
+ *               progress line, and the status reads "Updating".
+ *   stale       the content stays at full strength; the status is a badge.
+ *   empty/error the state part takes the body's place.
+ *
+ * The filter line is a list; its separators are generated with empty alt
+ * text, so they are never read. See design/components/WidgetFrame.
+ */
+@layer apui.components {
+  .apui-widget-frame {
+    --apui-_pad: var(--apui-card-padding);
+    --apui-_delay: 300ms;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    border: var(--apui-border-width) solid var(--apui-border-muted);
+    border-radius: var(--apui-card-radius);
+    background: var(--apui-surface-default);
+    box-shadow: var(--apui-elevation-raised);
+    color: var(--apui-text-default);
+    font-family: var(--apui-font-family-sans);
+    font-size: var(--apui-type-body-md-font-size);
+    line-height: var(--apui-type-body-md-line-height);
+  }
+
+  .apui-widget-frame[data-size='compact'] {
+    --apui-_pad: 12px;
+  }
+
+  [data-scope='widget-frame'][data-part='header'] {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px 12px;
+    padding: var(--apui-_pad) var(--apui-_pad) 0;
+  }
+
+  [data-scope='widget-frame'][data-part='titleGroup'] {
+    display: grid;
+    flex: 1 1 auto;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  [data-scope='widget-frame'][data-part='title'] {
+    margin: 0;
+    font-size: var(--apui-type-heading-sm-font-size);
+    font-weight: var(--apui-font-weight-semibold);
+    line-height: var(--apui-type-heading-sm-line-height);
+    overflow-wrap: anywhere;
+  }
+
+  .apui-widget-frame[data-size='compact'] [data-scope='widget-frame'][data-part='title'] {
+    font-size: var(--apui-type-body-md-font-size);
+    line-height: var(--apui-type-body-md-line-height);
+  }
+
+  [data-scope='widget-frame']:is(
+    [data-part='description'],
+    [data-part='scope'],
+    [data-part='filters']
+  ) {
+    margin: 0;
+    color: var(--apui-text-muted);
+    font-size: var(--apui-type-body-sm-font-size);
+    line-height: var(--apui-type-body-sm-line-height);
+  }
+
+  /*
+   * The scope and filter lines stay on one line in a compact widget. Only
+   * the scope's text (scopeText) is cut: the report link after it keeps its
+   * whole label and its focus ring, so a keyboard user never tabs to a link
+   * they can't see.
+   */
+  .apui-widget-frame[data-size='compact'] [data-scope='widget-frame'][data-part='scope'] {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    min-inline-size: 0;
+  }
+
+  .apui-widget-frame[data-size='compact']
+    [data-scope='widget-frame']:is([data-part='scopeText'], [data-part='filterList']) {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .apui-widget-frame[data-size='compact'] [data-scope='widget-frame'][data-part='reportLink'] {
+    flex: none;
+  }
+
+  /* The report link is a Link (.apui-link); it never wraps mid-label. */
+  [data-scope='widget-frame'][data-part='reportLink'] {
+    white-space: nowrap;
+  }
+
+  [data-scope='widget-frame'][data-part='filters'] {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    min-inline-size: 0;
+  }
+
+  [data-scope='widget-frame'][data-part='filterIcon'] {
+    display: inline-flex;
+    flex: none;
+    block-size: var(--apui-type-body-sm-line-height);
+    align-items: center;
+  }
+
+  [data-scope='widget-frame'][data-part='filterIcon'] svg {
+    inline-size: var(--apui-icon-size-sm);
+    block-size: var(--apui-icon-size-sm);
+  }
+
+  [data-scope='widget-frame'][data-part='filterList'] {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-scope='widget-frame'][data-part='filter'] {
+    display: inline;
+  }
+
+  [data-scope='widget-frame'][data-part='filter'] + [data-part='filter']::before {
+    content: ' · ' / '';
+  }
+
+  /* Updating (refreshing) or a stale badge, before the actions. */
+  [data-scope='widget-frame'][data-part='status'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    min-block-size: 24px;
+    color: var(--apui-text-muted);
+    font-size: var(--apui-type-caption-font-size);
+    line-height: var(--apui-type-caption-line-height);
+    white-space: nowrap;
+  }
+
+  [data-scope='widget-frame'][data-part='actions'] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* An indeterminate 3px line over the body while it refreshes. */
+  [data-scope='widget-frame'][data-part='progress'] {
+    position: relative;
+    block-size: 3px;
+    margin: 8px var(--apui-_pad) 0;
+    overflow: hidden;
+    border-radius: var(--apui-radius-full);
+    background: var(--apui-color-primary-soft);
+  }
+
+  [data-scope='widget-frame'][data-part='progress']::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 40%;
+    border-radius: inherit;
+    background: var(--apui-color-primary);
+    /* A loop, not a transition: it keeps its own period, as Progress's and Loading's loops do (the motion tokens time transitions). */
+    animation: apui-widget-frame-progress 1.2s var(--apui-motion-ease-standard) infinite;
+  }
+
+  .apui-widget-frame:dir(rtl) [data-scope='widget-frame'][data-part='progress']::after {
+    animation-name: apui-widget-frame-progress-rtl;
+  }
+
+  @keyframes apui-widget-frame-progress {
+    from {
+      translate: -100% 0;
+    }
+
+    to {
+      translate: 250% 0;
+    }
+  }
+
+  @keyframes apui-widget-frame-progress-rtl {
+    from {
+      translate: 100% 0;
+    }
+
+    to {
+      translate: -250% 0;
+    }
+  }
+
+  [data-scope='widget-frame'][data-part='body'] {
+    position: relative;
+    flex: 1 1 auto;
+    min-block-size: 0;
+    padding: var(--apui-_pad);
+  }
+
+  [data-scope='widget-frame']:is([data-part='header'], [data-part='progress'])
+    + [data-scope='widget-frame'][data-part='body'] {
+    padding-block-start: 12px;
+  }
+
+  /* Refreshing: the old values stay in place, dimmed, until the new ones land in one paint. */
+  .apui-widget-frame[data-state='refreshing'] [data-scope='widget-frame'][data-part='body'] {
+    opacity: 0.55;
+    cursor: progress;
+    transition: opacity var(--apui-motion-duration-fast) var(--apui-motion-ease-standard);
+  }
+
+  /* Loading, empty and error fill the body at widget scale. */
+  [data-scope='widget-frame'][data-part='state'] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    min-block-size: 120px;
+    color: var(--apui-text-muted);
+    font-size: var(--apui-type-body-sm-font-size);
+    line-height: var(--apui-type-body-sm-line-height);
+    text-align: center;
+  }
+
+  .apui-widget-frame[data-size='compact'] [data-scope='widget-frame'][data-part='state'] {
+    min-block-size: 64px;
+  }
+
+  /* A skeleton keeps the content's own shape: left-aligned, full width. */
+  [data-scope='widget-frame'][data-part='state'][data-state='loading'] {
+    align-items: stretch;
+    justify-content: flex-start;
+    min-block-size: 0;
+    text-align: start;
+    cursor: progress;
+    animation: apui-widget-frame-delay 1ms linear var(--apui-_delay) backwards;
+  }
+
+  @keyframes apui-widget-frame-delay {
+    from {
+      visibility: hidden;
+    }
+  }
+
+  [data-scope='widget-frame'][data-part='state'][data-state='error'] {
+    color: var(--apui-color-error-text);
+  }
+
+  [data-scope='widget-frame'][data-part='state'] > svg {
+    inline-size: var(--apui-icon-size-md);
+    block-size: var(--apui-icon-size-md);
+  }
+
+  [data-scope='widget-frame'][data-part='footer'] {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px var(--apui-_pad);
+    border-block-start: var(--apui-border-width) solid var(--apui-border-muted);
+    color: var(--apui-text-muted);
+    font-size: var(--apui-type-body-sm-font-size);
+    line-height: var(--apui-type-body-sm-line-height);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-scope='widget-frame'][data-part='progress']::after {
+      inline-size: 100%;
+      opacity: 0.6;
+      animation: none;
+    }
+
+    .apui-widget-frame[data-state='refreshing'] [data-scope='widget-frame'][data-part='body'] {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .apui-widget-frame {
+      border-color: CanvasText;
+    }
+
+    [data-scope='widget-frame'][data-part='progress'] {
+      background: Canvas;
+      outline: 1px solid CanvasText;
+    }
+
+    [data-scope='widget-frame'][data-part='progress']::after {
+      background: Highlight;
+      forced-color-adjust: none;
+    }
+
+    /* Dimmed text loses its forced contrast; the progress line and "Updating" carry the state. */
+    .apui-widget-frame[data-state='refreshing'] [data-scope='widget-frame'][data-part='body'] {
+      opacity: 1;
+    }
+  }
+}

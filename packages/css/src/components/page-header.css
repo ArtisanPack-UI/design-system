@@ -1,9 +1,10 @@
 /*
  * PageHeader (#58). Root `.apui-page-header` stacks breadcrumbs, the row and
  * tabs. Parts, scoped page-header: breadcrumbs, row (the title block and the
- * actions, which wrap under it when there's no room), meta, title (the h1 by
- * default, heading-xl), description (muted, to the reading measure), actions
- * and tabs. See design/components/PageHeader.
+ * actions, which wrap under it when there's no room), meta, media (an avatar,
+ * logo or icon tile before the title, #158), title (the h1 by default,
+ * heading-xl), description (muted, to the reading measure), actions and tabs.
+ * See design/components/PageHeader.
  */
 @layer apui.components {
   .apui-page-header {
@@ -23,6 +24,50 @@
 
   [data-scope='page-header'][data-part='row'] > :first-child {
     min-inline-size: 0;
+  }
+
+  /*
+   * With media, the title block becomes two columns: the media before the
+   * title, and the meta, title and description lined up after it. The media
+   * comes between the meta and the title in the markup, so auto-placement
+   * puts it on the title's row whether or not there's a meta row. The media
+   * column takes at most 40% of the block, which grows to fill the row, so a
+   * wide logo leaves the title room.
+   */
+  [data-scope='page-header'][data-part='row']
+    > :has(> [data-scope='page-header'][data-part='media']) {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
+    column-gap: var(--apui-space-3);
+  }
+
+  [data-scope='page-header'][data-part='row']
+    > :has(> [data-scope='page-header'][data-part='media'])
+    > * {
+    grid-column: 2;
+  }
+
+  [data-scope='page-header'][data-part='row']
+    > :has(> [data-scope='page-header'][data-part='media'])
+    > [data-scope='page-header'][data-part='media'] {
+    grid-column: 1;
+  }
+
+  /* Sized to the title: centered on its first line, an md control high at most. */
+  [data-scope='page-header'][data-part='media'] {
+    display: flex;
+    align-items: center;
+    align-self: start;
+    min-inline-size: 0;
+    min-block-size: var(--apui-type-heading-xl-line-height);
+  }
+
+  [data-scope='page-header'][data-part='media'] > :where(img, svg) {
+    display: block;
+    inline-size: auto;
+    max-inline-size: 100%;
+    max-block-size: var(--apui-control-height-md);
   }
 
   [data-scope='page-header'][data-part='meta'] {

@@ -129,7 +129,7 @@
     ],
     "requirements": [
       "Read-only: role=img with the value label, such as \"4.2 out of 5\"; the stars are decorative.",
-      "Input: native radios sharing one name, so the platform supplies roving focus and arrow keys. Each radio is labelled with the value label, such as \"3 out of 5\".",
+      "Input: native radios sharing one name, so the platform supplies roving focus and arrow keys. Each radio is labeled with the value label, such as \"3 out of 5\".",
       "The stars run in the inline direction and mirror under RTL; the half star fills from the start side, and arrow keys follow the text direction.",
       "The filled stars follow the native :checked state, so they update before a deferred wire:model round trip.",
       "Visible focus ring on the star whose radio has :focus-visible.",

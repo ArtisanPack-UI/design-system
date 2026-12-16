@@ -20,7 +20,9 @@ use DOMElement;
 use DOMNode;
 use DOMXPath;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\View\Compilers\ComponentTagCompiler;
 use Illuminate\View\View;
+use InvalidArgumentException;
 use ReflectionClass;
 use Throwable;
 
@@ -180,8 +182,10 @@ final class ManifestParity
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param  ComponentManifest                                                                    $manifest The manifest.
-	 * @param  array{ignoreEffects?: list<string>, ignoreDeclared?: list<string>, declared?: false} $options  Exemptions; `declared: false` skips the declared check for an anonymous component.
+	 * @since 1.1.0 Added the `tag` option.
+	 *
+	 * @param  ComponentManifest                                                                                  $manifest The manifest.
+	 * @param  array{ignoreEffects?: list<string>, ignoreDeclared?: list<string>, declared?: false, tag?: string} $options  Exemptions; `declared: false` skips the declared check for an anonymous component; `tag` renders a satellite's own component, such as `x-ecommerce-storefront::price` (#144).
 	 *
 	 * @return list<string> The problems, empty when the component is in parity or doesn't ship in Livewire.
 	 */
@@ -192,7 +196,8 @@ final class ManifestParity
 		}
 
 		$name   = $manifest->stacks['livewire']['name'];
-		$class  = Blade::getClassComponentAliases()[ 'artisanpack-' . $name ] ?? null;
+		$tag    = $options['tag'] ?? BladeFixtureHost::PREFIX . $name;
+		$class  = self::componentClass( substr( $tag, 2 ) );
 		$parity = new self( $manifest );
 
 		$declared = [];
@@ -203,12 +208,12 @@ final class ManifestParity
 				'events' => self::dispatchedEvents( self::sources( $class ) ),
 			];
 		} elseif ( false !== ( $options['declared'] ?? true ) ) {
-			$missing[] = sprintf( 'declared: no class component is registered for <x-artisanpack-%s>, so its props and events can\'t be checked', $name );
+			$missing[] = sprintf( 'declared: no class component is registered for <%s>, so its props and events can\'t be checked', $tag );
 		}
 
 		return array_merge(
 			$parity->check(
-				static fn ( array $props, ?string $content ): string => BladeFixtureHost::renderComponent( $name, $props, $content ),
+				static fn ( array $props, ?string $content ): string => BladeFixtureHost::renderComponent( $name, $props, $content, $tag ),
 				[ 'declared' => $declared ] + $options,
 			),
 			$missing,
@@ -310,9 +315,13 @@ final class ManifestParity
 			if ( null === $sample ) {
 				continue;
 			}
-			[ $html ]    = $renderRoot( [ $prop['name'] => $sample ] );
+			// A prop that only takes effect with others (its fixture) is compared
+			// against a render with them.
+			$context     = isset( $prop['fixture'] ) && is_array( $prop['fixture'] ) ? $prop['fixture'] : [];
+			[ $before ]  = [] === $context ? [ $initialHtml ] : $renderRoot( $context );
+			[ $html ]    = $renderRoot( array_merge( $context, [ $prop['name'] => $sample ] ) );
 			$fallthrough = [ [ 'names' => [ strtolower( $prop['name'] ), ComponentManifest::kebab( $prop['name'] ) ], 'value' => self::sampleAttribute( $sample ), 'rootClass' => $manifest->rootClass ] ];
-			if ( $this->normalize( $html, $fallthrough ) === $this->normalize( $initialHtml, $fallthrough ) ) {
+			if ( $this->normalize( $html, $fallthrough ) === $this->normalize( $before, $fallthrough ) ) {
 				$problems[] = sprintf( 'prop %s: has no effect on the markup', $prop['name'] );
 			}
 		}
@@ -340,10 +349,23 @@ final class ManifestParity
 			// the manifest's camelCase ones (`closeTrigger`), so compare both as kebab (D-019).
 			$renderedKebab = array_map( [ ComponentManifest::class, 'kebab' ], $rendered );
 			$partsKebab    = array_map( [ ComponentManifest::class, 'kebab' ], $parts );
-			foreach ( $parts as $part ) {
-				if ( 'root' !== $part && ! in_array( ComponentManifest::kebab( $part ), $renderedKebab, true ) ) {
-					$problems[] = sprintf( 'part %s: missing [data-scope="%s"][data-part="%s"]', $part, $scope, $part );
+			foreach ( $manifest->parts as $entry ) {
+				$part = $entry['name'];
+				if ( 'root' === $part || in_array( ComponentManifest::kebab( $part ), $renderedKebab, true ) ) {
+					continue;
 				}
+				// A part only some props render (a chart type's own) gets its own render.
+				if ( isset( $entry['fixture'] ) && is_array( $entry['fixture'] ) ) {
+					[ , $own ] = $renderRoot( array_merge( $manifest->fixture['parts'] ?? [], $entry['fixture'] ) );
+					// Its presence counts only from the shared render or its own; other
+					// names it renders feed the unknown-part check alone.
+					$names    = null === $own ? [] : self::partsIn( $own, $scope );
+					$rendered = array_values( array_unique( array_merge( $rendered, $names ) ) );
+					if ( in_array( ComponentManifest::kebab( $part ), array_map( [ ComponentManifest::class, 'kebab' ], $names ), true ) ) {
+						continue;
+					}
+				}
+				$problems[] = sprintf( 'part %s: missing [data-scope="%s"][data-part="%s"]', $part, $scope, $part );
 			}
 			sort( $rendered );
 			foreach ( $rendered as $part ) {
@@ -409,6 +431,38 @@ final class ManifestParity
 		}
 
 		return $problems;
+	}
+
+	/**
+	 * The class behind a component tag: an explicit alias, else a class in a
+	 * namespace registered with `Blade::componentNamespace()`, such as
+	 * `ecommerce-storefront::price` (#144).
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param  string $component The tag without `x-`.
+	 *
+	 * @return string|null The class, or null for an anonymous or unknown component.
+	 */
+	private static function componentClass( string $component ): ?string
+	{
+		$aliases = Blade::getClassComponentAliases();
+		if ( isset( $aliases[ $component ] ) ) {
+			return $aliases[ $component ];
+		}
+		if ( ! str_contains( $component, '::' ) ) {
+			return null;
+		}
+
+		try {
+			$class = ( new ComponentTagCompiler( $aliases, Blade::getClassComponentNamespaces(), Blade::getFacadeRoot() ) )
+				->componentClass( $component );
+		} catch ( InvalidArgumentException ) {
+			return null;
+		}
+
+		// An anonymous component resolves to a view name, not a class.
+		return class_exists( $class ) ? $class : null;
 	}
 
 	/**
@@ -547,13 +601,43 @@ final class ManifestParity
 		}
 
 		return match ( $prop['type'] ) {
-			'enum'    => array_values( array_filter( $prop['values'] ?? [], static fn ( string $value ): bool => $value !== ( $prop['default'] ?? null ) ) )[0] ?? null,
-			'boolean' => ! ( $prop['default'] ?? false ),
-			'number'  => is_int( $prop['default'] ?? null ) || is_float( $prop['default'] ?? null ) ? $prop['default'] + 1 : 1,
-			'object'  => 'classes' === $prop['name'] ? [ 'root' => 'apui-parity-sample' ] : [ 'sample' => 'apui-parity-sample' ],
-			'array'   => [ 'apui-parity-sample' ],
-			default   => 'apui-parity-sample',
+			'enum'     => array_values( array_filter( $prop['values'] ?? [], static fn ( string $value ): bool => $value !== ( $prop['default'] ?? null ) ) )[0] ?? null,
+			'boolean'  => ! ( $prop['default'] ?? false ),
+			'number'   => is_int( $prop['default'] ?? null ) || is_float( $prop['default'] ?? null ) ? $prop['default'] + 1 : 1,
+			'object'   => 'classes' === $prop['name'] ? [ 'root' => 'apui-parity-sample' ] : [ 'sample' => 'apui-parity-sample' ],
+			'array'    => [ 'apui-parity-sample' ],
+			// A callback's effect depends on other props (Table's rowLabel needs
+			// selectable rows), so the effect check leaves it to the stack's tests.
+			'function' => null,
+			default    => 'apui-parity-sample',
 		};
+	}
+
+	/**
+	 * The part names of a scope's elements in a render, the root's included.
+	 * Mirrors `partsIn()` in src/parity.ts.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param  DOMElement $root  The rendered root.
+	 * @param  string     $scope The component's data-scope.
+	 *
+	 * @return list<string> The part names.
+	 */
+	private static function partsIn( DOMElement $root, string $scope ): array
+	{
+		$names = [];
+		if ( $root->getAttribute( 'data-scope' ) === $scope && $root->hasAttribute( 'data-part' ) ) {
+			$names[] = $root->getAttribute( 'data-part' );
+		}
+		$xpath = new DOMXPath( $root->ownerDocument );
+		foreach ( $xpath->query( sprintf( '//*[@data-scope="%s"][@data-part]', $scope ) ) ?: [] as $element ) {
+			if ( $element instanceof DOMElement ) {
+				$names[] = $element->getAttribute( 'data-part' );
+			}
+		}
+
+		return array_values( array_unique( $names ) );
 	}
 
 	/**

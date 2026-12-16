@@ -23,7 +23,7 @@
   }
 
   .apui-app-shell[data-collapsed] {
-    grid-template-columns: var(--apui-sidebar-width-collapsed, 64px) minmax(0, 1fr);
+    grid-template-columns: var(--apui-sidebar-width-collapsed) minmax(0, 1fr);
   }
 
   /* Hidden until focused, then shown at the frame's inline start. */

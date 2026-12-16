@@ -1,0 +1,360 @@
+/*
+ * GlobalBar (#176, D-074, G17). Root `.apui-global-bar`: a report's scope
+ * and filters in one card above the page header, and under it, while a
+ * report mode is on, the mode strip (G63).
+ *
+ * Parts (scope `global-bar`): bar (the card, a labelled region), scope (row
+ * one: site, range, comparison, extra controls, timeZone, copyLink), and
+ * filters (row two: filtersLabel, filterList of filter items and the more
+ * chip, addFilter, clearAll). triggerDates is the resolved dates inside a
+ * Select, Combobox or DatePicker trigger. linkPanel is Copy link's
+ * fallback; overflowList and overflowItem fill the more chip's Popover;
+ * sheetTrigger and sheet are the narrow layout's bottom Drawer; mode,
+ * modeIcon, modeText and modeAction are the strip.
+ *
+ * The controller (`attachGlobalBar`) folds chips that would wrap: a folded
+ * row item gets data-overflow and `hidden`, its overflow item data-overflow
+ * without `hidden`, and the more chip loses `hidden` while it has
+ * data-count. The link panel carries `hidden` while closed. State is in the
+ * markup, so headless mode hides the same things (D-012); this file only
+ * makes sure `hidden` wins over the parts' own display. data-added rings a
+ * new chip.
+ *
+ * Narrow bars (under 40rem of their own width, a container query) keep row
+ * one's pickers, hide the filters row, the time zone, the resolved dates
+ * and Copy link's text, and show sheetTrigger, which opens the Drawer.
+ */
+@layer apui.components {
+  .apui-global-bar {
+    display: grid;
+    gap: var(--apui-space-2);
+    min-inline-size: 0;
+    container: apui-global-bar / inline-size;
+    color: var(--apui-text-default);
+    font-family: var(--apui-font-family-sans);
+    font-size: var(--apui-type-body-sm-font-size);
+    line-height: var(--apui-type-body-sm-line-height);
+  }
+
+  /* The card */
+  [data-scope='global-bar'][data-part='bar'] {
+    position: relative;
+    display: grid;
+    gap: var(--apui-space-2);
+    box-sizing: border-box;
+    min-inline-size: 0;
+    margin: 0;
+    padding-block: var(--apui-space-3);
+    padding-inline: var(--apui-space-4);
+    border: var(--apui-border-width) solid var(--apui-border-muted);
+    border-radius: var(--apui-card-radius);
+    background: var(--apui-surface-default);
+    box-shadow: var(--apui-elevation-raised);
+  }
+
+  /* Rows: they wrap rather than truncate, so German's longer labels fit. */
+  [data-scope='global-bar']:is([data-part='scope'], [data-part='filters']) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--apui-space-2);
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  /*
+   * The filters row doesn't wrap: the chip list shrinks to the space left
+   * beside the label, Add filter and Clear all, and the controller folds
+   * what doesn't fit into "+N more".
+   */
+  [data-scope='global-bar'][data-part='filters'] {
+    flex-wrap: nowrap;
+    padding-block-start: var(--apui-space-2);
+    border-block-start: var(--apui-border-width) solid var(--apui-border-muted);
+  }
+
+  [data-scope='global-bar'][data-part='triggerDates'] {
+    color: var(--apui-text-muted);
+    font-weight: var(--apui-font-weight-regular);
+    white-space: nowrap;
+    unicode-bidi: isolate;
+  }
+
+  /* Moves to the end of row one, and wraps to the next line before anything else does. */
+  [data-scope='global-bar'][data-part='timeZone'] {
+    display: inline-flex;
+    gap: var(--apui-space-1);
+    align-items: center;
+    margin-inline-start: auto;
+    color: var(--apui-text-muted);
+    font-size: var(--apui-type-caption-font-size);
+    line-height: var(--apui-type-caption-line-height);
+    white-space: nowrap;
+  }
+
+  [data-scope='global-bar'][data-part='timeZone'] svg {
+    flex: none;
+    inline-size: var(--apui-icon-size-sm);
+    block-size: var(--apui-icon-size-sm);
+  }
+
+  /* The zone name and offset read left to right in every language. */
+  [data-scope='global-bar'][data-part='timeZoneText'] {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  [data-scope='global-bar'][data-part='copyLink'][data-copied] {
+    color: var(--apui-color-success-text);
+  }
+
+  /* Copy link's fallback: the URL in a read-only field, under the button. */
+  [data-scope='global-bar'][data-part='linkPanel'] {
+    position: absolute;
+    inset-block-start: calc(100% + var(--apui-space-1));
+    inset-inline-end: 0;
+    z-index: var(--apui-z-dropdown);
+    display: grid;
+    gap: var(--apui-space-2);
+    box-sizing: border-box;
+    inline-size: min(28rem, 100%);
+    padding: var(--apui-space-3);
+    border: var(--apui-border-width) solid var(--apui-border-muted);
+    border-radius: var(--apui-menu-radius);
+    background: var(--apui-surface-overlay);
+    box-shadow: var(--apui-elevation-overlay);
+  }
+
+  /* Closed link panel, folded chips, unfolded overflow items, an empty more chip. */
+  [data-scope='global-bar'][data-part][hidden] {
+    display: none;
+  }
+
+  [data-scope='global-bar'][data-part='linkInput'] {
+    direction: ltr;
+  }
+
+  [data-scope='global-bar']:is(
+    [data-part='filtersLabel'],
+    [data-part='addFilter'],
+    [data-part='clearAll']
+  ) {
+    flex: none;
+  }
+
+  [data-scope='global-bar'][data-part='filtersLabel'] {
+    display: inline-flex;
+    gap: var(--apui-space-1);
+    align-items: center;
+    color: var(--apui-text-muted);
+    font-weight: var(--apui-font-weight-medium);
+  }
+
+  [data-scope='global-bar'][data-part='filtersLabel'] svg {
+    inline-size: var(--apui-icon-size-sm);
+    block-size: var(--apui-icon-size-sm);
+  }
+
+  /* The chips: one row once the controller has folded the rest into "+N more". */
+  [data-scope='global-bar'][data-part='filterList'] {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    gap: var(--apui-space-2);
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  [data-scope='global-bar']:is([data-part='filter'], [data-part='overflowItem']) {
+    display: inline-flex;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    border-radius: var(--apui-chip-radius);
+  }
+
+  /* A chip just added keeps a ring for a moment. */
+  [data-scope='global-bar'][data-part='filter'][data-added] {
+    outline: var(--apui-focus-ring-width) solid var(--apui-color-primary-border);
+    outline-offset: 2px;
+  }
+
+  /* Inside a chip's trigger: "Country is United States". */
+  [data-scope='global-bar']:is([data-part='filterDimension'], [data-part='filterValue']) {
+    font-weight: var(--apui-font-weight-medium);
+  }
+
+  [data-scope='global-bar'][data-part='filterOperator'] {
+    font-weight: var(--apui-font-weight-regular);
+  }
+
+  /* Values (dates, domains, URLs) are isolated, so they keep their own direction in RTL. */
+  [data-scope='global-bar'][data-part='filterValue'] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    unicode-bidi: isolate;
+  }
+
+  [data-scope='global-bar'][data-part='moreTrigger'] {
+    display: inline-flex;
+    gap: var(--apui-space-1);
+    align-items: center;
+    box-sizing: border-box;
+    block-size: var(--apui-control-height-md);
+    min-block-size: clamp(0px, (var(--apui-density, 1) - 1) * 220px, 44px);
+    margin: 0;
+    padding-block: 0;
+    padding-inline: var(--apui-space-3);
+    border: var(--apui-border-width) solid var(--apui-border-default);
+    border-radius: var(--apui-chip-radius);
+    background: transparent;
+    color: var(--apui-text-default);
+    font: inherit;
+    font-weight: var(--apui-font-weight-medium);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  [data-scope='global-bar'][data-part='moreTrigger']:hover {
+    background: var(--apui-state-hover);
+  }
+
+  [data-scope='global-bar'][data-part='moreTrigger'][aria-expanded='true'] {
+    border-color: var(--apui-border-strong);
+    background: var(--apui-state-hover);
+  }
+
+  [data-scope='global-bar'][data-part='moreTrigger']:focus-visible {
+    outline: var(--apui-focus-ring-width) solid var(--apui-focus-ring-color);
+    outline-offset: var(--apui-focus-ring-offset);
+  }
+
+  /* The more chip's Popover: every folded chip, still removable, then Clear all. */
+  [data-scope='global-bar'][data-part='overflowList'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--apui-space-2);
+    align-items: flex-start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The narrow layout's way into the bottom sheet. */
+  [data-scope='global-bar'][data-part='sheetTrigger'] {
+    display: none;
+  }
+
+  /* The sheet: Report scope, then Site, Date range, Compare with and Filters, stacked. */
+  [data-scope='global-bar'][data-part='sheet'] {
+    display: grid;
+    gap: var(--apui-space-4);
+  }
+
+  [data-scope='global-bar'][data-part='sheetSection'] {
+    display: grid;
+    gap: var(--apui-space-2);
+    justify-items: stretch;
+  }
+
+  [data-scope='global-bar'][data-part='sheetSection']
+    [data-scope='global-bar'][data-part='filterList'] {
+    flex-wrap: wrap;
+  }
+
+  [data-scope='global-bar'][data-part='sheetHeading'] {
+    margin: 0;
+    color: var(--apui-text-muted);
+    font-size: var(--apui-type-caption-font-size);
+    font-weight: var(--apui-font-weight-medium);
+    line-height: var(--apui-type-caption-line-height);
+  }
+
+  /* The report mode strip: no close button; modeAction is the way back. */
+  [data-scope='global-bar'][data-part='mode'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--apui-space-2);
+    align-items: center;
+    box-sizing: border-box;
+    padding-block: var(--apui-space-2);
+    padding-inline: var(--apui-space-4);
+    border: var(--apui-border-width) solid var(--apui-color-warning-border);
+    border-radius: var(--apui-card-radius);
+    background: var(--apui-color-warning-soft);
+    color: var(--apui-color-warning-soft-foreground);
+  }
+
+  [data-scope='global-bar'][data-part='modeIcon'] {
+    display: inline-flex;
+    flex: none;
+  }
+
+  [data-scope='global-bar'][data-part='modeIcon'] svg {
+    inline-size: var(--apui-icon-size-md);
+    block-size: var(--apui-icon-size-md);
+  }
+
+  [data-scope='global-bar'][data-part='modeText'] {
+    flex: 1 1 16rem;
+    min-inline-size: 0;
+  }
+
+  [data-scope='global-bar'][data-part='modeText'] b,
+  [data-scope='global-bar'][data-part='modeText'] strong {
+    font-weight: var(--apui-font-weight-semibold);
+  }
+
+  [data-scope='global-bar'][data-part='modeAction'] {
+    flex: none;
+    margin-inline-start: auto;
+    color: inherit;
+    font-weight: var(--apui-font-weight-medium);
+    text-decoration-line: underline;
+    text-underline-offset: 2px;
+  }
+
+  @container apui-global-bar (width < 40rem) {
+    [data-scope='global-bar']:is(
+      [data-part='filters'],
+      [data-part='timeZone'],
+      [data-part='extra'],
+      [data-part='triggerDates']
+    ) {
+      display: none;
+    }
+
+    [data-scope='global-bar'][data-part='sheetTrigger'] {
+      display: inline-flex;
+    }
+
+    /* Copy link keeps its name for screen readers and shows only its icon. */
+    [data-scope='global-bar'][data-part='copyLabel'] {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-scope='global-bar'][data-part='filter'] {
+      transition: outline-color var(--apui-motion-duration-moderate)
+        var(--apui-motion-ease-standard);
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-scope='global-bar'][data-part='mode'] {
+      border-color: CanvasText;
+    }
+
+    [data-scope='global-bar'][data-part='moreTrigger'] {
+      border-color: ButtonText;
+    }
+
+    [data-scope='global-bar'][data-part='filter'][data-added] {
+      outline-color: Highlight;
+    }
+  }
+}

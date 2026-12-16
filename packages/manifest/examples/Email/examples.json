@@ -1,0 +1,7 @@
+[
+  {
+    "id": "digest",
+    "title": "A weekly report digest",
+    "description": "Headline numbers that each link to the report, an AI-written summary labeled as such, sections of rows, a button and a footer that says why the recipient gets it and how to stop. The same data gives the HTML part and the plain-text part, and dark clients switch to the dark palette on their own."
+  }
+]

@@ -98,7 +98,7 @@ Two axes, each switched by an attribute on any element:
 
 ### Density (#22)
 
-Density changes spacing, never control sizes. To make controls smaller in a dense screen, pick a smaller size.
+Density changes spacing and navigation item heights, never control sizes. To make controls smaller in a dense screen, pick a smaller size.
 
 | Token | compact | default | comfortable |
 |---|---|---|---|
@@ -108,8 +108,10 @@ Density changes spacing, never control sizes. To make controls smaller in a dens
 | `--apui-row-height` | 32px | 40px | 48px |
 | `--apui-cell-padding-x` | 8px | 12px | 16px |
 | `--apui-field-gap` | 12px | 16px | 24px |
+| `--apui-nav-item-height` | 28px (`control-height.sm`) | 36px (`control-height.md`) | 44px (a literal, so presets keep it) |
+| `--apui-nav-group-height` | 28px | 28px | 40px |
 
-The per-mode values are tokens too (`--apui-panel-padding-compact` and so on), so a preset can change them. Component spacing aliases the semantic density tokens: `card.padding`, `table.row-height`, `table.cell-padding-x` and `menu.item-height`. For spacing of your own, multiply by the density: `calc(var(--apui-space-4) * var(--apui-density))`.
+The navigation heights (#147, D-088) are Menu's item and sub-menu item heights. In comfortable density, top-level items meet the 44px touch size and sub-menu items are 40px. The per-mode values are tokens too (`--apui-panel-padding-compact` and so on), so a preset can change them. Component spacing aliases the semantic density tokens: `card.padding`, `table.row-height`, `table.cell-padding-x` and `menu.item-height`. For spacing of your own, multiply by the density: `calc(var(--apui-space-4) * var(--apui-density))`.
 
 ```html
 <html data-density="compact">
@@ -199,7 +201,7 @@ The outputs are committed. `npm run build` checks them first and fails if the so
 1. Edit the JSON in `packages/tokens/tokens/`.
 2. Run `npm run tokens` (from the root or `packages/tokens`) to validate and regenerate.
 3. Run `npm test --workspace @artisanpack-ui/tokens`. Besides the schema and output tests, it checks:
-   - **Contrast:** WCAG 2.2 AA for every semantic pair in every theme, for the source and every preset. Text roles need 4.5:1 on every surface; control edges and focus need 3:1; glass text is checked over black, white, red and blue backdrops.
+   - **Contrast:** WCAG 2.2 AA for every semantic pair in every theme, for the source and every preset. Text roles need 4.5:1 on every surface; control edges and focus need 3:1; glass text is checked over black, white, red and blue backdrops, and every glass level over white, black, yellow, cyan, red and green spots under `--apui-backdrop-scrim`, with the tokens the glass rule swaps in (D-089).
    - **Spec fidelity:** every token in `design/tokens/tokens.json` exists under its name with the same value. A deliberate change to a spec value also needs the spec updated, or a recorded decision.
    - **Phase 0 map:** every target in the token audit either exists or has a resolution in [`phase-0-map.json`](phase-0-map.json).
 4. Commit the source and the regenerated outputs together.

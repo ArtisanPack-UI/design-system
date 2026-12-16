@@ -62,6 +62,13 @@
       "description": "Disables the input, the buttons and the chips."
     },
     {
+      "name": "readonly",
+      "type": "boolean",
+      "default": false,
+      "description": "Shows the value but blocks typing, choosing, removing chips and clearing: the listbox doesn't open, chips render without their remove buttons, and the clear button is hidden. Unlike disabled, the input stays focusable and the value is submitted. Emitted as data-readonly.",
+      "a11y": "Sets readonly on the input, so it's announced as read-only, not unavailable."
+    },
+    {
       "name": "required",
       "type": "boolean",
       "default": false,
@@ -257,7 +264,7 @@
     {
       "name": "chipRemove",
       "element": "button",
-      "description": "A chip's remove button, labelled by removeLabel."
+      "description": "A chip's remove button, labeled by removeLabel. Not rendered with readonly."
     },
     {
       "name": "control",
@@ -272,7 +279,7 @@
     {
       "name": "clearTrigger",
       "element": "button",
-      "description": "Clears the value. Rendered with clearable, hidden while there's no value."
+      "description": "Clears the value. Rendered with clearable, hidden while there's no value and with readonly."
     },
     {
       "name": "trigger",
@@ -404,10 +411,10 @@
     ],
     "requirements": [
       "The input is role combobox with aria-expanded, aria-controls, aria-autocomplete=list and aria-activedescendant on the highlighted option.",
-      "The listbox is role listbox, labelled by the label; with multiple it sets aria-multiselectable, and chosen options set aria-selected.",
+      "The listbox is role listbox, labeled by the label; with multiple it sets aria-multiselectable, and chosen options set aria-selected.",
       "Matches are shown with weight and an underline, not color.",
       "The result count is announced as the list changes (translated); the empty state explains what to do next.",
-      "Each chip's remove button is labelled “Remove {label}”; removing a chip with Backspace is announced through the status region.",
+      "Each chip's remove button is labeled “Remove {label}”; removing a chip with Backspace is announced through the status region.",
       "The label is always visible and linked with for/id; hint and error are linked with aria-describedby; invalid sets aria-invalid.",
       "Visible focus ring on the box while the input (control) has :focus-visible; the highlighted option shows the hover tint and, from the keyboard, the ring.",
       "The listbox opens under the control at its start edge and mirrors in RTL; it flips when there's no room.",

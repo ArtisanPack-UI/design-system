@@ -3,7 +3,10 @@
   "compilerOptions": {
     "outDir": "./dist",
     "types": ["vitest/globals", "node"],
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "paths": {
+      "@artisanpack-ui/tokens/email": ["../tokens/src/email.ts"]
+    }
   },
   "include": ["src", "test"],
   "exclude": ["dist", "node_modules"]

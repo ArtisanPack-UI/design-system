@@ -1,0 +1,219 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "name": "SummaryCallout",
+  "description": "One sentence that answers the page's question before any chart, with its figures emphasised. The ai variant leads with an AI label and has an Explain button that opens a Popover listing the figures behind the sentence; the plain variant is a rule-based sentence with no label. While the AI writes, skeleton lines and a status take the sentence's place.",
+  "status": "draft",
+  "issue": 178,
+  "rootClass": "apui-summary-callout",
+  "stacks": {
+    "livewire": {
+      "name": "summary-callout",
+      "capabilities": [
+        "explain and caption are also named slots; wire:model binds open through $wire.entangle()"
+      ]
+    },
+    "react": {
+      "name": "SummaryCallout"
+    },
+    "vue": {
+      "name": "SummaryCallout",
+      "capabilities": ["#explain and #caption slots; v-model:open binds the Explain popover"]
+    }
+  },
+  "props": [
+    {
+      "name": "variant",
+      "type": "enum",
+      "values": ["ai", "plain"],
+      "default": "plain",
+      "description": "ai: written by AI, so it always leads with the AI label. plain: a rule-based sentence, with no label. Never put AI text in the plain variant, or plain text beside an AI label. Emitted as data-variant."
+    },
+    {
+      "name": "state",
+      "type": "enum",
+      "values": ["ready", "writing"],
+      "default": "ready",
+      "description": "writing: skeleton lines in place of the sentence, writingLabel beside an xs spinner, and aria-busy on the root, while the AI writes. Fall back to the plain variant if it fails or takes too long. Emitted as data-state."
+    },
+    {
+      "name": "caption",
+      "type": "node",
+      "description": "The line under the sentence: where it came from, such as \"Written by AI from this report's totals. No visitor-level data is sent.\", or \"Summary from the numbers below\"."
+    },
+    {
+      "name": "explain",
+      "type": "node",
+      "description": "The Explain popover's content: the figures the sentence used, as a list, a note, and actions such as Copy summary and Use the plain summary. Set, it shows the Explain button."
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the Explain popover is open. Livewire binds it with wire:model, Vue with v-model:open."
+    },
+    {
+      "name": "aiLabel",
+      "type": "string",
+      "default": "AI",
+      "description": "The AI label's text, in the ai variant. Livewire defaults it through __( 'AI' )."
+    },
+    {
+      "name": "aiDescription",
+      "type": "string",
+      "default": "Written by AI",
+      "description": "Hidden text after the AI label, so a screen reader hears what the badge means. Livewire defaults it through __( 'Written by AI' )."
+    },
+    {
+      "name": "explainLabel",
+      "type": "string",
+      "default": "Explain",
+      "description": "The Explain button's text. Livewire defaults it through __( 'Explain' )."
+    },
+    {
+      "name": "explainTitle",
+      "type": "string",
+      "default": "How this summary was written",
+      "description": "The Explain popover's title, which names it. Livewire defaults it through __( 'How this summary was written' )."
+    },
+    {
+      "name": "writingLabel",
+      "type": "string",
+      "default": "Writing summary…",
+      "description": "The status while writing. Livewire defaults it through __( 'Writing summary…' )."
+    },
+    {
+      "name": "classes",
+      "type": "object",
+      "description": "Extra classes per part, such as { text: '…' }."
+    }
+  ],
+  "variants": ["ai", "plain"],
+  "parts": [
+    {
+      "name": "root",
+      "element": "div",
+      "description": "The callout: data-variant, data-state, and aria-busy while writing. Place it in a Card or a WidgetFrame's body."
+    },
+    {
+      "name": "body",
+      "element": "div",
+      "description": "The AI label and the sentence, on one row."
+    },
+    {
+      "name": "aiLabel",
+      "element": "span",
+      "description": "The AI label, in the ai variant: a soft secondary Badge (.apui-badge, sm) with a sparkles icon and aiLabel, then aiDescription as hidden text."
+    },
+    {
+      "name": "text",
+      "element": "p",
+      "description": "The sentence, at body-lg: the default slot. Wrap each figure or name it turns on, such as \"10%\" or \"organic search\", in a mark: it's semibold on a primary soft tint, so emphasis is never color alone. AI output is untrusted: never render it as HTML. Have the AI return the sentence as text segments, escape each, and add the marks yourself."
+    },
+    {
+      "name": "placeholder",
+      "element": "div",
+      "description": "While writing: two Skeleton text lines in the sentence's place, hidden from screen readers.",
+      "fixture": {
+        "state": "writing"
+      }
+    },
+    {
+      "name": "meta",
+      "element": "div",
+      "description": "The row under the sentence: the Explain button, the caption and the status."
+    },
+    {
+      "name": "explainTrigger",
+      "element": "button",
+      "description": "Opens the Explain popover: a ghost, primary, xs Button with an info icon and explainLabel, aria-haspopup=dialog, aria-expanded and aria-controls."
+    },
+    {
+      "name": "caption",
+      "element": "span",
+      "description": "Where the sentence came from."
+    },
+    {
+      "name": "status",
+      "element": "span",
+      "description": "While writing: an xs Loading spinner and writingLabel. It isn't a live region; the page's Announcer reads the sentence once it lands.",
+      "fixture": {
+        "state": "writing"
+      }
+    },
+    {
+      "name": "explain",
+      "element": "div",
+      "description": "The Explain panel: a Popover (.apui-popover, Popover's parts and scope), non-modal role=dialog, named by explainTitle."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "description": "The sentence. Wrap the figures it turns on in mark (the emphasis part)."
+    },
+    {
+      "name": "caption",
+      "description": "Replaces the caption prop."
+    },
+    {
+      "name": "explain",
+      "description": "Replaces the explain prop."
+    }
+  ],
+  "events": [
+    {
+      "name": "open-change",
+      "description": "The Explain popover opened or closed itself: the button, Escape or an outside click. Setting open doesn't fire it.",
+      "payload": "boolean"
+    }
+  ],
+  "a11y": {
+    "element": "div",
+    "keyboard": [
+      {
+        "keys": "Enter, Space",
+        "action": "On the Explain button: opens the popover and moves focus into it."
+      },
+      {
+        "keys": "Escape",
+        "action": "Closes the popover and returns focus to the Explain button."
+      }
+    ],
+    "requirements": [
+      "The AI label is text (\"AI\") with hidden aiDescription, never an icon alone; AI and plain sentences are never mixed in one callout.",
+      "Emphasis is semibold as well as tinted, so it never relies on color; in forced colors it is Mark and MarkText.",
+      "While writing the root is aria-busy, the skeleton is hidden from screen readers and the status is visible text. The callout never announces itself: the page's Announcer reads the new sentence.",
+      "The Explain button is a Button with aria-haspopup=dialog, aria-expanded and aria-controls; the popover is Popover's non-modal dialog named by explainTitle, focus moves in when it opens and back on Escape.",
+      "Explain lists every figure the sentence uses, so each claim can be checked.",
+      "Text keeps 4.5:1: the sentence on the surface, the emphasis's primary soft foreground on its tint, the caption in muted text."
+    ],
+    "wcag": ["1.3.1", "1.4.1", "1.4.3", "2.1.1", "2.4.3", "2.4.7", "4.1.2"]
+  },
+  "tokens": [
+    "--apui-color-primary-soft",
+    "--apui-color-primary-soft-foreground",
+    "--apui-font-family-sans",
+    "--apui-font-weight-semibold",
+    "--apui-radius-sm",
+    "--apui-text-default",
+    "--apui-text-muted",
+    "--apui-type-body-lg-font-size",
+    "--apui-type-body-lg-line-height",
+    "--apui-type-body-sm-font-size",
+    "--apui-type-body-sm-line-height",
+    "--apui-type-caption-font-size",
+    "--apui-type-caption-line-height"
+  ],
+  "fixture": {
+    "content": "Sessions are up 10% on the previous 28 days.",
+    "props": {
+      "variant": "ai"
+    },
+    "parts": {
+      "caption": "Written by AI from this report's totals.",
+      "explain": "Sessions: 24,615 against 22,418 (+9.8%).",
+      "open": true
+    },
+    "states": []
+  }
+}

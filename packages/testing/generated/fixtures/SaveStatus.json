@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "component": "SaveStatus",
+  "rootClass": "apui-save-status",
+  "stacks": [
+    "livewire",
+    "react",
+    "vue"
+  ],
+  "names": {
+    "livewire": "save-status",
+    "react": "SaveStatus",
+    "vue": "SaveStatus"
+  },
+  "cases": [
+    {
+      "id": "size=sm state=default",
+      "props": {
+        "status": "saved",
+        "throttle": 0,
+        "size": "sm"
+      },
+      "state": "default",
+      "content": null
+    },
+    {
+      "id": "size=md state=default",
+      "props": {
+        "status": "saved",
+        "throttle": 0,
+        "size": "md"
+      },
+      "state": "default",
+      "content": null
+    }
+  ],
+  "sheets": [
+    {
+      "id": "light",
+      "theme": "light",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "dark",
+      "theme": "dark",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "high-contrast",
+      "theme": "high-contrast",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "rtl",
+      "theme": "light",
+      "density": "default",
+      "dir": "rtl"
+    }
+  ]
+}

@@ -143,6 +143,44 @@ it( 'matches its manifest', function ( string $component ): void {
 
 Options: `ignoreEffects` exempts props whose effect doesn't show in static markup, and `ignoreDeclared` exempts internal props or events from the declared check. React components have no runtime prop list, so pass `declared: { props, events }` to check theirs.
 
+## Satellite packages
+
+A package outside the design system, such as the ecommerce storefront's `ec-*` components, runs the same gates on its own components (#144). Its manifests live in the package (a `manifests/` folder, one `<Name>.json` each) and are **external**: they keep the schema and the props, parts, states, a11y and fixture checks, but may use their own root class and token prefix (`ec-price`, `--ec-price-gap`), ship in any stacks (`"vue": false` until the Vue port exists) and name their props their own way (`withTax`). Mark them with `"external": true` in each manifest, or with `"external": true` in the gates config and `--external` on the CLI.
+
+The Livewire repo writes the fixtures and the Blade HTML, with the package's own tag:
+
+```sh
+npx apui-gates fixtures --manifests manifests --out build/gates/fixtures --external
+```
+
+```php
+use ArtisanPackUI\DesignSystem\Testing\BladeFixtureHost;
+
+it( 'renders the storefront fixtures', function (): void {
+	$host = new BladeFixtureHost( dirname( __DIR__ ) . '/build/gates/fixtures', prefix: 'x-ecommerce-storefront::' );
+	$host->write( [ 'Price' ], dirname( __DIR__ ) . '/build/gates/html/livewire' ); // <x-ecommerce-storefront::price>
+} )->group( 'gates' );
+```
+
+`prefix` goes before each manifest's Livewire name; `tags: [ 'Price' => 'x-ecommerce-storefront::price' ]` sets a whole tag per component instead. The React and Vue repos compare against that HTML: CI makes it available to their gates job (as an artifact from the Livewire repo, or by checking it out and running the Pest group as the `prepare` step), and their config points `stacks.livewire.html` at it beside their own host:
+
+```json
+{
+  "components": ["Price"],
+  "manifests": "manifests",
+  "external": true,
+  "css": ["node_modules/@artisanpack-ui/css/dist/index.css", "dist/storefront.css"],
+  "stacks": {
+    "livewire": { "html": "build/gates/html/livewire" },
+    "react": { "host": "test/fixture-host.tsx" }
+  },
+  "baselines": "test/baselines",
+  "out": "build/gates"
+}
+```
+
+Parity takes the same options: `expectReactParity(Price, 'Price', { manifests, external: true })` (and Vue's), and in Pest `expect( $manifest )->toMatchManifest( [ 'tag' => 'x-ecommerce-storefront::price', 'declared' => false ] )` for an anonymous component, with the manifest loaded through `ComponentManifest::fromArray()`. `test/reference/satellite/` is a working example: a `Price` in Livewire and React, rendered as `<x-ecommerce-storefront::price>`.
+
 ## Reference Probe
 
 `test/reference/` holds a test-only Probe component in all three stacks, plus a broken twin in each. The tests prove the harness end to end. All stacks render identical pixels, axe and the manifest checks pass, and the TypeScript and PHP parity checks report the same problems for the broken twins (`parity-expectations.json`). CI runs `npm run gates` on it and uploads the artifact.

@@ -165,6 +165,31 @@ describe('AppShell', () => {
     await page.close();
   });
 
+  it('sizes nav items from the density tokens: 36px, 28px compact, 44px comfortable (#147)', async () => {
+    const sub = `<nav class="apui-menu"><ul data-scope="menu" data-part="list"><li><ul data-scope="menu" data-part="sub"><li><a id="sub" data-scope="menu" data-part="item" href="#">Invoices</a></li></ul></li></ul></nav>`;
+    for (const [density, item, group] of [
+      ['default', 36, 28],
+      ['compact', 28, 28],
+      ['comfortable', 44, 40],
+    ] as const) {
+      const page = await open(shell('', sub), `data-theme="light" data-density="${density}"`);
+      expect((await rect(page, '#item')).height).toBe(item);
+      expect((await rect(page, '#sub')).height).toBe(group);
+      await page.close();
+    }
+  });
+
+  it('takes the collapsed width and nav item height from custom properties (#147)', async () => {
+    const page = await open(
+      shell(
+        'data-collapsed data-collapsible style="--apui-sidebar-width-collapsed: 80px; --apui-nav-item-height: 48px"',
+      ),
+    );
+    expect((await rect(page, '#sidebar')).width).toBe(80);
+    expect((await rect(page, '#item')).height).toBe(48);
+    await page.close();
+  });
+
   it('hides the skip link until it is focused', async () => {
     const page = await open(shell());
     expect((await rect(page, '#skip')).width).toBeLessThanOrEqual(1);
@@ -222,6 +247,113 @@ describe('PageHeader', () => {
     const title = await rect(page, '#title');
     const actions = await rect(page, '#actions');
     expect(actions.x).toBeGreaterThan(title.x + title.width);
+    await page.close();
+  });
+
+  const withMedia = (meta: string, dir = 'ltr', width = 1024) =>
+    open(
+      `
+      <div class="apui-page-header">
+        <div data-scope="page-header" data-part="row">
+          <div id="lead">
+            ${meta}
+            <div id="media" data-scope="page-header" data-part="media"><span id="avatar" style="display:block;inline-size:36px;block-size:36px"></span></div>
+            <h1 id="title" data-scope="page-header" data-part="title">Olivia Rhye</h1>
+            <p id="desc" data-scope="page-header" data-part="description">Customer since March 2024.</p>
+          </div>
+          <div id="actions" data-scope="page-header" data-part="actions"><button>Edit</button></div>
+        </div>
+      </div>`,
+      `data-theme="light" dir="${dir}"`,
+      width,
+    );
+
+  it('puts the media before the title, on its row, with the description under the title', async () => {
+    const page = await withMedia('');
+    const media = await rect(page, '#media');
+    const title = await rect(page, '#title');
+    const desc = await rect(page, '#desc');
+    expect(media.x + media.width + 12).toBe(title.x);
+    expect(desc.x).toBe(title.x);
+    expect(desc.y).toBeGreaterThanOrEqual(title.y + title.height);
+    expect(media.y).toBe(title.y);
+    const avatar = await rect(page, '#avatar');
+    expect(
+      Math.abs(avatar.y + avatar.height / 2 - (title.y + title.height / 2)),
+    ).toBeLessThanOrEqual(1);
+    const actions = await rect(page, '#actions');
+    expect(actions.x + actions.width).toBe(1024);
+    expect(actions.y + actions.height).toBe(desc.y + desc.height);
+    await page.close();
+  });
+
+  it('keeps the meta row over the title, not over the media', async () => {
+    const page = await withMedia(
+      '<div id="meta" data-scope="page-header" data-part="meta">Active</div>',
+    );
+    const meta = await rect(page, '#meta');
+    const media = await rect(page, '#media');
+    const title = await rect(page, '#title');
+    expect(meta.x).toBe(title.x);
+    expect(meta.y + meta.height).toBeLessThanOrEqual(title.y);
+    expect(media.y).toBe(title.y);
+    await page.close();
+  });
+
+  it('mirrors the media to the inline start in RTL', async () => {
+    const page = await withMedia('', 'rtl');
+    const media = await rect(page, '#media');
+    const title = await rect(page, '#title');
+    expect(media.x).toBeGreaterThan(title.x + title.width);
+    await page.close();
+  });
+
+  it('keeps the media beside the title at 320px', async () => {
+    const page = await withMedia('', 'ltr', 320);
+    const media = await rect(page, '#media');
+    const title = await rect(page, '#title');
+    expect(media.y).toBe(title.y);
+    expect(title.x + title.width).toBeLessThanOrEqual(320);
+    await page.close();
+  });
+
+  it('caps a bare image in the media at an md control high', async () => {
+    const page = await open(`
+      <div class="apui-page-header">
+        <div data-scope="page-header" data-part="row">
+          <div>
+            <div data-scope="page-header" data-part="media"><img id="logo" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='100'/%3E"></div>
+            <h1 data-scope="page-header" data-part="title">Apexify</h1>
+          </div>
+        </div>
+      </div>`);
+    const logo = await rect(page, '#logo');
+    expect(logo.height).toBe(36);
+    expect(logo.width).toBe(72);
+    await page.close();
+  });
+
+  it('shrinks a wide logo to leave the title room at 320px', async () => {
+    const page = await open(
+      `
+      <div class="apui-page-header">
+        <div data-scope="page-header" data-part="row">
+          <div id="lead">
+            <div data-scope="page-header" data-part="media"><img id="logo" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='100'/%3E"></div>
+            <h1 id="title" data-scope="page-header" data-part="title">Apexify</h1>
+          </div>
+        </div>
+      </div>`,
+      'data-theme="light"',
+      320,
+    );
+    const lead = await rect(page, '#lead');
+    const logo = await rect(page, '#logo');
+    const title = await rect(page, '#title');
+    expect(logo.width).toBeLessThanOrEqual(lead.width * 0.4 + 0.5);
+    expect(logo.width / logo.height).toBeCloseTo(10, 0);
+    expect(title.x).toBeGreaterThanOrEqual(logo.x + logo.width);
+    expect(title.x + title.width).toBeLessThanOrEqual(320);
     await page.close();
   });
 });

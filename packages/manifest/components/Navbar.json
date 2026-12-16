@@ -36,9 +36,9 @@
     {
       "name": "surface",
       "type": "enum",
-      "values": ["default", "glass"],
+      "values": ["default", "glass-subtle", "glass", "glass-strong"],
       "default": "default",
-      "description": "The surface. Emitted as data-surface. Glass falls back to the raised surface under reduced transparency and without backdrop-filter, and is opaque in high contrast."
+      "description": "The surface. Emitted as data-surface. Glass falls back to the raised surface under reduced transparency and without backdrop-filter, and is opaque in high contrast. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder."
     },
     {
       "name": "sticky",

@@ -112,7 +112,7 @@ return [
 			[
 				'name'        => 'content',
 				'element'     => 'div',
-				'description' => 'The item\'s panel: role region, labelled by its trigger and hidden while closed. The spec calls it panel; Zag\'s itemContent, named content as in Tabs (D-019).',
+				'description' => 'The item\'s panel: role region, labeled by its trigger and hidden while closed. The spec calls it panel; Zag\'s itemContent, named content as in Tabs (D-019).',
 			],
 		],
 		'events'      => [
@@ -142,7 +142,7 @@ return [
 					'action' => 'Moves to the first or last trigger.',
 				],
 			],
-			'requirements' => [ 'Each trigger is a button inside a heading (headingLevel), with aria-expanded and aria-controls pointing at its panel.', 'Each panel is role=region, labelled by its trigger, and hidden while its item is closed.', 'Disabled items set disabled on the trigger and are skipped by the arrow keys.', 'The chevron is aria-hidden; the open state is in aria-expanded, not in the icon alone.', 'Don\'t hide required form fields in collapsed items.', 'The focus ring shows on the focused trigger, inset so the container doesn\'t clip it.', 'Every part keeps a stable, server-rendered id in Livewire (D-015).' ],
+			'requirements' => [ 'Each trigger is a button inside a heading (headingLevel), with aria-expanded and aria-controls pointing at its panel.', 'Each panel is role=region, labeled by its trigger, and hidden while its item is closed.', 'Disabled items set disabled on the trigger and are skipped by the arrow keys.', 'The chevron is aria-hidden; the open state is in aria-expanded, not in the icon alone.', 'Don\'t hide required form fields in collapsed items.', 'The focus ring shows on the focused trigger, inset so the container doesn\'t clip it.', 'Every part keeps a stable, server-rendered id in Livewire (D-015).' ],
 			'wcag'         => [ '1.3.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.6', '2.4.7', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-radius-lg', '--apui-border-width', '--apui-border-muted', '--apui-surface-default', '--apui-panel-padding', '--apui-state-hover', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-motion-duration-fast', '--apui-motion-ease-standard', '--apui-focus-ring-color' ],
@@ -217,9 +217,9 @@ return [
 			[
 				'name'        => 'surface',
 				'type'        => 'enum',
-				'values'      => [ 'default', 'glass' ],
+				'values'      => [ 'default', 'glass-subtle', 'glass', 'glass-strong' ],
 				'default'     => 'default',
-				'description' => 'The alert\'s surface. Emitted as data-surface. Glass keeps default text and tints only the icon; it falls back to the raised surface under reduced transparency and in high contrast.',
+				'description' => 'The alert\'s surface. Emitted as data-surface. Glass keeps default text and tints only the icon; it falls back to the raised surface under reduced transparency and in high contrast. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder.',
 			],
 			[
 				'name'        => 'icon',
@@ -335,6 +335,92 @@ return [
 			],
 			'parts'  => [
 				'actions' => 'Update card',
+			],
+			'states' => [],
+		],
+	],
+	'Announcer'         => [
+		'name'        => 'Announcer',
+		'description' => 'The page\'s one live region, for filter changes, refreshed headline numbers and status changes. Anything on the page asks it to speak with a bubbling announce event, so no widget announces on its own; messages close together are read as one sentence. ReportShell includes one; render it on its own once per page elsewhere.',
+		'status'      => 'draft',
+		'issue'       => 175,
+		'rootClass'   => 'apui-announcer',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'announcer',
+				'capabilities' => [ 'The apuiAnnouncer Alpine component attaches attachAnnouncer to the server-rendered regions; the root is wire:ignore, so a morph never empties a region mid-sentence', 'Speak from a Livewire component with $this->dispatch( \'announce\', message: __( \'Report updated.\' ) ), or from Alpine with $dispatch( \'announce\', { message } )' ],
+			],
+			'react'    => [
+				'name'         => 'Announcer',
+				'capabilities' => [ 'Built on useAnnouncer from @artisanpack-ui/behavior/react; the regions render empty and the controller writes them', 'announceFrom( element, message ) from @artisanpack-ui/behavior speaks from anywhere on the page' ],
+			],
+			'vue'      => [
+				'name'         => 'Announcer',
+				'capabilities' => [ 'Built on useAnnouncer from @artisanpack-ui/behavior/vue; the regions render empty and the controller writes them', 'announceFrom( element, message ) from @artisanpack-ui/behavior speaks from anywhere on the page' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'delay',
+				'type'        => 'number',
+				'default'     => 150,
+				'description' => 'Messages arriving within this many ms of each other are read as one utterance, in order; a message repeated in that window is read once.',
+				'a11y'        => '"Filter added: Country is United States." and "Report updating." become one sentence, not two interruptions.',
+			],
+			[
+				'name'        => 'throttle',
+				'type'        => 'number',
+				'default'     => 0,
+				'description' => 'The least time between two utterances of the same politeness, in ms. What arrives meanwhile is read together afterwards.',
+			],
+			[
+				'name'        => 'clearAfter',
+				'type'        => 'number',
+				'default'     => 7000,
+				'description' => 'Empties the region this many ms after speaking, so reading the page later doesn\'t find a stale sentence. 0 keeps the text.',
+			],
+			[
+				'name'        => 'listen',
+				'type'        => 'enum',
+				'values'      => [ 'window', 'none' ],
+				'default'     => 'window',
+				'description' => 'window hears announce events from anywhere: bubbling from an element, teleported panels and drawers, and Livewire\'s dispatch(). none speaks only through announce() on the component.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { polite: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'Holds the two regions, visually hidden. Rendered with the page, empty, so the regions exist before anything is said.',
+			],
+			[
+				'name'        => 'polite',
+				'element'     => 'div',
+				'description' => 'The polite region: role=status, aria-live=polite, aria-atomic=true. Every message unless it asks for assertive.',
+			],
+			[
+				'name'        => 'assertive',
+				'element'     => 'div',
+				'description' => 'The assertive region: aria-live=assertive, aria-atomic=true. Only for errors that need attention now.',
+			],
+		],
+		'slots'       => [],
+		'events'      => [],
+		'a11y'        => [
+			'element'      => 'div',
+			'role'         => 'status',
+			'requirements' => [ 'One announcer per page, owned by the shell; widgets dispatch announce events and never carry a live region of their own.', 'Anything on the page asks it to speak by dispatching a bubbling announce event with detail { message, politeness? } (announceFrom() in @artisanpack-ui/behavior; $dispatch or Livewire\'s dispatch() in Blade). With several announcers on a page, the first one attached reads each event once.', 'Both regions are in the page from the first render, empty, so the first message is read.', 'The polite region is role=status with aria-atomic=true; the assertive one is aria-live=assertive, and is only for errors.', 'Messages within delay ms are read as one utterance, each once; an identical message later is read again (the region empties first).', 'The region empties clearAfter ms after speaking.', 'The app decides what is worth saying: a filter change once, a ticking number only on a meaningful change and at most once a minute, a status change once each. A Read summary button gives the rest on request.', 'Every message is a whole translatable sentence.' ],
+			'wcag'         => [ '1.3.1', '4.1.3' ],
+		],
+		'tokens'      => [],
+		'fixture'     => [
+			'props'  => [
+				'listen' => 'none',
 			],
 			'states' => [],
 		],
@@ -507,7 +593,7 @@ return [
 			'requirements' => [ 'The sidebar is an aside (complementary landmark) named with label; the content is a main landmark.', 'A skip link to the main landmark is the first focusable element.', 'The current navigation item uses aria-current=page (Menu).', 'Collapsed, the sidebar\'s Menu items show only their icons; their labels stay in the accessibility tree.', 'The collapse button is aria-pressed while collapsed, and named with collapseLabel.', 'Layout uses logical properties, so the sidebar sits at the inline end in RTL; on a narrow viewport the islands stack.', 'Keep 5 to 8 top-level items; group the rest under section titles.' ],
 			'wcag'         => [ '1.3.1', '1.3.2', '1.4.10', '1.4.11', '2.1.1', '2.4.1', '2.4.3', '2.4.7', '4.1.2' ],
 		],
-		'tokens'      => [ '--apui-sidebar-width', '--apui-sidebar-width-collapsed', '--apui-shell-gutter', '--apui-panel-gap', '--apui-radius-lg', '--apui-border-width', '--apui-border-muted', '--apui-surface-page', '--apui-surface-default', '--apui-selected-bg', '--apui-state-hover', '--apui-control-height-sm', '--apui-text-default', '--apui-text-muted', '--apui-focus-ring-color' ],
+		'tokens'      => [ '--apui-sidebar-width', '--apui-sidebar-width-collapsed', '--apui-nav-item-height', '--apui-shell-gutter', '--apui-panel-gap', '--apui-radius-lg', '--apui-border-width', '--apui-border-muted', '--apui-surface-page', '--apui-surface-default', '--apui-selected-bg', '--apui-state-hover', '--apui-control-height-sm', '--apui-text-default', '--apui-text-muted', '--apui-focus-ring-color' ],
 		'fixture'     => [
 			'content' => 'Page content',
 			'props'   => [
@@ -741,7 +827,7 @@ return [
 		'events'      => [],
 		'a11y'        => [
 			'element'      => 'span',
-			'requirements' => [ 'Not interactive: a badge is never a button or a link. Use a Button or a filter chip for that.', 'The label is always present; the dot and the icon are aria-hidden.', 'Soft and solid badges keep 4.5:1 text on their fill in every theme; outline and ghost on the surface.', 'In high contrast, soft badges gain an edge in the tone\'s border color.', 'In forced colors the badge keeps an edge and the dot uses CanvasText.' ],
+			'requirements' => [ 'Not interactive: a badge is never a button or a link. Use a Button for that, or a FilterChip for a filter people can open or clear.', 'The label is always present; the dot and the icon are aria-hidden.', 'Soft and solid badges keep 4.5:1 text on their fill in every theme; outline and ghost on the surface.', 'In high contrast, soft badges gain an edge in the tone\'s border color.', 'In forced colors the badge keeps an edge and the dot uses CanvasText.' ],
 			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11' ],
 		],
 		'tokens'      => [ '--apui-badge-radius', '--apui-color-neutral-soft', '--apui-color-neutral-soft-foreground', '--apui-color-neutral', '--apui-color-neutral-foreground', '--apui-color-neutral-border', '--apui-color-neutral-text', '--apui-type-caption-font-size', '--apui-type-body-sm-font-size', '--apui-font-weight-medium', '--apui-text-default', '--apui-radius-full' ],
@@ -1437,9 +1523,9 @@ return [
 			[
 				'name'        => 'surface',
 				'type'        => 'enum',
-				'values'      => [ 'default', 'raised', 'sunken', 'glass' ],
+				'values'      => [ 'default', 'raised', 'sunken', 'glass-subtle', 'glass', 'glass-strong' ],
 				'default'     => 'default',
-				'description' => 'The surface. Emitted as data-surface. Glass falls back to raised under reduced transparency and in high contrast.',
+				'description' => 'The surface. Emitted as data-surface. Glass falls back to raised under reduced transparency and in high contrast. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder.',
 			],
 			[
 				'name'        => 'interactive',
@@ -1843,7 +1929,7 @@ return [
 	],
 	'Chart'             => [
 		'name'        => 'Chart',
-		'description' => 'A bar, line, area or donut chart in a Card, drawn as inline SVG from tokens: series colors --apui-chart-1…6 in fixed order, a recessive grid, and a tooltip on hover and keyboard focus of each mark. Every stack computes the same geometry, so there is no chart library. Every chart has a title, a legend for two or more series, and a data table view.',
+		'description' => 'A bar, line, area, donut or heatmap chart in a Card, drawn as inline SVG from tokens: series colors --apui-chart-1…6 in fixed order, a recessive grid, and a tooltip on hover and keyboard focus of each mark. Every stack computes the same geometry, so there is no chart library. Every chart has a title, a legend for two or more series, and a data table view. 1.1 adds a comparison series for the previous period, annotations, data gaps and the still-processing tail, unusual days with their usual range, ranked horizontal bars with an Other row, and the hour-by-weekday heatmap (D-064).',
 		'status'      => 'draft',
 		'issue'       => 63,
 		'rootClass'   => 'apui-chart',
@@ -1851,6 +1937,7 @@ return [
 			'livewire' => [
 				'name'         => 'chart',
 				'capabilities' => [ 'Rendered on the server: wire:poll and Livewire updates redraw it, and the tooltip (apuiChart) keeps working through the morph', 'The actions slot holds header controls, such as a range switch bound with wire:model.live', '2.x series in ApexCharts\' shape still work: [{ name, data }] or a plain array of values, with labels' ],
+				'differences'  => [ 'Until ChartGeometry\'s PHP port takes on the 1.1 additions (livewire-ui-components#173 and #174), Livewire draws the charts it drew before and ignores the comparison series, annotations, gaps, processing, anomalies, expected, orientation, limit, other, type heatmap, patterns, directLabels, dimension, selected, threshold, band, labelEvery and strings; annotation-select, anomaly-select and mark-select don\'t fire. The Blade examples that use them say so.' ],
 			],
 			'react'    => [
 				'name'         => 'Chart',
@@ -1865,15 +1952,15 @@ return [
 			[
 				'name'        => 'type',
 				'type'        => 'enum',
-				'values'      => [ 'bar', 'line', 'area', 'donut' ],
+				'values'      => [ 'bar', 'line', 'area', 'donut', 'heatmap' ],
 				'default'     => 'bar',
-				'description' => 'Bars from zero (one series: the first), lines, lines with a soft fill below, or a donut of the first series\' values. Emitted as data-type.',
+				'description' => 'Bars from zero (one series: the first), lines, lines with a soft fill below, a donut of the first series\' values, or a heatmap: a row per series and a column per label, each cell a step of --apui-chart-sequential-1…5. Emitted as data-type.',
 			],
 			[
 				'name'        => 'series',
 				'type'        => 'array',
 				'required'    => true,
-				'description' => 'The data: [{ name, data: number[] }], or a plain array of values for one series named by title. data lines up with labels. Anything that isn\'t a finite number is a gap. Series take --apui-chart-1…6 in order; keep the order stable when filters change.',
+				'description' => 'The data: [{ name, data: number[] }], or a plain array of values for one series named by title. data lines up with labels. Anything that isn\'t a finite number is a gap. Series take --apui-chart-1…6 in order; keep the order stable when filters change. Mark one series { comparison: true } to draw it as the previous period: dashed in --apui-chart-comparison with no area (a dashed outline on bars), lined up by index (day offset), not date, with its own legend key, tooltip rows and a change row. Its labels name its own dates in the tooltip and the table. The donut and heatmap ignore it.',
 			],
 			[
 				'name'        => 'labels',
@@ -1922,6 +2009,16 @@ return [
 				'description' => 'standard prints values with thousands separators and up to two decimals (12,500); compact shortens them to k, M and B ($4.1k), the axis sharing the unit of its largest value ($0k … $10k).',
 			],
 			[
+				'name'        => 'locale',
+				'type'        => 'string',
+				'description' => 'The locale values, axis ticks, shares and changes print in, through Intl.NumberFormat (D-067), such as de for 1.234,5 and 40,0 %. Laravel\'s pt_BR form is accepted. Unset, they print in the built-in English form (12,500, $4.1k, +12.5%).',
+			],
+			[
+				'name'        => 'labelEvery',
+				'type'        => 'number',
+				'description' => 'Line, area and vertical bars: label every nth category on the x axis, such as 7 for weekly labels on a daily axis. The first and last are always labeled. Unset, the axis keeps every label that fits its width (D-087). Tooltips and the table keep every category either way.',
+			],
+			[
 				'name'        => 'width',
 				'type'        => 'number',
 				'default'     => 520,
@@ -1932,6 +2029,130 @@ return [
 				'type'        => 'number',
 				'default'     => 220,
 				'description' => 'The plot\'s viewBox height.',
+			],
+			[
+				'name'        => 'orientation',
+				'type'        => 'enum',
+				'values'      => [ 'vertical', 'horizontal' ],
+				'default'     => 'vertical',
+				'description' => 'Bars only. horizontal draws ranked rows: the category at the inline start, the bar growing from it, its value as a direct label at the end. Rows aren\'t a time axis, so they mirror in RTL (D-064). Emitted as data-orientation.',
+			],
+			[
+				'name'        => 'limit',
+				'type'        => 'number',
+				'description' => 'Horizontal bars: the most rows shown. Categories past it are summed into an Other row, last and in --apui-chart-other, labeled "Other (n)". Pass categories largest first.',
+				'fixture'     => [
+					'type'        => 'bar',
+					'orientation' => 'horizontal',
+					'labels'      => [ 'google.com', 'Direct', 'newsletter', 'linkedin.com', 'github.com' ],
+					'series'      => [
+						[
+							'name' => 'Visitors',
+							'data' => [ 6912, 4105, 2388, 1640, 1204 ],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'other',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Horizontal bars: the last category is an Other bucket you grouped yourself, drawn gray and last.',
+				'fixture'     => [
+					'type'        => 'bar',
+					'orientation' => 'horizontal',
+					'labels'      => [ 'google.com', 'Direct', 'newsletter', 'linkedin.com', 'github.com' ],
+					'series'      => [
+						[
+							'name' => 'Visitors',
+							'data' => [ 6912, 4105, 2388, 1640, 1204 ],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'annotations',
+				'type'        => 'array',
+				'description' => 'Markers on the category axis, for line, area and vertical bar charts: [{ id, at, end, title, kind }]. at and end are an index or a label; a range (end) is shaded across the plot. Markers sit in a row above the plot, numbered in date order, with a dashed line down to the axis; each marker has a 24-unit target and markers closer than 24 units cluster into one badge with their count. Each is a button: hover or focus shows its title, a click, Enter or Space fires annotation-select for the app\'s panel. The table view gets an Annotations column with the numbers.',
+				'a11y'        => 'Markers are focusable buttons named by their number and title; clusters by their count and titles.',
+			],
+			[
+				'name'        => 'gaps',
+				'type'        => 'array',
+				'description' => 'Runs of missing data: [{ start, end }] by index or label. The line breaks across them (no zero is drawn) and a hatched band (--apui-chart-hatch) spans from the last point before to the first after.',
+			],
+			[
+				'name'        => 'processing',
+				'type'        => 'string',
+				'description' => 'Where still-processing data starts: an index (a number) or a category label (a string), as at does in annotations; a numeric string is a label, not an index. From there each series draws as a dotted tail over a hatched band to the end of the plot. The manifest types it string; the stacks take number | string.',
+			],
+			[
+				'name'        => 'anomalies',
+				'type'        => 'array',
+				'description' => 'Unusual days: [{ id, at, end, label }]. A warning diamond with "!" sits above the day (the middle of a run of days) with a ring on each point, distinct from numbered annotations. Each is a button named by label, or by "Unusual: value on date" with the usual range when expected has one; a click, Enter or Space fires anomaly-select. Diamonds too close together move a hit target apart; when there are too many to fit, they cluster as annotations do into one marker named by each day, with data-ids and data-cluster. The table view gets an Unusual column.',
+				'a11y'        => 'The marker is a shape and a glyph, never color alone, and a focusable button with the value and usual range in its name.',
+			],
+			[
+				'name'        => 'expected',
+				'type'        => 'object',
+				'description' => 'The usual range per category, { low: number[], high: number[] }, shaded behind the series and counted on the axis.',
+			],
+			[
+				'name'        => 'patterns',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Fills series 2 to 6 of bars, areas and donut slices, and their legend keys, with a pattern over their color in the palette order (diagonal, dots, horizontal, diagonal, vertical), so no series is told apart by color alone (D-069). Series 1 stays solid; lines aren\'t filled.',
+				'fixture'     => [
+					'type'   => 'donut',
+					'labels' => [ 'Desktop', 'Mobile', 'Tablet' ],
+					'series' => [ 13257, 10006, 1352 ],
+				],
+			],
+			[
+				'name'        => 'directLabels',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Labels each line or area series at its last point with its name and value, moved apart so they never overlap, and each vertical bar with its value. Replaces the one labeled value.',
+			],
+			[
+				'name'        => 'dimension',
+				'type'        => 'string',
+				'description' => 'What the categories are, such as "Browser" (D-069). Set, bars, donut slices and horizontal rows are buttons that fire mark-select (click to filter), named with selectHint, with one tab stop the arrow keys, Home and End move. Line and area charts plot time and ignore it; the Other row never filters. Emitted as data-dimension on the root.',
+			],
+			[
+				'name'        => 'selected',
+				'type'        => 'array',
+				'description' => 'The categories already filtered on: a string names a label, a number an index. Their marks are aria-pressed="true", and the first takes the tab stop.',
+				'fixture'     => [
+					'dimension' => 'Browser',
+				],
+			],
+			[
+				'name'        => 'threshold',
+				'type'        => 'object',
+				'description' => 'Vertical bars: { at, label, below, above } (D-070). A line at the start of category at, labeled in a row above the plot. When above is given, bars from the line on are series 2 (patterned with patterns); below and above name the two sides in the legend and end the bars\' names, such as "Counted as bot".',
+			],
+			[
+				'name'        => 'band',
+				'type'        => 'object',
+				'description' => 'Vertical bars: { start, end, label }. Outlines the categories from start to end in --apui-color-warning-border and names them in the legend, such as "Borderline 60–69".',
+			],
+			[
+				'name'        => 'strings',
+				'type'        => 'object',
+				'description' => 'Replacement strings for translation, by name: change, comparisonDate, new, missing, other, position, annotation, annotations, annotationsColumn, anomaly, anomalyRange, unusual, fewer, more, selectHint. The placeholders {count}, {position}, {number}, {title}, {date}, {value}, {low}, {high} and {dimension} are filled in. (labels holds the categories, so Chart\'s strings are here.)',
+				'fixture'     => [
+					'type'        => 'bar',
+					'orientation' => 'horizontal',
+					'labels'      => [ 'google.com', 'Direct', 'newsletter' ],
+					'series'      => [
+						[
+							'name' => 'Visitors',
+							'data' => [ 6912, 4105, 2388 ],
+						],
+					],
+					'limit'       => 2,
+				],
 			],
 			[
 				'name'        => 'classes',
@@ -1973,7 +2194,7 @@ return [
 			[
 				'name'        => 'swatch',
 				'element'     => 'span',
-				'description' => 'A legend entry\'s color, with data-series 1–6. Hidden from assistive technology.',
+				'description' => 'A legend entry\'s color, with data-series 1–6, or data-comparison for the dashed comparison key. Hidden from assistive technology.',
 			],
 			[
 				'name'        => 'body',
@@ -1993,12 +2214,12 @@ return [
 			[
 				'name'        => 'axis',
 				'element'     => 'text',
-				'description' => 'A y-axis value or x-axis category label. Hidden from assistive technology.',
+				'description' => 'A y-axis value, an x-axis category label, or a heatmap\'s row or column label. Hidden from assistive technology.',
 			],
 			[
 				'name'        => 'mark',
 				'element'     => 'path | rect',
-				'description' => 'A bar, a donut slice, or a line or area chart\'s category column: focusable (tabindex=0), role=img with the category and its values as its name, data-series and data-index. Hover or focus opens the tooltip and sets data-state="active".',
+				'description' => 'A bar, a donut slice, a line or area chart\'s category column, a heatmap cell or a horizontal bar: focusable, role=img with the category and its values as its name, data-series and data-index. Hover or focus opens the tooltip and sets data-state="active". With a comparison it carries data-tooltip-rows (JSON). Heatmap cells also carry data-row and data-step (0 for no value); only the first cell has tabindex=0 and the arrow keys, Home and End move the tab stop. A vertical bar\'s category with only a comparison value is a transparent rect with data-empty over its outline, so its tooltip is reachable. A horizontal row\'s mark is the whole track, holding the bar.',
 			],
 			[
 				'name'        => 'line',
@@ -2023,22 +2244,248 @@ return [
 			[
 				'name'        => 'dot',
 				'element'     => 'circle',
-				'description' => 'A series\' value at the active category.',
+				'description' => 'A series\' value at the active category; hollow with data-comparison.',
 			],
 			[
 				'name'        => 'value',
 				'element'     => 'text | span',
-				'description' => 'The one labeled value (the first series\' maximum) in the plot, and each slice\'s share in the donut\'s legend.',
+				'description' => 'The one labeled value (the first series\' maximum) in the plot, each slice\'s share in the donut\'s legend, and a horizontal bar\'s direct label.',
+			],
+			[
+				'name'        => 'comparison',
+				'element'     => 'path | rect | span',
+				'description' => 'The comparison series: its dashed line (line and area), a dashed outline per bar (vertical bars), or a dashed outline in a horizontal bar\'s track. data-comparison on its swatch and dots.',
+			],
+			[
+				'name'        => 'tail',
+				'element'     => 'path',
+				'description' => 'A series\' dotted line over still-processing data, with data-series.',
+			],
+			[
+				'name'        => 'hatch',
+				'element'     => 'pattern',
+				'description' => 'The hatching pattern in the plot\'s defs, with an id unique to the chart; gaps and the processing band fill from it.',
+			],
+			[
+				'name'        => 'gap',
+				'element'     => 'rect',
+				'description' => 'A data gap\'s hatched band. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'processing',
+				'element'     => 'rect',
+				'description' => 'The still-processing band, hatched. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'range',
+				'element'     => 'rect',
+				'description' => 'A range annotation\'s shaded band. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'annotationLine',
+				'element'     => 'line',
+				'description' => 'The dashed line from an annotation marker to the axis. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'annotation',
+				'element'     => 'g',
+				'description' => 'An annotation marker above the plot: role=button, tabindex=0, a hit circle, a circle and its number (or a cluster\'s count, with data-cluster), data-ids (a JSON list, so an id may hold a space), data-kind and the tooltip attributes.',
+			],
+			[
+				'name'        => 'expected',
+				'element'     => 'path',
+				'description' => 'The usual range, shaded. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'anomaly',
+				'element'     => 'g',
+				'description' => 'An unusual day\'s marker: role=button, tabindex=0, a hit circle, a diamond and "!", data-id, data-index and the tooltip attributes; a cluster adds data-ids (a JSON list) and data-cluster.',
+			],
+			[
+				'name'        => 'hit',
+				'element'     => 'circle',
+				'description' => 'A marker\'s transparent 24-unit target, first in an annotation or anomaly, so the 18-unit shape is easy to hit.',
+			],
+			[
+				'name'        => 'ring',
+				'element'     => 'circle',
+				'description' => 'The ring on an unusual day\'s point. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'rows',
+				'element'     => 'ul',
+				'description' => 'Horizontal bars: the list of rows. Mirrors in RTL.',
+				'fixture'     => [
+					'type'        => 'bar',
+					'orientation' => 'horizontal',
+				],
+			],
+			[
+				'name'        => 'row',
+				'element'     => 'li',
+				'description' => 'A horizontal bar\'s row, data-other on the Other row.',
+				'fixture'     => [
+					'type'        => 'bar',
+					'orientation' => 'horizontal',
+				],
+			],
+			[
+				'name'        => 'rowLabel',
+				'element'     => 'span',
+				'description' => 'The row\'s category, at the inline start.',
+				'fixture'     => [
+					'type'        => 'bar',
+					'orientation' => 'horizontal',
+				],
+			],
+			[
+				'name'        => 'track',
+				'element'     => 'span',
+				'description' => 'The bar\'s track. The mark inside it fills the track (focusable, role=img, the tooltip target) and holds the bar.',
+				'fixture'     => [
+					'type'        => 'bar',
+					'orientation' => 'horizontal',
+				],
+			],
+			[
+				'name'        => 'bar',
+				'element'     => 'span',
+				'description' => 'A horizontal row\'s bar, --apui-_size of the track, in the mark. Hidden from assistive technology: the mark carries the value.',
+				'fixture'     => [
+					'type'        => 'bar',
+					'orientation' => 'horizontal',
+				],
+			],
+			[
+				'name'        => 'scale',
+				'element'     => 'div',
+				'description' => 'The heatmap\'s legend scale: the fewer label, a scaleStep per step and the more label. Hidden from assistive technology: the cells and the table carry the values.',
+				'fixture'     => [
+					'type' => 'heatmap',
+				],
+			],
+			[
+				'name'        => 'scaleStep',
+				'element'     => 'span',
+				'description' => 'A step of the heatmap\'s scale, with data-step 1–5.',
+				'fixture'     => [
+					'type' => 'heatmap',
+				],
+			],
+			[
+				'name'        => 'pattern',
+				'element'     => 'pattern',
+				'description' => 'A series pattern in the plot\'s defs, with data-pattern 2–6 and an id the stack makes unique per chart. Its ink is --apui-chart-pattern over bars and slices, the series color over areas.',
+				'fixture'     => [
+					'patterns' => true,
+					'type'     => 'donut',
+					'labels'   => [ 'Desktop', 'Mobile', 'Tablet' ],
+					'series'   => [ 13257, 10006, 1352 ],
+				],
+			],
+			[
+				'name'        => 'patternFill',
+				'element'     => 'path',
+				'description' => 'The pattern over a mark or area: the same path filled from its pattern, transparent to the pointer so the mark keeps hover, focus and clicks. Hidden from assistive technology.',
+				'fixture'     => [
+					'patterns' => true,
+					'type'     => 'donut',
+					'labels'   => [ 'Desktop', 'Mobile', 'Tablet' ],
+					'series'   => [ 13257, 10006, 1352 ],
+				],
+			],
+			[
+				'name'        => 'directLabel',
+				'element'     => 'text',
+				'description' => 'A direct label: a series\' name and last value, or a bar\'s value. Haloed in the surface. Hidden from assistive technology: the marks carry the values.',
+				'fixture'     => [
+					'directLabels' => true,
+				],
+			],
+			[
+				'name'        => 'threshold',
+				'element'     => 'line',
+				'description' => 'The threshold line at the start of its category. Hidden from assistive technology: the bars\' names say which side they\'re on.',
+				'fixture'     => [
+					'type'      => 'bar',
+					'labels'    => [ '0–9', '10–19', '20–29', '30–39', '40–49', '50–59', '60–69', '70–79', '80–89', '90–99' ],
+					'series'    => [
+						[
+							'name' => 'Sessions',
+							'data' => [ 14200, 4100, 2300, 1500, 1100, 900, 412, 1310, 2900, 5660 ],
+						],
+					],
+					'threshold' => [
+						'at'    => '70–79',
+						'label' => 'Threshold 70',
+						'below' => 'Counted as human',
+						'above' => 'Counted as bot',
+					],
+					'band'      => [
+						'start' => '60–69',
+						'label' => 'Borderline 60–69',
+					],
+				],
+			],
+			[
+				'name'        => 'thresholdLabel',
+				'element'     => 'text',
+				'description' => 'The threshold\'s label, after the line in the reading direction (its other side in RTL), in the row above the plot. Hidden from assistive technology.',
+				'fixture'     => [
+					'type'      => 'bar',
+					'labels'    => [ '0–9', '10–19', '20–29', '30–39', '40–49', '50–59', '60–69', '70–79', '80–89', '90–99' ],
+					'series'    => [
+						[
+							'name' => 'Sessions',
+							'data' => [ 14200, 4100, 2300, 1500, 1100, 900, 412, 1310, 2900, 5660 ],
+						],
+					],
+					'threshold' => [
+						'at'    => '70–79',
+						'label' => 'Threshold 70',
+						'below' => 'Counted as human',
+						'above' => 'Counted as bot',
+					],
+					'band'      => [
+						'start' => '60–69',
+						'label' => 'Borderline 60–69',
+					],
+				],
+			],
+			[
+				'name'        => 'band',
+				'element'     => 'rect',
+				'description' => 'The highlighted band: an outline in --apui-color-warning-border, named in the legend (data-band on its key). Hidden from assistive technology.',
+				'fixture'     => [
+					'type'      => 'bar',
+					'labels'    => [ '0–9', '10–19', '20–29', '30–39', '40–49', '50–59', '60–69', '70–79', '80–89', '90–99' ],
+					'series'    => [
+						[
+							'name' => 'Sessions',
+							'data' => [ 14200, 4100, 2300, 1500, 1100, 900, 412, 1310, 2900, 5660 ],
+						],
+					],
+					'threshold' => [
+						'at'    => '70–79',
+						'label' => 'Threshold 70',
+						'below' => 'Counted as human',
+						'above' => 'Counted as bot',
+					],
+					'band'      => [
+						'start' => '60–69',
+						'label' => 'Borderline 60–69',
+					],
+				],
 			],
 			[
 				'name'        => 'tooltip',
 				'element'     => 'div',
-				'description' => 'The active mark\'s category and values, on the overlay surface. aria-hidden: the mark\'s name says the same.',
+				'description' => 'The active mark\'s category and values, on the overlay surface. aria-hidden: the mark\'s name says the same. With a comparison the controller fills it with rows (data-part="tooltipRow": a swatch key, the name and data-part="tooltipValue"; data-change on the change row).',
 			],
 			[
 				'name'        => 'table',
 				'element'     => 'table',
-				'description' => 'The data table view (tabular), named by the title.',
+				'description' => 'The data table view (tabular), named by the title. Each value cell holds its value in a bdi, so a sign or unit (+18.4%, -500) reads right in RTL.',
 			],
 		],
 		'slots'       => [
@@ -2047,13 +2494,47 @@ return [
 				'description' => 'Controls at the end of the header, such as Tabs.',
 			],
 		],
-		'events'      => [],
+		'events'      => [
+			[
+				'name'        => 'annotation-select',
+				'description' => 'An annotation marker was clicked or chosen with Enter or Space: its ids (a cluster\'s, in date order), for the app to open its details, edit or delete. A bubbling DOM event from the root in Livewire.',
+				'payload'     => '{ ids: string[] }',
+			],
+			[
+				'name'        => 'anomaly-select',
+				'description' => 'An unusual-day marker was clicked or chosen with Enter or Space: open its panel under the chart. id and index are the first day\'s; ids lists every day a cluster stands for, in date order (one id otherwise). A bubbling DOM event from the root in Livewire.',
+				'payload'     => '{ id: string, index: number, ids: string[] }',
+			],
+			[
+				'name'        => 'mark-select',
+				'description' => 'A mark of a chart with a dimension was clicked or chosen with Enter or Space: filter the page by its category. The Other row never fires it. A bubbling DOM event from the root in Livewire. value is the display text: filter by index or your own key.',
+				'payload'     => '{ dimension: string, value: string, index: number, series: number }',
+			],
+		],
 		'a11y'        => [
 			'element'      => 'div',
-			'requirements' => [ 'Every chart has a title that names the plot (role=group) and the table, a legend for two or more series, and a table view (tabular).', 'Every mark is focusable, with its category and values as its accessible name; the tooltip opens on hover and on keyboard focus, and Escape closes it.', 'The grid, axis labels, lines, areas and the labeled value are hidden from assistive technology: the marks and the table carry the data.', 'Series colors follow --apui-chart-1…6 in fixed order. Light-mode --apui-chart-2, -4 and -6 sit under 3:1, so values are always reachable as labels, in the tooltip or in the table, never by color alone.', 'The plot stays LTR in every direction; the header and legend mirror.' ],
-			'wcag'         => [ '1.1.1', '1.3.1', '1.4.1', '1.4.11', '1.4.13', '2.1.1', '2.4.7' ],
+			'requirements' => [ 'Every chart has a title that names the plot (role=group) and the table, a legend for two or more series, and a table view (tabular).', 'Every mark is focusable, with its category and values as its accessible name; the tooltip opens on hover and on keyboard focus, and Escape closes it.', 'The grid, axis labels, lines, areas and the labeled value are hidden from assistive technology: the marks and the table carry the data.', 'Series colors follow --apui-chart-1…6 in fixed order. Light-mode --apui-chart-2, -4 and -6 sit under 3:1, so values are always reachable as labels, in the tooltip or in the table, never by color alone.', 'The plot stays LTR in every direction; the header and legend mirror.', 'A comparison series is dashed, keyed with a dashed swatch and named in its tooltip rows and table columns, so it is never told apart by color alone.', 'Annotation and unusual-day markers are buttons in the tab order with their meaning in their names; ranges, gaps, the processing band and the usual range are hidden from assistive technology and listed in the table view\'s columns where they carry data.', 'Horizontal bars mirror in RTL: they rank categories rather than plot time.', 'A heatmap has one tab stop; the arrow keys, Home and End move between cells, each named by its row, column and value.', 'With patterns on, series 2 to 6 of bars, areas and slices carry a pattern and their legend keys repeat it, so series never differ by color alone; in forced colors the patterns stay.', 'With a dimension, marks are buttons named by category, value and how to filter (selectHint), with aria-pressed; one mark is in the tab order and the arrow keys, Home and End move it. Line and area charts never filter by a day.', 'A threshold\'s side is in every bar\'s name (below, above), not only its color; the band is an outline named in the legend.' ],
+			'wcag'         => [ '1.1.1', '1.3.1', '1.4.1', '1.4.3', '1.4.11', '1.4.13', '2.1.1', '2.4.7' ],
+			'keyboard'     => [
+				[
+					'keys'   => 'Tab',
+					'action' => 'Moves to each mark (one cell in a heatmap, one mark in a chart with a dimension), annotation and unusual-day marker.',
+				],
+				[
+					'keys'   => 'Enter, Space',
+					'action' => 'On a marker: fires annotation-select or anomaly-select. On a mark of a chart with a dimension: fires mark-select.',
+				],
+				[
+					'keys'   => 'Arrow keys, Home, End',
+					'action' => 'In a heatmap: moves to the next cell, or the first or last in the row. In a chart with a dimension: moves to the previous or next mark, or the first or last.',
+				],
+				[
+					'keys'   => 'Escape',
+					'action' => 'Closes the tooltip.',
+				],
+			],
 		],
-		'tokens'      => [ '--apui-chart-1', '--apui-chart-2', '--apui-chart-3', '--apui-chart-4', '--apui-chart-5', '--apui-chart-6', '--apui-chart-grid', '--apui-chart-axis', '--apui-surface-overlay', '--apui-elevation-overlay', '--apui-border-strong', '--apui-card-padding', '--apui-text-muted' ],
+		'tokens'      => [ '--apui-chart-1', '--apui-chart-2', '--apui-chart-3', '--apui-chart-4', '--apui-chart-5', '--apui-chart-6', '--apui-chart-grid', '--apui-chart-axis', '--apui-surface-overlay', '--apui-elevation-overlay', '--apui-border-strong', '--apui-card-padding', '--apui-text-muted', '--apui-chart-comparison', '--apui-chart-other', '--apui-chart-hatch', '--apui-chart-sequential-1', '--apui-chart-sequential-2', '--apui-chart-sequential-3', '--apui-chart-sequential-4', '--apui-chart-sequential-5', '--apui-color-accent-soft', '--apui-color-warning', '--apui-color-warning-border', '--apui-color-warning-foreground', '--apui-surface-sunken', '--apui-focus-ring-color', '--apui-chart-pattern' ],
 		'fixture'     => [
 			'props' => [
 				'type'        => 'bar',
@@ -2070,10 +2551,11 @@ return [
 				'notation'    => 'compact',
 			],
 			'parts' => [
+				'locale'      => 'de',
 				'type'        => 'area',
 				'title'       => 'Analytic',
 				'description' => 'Sales estimation vs target',
-				'labels'      => [ 'Q1', 'Q2', 'Q3', 'Q4', 'Q1', 'Q2', 'Q3', 'Q4' ],
+				'labels'      => [ 'Q1 2025', 'Q2 2025', 'Q3 2025', 'Q4 2025', 'Q1 2026', 'Q2 2026', 'Q3 2026', 'Q4 2026' ],
 				'series'      => [
 					[
 						'name' => 'Sales',
@@ -2083,6 +2565,11 @@ return [
 						'name' => 'Target',
 						'data' => [ 3200000, 4400000, 3800000, 5200000, 6100000, 6600000, 7000000, 6400000 ],
 					],
+					[
+						'name'       => 'Last year',
+						'data'       => [ 500000, 1400000, 2100000, 2900000, 3100000, 3900000, 5200000, 6000000 ],
+						'comparison' => true,
+					],
 				],
 				'prefix'      => '$',
 				'notation'    => 'compact',
@@ -2090,6 +2577,39 @@ return [
 				'height'      => 260,
 				'tabular'     => true,
 				'actions'     => 'Export',
+				'annotations' => [
+					[
+						'at'    => 1,
+						'end'   => 2,
+						'title' => 'Campaign',
+						'kind'  => 'campaign',
+					],
+					[
+						'at'    => 5,
+						'title' => 'Deploy',
+						'kind'  => 'deploy',
+					],
+				],
+				'gaps'        => [
+					[
+						'start' => 3,
+					],
+				],
+				'processing'  => 'Q4 2026',
+				'anomalies'   => [
+					[
+						'at' => 6,
+					],
+				],
+				'expected'    => [
+					'low'  => [ 400000, 1300000, 2000000, 2700000, 3000000, 3700000, 4800000, 5600000 ],
+					'high' => [ 900000, 2000000, 2900000, 3600000, 4000000, 4900000, 5900000, 7000000 ],
+				],
+				'limit'       => 3,
+				'other'       => true,
+				'strings'     => [
+					'other' => 'Others ({count})',
+				],
 			],
 		],
 	],
@@ -3554,7 +4074,7 @@ return [
 					'action' => 'Closes the popover and returns focus to the trigger.',
 				],
 			],
-			'requirements' => [ 'The text value is always visible outside the popover and always available for typing, in any of the four formats.', 'The area and sliders are keyboard-operable role=slider elements with aria-valuetext ("72%, 75%", "208°", "80%").', 'The area and sliders mirror under RTL, and ArrowLeft and ArrowRight follow the text direction.', 'Swatches are buttons named by their value, with aria-pressed on the current one, in a named group.', 'The trigger is labelled and reports aria-expanded and aria-controls; the popover is a named dialog.', 'The eyedropper is hidden where the browser can\'t pick from the screen.', 'Every built-in label is a translatable prop.', 'Hint and error are linked to the text value with aria-describedby; invalid sets aria-invalid.', 'Every server-rendered part keeps a stable id in Livewire; the popover is wire:ignore (D-015).' ],
+			'requirements' => [ 'The text value is always visible outside the popover and always available for typing, in any of the four formats.', 'The area and sliders are keyboard-operable role=slider elements with aria-valuetext ("72%, 75%", "208°", "80%").', 'The area and sliders mirror under RTL, and ArrowLeft and ArrowRight follow the text direction.', 'Swatches are buttons named by their value, with aria-pressed on the current one, in a named group.', 'The trigger is labeled and reports aria-expanded and aria-controls; the popover is a named dialog.', 'The eyedropper is hidden where the browser can\'t pick from the screen.', 'Every built-in label is a translatable prop.', 'Hint and error are linked to the text value with aria-describedby; invalid sets aria-invalid.', 'Every server-rendered part keeps a stable id in Livewire; the popover is wire:ignore (D-015).' ],
 			'wcag'         => [ '1.3.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.7', '2.5.7', '2.5.8', '3.3.1', '3.3.2', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-input-radius', '--apui-popover-radius', '--apui-control-height-sm', '--apui-control-height-md', '--apui-control-height-lg', '--apui-radius-xs', '--apui-radius-md', '--apui-radius-full', '--apui-surface-default', '--apui-surface-sunken', '--apui-surface-overlay', '--apui-elevation-overlay', '--apui-z-dropdown', '--apui-border-default', '--apui-border-strong', '--apui-border-muted', '--apui-color-error-border', '--apui-color-error-text', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-font-family-mono', '--apui-focus-ring-color' ],
@@ -3632,6 +4152,13 @@ return [
 				'type'        => 'boolean',
 				'default'     => false,
 				'description' => 'Disables the input, the buttons and the chips.',
+			],
+			[
+				'name'        => 'readonly',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Shows the value but blocks typing, choosing, removing chips and clearing: the listbox doesn\'t open, chips render without their remove buttons, and the clear button is hidden. Unlike disabled, the input stays focusable and the value is submitted. Emitted as data-readonly.',
+				'a11y'        => 'Sets readonly on the input, so it\'s announced as read-only, not unavailable.',
 			],
 			[
 				'name'        => 'required',
@@ -3829,7 +4356,7 @@ return [
 			[
 				'name'        => 'chipRemove',
 				'element'     => 'button',
-				'description' => 'A chip\'s remove button, labelled by removeLabel.',
+				'description' => 'A chip\'s remove button, labeled by removeLabel. Not rendered with readonly.',
 			],
 			[
 				'name'        => 'control',
@@ -3844,7 +4371,7 @@ return [
 			[
 				'name'        => 'clearTrigger',
 				'element'     => 'button',
-				'description' => 'Clears the value. Rendered with clearable, hidden while there\'s no value.',
+				'description' => 'Clears the value. Rendered with clearable, hidden while there\'s no value and with readonly.',
 			],
 			[
 				'name'        => 'trigger',
@@ -3974,7 +4501,7 @@ return [
 					'action' => 'With multiple, in the empty input, removes the last chip and announces it.',
 				],
 			],
-			'requirements' => [ 'The input is role combobox with aria-expanded, aria-controls, aria-autocomplete=list and aria-activedescendant on the highlighted option.', 'The listbox is role listbox, labelled by the label; with multiple it sets aria-multiselectable, and chosen options set aria-selected.', 'Matches are shown with weight and an underline, not color.', 'The result count is announced as the list changes (translated); the empty state explains what to do next.', 'Each chip\'s remove button is labelled “Remove {label}”; removing a chip with Backspace is announced through the status region.', 'The label is always visible and linked with for/id; hint and error are linked with aria-describedby; invalid sets aria-invalid.', 'Visible focus ring on the box while the input (control) has :focus-visible; the highlighted option shows the hover tint and, from the keyboard, the ring.', 'The listbox opens under the control at its start edge and mirrors in RTL; it flips when there\'s no room.', 'Every part keeps a stable, server-rendered id in Livewire and options carry wire:key (D-015).', 'With name, the value is submitted through hidden inputs; the visible input\'s text (a label) is never submitted.' ],
+			'requirements' => [ 'The input is role combobox with aria-expanded, aria-controls, aria-autocomplete=list and aria-activedescendant on the highlighted option.', 'The listbox is role listbox, labeled by the label; with multiple it sets aria-multiselectable, and chosen options set aria-selected.', 'Matches are shown with weight and an underline, not color.', 'The result count is announced as the list changes (translated); the empty state explains what to do next.', 'Each chip\'s remove button is labeled “Remove {label}”; removing a chip with Backspace is announced through the status region.', 'The label is always visible and linked with for/id; hint and error are linked with aria-describedby; invalid sets aria-invalid.', 'Visible focus ring on the box while the input (control) has :focus-visible; the highlighted option shows the hover tint and, from the keyboard, the ring.', 'The listbox opens under the control at its start edge and mirrors in RTL; it flips when there\'s no room.', 'Every part keeps a stable, server-rendered id in Livewire and options carry wire:key (D-015).', 'With name, the value is submitted through hidden inputs; the visible input\'s text (a label) is never submitted.' ],
 			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.7', '2.5.8', '3.3.1', '3.3.2', '4.1.2', '4.1.3' ],
 		],
 		'tokens'      => [ '--apui-input-radius', '--apui-chip-radius', '--apui-control-height-sm', '--apui-control-height-md', '--apui-control-height-lg', '--apui-menu-radius', '--apui-menu-item-radius', '--apui-menu-item-height', '--apui-surface-default', '--apui-surface-sunken', '--apui-surface-overlay', '--apui-elevation-overlay', '--apui-z-dropdown', '--apui-border-default', '--apui-border-strong', '--apui-border-muted', '--apui-state-hover', '--apui-selected-bg', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-color-primary-text', '--apui-color-primary-border', '--apui-color-primary-soft-foreground', '--apui-color-neutral-soft', '--apui-color-neutral-soft-foreground', '--apui-color-error-border', '--apui-color-error-text', '--apui-focus-ring-color' ],
@@ -4021,6 +4548,642 @@ return [
 				'loading'     => true,
 			],
 			'states' => [ 'hover', 'focus-visible', 'disabled', 'invalid', 'loading' ],
+		],
+	],
+	'ConditionBuilder'  => [
+		'name'        => 'ConditionBuilder',
+		'description' => 'Rows of property, operator and value with add and remove, limited to the properties a registry marks as filterable, such as an event goal\'s "plan is pro". The value control follows the property\'s type. Goal types and funnel steps use it.',
+		'status'      => 'draft',
+		'issue'       => 183,
+		'rootClass'   => 'apui-condition-builder',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'condition-builder',
+				'capabilities' => [ 'wire:model binds value through $wire.entangle(); the apuiConditionBuilder Alpine component adds, removes and edits rows with the shared helpers and dispatches value-change', 'Server validation errors per row come in through errors, keyed by row id; validate them on the server against the registry (the server-validation example shows the checks; a PHP port of validateConditions is planned)' ],
+			],
+			'react'    => [
+				'name'         => 'ConditionBuilder',
+				'capabilities' => [ 'Built on useConditionBuilder from @artisanpack-ui/behavior/react; value and onValueChange, or defaultValue' ],
+			],
+			'vue'      => [
+				'name'         => 'ConditionBuilder',
+				'capabilities' => [ 'Built on useConditionBuilder from @artisanpack-ui/behavior/vue; v-model binds value' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'value',
+				'type'        => 'array',
+				'description' => 'The rows: { id, property, operator, value }, the value always a string. Livewire binds it with wire:model, Vue with v-model.',
+			],
+			[
+				'name'        => 'defaultValue',
+				'type'        => 'array',
+				'description' => 'The rows an uncontrolled builder starts with.',
+				'stacks'      => [ 'react' ],
+			],
+			[
+				'name'        => 'properties',
+				'type'        => 'array',
+				'required'    => true,
+				'description' => 'The registry\'s properties: { key, label, type (text, url, number, enum, boolean), operators, operatorLabels, values, group, filterable, package }. Only filterable ones are offered, the first registration of a key winning. text and url take is, is not, contains, does not contain and starts with; number takes the comparisons; enum and boolean take is (and is not).',
+			],
+			[
+				'name'        => 'min',
+				'type'        => 'number',
+				'default'     => 0,
+				'description' => 'The fewest rows. The builder starts with this many, and remove is hidden at this count.',
+			],
+			[
+				'name'        => 'max',
+				'type'        => 'number',
+				'description' => 'The most rows. At this count Add gives way to the limit text.',
+			],
+			[
+				'name'        => 'label',
+				'type'        => 'string',
+				'default'     => 'Conditions',
+				'description' => 'The fieldset\'s legend. Livewire translates the default with __().',
+			],
+			[
+				'name'        => 'hint',
+				'type'        => 'string',
+				'description' => 'A line under the rows, such as "Only properties the event registry marks as filterable.", linked to the fieldset with aria-describedby.',
+			],
+			[
+				'name'        => 'error',
+				'type'        => 'string',
+				'description' => 'A message for the whole builder, such as "Add at least one condition."',
+			],
+			[
+				'name'        => 'errors',
+				'type'        => 'object',
+				'description' => 'Per-row messages keyed by row id: { [id]: { property?, operator?, value? } }. Each marks its control invalid and shows under its row.',
+			],
+			[
+				'name'        => 'size',
+				'type'        => 'enum',
+				'values'      => [ 'sm', 'md' ],
+				'default'     => 'sm',
+				'description' => 'The controls\' size. Emitted as data-size.',
+			],
+			[
+				'name'        => 'disabled',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Disables every control. Emitted as data-disabled.',
+			],
+			[
+				'name'        => 'name',
+				'type'        => 'string',
+				'description' => 'Submits the rows in hidden inputs: name[0][property], name[0][operator], name[0][value], …',
+			],
+			[
+				'name'        => 'announce',
+				'type'        => 'boolean',
+				'default'     => true,
+				'description' => 'Announces "Condition added." and "Condition removed." through the page\'s Announcer (a bubbling announce event).',
+			],
+			[
+				'name'        => 'strings',
+				'type'        => 'object',
+				'description' => 'Replaces the built-in text (CONDITION_STRINGS): the field labels, Add condition, the row and remove names (with {index} and {condition}), the limit ({max}), Yes and No, the announcements, the errors and the operator labels. Livewire translates each through __().',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { row: \'…\' }.',
+			],
+		],
+		'sizes'       => [ 'sm', 'md' ],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'fieldset',
+				'description' => 'The builder: a fieldset named by its legend, described by the hint and the error. A size container: under 36rem the fields stack.',
+			],
+			[
+				'name'        => 'label',
+				'element'     => 'legend',
+				'description' => 'The label: the fieldset\'s legend.',
+			],
+			[
+				'name'        => 'list',
+				'element'     => 'div',
+				'description' => 'The rows.',
+			],
+			[
+				'name'        => 'row',
+				'element'     => 'div',
+				'description' => 'One condition: role=group named "Condition 2", with data-id. A grid of property, operator, value and remove.',
+			],
+			[
+				'name'        => 'property',
+				'element'     => 'div',
+				'description' => 'The property\'s field: a Select of the filterable properties (a Combobox when grouped or long).',
+			],
+			[
+				'name'        => 'operator',
+				'element'     => 'div',
+				'description' => 'The operator\'s field: a Select of the operators the property takes.',
+			],
+			[
+				'name'        => 'value',
+				'element'     => 'div',
+				'description' => 'The value\'s field: an Input (text, number, or url kept left to right), a Select for enum and boolean, or a Combobox for more than 12 values (conditionValueControl).',
+			],
+			[
+				'name'        => 'fieldLabel',
+				'element'     => 'label',
+				'description' => 'Property, Condition or Value. Shown on the first row only; later rows keep them for screen readers. Under 36rem every row shows them.',
+			],
+			[
+				'name'        => 'rowError',
+				'element'     => 'p',
+				'description' => 'The row\'s messages, linked to the invalid control with aria-describedby.',
+				'fixture'     => [
+					'errors' => [
+						'c1' => [
+							'value' => 'Enter a value.',
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'remove',
+				'element'     => 'button',
+				'description' => 'A ghost, neutral, small icon-only Button named "Remove condition 2: Plan is Pro". Hidden at min. Focus then moves to the next row\'s first control, else to Add, or to the previous row while Add is hidden or disabled.',
+			],
+			[
+				'name'        => 'add',
+				'element'     => 'button',
+				'description' => 'A ghost, primary, small Button with a plus: "Add condition". Focus then moves to the new row\'s property. Hidden at max.',
+			],
+			[
+				'name'        => 'limit',
+				'element'     => 'p',
+				'description' => '"Up to 5 conditions.", in place of Add at max.',
+				'fixture'     => [
+					'max' => 1,
+				],
+			],
+			[
+				'name'        => 'hint',
+				'element'     => 'p',
+				'description' => 'The hint.',
+			],
+			[
+				'name'        => 'error',
+				'element'     => 'p',
+				'description' => 'The builder\'s message, with an icon.',
+			],
+		],
+		'slots'       => [],
+		'events'      => [
+			[
+				'name'        => 'value-change',
+				'description' => 'A row was added, removed or edited. Reports every row; a changed property resets its operator (unless the new property takes it) and its value (unless the type and the listed values still fit).',
+				'payload'     => 'array',
+			],
+		],
+		'a11y'        => [
+			'element'      => 'fieldset',
+			'keyboard'     => [
+				[
+					'keys'   => 'Tab, Shift+Tab',
+					'action' => 'Through each row\'s property, operator, value and remove, then Add.',
+				],
+				[
+					'keys'   => 'Enter, Space',
+					'action' => 'On Add, adds a row and focuses its property. On remove, removes the row and focuses the next row\'s property, else Add, or the previous row while Add is hidden or disabled.',
+				],
+			],
+			'requirements' => [ 'A fieldset with a legend; each row is a group named "Condition N", and its controls keep their labels on every row (visually on the first).', 'Remove is named with the row\'s position and its condition ("Remove condition 2: Plan is Pro").', 'After a removal focus moves to the next row\'s first control, else to Add, or to the previous row while Add is hidden or disabled; after Add, to the new row\'s property. Focus never drops to the page.', 'Adds and removals are announced once through the page\'s Announcer; nothing is announced on load.', 'Errors are text linked with aria-describedby and mark their control aria-invalid; never color alone.', 'Only filterable properties are offered. Conditions come from a browser, so the server checks each property and operator against the registry and maps properties to columns through it, never using a key or value as SQL.', 'Every label, name, operator and message is a translatable string.' ],
+			'wcag'         => [ '1.3.1', '2.1.1', '2.4.3', '2.4.6', '3.3.1', '3.3.2', '4.1.2', '4.1.3' ],
+		],
+		'tokens'      => [ '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-color-error-text', '--apui-border-muted', '--apui-border-width', '--apui-control-height-sm', '--apui-control-height-md' ],
+		'fixture'     => [
+			'props'  => [
+				'value'      => [
+					[
+						'id'       => 'c1',
+						'property' => 'plan',
+						'operator' => 'is',
+						'value'    => 'pro',
+					],
+				],
+				'properties' => [
+					[
+						'key'    => 'plan',
+						'label'  => 'Plan',
+						'type'   => 'enum',
+						'values' => [
+							[
+								'value' => 'pro',
+								'label' => 'Pro',
+							],
+							[
+								'value' => 'team',
+								'label' => 'Team',
+							],
+						],
+					],
+					[
+						'key'   => 'seats',
+						'label' => 'Seats',
+						'type'  => 'number',
+					],
+				],
+			],
+			'parts'  => [
+				'hint'  => 'Only properties the event registry marks as filterable.',
+				'error' => 'Add at least one condition.',
+			],
+			'states' => [ 'disabled' ],
+		],
+	],
+	'DashboardGrid'     => [
+		'name'        => 'DashboardGrid',
+		'description' => 'A user-arranged dashboard: DashboardWidgets on a grid of columns and rows, moved and resized by the user with the mouse, touch or the keyboard, snapping to named sizes. The layout is stored once, for the widest grid; narrower grids show the widgets in reading order. Controlled: the layout comes in, and every change goes out for the app to save.',
+		'status'      => 'draft',
+		'issue'       => 153,
+		'rootClass'   => 'apui-dashboard-grid',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'dashboard-grid',
+				'capabilities' => [ 'Runs on the apuiDashboardGrid Alpine component; wire:model binds layout both ways through $wire.entangle(), so a move, resize or removal updates the Livewire property and a new value from the server is shown', 'Takes the DashboardWidgets in its slot, rendered in reading order with their wide cells so the page is laid out before the script runs (the component moves any out of order into place when it starts); layout-change and remove are bubbling DOM events (wire:remove, x-on:layout-change)' ],
+			],
+			'react'    => [
+				'name'         => 'DashboardGrid',
+				'capabilities' => [ 'Built on useDashboardGrid from @artisanpack-ui/behavior/react; renders its DashboardWidget children in reading order by widgetId, and shows the layout passed back from onLayoutChange', 'DashboardWidgets read editing, the sizes and the strings from the grid through context' ],
+			],
+			'vue'      => [
+				'name'         => 'DashboardGrid',
+				'capabilities' => [ 'Built on useDashboardGrid from @artisanpack-ui/behavior/vue; renders its DashboardWidget children in reading order by widgetId, and v-model:layout binds the layout (it emits update:layout with layout-change)', 'DashboardWidgets read editing, the sizes and the strings from the grid through provide/inject' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'layout',
+				'type'        => 'array',
+				'required'    => true,
+				'description' => 'Where each widget sits in the widest grid: { id, x, y, w, h, size }, in cells, zero-based, x from the inline start. Store it as it comes from layout-change; narrower grids are worked out from it. Overlaps are pushed down and spans kept inside the grid.',
+			],
+			[
+				'name'        => 'editing',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Edit mode: shows each widget\'s grip, size chip, remove button and resize handle, and makes the widgets\' content inert so a drag never clicks a chart.',
+				'a11y'        => 'Outside edit mode the edit tools aren\'t rendered, so they\'re never in the tab order.',
+			],
+			[
+				'name'        => 'columns',
+				'type'        => 'number',
+				'default'     => 12,
+				'description' => 'The widest grid\'s columns, which the stored layout uses. Set --apui-dashboard-columns to the same number; narrower containers use --apui-dashboard-columns-md (6, under 64rem) and --apui-dashboard-columns-sm (1, under 36rem).',
+			],
+			[
+				'name'        => 'sizes',
+				'type'        => 'array',
+				'default'     => [
+					[
+						'name'  => 's',
+						'w'     => 3,
+						'h'     => 2,
+						'label' => 'Small',
+					],
+					[
+						'name'  => 'm',
+						'w'     => 4,
+						'h'     => 4,
+						'label' => 'Medium',
+					],
+					[
+						'name'  => 'l',
+						'w'     => 6,
+						'h'     => 4,
+						'label' => 'Large',
+					],
+					[
+						'name'  => 'xl',
+						'w'     => 12,
+						'h'     => 4,
+						'label' => 'Extra large',
+					],
+				],
+				'description' => 'The named sizes widgets snap to, smallest first: { name, w, h, label }. Each widget lists the ones it supports in its sizes; Shift and the arrow keys step through them, and the resize handle snaps to the nearest. Translate the labels.',
+			],
+			[
+				'name'        => 'label',
+				'type'        => 'string',
+				'default'     => 'Dashboard',
+				'description' => 'The grid\'s accessible name (it\'s a list of widgets). Translate it: Livewire defaults it through __( \'Dashboard\' ).',
+				'a11y'        => 'Name it after the page\'s dashboard, such as "Store overview", when there\'s more than one.',
+			],
+			[
+				'name'        => 'strings',
+				'type'        => 'object',
+				'description' => 'Replacement strings, translated: grip ("Move {name}"), remove ("Remove {name}"), sizeButton ("Change size of {name}, now {size}", the size chip button\'s name), instructions, grabbed, grabbedOrder, moved, movedOrder, resized, limit, dropped, droppedOrder, cancelled and removed. {name} is the widget\'s title, {row} and {column} its cell, {position} of {count} its place in a narrow grid, and {size}, {columns} by {rows} its size.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { grid: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The container: its width picks the column count (a CSS container query), and it carries data-editing and data-moving.',
+			],
+			[
+				'name'        => 'grid',
+				'element'     => 'div',
+				'description' => 'The CSS grid, a list (role=list) named by label. Its children are the widgets, in reading order, then the preview.',
+			],
+			[
+				'name'        => 'preview',
+				'element'     => 'div',
+				'description' => 'Where a dragged widget will land: a dashed outline on the target cells, hidden (and aria-hidden) unless a pointer drag is under way.',
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'default',
+				'description' => 'The DashboardWidgets, one per item in layout, matched by widgetId. They show in reading order (by row, then column), so the tab order follows the screen: React and Vue sort them, and in Livewire render them sorted by the layout (the component moves any out of order when it starts).',
+			],
+		],
+		'events'      => [
+			[
+				'name'        => 'layout-change',
+				'description' => 'A widget was dropped, resized or removed: the new layout, for the app to store, and what changed. Nothing is reported while a widget is held. In Livewire it\'s a bubbling DOM event, and wire:model updates the property.',
+				'payload'     => '{ layout, change: { type: \'move\' | \'resize\' | \'remove\', id, method: \'pointer\' | \'keyboard\' } }',
+			],
+			[
+				'name'        => 'remove',
+				'description' => 'A widget\'s remove button or the Delete key: drop it from the app\'s widgets. layout-change follows without it.',
+				'payload'     => 'string',
+			],
+		],
+		'a11y'        => [
+			'role'         => 'list',
+			'element'      => 'div',
+			'keyboard'     => [
+				[
+					'keys'   => 'Space, Enter',
+					'action' => 'On a widget\'s grip in edit mode, picks it up; again, drops it and reports the layout. Focus stays on the grip.',
+				],
+				[
+					'keys'   => 'ArrowLeft, ArrowRight, ArrowUp, ArrowDown',
+					'action' => 'While a widget is held, moves it one cell in the widest grid (pushing what it lands on down), or one place in the reading order in a narrower grid. ArrowLeft and ArrowRight follow the text direction.',
+				],
+				[
+					'keys'   => 'Shift+Arrow keys',
+					'action' => 'While a widget is held, steps to the next larger (Right in LTR, Down) or smaller (Left in LTR, Up) of the sizes it supports.',
+				],
+				[
+					'keys'   => 'Escape',
+					'action' => 'Cancels the move and puts the widget back.',
+				],
+				[
+					'keys'   => 'Delete, Backspace',
+					'action' => 'On a grip in edit mode, removes the widget when it\'s removable (it shows its remove button); focus moves to the next widget\'s grip.',
+				],
+			],
+			'requirements' => [ 'The grid is a list named by label, and each widget a listitem named by its title. Widgets render in reading order, so the tab order follows the screen in every grid width.', 'Every move works without dragging: the grip is a button named "Move {title}", described by the instructions, with aria-pressed while held.', 'Every drag has a single-pointer alternative (WCAG 2.5.7), which touch screen readers can use too: clicking the grip picks the widget up and a second click drops it, a click on the grid puts a held widget there, and the size chip is a button that steps to the next size.', 'Each step is announced through the page\'s Announcer when there is one (D-073), else the drag-and-drop engine\'s polite live region: pick-up, each cell or place, each size, the edge, the drop, a cancel and a removal.', 'A held widget is let go (and that\'s announced) when focus leaves it for nothing, and Escape lets go wherever focus is.', 'ArrowLeft and ArrowRight follow the text direction: in RTL, ArrowRight moves toward the start (D-004). Columns count from the inline start.', 'While editing, the widgets\' content is inert, so a drag never activates it and the tab order is only the edit tools.', 'On touch a long-press picks a widget up, so a swipe still scrolls; the page auto-scrolls near its edges during a drag.', 'The grip, remove button and resize handle are at least 24px (WCAG 2.5.8), and 44px in comfortable density.', 'With reduced motion the held widget doesn\'t lift or follow the pointer, and pushed widgets don\'t glide.', 'A held widget is marked by its edge and its pressed grip, not by color alone; in forced colors both are Highlight.' ],
+			'wcag'         => [ '1.3.1', '1.3.2', '1.4.1', '1.4.11', '2.1.1', '2.4.3', '2.4.7', '2.5.1', '2.5.7', '2.5.8', '4.1.2', '4.1.3' ],
+		],
+		'tokens'      => [ '--apui-dashboard-columns', '--apui-dashboard-columns-md', '--apui-dashboard-columns-sm', '--apui-dashboard-row', '--apui-dashboard-gap', '--apui-panel-gap', '--apui-density', '--apui-card-radius', '--apui-color-primary-border', '--apui-selected-bg', '--apui-focus-ring-width', '--apui-focus-ring-color', '--apui-focus-ring-offset' ],
+		'fixture'     => [
+			'content' => 'Widgets',
+			'props'   => [
+				'layout' => [
+					[
+						'id'   => 'revenue',
+						'x'    => 0,
+						'y'    => 0,
+						'w'    => 12,
+						'h'    => 2,
+						'size' => 'xl',
+					],
+				],
+				'label'  => 'Store overview',
+			],
+		],
+	],
+	'DashboardWidget'   => [
+		'name'        => 'DashboardWidget',
+		'description' => 'A widget\'s frame on a DashboardGrid: a card with a header (title, description and actions), a body and a footer, a loading, empty or error state, and in edit mode a grip, a size chip, a remove button and a resize handle.',
+		'status'      => 'draft',
+		'issue'       => 153,
+		'rootClass'   => 'apui-dashboard-widget',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'dashboard-widget',
+				'capabilities' => [ 'Reads editing, the sizes and the strings from the enclosing dashboard-grid through @aware; actions, footer, emptyState and errorState are also named slots' ],
+			],
+			'react'    => [
+				'name'         => 'DashboardWidget',
+				'capabilities' => [ 'Reads editing, the sizes and the strings from the enclosing DashboardGrid\'s context' ],
+			],
+			'vue'      => [
+				'name'         => 'DashboardWidget',
+				'capabilities' => [ 'Reads editing, the sizes and the strings from the enclosing DashboardGrid through inject; #actions, #footer, #empty-state and #error-state slots' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'widgetId',
+				'type'        => 'string',
+				'required'    => true,
+				'description' => 'The widget\'s id in the grid\'s layout, rendered as data-widget-id.',
+			],
+			[
+				'name'        => 'title',
+				'type'        => 'string',
+				'required'    => true,
+				'description' => 'The widget\'s name. It names the widget, its grip ("Move Revenue") and its remove button, and the announcements use it.',
+			],
+			[
+				'name'        => 'description',
+				'type'        => 'string',
+				'description' => 'A line under the title, such as "This month".',
+			],
+			[
+				'name'        => 'sizes',
+				'type'        => 'array',
+				'description' => 'The names of the grid\'s sizes this widget supports, such as [\'s\', \'m\']. Unset, it supports them all.',
+			],
+			[
+				'name'        => 'editing',
+				'type'        => 'boolean',
+				'description' => 'Shows the edit tools. Inside a DashboardGrid it follows the grid\'s editing; set it only for a widget rendered on its own.',
+			],
+			[
+				'name'        => 'removable',
+				'type'        => 'boolean',
+				'default'     => true,
+				'description' => 'In edit mode, shows the remove button and lets Delete remove it. Turn it off for a widget the dashboard always has.',
+			],
+			[
+				'name'        => 'loading',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Shows the loading state in the body and sets aria-busy on the root.',
+			],
+			[
+				'name'        => 'empty',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Shows the empty state in the body: emptyState, or emptyText.',
+			],
+			[
+				'name'        => 'emptyText',
+				'type'        => 'string',
+				'default'     => 'Nothing to show yet.',
+				'description' => 'The empty state\'s text. Translate it: Livewire defaults it through __( \'Nothing to show yet.\' ).',
+			],
+			[
+				'name'        => 'error',
+				'type'        => 'string',
+				'description' => 'Shows the error state in the body with this message, such as "Couldn\'t load revenue." errorState replaces the message.',
+			],
+			[
+				'name'        => 'actions',
+				'type'        => 'node',
+				'description' => 'Content at the end of the header, such as a DropdownMenu of the widget\'s actions. It stays usable in edit mode.',
+			],
+			[
+				'name'        => 'footer',
+				'type'        => 'node',
+				'description' => 'Content in the footer, such as "Updated 2 minutes ago" or a link to the full report.',
+			],
+			[
+				'name'        => 'emptyState',
+				'type'        => 'node',
+				'description' => 'The empty state\'s content, such as an EmptyState with a button that adds data. Replaces emptyText.',
+			],
+			[
+				'name'        => 'errorState',
+				'type'        => 'node',
+				'description' => 'The error state\'s content, such as an Alert with a retry button. Replaces the error message.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { body: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The frame (role=listitem), placed on the grid by --apui-_col, --apui-_row, --apui-_w and --apui-_h. It carries data-size, data-sizes and, while it\'s moved, data-grabbed, data-dragging or data-resizing.',
+			],
+			[
+				'name'        => 'header',
+				'element'     => 'div',
+				'description' => 'The top row: grip, titles, size chip, actions and remove. In edit mode it\'s also a drag handle, except over its buttons and actions.',
+			],
+			[
+				'name'        => 'grip',
+				'element'     => 'button',
+				'description' => 'The move handle, in edit mode: named "Move {title}", described by the instructions, aria-pressed while held from the keyboard.',
+			],
+			[
+				'name'        => 'titleGroup',
+				'element'     => 'div',
+				'description' => 'The title and description.',
+			],
+			[
+				'name'        => 'title',
+				'element'     => 'h3',
+				'description' => 'The widget\'s title.',
+			],
+			[
+				'name'        => 'description',
+				'element'     => 'p',
+				'description' => 'The line under the title.',
+			],
+			[
+				'name'        => 'sizeChip',
+				'element'     => 'button',
+				'description' => 'The current size\'s label, such as Medium, in edit mode. A button (type=button) named "Change size of {title}, now {size}" (the grid\'s sizeButton string) that steps to the next supported size, wrapping to the smallest: resizing without dragging.',
+			],
+			[
+				'name'        => 'actions',
+				'element'     => 'div',
+				'description' => 'The actions content at the end of the header.',
+			],
+			[
+				'name'        => 'remove',
+				'element'     => 'button',
+				'description' => 'Removes the widget, in edit mode when it\'s removable: named "Remove {title}".',
+			],
+			[
+				'name'        => 'body',
+				'element'     => 'div',
+				'description' => 'The content; inert in edit mode. It scrolls when the content is taller than the widget.',
+			],
+			[
+				'name'        => 'state',
+				'element'     => 'div',
+				'description' => 'Loading, empty or error, in place of the content (data-state).',
+			],
+			[
+				'name'        => 'footer',
+				'element'     => 'div',
+				'description' => 'The footer content.',
+			],
+			[
+				'name'        => 'resize',
+				'element'     => 'span',
+				'description' => 'The resize handle in the end corner, in edit mode. aria-hidden: Shift and the arrow keys resize from the grip.',
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'default',
+				'description' => 'The widget\'s content: a Stat, a Chart, a Table, a list.',
+			],
+			[
+				'name'        => 'actions',
+				'description' => 'Replaces the actions prop.',
+			],
+			[
+				'name'        => 'footer',
+				'description' => 'Replaces the footer prop.',
+			],
+			[
+				'name'        => 'emptyState',
+				'description' => 'Replaces the emptyState prop.',
+			],
+			[
+				'name'        => 'errorState',
+				'description' => 'Replaces the errorState prop.',
+			],
+		],
+		'a11y'        => [
+			'role'         => 'listitem',
+			'element'      => 'div',
+			'requirements' => [ 'The root is a listitem in the grid\'s list, labeled by its title.', 'The grip, the size chip and the remove button are buttons named after the title; the resize handle is aria-hidden, since Shift and the arrow keys resize from the grip and a click on the size chip steps the size.', 'In edit mode the body is inert, so a drag never clicks the content and the tab order is only the edit tools.', 'Loading sets aria-busy on the root; the empty and error states are text, never color alone, and the error keeps 4.5:1.', 'The grip, size chip, remove button and resize handle are at least 24px, and 44px in comfortable density.' ],
+			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '2.5.7', '2.5.8', '4.1.2' ],
+		],
+		'tokens'      => [ '--apui-border-default', '--apui-border-muted', '--apui-border-width', '--apui-card-padding', '--apui-card-radius', '--apui-color-error-text', '--apui-color-primary-border', '--apui-color-primary-soft', '--apui-color-primary-soft-foreground', '--apui-density', '--apui-elevation-overlay', '--apui-elevation-raised', '--apui-focus-ring-color', '--apui-focus-ring-offset', '--apui-focus-ring-offset-color', '--apui-focus-ring-width', '--apui-font-family-sans', '--apui-font-weight-medium', '--apui-font-weight-semibold', '--apui-icon-size-md', '--apui-motion-duration-fast', '--apui-motion-ease-standard', '--apui-radius-control', '--apui-radius-full', '--apui-state-hover', '--apui-surface-default', '--apui-surface-sunken', '--apui-text-default', '--apui-text-muted', '--apui-type-body-md-font-size', '--apui-type-body-md-line-height', '--apui-type-body-sm-font-size', '--apui-type-body-sm-line-height', '--apui-type-caption-font-size', '--apui-type-caption-line-height', '--apui-type-heading-sm-font-size', '--apui-type-heading-sm-line-height' ],
+		'fixture'     => [
+			'content' => '$48,200',
+			'props'   => [
+				'widgetId' => 'revenue',
+				'title'    => 'Revenue',
+			],
+			'parts'   => [
+				'editing'     => true,
+				'description' => 'This month',
+				'actions'     => 'Menu',
+				'footer'      => 'Updated 2 minutes ago',
+				'error'       => 'Couldn\'t load revenue.',
+			],
 		],
 	],
 	'DatePicker'        => [
@@ -4178,6 +5341,31 @@ return [
 				'default'     => false,
 				'description' => 'The initial state of an uncontrolled popover.',
 				'stacks'      => [ 'react' ],
+			],
+			[
+				'name'        => 'comparison',
+				'type'        => 'array',
+				'description' => 'A comparison range drawn on the same calendar as the value: two ISO dates, or one while its end is being picked (D-072). Its days have a dashed edge in --apui-chart-comparison over a hatch, and each day\'s name ends with comparisonLabel. Livewire passes it as a prop and takes changes from comparison-change (wire:comparison-change), Vue binds it with v-model:comparison.',
+				'a11y'        => 'Each day in it is named "{date}, comparison range", so it never rests on the dashed edge alone.',
+			],
+			[
+				'name'        => 'selecting',
+				'type'        => 'enum',
+				'values'      => [ 'range', 'comparison' ],
+				'default'     => 'range',
+				'description' => 'Which range a picked day sets: the value, or the comparison (a custom comparison). While it\'s comparison, a click, Enter or Space on a day sets comparison instead of the value and the calendar stays open. Emitted as data-selecting on the root and the grid.',
+			],
+			[
+				'name'        => 'matchLength',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'With selecting comparison, one picked day starts a whole comparison as long as the value ("Pick any range of the same length"). Without it, the first day starts the comparison and the second ends it. A whole range that would run past min or max, or over an unavailable day, isn\'t picked.',
+			],
+			[
+				'name'        => 'comparisonLabel',
+				'type'        => 'string',
+				'default'     => 'comparison range',
+				'description' => 'Added after a comma to the name of each day in the comparison range. Livewire defaults it through __( \'comparison range\' ).',
 			],
 			[
 				'name'        => 'portal',
@@ -4360,7 +5548,7 @@ return [
 			[
 				'name'        => 'tableCellTrigger',
 				'element'     => 'div',
-				'description' => 'A day: today, selected, in range, outside the month or unavailable through data attributes.',
+				'description' => 'A day: today, selected, in range, outside the month or unavailable through data attributes, and in the comparison range through data-comparison, data-comparison-start and data-comparison-end.',
 			],
 			[
 				'name'        => 'time',
@@ -4413,6 +5601,11 @@ return [
 				'description' => 'The popover opened or closed itself: the trigger, Escape, outside click or a choice. Setting open doesn\'t fire it.',
 				'payload'     => 'boolean',
 			],
+			[
+				'name'        => 'comparison-change',
+				'description' => 'A picked day changed the comparison range, while selecting is comparison. Reports the ISO dates: one while the end is still to pick, then two.',
+				'payload'     => 'array',
+			],
 		],
 		'a11y'        => [
 			'keyboard'     => [
@@ -4422,7 +5615,7 @@ return [
 				],
 				[
 					'keys'   => 'Enter, Space',
-					'action' => 'On the trigger, opens the calendar; on a day, chooses it.',
+					'action' => 'On the trigger, opens the calendar; on a day, chooses it (or, while selecting is comparison, sets the comparison range from it).',
 				],
 				[
 					'keys'   => 'ArrowLeft, ArrowRight',
@@ -4445,10 +5638,10 @@ return [
 					'action' => 'Closes the calendar and returns focus to the field.',
 				],
 			],
-			'requirements' => [ 'Typing a date always works; the calendar never replaces the input.', 'The month is role=grid; each day names its full localized date, and its cell carries aria-selected, aria-disabled and aria-current=date for today.', 'Arrow keys follow the text direction, and the previous and next arrows mirror in RTL.', 'Month and weekday names come from Intl in the locale; every built-in label is a translatable prop.', 'The calendar button is labelled and reports aria-expanded and aria-controls.', 'The time list is a listbox of options with roving focus; the time zone is always visible when set.', 'Unavailable days are struck through as well as muted, never color alone; the selected day is filled, today has a ring.', 'Hint and error are linked to the input with aria-describedby; invalid sets aria-invalid.', 'Every server-rendered part keeps a stable id in Livewire; the calendar is client-rendered inside wire:ignore (D-015).' ],
+			'requirements' => [ 'Typing a date always works; the calendar never replaces the input.', 'The month is role=grid; each day names its full localized date, and its cell carries aria-selected, aria-disabled and aria-current=date for today.', 'Arrow keys follow the text direction, and the previous and next arrows mirror in RTL.', 'Month and weekday names come from Intl in the locale; every built-in label is a translatable prop.', 'The calendar button is labeled and reports aria-expanded and aria-controls.', 'The time list is a listbox of options with roving focus; the time zone is always visible when set.', 'Unavailable days are struck through as well as muted, never color alone; the selected day is filled, today has a ring.', 'The comparison range is a dashed edge over a hatch, never color alone, and each of its days is named "{date}, comparison range" (comparisonLabel). Where it overlaps the value, the value\'s fill shows inside the dashed edge.', 'While selecting is comparison, each pick is announced through the page\'s Announcer ("Comparison range starts {start}", "Comparison range: {start} to {end}", dates in the locale), and a refused same-length pick says why ("That range goes past the dates you can pick"). The strings are translatable (the behavior engine\'s comparisonPicked, comparisonStarted and comparisonRefused labels).', 'Hint and error are linked to the input with aria-describedby; invalid sets aria-invalid.', 'Every server-rendered part keeps a stable id in Livewire; the calendar is client-rendered inside wire:ignore (D-015).' ],
 			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.7', '2.5.8', '3.3.1', '3.3.2', '4.1.2' ],
 		],
-		'tokens'      => [ '--apui-input-radius', '--apui-menu-radius', '--apui-menu-item-radius', '--apui-radius-full', '--apui-control-height-sm', '--apui-control-height-md', '--apui-control-height-lg', '--apui-surface-default', '--apui-surface-sunken', '--apui-surface-overlay', '--apui-elevation-overlay', '--apui-z-dropdown', '--apui-border-default', '--apui-border-muted', '--apui-border-strong', '--apui-color-primary', '--apui-color-primary-foreground', '--apui-color-primary-soft', '--apui-color-primary-soft-foreground', '--apui-selected-bg', '--apui-state-hover', '--apui-color-error-border', '--apui-color-error-text', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-focus-ring-color' ],
+		'tokens'      => [ '--apui-input-radius', '--apui-menu-radius', '--apui-menu-item-radius', '--apui-radius-full', '--apui-control-height-sm', '--apui-control-height-md', '--apui-control-height-lg', '--apui-surface-default', '--apui-surface-sunken', '--apui-surface-overlay', '--apui-elevation-overlay', '--apui-z-dropdown', '--apui-border-default', '--apui-border-muted', '--apui-border-strong', '--apui-color-primary', '--apui-color-primary-foreground', '--apui-color-primary-soft', '--apui-color-primary-soft-foreground', '--apui-selected-bg', '--apui-state-hover', '--apui-color-error-border', '--apui-color-error-text', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-focus-ring-color', '--apui-chart-comparison' ],
 		'fixture'     => [
 			'props'  => [
 				'label'  => 'Move-in date',
@@ -4518,9 +5711,9 @@ return [
 			[
 				'name'        => 'surface',
 				'type'        => 'enum',
-				'values'      => [ 'overlay', 'glass' ],
+				'values'      => [ 'overlay', 'glass-subtle', 'glass', 'glass-strong' ],
 				'default'     => 'overlay',
-				'description' => 'The panel\'s surface. Emitted as data-surface. Glass falls back to the overlay surface under reduced transparency and in high contrast.',
+				'description' => 'The panel\'s surface. Emitted as data-surface. Glass falls back to the overlay surface under reduced transparency and in high contrast. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder.',
 			],
 			[
 				'name'        => 'color',
@@ -4974,7 +6167,7 @@ return [
 			[
 				'name'        => 'root',
 				'element'     => 'hr | div',
-				'description' => 'An hr for a plain horizontal rule; a div with role separator and aria-orientation for a vertical or labelled one, labelled by its label.',
+				'description' => 'An hr for a plain horizontal rule; a div with role separator and aria-orientation for a vertical or labeled one, labeled by its label.',
 			],
 			[
 				'name'        => 'label',
@@ -4985,7 +6178,7 @@ return [
 		'a11y'        => [
 			'element'      => 'hr',
 			'role'         => 'separator',
-			'requirements' => [ 'role=separator (an hr\'s own role), with aria-orientation on a vertical one.', 'A labelled divider is named by its label (aria-labelledby), since a separator\'s children are presentational.', 'A decorative divider is aria-hidden (role none on an hr).', 'The rule meets 3:1 against its surface only with strength strong; subtle rules are decorative contrast, like edges.' ],
+			'requirements' => [ 'role=separator (an hr\'s own role), with aria-orientation on a vertical one.', 'A labeled divider is named by its label (aria-labelledby), since a separator\'s children are presentational.', 'A decorative divider is aria-hidden (role none on an hr).', 'The rule meets 3:1 against its surface only with strength strong; subtle rules are decorative contrast, like edges.' ],
 			'wcag'         => [ '1.3.1', '1.4.3', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-border-width', '--apui-border-muted', '--apui-border-default', '--apui-text-muted', '--apui-type-caption-font-size', '--apui-type-caption-line-height' ],
@@ -5048,9 +6241,9 @@ return [
 			[
 				'name'        => 'surface',
 				'type'        => 'enum',
-				'values'      => [ 'overlay', 'glass' ],
+				'values'      => [ 'overlay', 'glass-subtle', 'glass', 'glass-strong' ],
 				'default'     => 'overlay',
-				'description' => 'The panel\'s surface. Emitted as data-surface. Glass falls back to the overlay surface under reduced transparency and in high contrast.',
+				'description' => 'The panel\'s surface. Emitted as data-surface. Glass falls back to the overlay surface under reduced transparency and in high contrast. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder.',
 			],
 			[
 				'name'        => 'title',
@@ -5286,9 +6479,9 @@ return [
 			[
 				'name'        => 'surface',
 				'type'        => 'enum',
-				'values'      => [ 'overlay', 'glass' ],
+				'values'      => [ 'overlay', 'glass-subtle', 'glass', 'glass-strong' ],
 				'default'     => 'overlay',
-				'description' => 'The menu\'s surface. Emitted as data-surface. Glass falls back to the overlay surface under reduced transparency and in high contrast.',
+				'description' => 'The menu\'s surface. Emitted as data-surface. Glass falls back to the overlay surface under reduced transparency and in high contrast. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder.',
 			],
 			[
 				'name'        => 'portal',
@@ -5326,7 +6519,7 @@ return [
 			[
 				'name'        => 'itemGroup',
 				'element'     => 'div',
-				'description' => 'A group of items, labelled by its label.',
+				'description' => 'A group of items, labeled by its label.',
 			],
 			[
 				'name'        => 'itemGroupLabel',
@@ -5424,7 +6617,7 @@ return [
 					'action' => 'Closes the menu and moves on.',
 				],
 			],
-			'requirements' => [ 'role=menu with menuitem, menuitemcheckbox and menuitemradio items; checked items set aria-checked.', 'The trigger sets aria-haspopup=menu, aria-expanded and aria-controls.', 'Focus moves into the menu on open and returns to the trigger when it closes.', 'Disabled items set aria-disabled and are skipped by the arrow keys.', 'Groups are labelled by their label with aria-labelledby.', 'The highlighted item shows the hover tint and the focus ring.', 'Danger items (color error) use --apui-color-error-text, 4.5:1 on the overlay surface; put them last, after a separator.', 'The panel opens below the trigger at its start edge and mirrors in RTL; it flips when there\'s no room.', 'Every part keeps a stable, server-rendered id in Livewire and items carry wire:key (D-015).' ],
+			'requirements' => [ 'role=menu with menuitem, menuitemcheckbox and menuitemradio items; checked items set aria-checked.', 'The trigger sets aria-haspopup=menu, aria-expanded and aria-controls.', 'Focus moves into the menu on open and returns to the trigger when it closes.', 'Disabled items set aria-disabled and are skipped by the arrow keys.', 'Groups are labeled by their label with aria-labelledby.', 'The highlighted item shows the hover tint and the focus ring.', 'Danger items (color error) use --apui-color-error-text, 4.5:1 on the overlay surface; put them last, after a separator.', 'The panel opens below the trigger at its start edge and mirrors in RTL; it flips when there\'s no room.', 'Every part keeps a stable, server-rendered id in Livewire and items carry wire:key (D-015).' ],
 			'wcag'         => [ '1.3.1', '1.4.3', '1.4.11', '2.1.1', '2.1.2', '2.4.3', '2.4.7', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-menu-radius', '--apui-menu-item-radius', '--apui-menu-item-height', '--apui-surface-overlay', '--apui-surface-glass', '--apui-surface-glass-border', '--apui-surface-glass-blur', '--apui-surface-glass-saturation', '--apui-elevation-overlay', '--apui-elevation-glass', '--apui-z-dropdown', '--apui-border-muted', '--apui-state-hover', '--apui-selected-bg', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-color-primary-text', '--apui-color-primary-soft-foreground', '--apui-color-error-text', '--apui-focus-ring-color' ],
@@ -5473,6 +6666,250 @@ return [
 						'label' => 'Delete',
 						'icon'  => 'trash',
 						'color' => 'error',
+					],
+				],
+			],
+			'states' => [],
+		],
+	],
+	'Email'             => [
+		'name'        => 'Email',
+		'description' => 'A transactional or report email built from blocks (headline numbers, a summary, a notice, sections of rows, a button and a footer) and rendered twice from the same data: a table-based HTML part with inline, fixed colors from the tokens\' email palette that dark clients switch, and a plain-text part. It reads well with system fonts, is fluid down to 360px, follows the document\'s direction, and links only http, https and mailto addresses.',
+		'status'      => 'draft',
+		'issue'       => 185,
+		'rootClass'   => 'apui-email',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'email',
+				'capabilities' => [ 'A Blade mail view for Laravel mailables: the PHP port of renderEmailHtml and renderEmailText reads the palette from @artisanpack-ui/tokens/email/php, and the mailable sends both parts', 'The words the renderer adds go through __( \'up :value\' ) and the rest of EMAIL_STRINGS; emailUnsubscribeHeaders is ported for the mailable\'s headers' ],
+				'differences'  => [ 'Rendered on the server into a mail view, never as a Livewire component: there is nothing interactive in an email.' ],
+			],
+			'react'    => [
+				'name'         => 'Email',
+				'capabilities' => [ 'Calls renderEmailHtml and renderEmailText from @artisanpack-ui/behavior on the server; the HTML is never hydrated' ],
+			],
+			'vue'      => [
+				'name'         => 'Email',
+				'capabilities' => [ 'Calls renderEmailHtml and renderEmailText from @artisanpack-ui/behavior on the server; the HTML is never hydrated' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'title',
+				'type'        => 'string',
+				'required'    => true,
+				'description' => 'The heading at the top of the card, such as "Weekly digest · acme.com".',
+			],
+			[
+				'name'        => 'subject',
+				'type'        => 'string',
+				'description' => 'The document\'s title; use the subject line. Defaults to title.',
+			],
+			[
+				'name'        => 'preheader',
+				'type'        => 'string',
+				'description' => 'The hidden line mail apps show after the subject in the inbox. Keep it to one sentence that says what\'s inside.',
+			],
+			[
+				'name'        => 'brand',
+				'type'        => 'string',
+				'description' => 'The small line above the title, such as the product\'s name. Text, not a logo: an email never depends on an image.',
+			],
+			[
+				'name'        => 'subtitle',
+				'type'        => 'string',
+				'description' => 'The line under the title, such as the range and what it\'s compared with.',
+			],
+			[
+				'name'        => 'blocks',
+				'type'        => 'array',
+				'required'    => true,
+				'description' => 'The body, in order. Each block is { type, … }: stats ({ items: [{ label, value, href, change }], heading }), summary ({ text, heading, ai, note, link }), notice ({ tone: info | warning, title, text }), rows ({ heading, source, rows: [{ label, value, href, change }] }), paragraph ({ text, muted }) or button ({ label, href }). A change is { direction: up | down | flat, text, sentiment }. Blocks with nothing to show, and a button without a usable address, are left out.',
+			],
+			[
+				'name'        => 'footer',
+				'type'        => 'object',
+				'description' => '{ reason, links: [{ label, href }], sender }: why the recipient gets it, Manage and Unsubscribe links, and who sent it.',
+			],
+			[
+				'name'        => 'lang',
+				'type'        => 'string',
+				'default'     => 'en',
+				'description' => 'The document\'s language.',
+			],
+			[
+				'name'        => 'dir',
+				'type'        => 'enum',
+				'values'      => [ 'ltr', 'rtl' ],
+				'default'     => 'ltr',
+				'description' => 'The document\'s direction. Alignment and the notice\'s edge follow it; figures and changes stay isolated.',
+			],
+			[
+				'name'        => 'theme',
+				'type'        => 'enum',
+				'values'      => [ 'light', 'dark' ],
+				'default'     => 'light',
+				'description' => 'The palette written inline. Clients that report a dark preference switch to the dark palette either way; dark here is for previews.',
+			],
+			[
+				'name'        => 'palette',
+				'type'        => 'object',
+				'description' => 'Hex overrides for the light palette\'s roles, such as a brand preset\'s { button, link }. Anything that isn\'t a hex color is ignored.',
+			],
+			[
+				'name'        => 'darkPalette',
+				'type'        => 'object',
+				'description' => 'Hex overrides for the dark palette\'s roles.',
+			],
+			[
+				'name'        => 'width',
+				'type'        => 'number',
+				'default'     => 600,
+				'description' => 'The widest the card gets, in px, from 320 to 800. It\'s fluid under that, and the headline numbers wrap from four across to two at 360px.',
+			],
+			[
+				'name'        => 'strings',
+				'type'        => 'object',
+				'description' => 'Overrides for EMAIL_STRINGS, the words the renderer adds: up, down and flat for changes in the plain-text part, the AI badge, the plain-text heading for headline numbers and the link line. Livewire defaults them through __().',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'table',
+				'description' => 'The card: a presentation table on the card color with a muted edge, at most width px and fluid under it. Carries dir and lang.',
+			],
+			[
+				'name'        => 'preheader',
+				'element'     => 'div',
+				'description' => 'The preheader, hidden in every client and padded so body text doesn\'t follow it into the inbox.',
+			],
+			[
+				'name'        => 'header',
+				'element'     => 'td',
+				'description' => 'The brand line, the title (h1) and the subtitle.',
+			],
+			[
+				'name'        => 'stats',
+				'element'     => 'td',
+				'description' => 'The headline numbers: inline blocks that sit four across at 600px and two at 360px without media queries, with ghost tables for Outlook.',
+			],
+			[
+				'name'        => 'stat',
+				'element'     => 'div',
+				'description' => 'One number: its label, the value as a link, and its change as a hidden arrow and the signed figure in the sentiment\'s color.',
+			],
+			[
+				'name'        => 'summary',
+				'element'     => 'td',
+				'description' => 'A paragraph, with the AI badge when AI wrote it and a muted note and link under it.',
+			],
+			[
+				'name'        => 'notice',
+				'element'     => 'td',
+				'description' => 'A tinted band with an edge on the start side, info or warning, such as "Bots included".',
+			],
+			[
+				'name'        => 'section',
+				'element'     => 'td',
+				'description' => 'A heading (h2) with an optional source note, and its rows.',
+			],
+			[
+				'name'        => 'row',
+				'element'     => 'tr',
+				'description' => 'A label, linked when it has an address, and its value and change at the end.',
+			],
+			[
+				'name'        => 'button',
+				'element'     => 'td',
+				'description' => 'The bulletproof call to action: a padded link in a colored cell, with a VML round rectangle for Outlook for Windows.',
+			],
+			[
+				'name'        => 'footer',
+				'element'     => 'td',
+				'description' => 'Why the recipient gets it, the Manage and Unsubscribe links, and the sender, in muted caption text.',
+			],
+		],
+		'slots'       => [],
+		'events'      => [],
+		'a11y'        => [
+			'element'      => 'table',
+			'role'         => 'presentation',
+			'requirements' => [ 'Layout tables are role=presentation, so screen readers read the content, not a grid; the title is an h1 and each section heading an h2.', 'The document carries lang and dir, so it\'s read in the right voice and order.', 'Text keeps 4.5:1 on the card and the page in the light and dark palettes, checked by the tokens\' tests; the button\'s text keeps 4.5:1 on the button.', 'A change is never color or an arrow alone: the arrow is aria-hidden beside the signed figure, and the plain-text part says "up" or "down" in words.', 'Links are underlined and say where they go; every number links to the report it comes from.', 'Nothing depends on an image or a web font: system fonts follow the brand face, and the brand is text.', 'The plain-text part has the same content, for clients that don\'t show HTML and readers who prefer it.', 'Every value is escaped, and only http, https and mailto addresses are linked; anything else shows as text.' ],
+			'wcag'         => [ '1.3.1', '1.3.2', '1.4.1', '1.4.3', '1.4.10', '2.4.4', '3.1.1' ],
+		],
+		'tokens'      => [ '--apui-surface-page', '--apui-surface-raised', '--apui-text-default', '--apui-text-muted', '--apui-border-muted', '--apui-color-primary', '--apui-color-primary-text', '--apui-color-primary-foreground', '--apui-color-success-text', '--apui-color-error-text', '--apui-color-secondary-soft', '--apui-color-secondary-soft-foreground', '--apui-color-info-soft', '--apui-color-info-soft-foreground', '--apui-color-info-border', '--apui-color-warning-soft', '--apui-color-warning-soft-foreground', '--apui-color-warning-border', '--apui-font-family-sans' ],
+		'fixture'     => [
+			'props'  => [
+				'title'  => 'Weekly digest · acme.com',
+				'blocks' => [
+					[
+						'type'  => 'stats',
+						'items' => [
+							[
+								'label'  => 'Sessions',
+								'value'  => '6,240',
+								'href'   => 'https://acme.com/analytics',
+								'change' => [
+									'direction' => 'up',
+									'text'      => '+12.4%',
+								],
+							],
+						],
+					],
+				],
+			],
+			'parts'  => [
+				'preheader' => 'Sessions up 12.4%.',
+				'subtitle'  => '7–13 Dec 2026',
+				'blocks'    => [
+					[
+						'type'  => 'stats',
+						'items' => [
+							[
+								'label'  => 'Sessions',
+								'value'  => '6,240',
+								'href'   => 'https://acme.com/analytics',
+								'change' => [
+									'direction' => 'up',
+									'text'      => '+12.4%',
+								],
+							],
+						],
+					],
+					[
+						'type' => 'summary',
+						'text' => 'Sessions rose 12.4%.',
+						'ai'   => true,
+					],
+					[
+						'type' => 'notice',
+						'tone' => 'info',
+						'text' => 'Bots included.',
+					],
+					[
+						'type'    => 'rows',
+						'heading' => 'Goals',
+						'rows'    => [
+							[
+								'label' => 'Signup',
+								'value' => '151',
+							],
+						],
+					],
+					[
+						'type'  => 'button',
+						'label' => 'Open Overview',
+						'href'  => 'https://acme.com/analytics',
+					],
+				],
+				'footer'    => [
+					'reason' => 'You get this because you subscribed.',
+					'links'  => [
+						[
+							'label' => 'Unsubscribe',
+							'href'  => 'https://acme.com/unsubscribe',
+						],
 					],
 				],
 			],
@@ -5787,6 +7224,253 @@ return [
 			],
 		],
 	],
+	'EventLog'          => [
+		'name'        => 'EventLog',
+		'description' => 'A capped, newest-first log of live events that stays readable at any rate: new rows come in at most once a second, in batches, repeats are grouped when events come fast, and the log pauses while the pointer is over it or with its Pause button, holding new rows behind "N new events · Show".',
+		'status'      => 'draft',
+		'issue'       => 180,
+		'rootClass'   => 'apui-event-log',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'event-log',
+				'capabilities' => [ 'The apuiEventLog Alpine component (attachEventLog) owns the list\'s rows; the list is wire:ignore, so a morph never moves rows under the reader', 'Feed it with $this->dispatch( \'event-log-push\', entries: $events, id: \'live-events\' ); x-modelable binds paused' ],
+			],
+			'react'    => [
+				'name'         => 'EventLog',
+				'capabilities' => [ 'Built on useEventLog from @artisanpack-ui/behavior/react: the list renders empty and the controller owns its rows; pass the whole latest entries list on each render' ],
+			],
+			'vue'      => [
+				'name'         => 'EventLog',
+				'capabilities' => [ 'Built on useEventLog from @artisanpack-ui/behavior/vue; v-model:paused binds the user\'s pause' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'entries',
+				'type'        => 'array',
+				'description' => 'The events: { id, time, type, label, pluralLabel, target, meta, icon, key }. id is unique; time is ISO or epoch ms; label says what happened ("Page view"), pluralLabel names several ("page views", or { one, few, many, other }); target is the page or event name; meta short facts such as the country code and device class; key what counts as a repeat (type and target by default). Pass the whole latest list: ids already taken in are skipped. Rows hold no visitor ids, IP addresses or user agents.',
+			],
+			[
+				'name'        => 'cap',
+				'type'        => 'number',
+				'default'     => 50,
+				'description' => 'Rows kept. While paused, at most this many rows wait; the count of new events still counts every one.',
+			],
+			[
+				'name'        => 'interval',
+				'type'        => 'number',
+				'default'     => 1000,
+				'description' => 'The least ms between two inserts. New rows come in together, at most this often.',
+			],
+			[
+				'name'        => 'groupAbove',
+				'type'        => 'number',
+				'default'     => 60,
+				'description' => 'Events a minute over which repeats are grouped: repeats of the same key within groupWindow become one row, "+12 page views", that keeps gathering. Rows already shown are never rewritten into a group.',
+			],
+			[
+				'name'        => 'groupWindow',
+				'type'        => 'number',
+				'default'     => 10000,
+				'description' => 'How far apart repeats can be, in ms, and still group.',
+			],
+			[
+				'name'        => 'highlight',
+				'type'        => 'number',
+				'default'     => 1000,
+				'description' => 'How long a new row is marked new (data-new), in ms. Its tint fades; under reduced motion it simply ends.',
+			],
+			[
+				'name'        => 'paused',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'The user\'s pause, as the Pause button sets it. Livewire binds it with x-modelable, Vue with v-model:paused. Hovering the list also holds rows back, without changing paused. Emitted as data-paused on the root while anything holds it.',
+			],
+			[
+				'name'        => 'locale',
+				'type'        => 'string',
+				'description' => 'BCP 47 locale for times, counts and plurals.',
+			],
+			[
+				'name'        => 'timeZone',
+				'type'        => 'string',
+				'description' => 'The IANA time zone row times are in. Default: the browser\'s.',
+			],
+			[
+				'name'        => 'strings',
+				'type'        => 'object',
+				'default'     => [
+					'label'      => 'Recent events, newest first',
+					'pause'      => 'Pause updates',
+					'resume'     => 'Resume',
+					'rate'       => 'About {count} events a minute',
+					'rateOne'    => 'About {count} event a minute',
+					'waiting'    => 'Waiting for events',
+					'grouping'   => '{status} · grouping repeats',
+					'paused'     => 'Paused',
+					'pausedNew'  => 'Paused · {count} new',
+					'reading'    => 'Paused while you read',
+					'readingNew' => 'Paused while you read · {count} new',
+					'showNew'    => '{count} new events · Show',
+					'showNewOne' => '{count} new event · Show',
+					'group'      => '+{count} {label}',
+					'groupSpan'  => 'last {duration}',
+					'empty'      => 'No events yet. New ones appear here as they happen.',
+				],
+				'description' => 'Every built-in text. Counted ones (rate, pausedNew, readingNew, showNew, group) also take a plural form per Intl.PluralRules category: rateZero, rateOne, rateTwo, rateFew, rateMany. A translated base string is used for every count its forms don\'t cover. Livewire translates the defaults with __().',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { list: \'…\', item: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The log. Carries data-paused while new rows are held back.',
+			],
+			[
+				'name'        => 'toolbar',
+				'element'     => 'div',
+				'description' => 'The status and the Pause button, on one row.',
+			],
+			[
+				'name'        => 'status',
+				'element'     => 'p',
+				'description' => 'The rate ("About 24 events a minute · grouping repeats"), or why it\'s paused and how many are waiting. Plain text, not a live region.',
+			],
+			[
+				'name'        => 'pauseTrigger',
+				'element'     => 'button',
+				'description' => 'Pauses and resumes: an outline, neutral, extra-small Button whose text reads Pause updates or Resume. data-paused while the user paused it.',
+			],
+			[
+				'name'        => 'pauseIcon',
+				'element'     => 'span',
+				'description' => 'The pause icon, shown while running. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'resumeIcon',
+				'element'     => 'span',
+				'description' => 'The play icon, shown while the user paused it. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'pauseLabel',
+				'element'     => 'span',
+				'description' => 'The Pause button\'s text.',
+			],
+			[
+				'name'        => 'newTrigger',
+				'element'     => 'button',
+				'description' => '"8 new events · Show": a soft, primary, extra-small Button, there only while rows are waiting. It lets them all in and moves focus to the Pause button.',
+			],
+			[
+				'name'        => 'newLabel',
+				'element'     => 'span',
+				'description' => 'The new-events button\'s text.',
+			],
+			[
+				'name'        => 'list',
+				'element'     => 'ol',
+				'description' => 'The rows, newest first, named with strings.label. A list, never a live region: new rows aren\'t announced. The controller owns its children.',
+			],
+			[
+				'name'        => 'item',
+				'element'     => 'li',
+				'description' => 'One row: data-kind event or group, data-type the event\'s type, data-new for highlight ms after it arrives.',
+			],
+			[
+				'name'        => 'time',
+				'element'     => 'time',
+				'description' => 'When it happened, in the locale and time zone, with datetime. A group shows its newest event\'s time.',
+			],
+			[
+				'name'        => 'icon',
+				'element'     => 'span',
+				'description' => 'The entry\'s icon. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'what',
+				'element'     => 'span',
+				'description' => 'The label and target.',
+			],
+			[
+				'name'        => 'label',
+				'element'     => 'strong',
+				'description' => 'What happened, or a group\'s "+12 page views".',
+			],
+			[
+				'name'        => 'target',
+				'element'     => 'bdi',
+				'description' => 'The page or event name, isolated so a path stays left to right.',
+			],
+			[
+				'name'        => 'meta',
+				'element'     => 'span',
+				'description' => 'The meta facts, each in a bdi, or a group\'s span ("last 10s").',
+			],
+			[
+				'name'        => 'empty',
+				'element'     => 'p',
+				'description' => 'Shown while there are no rows.',
+			],
+		],
+		'events'      => [
+			[
+				'name'        => 'paused-change',
+				'description' => 'The Pause button or Show changed the user\'s pause. Setting paused doesn\'t fire it. Hovering never does.',
+				'payload'     => 'boolean',
+			],
+		],
+		'a11y'        => [
+			'element'      => 'div',
+			'keyboard'     => [
+				[
+					'keys'   => 'Tab',
+					'action' => 'Reaches the Pause button, then the new-events button while there is one. There are no single-key shortcuts.',
+				],
+				[
+					'keys'   => 'Enter, Space',
+					'action' => 'On the Pause button, pauses or resumes; on the new-events button, shows the waiting rows and moves focus to the Pause button.',
+				],
+			],
+			'requirements' => [ 'The rows are an ordered list named "Recent events, newest first"; it is not a live region and nothing is announced: the status line and the Pause button\'s name say when it\'s paused (D-073).', 'Nothing moves under the reader: the log pauses while the pointer (mouse or pen) is over the list or the new-events button, and new rows wait behind that button. The rows hold nothing to focus, so keyboard and screen-reader users pause with the Pause button.', 'Rows come in at most once per interval; their highlight is a tint, and under reduced motion it ends without a fade.', 'Focus never falls to the page: when the new-events button goes, focus moves to the Pause button.', 'Times use time elements; targets and meta facts are in bdi, so paths and codes stay left to right in RTL.', 'Every value is set as text; event names and pages come from visitors.', 'Text keeps 4.5:1 on the surface and on a new row\'s tint, in every theme; in forced colors a new row is outlined.' ],
+			'wcag'         => [ '1.3.1', '1.4.3', '2.1.1', '2.2.2', '2.4.3', '2.4.7', '4.1.2', '4.1.3' ],
+		],
+		'tokens'      => [ '--apui-text-default', '--apui-text-muted', '--apui-border-muted', '--apui-color-primary-soft', '--apui-focus-ring-color', '--apui-font-family-mono', '--apui-font-weight-medium', '--apui-font-weight-semibold', '--apui-icon-size-sm', '--apui-type-body-sm-font-size', '--apui-type-caption-font-size' ],
+		'fixture'     => [
+			'props'  => [
+				'locale'   => 'en-US',
+				'timeZone' => 'America/Chicago',
+				'entries'  => [
+					[
+						'id'     => 'e1',
+						'time'   => '2026-12-14T19:46:05Z',
+						'type'   => 'pageview',
+						'label'  => 'Page view',
+						'target' => '/pricing',
+						'meta'   => [ 'US', 'Desktop' ],
+						'icon'   => 'eye',
+					],
+					[
+						'id'     => 'e2',
+						'time'   => '2026-12-14T19:46:03Z',
+						'type'   => 'goal',
+						'label'  => 'Goal completed',
+						'target' => 'Signup',
+						'meta'   => [ 'DE', 'Mobile' ],
+						'icon'   => 'circle-check',
+					],
+				],
+			],
+			'parts'  => [
+				'paused' => true,
+			],
+			'states' => [],
+		],
+	],
 	'Fieldset'          => [
 		'name'        => 'Fieldset',
 		'description' => 'Groups related fields under a legend (title and description), as a panel, a divided section or plain.',
@@ -6067,7 +7751,7 @@ return [
 			[
 				'name'        => 'actions',
 				'element'     => 'span',
-				'description' => 'The remove button, labelled with the file name.',
+				'description' => 'The remove button, labeled with the file name.',
 			],
 			[
 				'name'        => 'error',
@@ -6098,7 +7782,7 @@ return [
 					'action' => 'Opens the file dialog, or removes a file.',
 				],
 			],
-			'requirements' => [ 'The native input type=file stays in the DOM, transparent over the drop zone, so it is keyboard and screen-reader operable; drag and drop is an enhancement the platform supplies.', 'The label, title and hint name and describe the input; error is linked with aria-describedby.', 'Each remove button is labelled with its file\'s name.', 'Progress is a native progress element; a file\'s error shows in its meta text, not by color alone.', 'Visible focus ring on the drop zone while the input has :focus-visible.', 'State the limits (types, size, count) before upload, and never reject a whole batch for one bad file.' ],
+			'requirements' => [ 'The native input type=file stays in the DOM, transparent over the drop zone, so it is keyboard and screen-reader operable; drag and drop is an enhancement the platform supplies.', 'The label, title and hint name and describe the input; error is linked with aria-describedby.', 'Each remove button is labeled with its file\'s name.', 'Progress is a native progress element; a file\'s error shows in its meta text, not by color alone.', 'Visible focus ring on the drop zone while the input has :focus-visible.', 'State the limits (types, size, count) before upload, and never reject a whole batch for one bad file.' ],
 			'wcag'         => [ '1.3.1', '1.4.3', '1.4.11', '2.1.1', '2.4.7', '2.5.8', '3.3.1', '3.3.2', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-radius-lg', '--apui-radius-md', '--apui-radius-sm', '--apui-selected-bg', '--apui-selected-border', '--apui-border-default', '--apui-border-strong', '--apui-border-muted', '--apui-color-primary', '--apui-color-primary-soft', '--apui-color-primary-soft-foreground', '--apui-color-error-border', '--apui-color-error-text', '--apui-surface-default', '--apui-surface-sunken', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-progress-height', '--apui-focus-ring-color' ],
@@ -6129,6 +7813,216 @@ return [
 				'error'    => 'Add at least one photo.',
 			],
 			'states' => [ 'hover', 'focus-visible', 'disabled', 'invalid' ],
+		],
+	],
+	'FilterChip'        => [
+		'name'        => 'FilterChip',
+		'description' => 'A compact pill in a filter bar over a table, board or list: it names a filter, shows its value ("Label: Bug, Docs +2") and whether it\'s applied, and opens a Popover panel holding the filter\'s control, such as a CheckboxGroup, a RadioGroup or a Combobox. An applied filter gets a clear button beside the trigger.',
+		'status'      => 'draft',
+		'issue'       => 154,
+		'rootClass'   => 'apui-filter-chip',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'filter-chip',
+				'capabilities' => [ 'Runs on the apuiFilterChip Alpine component: Popover\'s machine with the chip\'s trigger, so wire:model binds open both ways through $wire.entangle()', 'The server formats the value summary; the clear button dispatches a bubbling clear event (detail: { label }), so wire:clear or x-on:clear on the chip empties the filter, and focus stays on the trigger through the re-render' ],
+			],
+			'react'    => [
+				'name'         => 'FilterChip',
+				'capabilities' => [ 'Built on useFilterChip from @artisanpack-ui/behavior/react', 'useFilterChip takes disabled and size and writes them to the parts' ],
+			],
+			'vue'      => [
+				'name'         => 'FilterChip',
+				'capabilities' => [ 'Built on useFilterChip from @artisanpack-ui/behavior/vue', 'useFilterChip takes disabled and size and writes them to the parts' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'label',
+				'type'        => 'string',
+				'required'    => true,
+				'description' => 'The filter\'s name, such as Label or Milestone. Always shown; it names the trigger (with the value) and the panel.',
+				'a11y'        => 'The panel is labeled by it, and the clear button is named after it.',
+			],
+			[
+				'name'        => 'value',
+				'type'        => 'array',
+				'description' => 'The filter\'s current value, as the text to show: a list, or one string. Up to maxValues are spelled out after the label ("Label: Bug, Docs") and the rest counted ("+2"). The chip is active whenever there is one.',
+				'a11y'        => 'The count is hidden from assistive technology and read as "and 2 more" instead.',
+			],
+			[
+				'name'        => 'active',
+				'type'        => 'boolean',
+				'description' => 'Overrides whether the filter reads as applied, which otherwise follows value: true for a filter without a value to show ("Has milestone"), false to show a value without the applied look. Emitted as data-active on the root and the trigger.',
+			],
+			[
+				'name'        => 'maxValues',
+				'type'        => 'number',
+				'default'     => 2,
+				'description' => 'How many values are spelled out before the rest are counted.',
+			],
+			[
+				'name'        => 'clearable',
+				'type'        => 'boolean',
+				'default'     => true,
+				'description' => 'Shows the clear button while the filter is active. Turn it off for a filter that always has a value, such as a sort order.',
+			],
+			[
+				'name'        => 'open',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Whether the panel is open. Livewire binds it with wire:model, Vue with v-model:open.',
+			],
+			[
+				'name'        => 'defaultOpen',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'The initial state of an uncontrolled chip.',
+				'stacks'      => [ 'react' ],
+			],
+			[
+				'name'        => 'placement',
+				'type'        => 'enum',
+				'values'      => [ 'top', 'bottom', 'start', 'end' ],
+				'default'     => 'bottom',
+				'description' => 'The chip\'s side the panel sits on, as Popover\'s. start and end follow the reading direction.',
+			],
+			[
+				'name'        => 'portal',
+				'type'        => 'boolean',
+				'default'     => true,
+				'description' => 'Renders the panel at the end of the body, as Popover\'s.',
+			],
+			[
+				'name'        => 'icon',
+				'type'        => 'string',
+				'description' => 'A leading icon by name, such as tag or milestone. Decorative.',
+			],
+			[
+				'name'        => 'size',
+				'type'        => 'enum',
+				'values'      => [ 'sm', 'md' ],
+				'default'     => 'md',
+				'description' => 'md (36px) lines up with a search Input in a filter bar; sm (28px) suits dense toolbars. Comfortable density grows either to at least 44px, whatever the preset\'s control heights. Emitted as data-size.',
+			],
+			[
+				'name'        => 'disabled',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Disables the trigger and the clear button. Emitted as data-disabled on the root, which keeps the sunken disabled look on any surface, glass included.',
+			],
+			[
+				'name'        => 'strings',
+				'type'        => 'object',
+				'default'     => [
+					'separator'      => ':',
+					'join'           => ', ',
+					'more'           => '+{count}',
+					'moreAccessible' => 'and {count} more',
+					'clear'          => 'Clear {label} filter',
+				],
+				'description' => 'Built-in text: separator follows the label when there\'s a value, join goes between values, {count} is the values not spelled out and {label} the filter\'s name. Keys you leave out keep their defaults; Livewire translates them through __().',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { trigger: \'…\', value: \'…\' }.',
+			],
+		],
+		'sizes'       => [ 'sm', 'md' ],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The pill: the trigger and, when active, the clear button. Carries data-active, data-size and data-disabled.',
+			],
+			[
+				'name'        => 'trigger',
+				'element'     => 'button',
+				'description' => 'Opens the panel: Popover\'s trigger, in the chip\'s scope, with aria-haspopup=dialog, aria-expanded and aria-controls.',
+			],
+			[
+				'name'        => 'icon',
+				'element'     => 'span',
+				'description' => 'The leading icon. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'label',
+				'element'     => 'span',
+				'description' => 'The filter\'s name. Its id labels the panel.',
+			],
+			[
+				'name'        => 'separator',
+				'element'     => 'span',
+				'description' => 'The separator after the label while there\'s a value ("Label: Bug"), outside the label so the panel\'s name is just the label.',
+			],
+			[
+				'name'        => 'value',
+				'element'     => 'span',
+				'description' => 'The values spelled out, truncated with an ellipsis when long (the full text stays in the accessible name). Only when there are values to display, whether or not the chip is active.',
+			],
+			[
+				'name'        => 'more',
+				'element'     => 'span',
+				'description' => 'The count of values not spelled out ("+2", aria-hidden), followed by a visually hidden "and 2 more".',
+			],
+			[
+				'name'        => 'indicator',
+				'element'     => 'span',
+				'description' => 'The chevron, turned while the panel is open. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'clear',
+				'element'     => 'button',
+				'description' => 'Clears the filter. A sibling of the trigger, never inside it, named "Clear Label filter". Only while active and clearable.',
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'default',
+				'description' => 'The panel\'s content: the control that sets the filter. It renders in a Popover panel (Popover\'s parts and scope), labeled by the chip\'s label.',
+			],
+		],
+		'events'      => [
+			[
+				'name'        => 'open-change',
+				'description' => 'The panel opened or closed itself: the trigger, Escape or an outside click.',
+				'payload'     => 'boolean',
+			],
+			[
+				'name'        => 'clear',
+				'description' => 'The clear button was pressed: empty the filter. Focus moves to the trigger. In Livewire it\'s a bubbling DOM event whose detail is { label }.',
+			],
+		],
+		'a11y'        => [
+			'element'      => 'div',
+			'keyboard'     => [
+				[
+					'keys'   => 'Enter, Space',
+					'action' => 'On the trigger, opens or closes the panel; focus moves to its first control. On the clear button, clears the filter and moves focus to the trigger.',
+				],
+				[
+					'keys'   => 'Tab, Shift+Tab',
+					'action' => 'Move from the trigger to the clear button and on; inside the open panel, between its controls, closing it past the last one.',
+				],
+				[
+					'keys'   => 'Escape',
+					'action' => 'Closes the panel and returns focus to the trigger.',
+				],
+			],
+			'requirements' => [ 'The trigger is a button with aria-haspopup=dialog, aria-expanded and aria-controls; its name is its text, the label and the value ("Label: Bug, Docs and 1 more").', 'Active isn\'t carried by color alone: an active chip shows its value, and its tint, edge and clear button reinforce it.', 'The clear button is a separate button beside the trigger, named after the filter ("Clear Label filter"). After clearing, focus moves to the trigger.', 'The panel is Popover\'s non-modal role=dialog, labeled by the chip\'s label unless it has a title.', 'The trigger and the clear button are at least 24px (WCAG 2.5.8), and the chip is at least 44px in comfortable density.', 'Text keeps 4.5:1 and the edge 3:1 against the chip\'s fill in every theme. On glass a resting chip has an opaque fill, so neither depends on the picture behind.', 'The visible focus ring follows each button\'s shape; in forced colors an active chip\'s edge is Highlight.' ],
+			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.7', '2.5.8', '4.1.2' ],
+		],
+		'tokens'      => [ '--apui-chip-radius', '--apui-control-height-sm', '--apui-control-height-md', '--apui-density', '--apui-border-default', '--apui-border-strong', '--apui-text-default', '--apui-text-muted', '--apui-color-primary-soft', '--apui-color-primary-soft-foreground', '--apui-color-primary-border', '--apui-surface-default', '--apui-surface-sunken', '--apui-text-disabled', '--apui-state-hover', '--apui-icon-size-sm', '--apui-icon-size-md', '--apui-state-pressed', '--apui-border-muted', '--apui-border-width', '--apui-type-body-sm-font-size', '--apui-type-body-sm-line-height', '--apui-type-caption-font-size', '--apui-type-caption-line-height', '--apui-font-family-sans', '--apui-font-weight-medium', '--apui-radius-full', '--apui-motion-duration-fast', '--apui-motion-ease-standard', '--apui-focus-ring-width', '--apui-focus-ring-offset', '--apui-focus-ring-offset-color', '--apui-focus-ring-color' ],
+		'fixture'     => [
+			'content' => 'Bug',
+			'props'   => [
+				'label'  => 'Label',
+				'value'  => [ 'Bug', 'Docs', 'Feature' ],
+				'portal' => false,
+			],
+			'parts'   => [
+				'icon' => 'tag',
+			],
 		],
 	],
 	'Form'              => [
@@ -6196,6 +8090,1117 @@ return [
 				'actions' => 'Save listing',
 			],
 			'states'  => [],
+		],
+	],
+	'FunnelChart'       => [
+		'name'        => 'FunnelChart',
+		'description' => 'Where people drop off between the steps of a flow (#167): stepped bars with a hatched cap for those lost (bars, G4, up to four steps), or a row per step with who continued, a focusable drop-off segment and aligned columns (rows, G48), or the same rows side by side for each value of one dimension (groups, G51). Drawn as HTML from funnelGeometry in every stack, in a Card, with a legend and a table view. Steps run from the inline start, so it mirrors in RTL (D-065).',
+		'status'      => 'draft',
+		'issue'       => 167,
+		'rootClass'   => 'apui-funnel-chart',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'funnel-chart',
+				'capabilities' => [ 'Rendered on the server: the drop-off, coverage and group buttons dispatch drop-off-select, coverage-select and group-select, so wire: and x-on: listeners open the app\'s panel or filter the page', 'The actions slot holds header controls, such as the Chart/Table Tabs' ],
+			],
+			'react'    => [
+				'name'         => 'FunnelChart',
+				'capabilities' => [ 'actions takes a node', 'onDropOffSelect, onCoverageSelect and onGroupSelect' ],
+			],
+			'vue'      => [
+				'name'         => 'FunnelChart',
+				'capabilities' => [ 'The actions slot holds header controls', 'drop-off-select, coverage-select and group-select emits' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'steps',
+				'type'        => 'array',
+				'required'    => true,
+				'description' => 'The steps in order: [{ label, value, description, coverage, coverageLabel, time }]. value is how many reached the step; anything that isn\'t a finite number is missing. description shows under the name in rows (the step\'s type). coverage is a marker beside the count, such as "62%" for how much traffic a multi-day step can follow, named by coverageLabel. time is the app\'s formatted median time to the next step.',
+			],
+			[
+				'name'        => 'layout',
+				'type'        => 'enum',
+				'values'      => [ 'bars', 'rows' ],
+				'default'     => 'rows',
+				'description' => 'rows: a row per step, against step 1: the step\'s number, name and description, a track (continued solid, then the hatched drop-off, a button), the count with its coverage marker, conversion from the previous step and from step 1, who dropped off, and the time to the next step. bars: a column per step with a hatched cap for those lost since the step before, for compact places with up to four steps. Emitted as data-layout.',
+			],
+			[
+				'name'        => 'groups',
+				'type'        => 'array',
+				'description' => 'Small multiples (G51): [{ name, values }], one per value of one dimension, values lined up with steps. Each is a column of rows against its own step 1, headed by a button that fires group-select (click to filter) and its conversion and entries. Rows layout only; adds data-groups.',
+			],
+			[
+				'name'        => 'title',
+				'type'        => 'string',
+				'required'    => true,
+				'description' => 'The chart\'s heading, and the accessible name of its rows and table.',
+				'a11y'        => 'Names the rows table and the table view.',
+			],
+			[
+				'name'        => 'description',
+				'type'        => 'string',
+				'description' => 'Supporting text under the title, such as the funnel\'s window.',
+			],
+			[
+				'name'        => 'actions',
+				'type'        => 'node',
+				'description' => 'Controls at the end of the header, such as Tabs that switch to the table.',
+			],
+			[
+				'name'        => 'tabular',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Bars: shows the data as a table under the chart. Rows are already a table.',
+				'fixture'     => [
+					'layout' => 'bars',
+				],
+			],
+			[
+				'name'        => 'prefix',
+				'type'        => 'string',
+				'description' => 'Printed before every count, such as $.',
+			],
+			[
+				'name'        => 'suffix',
+				'type'        => 'string',
+				'description' => 'Printed after every count.',
+			],
+			[
+				'name'        => 'notation',
+				'type'        => 'enum',
+				'values'      => [ 'standard', 'compact' ],
+				'default'     => 'standard',
+				'description' => 'standard prints counts with thousands separators; compact shortens them to k, M and B, as Chart does.',
+			],
+			[
+				'name'        => 'locale',
+				'type'        => 'string',
+				'description' => 'The locale counts and percentages print in, through Intl.NumberFormat (D-067), such as de for 1.930 and 40,0 %. Laravel\'s pt_BR form is accepted. Unset, they print in the built-in English form (1,930, 40.0%).',
+			],
+			[
+				'name'        => 'strings',
+				'type'        => 'object',
+				'description' => 'Replacement strings for translation, by name: start, fromPreviousStep, continued, droppedOff, step, value (the count column, such as "Visitors"), fromPrevious, fromStart, dropped, time, stepName, stepLabel, dropOff, group, groupSummary, groupCell, missing. Placeholders such as {count} and {label} are filled in.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { rows: \'…\', track: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The card: .apui-card.apui-funnel-chart, with data-layout and data-groups.',
+			],
+			[
+				'name'        => 'header',
+				'element'     => 'div',
+				'description' => 'The heading and the actions.',
+			],
+			[
+				'name'        => 'title',
+				'element'     => 'h3',
+				'description' => 'The chart\'s heading.',
+			],
+			[
+				'name'        => 'description',
+				'element'     => 'p | span',
+				'description' => 'The supporting text, and in rows a step\'s description under its name.',
+			],
+			[
+				'name'        => 'actions',
+				'element'     => 'div',
+				'description' => 'The header controls.',
+			],
+			[
+				'name'        => 'legend',
+				'element'     => 'ul',
+				'description' => 'Continued and Dropped off. Mirrors in RTL.',
+			],
+			[
+				'name'        => 'swatch',
+				'element'     => 'span',
+				'description' => 'A legend key: solid, or hatched with data-dropped. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'body',
+				'element'     => 'div',
+				'description' => 'Holds the steps, rows or groups.',
+			],
+			[
+				'name'        => 'steps',
+				'element'     => 'ol',
+				'description' => 'Bars: a column per step, from the inline start.',
+				'fixture'     => [
+					'layout' => 'bars',
+				],
+			],
+			[
+				'name'        => 'step',
+				'element'     => 'li',
+				'description' => 'Bars: a step.',
+				'fixture'     => [
+					'layout' => 'bars',
+				],
+			],
+			[
+				'name'        => 'column',
+				'element'     => 'div',
+				'description' => 'Bars: role=img named by the step, its count and its share of step 1. Holds lost over bar.',
+				'fixture'     => [
+					'layout' => 'bars',
+				],
+			],
+			[
+				'name'        => 'lost',
+				'element'     => 'span',
+				'description' => 'Bars: the hatched cap, those lost since the step before, --apui-_size of the column.',
+				'fixture'     => [
+					'layout' => 'bars',
+				],
+			],
+			[
+				'name'        => 'bar',
+				'element'     => 'span',
+				'description' => 'Bars: the step\'s bar in --apui-chart-1, --apui-_size of the column.',
+				'fixture'     => [
+					'layout' => 'bars',
+				],
+			],
+			[
+				'name'        => 'name',
+				'element'     => 'span',
+				'description' => 'A step\'s name.',
+			],
+			[
+				'name'        => 'value',
+				'element'     => 'span',
+				'description' => 'Bars: a step\'s count.',
+				'fixture'     => [
+					'layout' => 'bars',
+				],
+			],
+			[
+				'name'        => 'conversion',
+				'element'     => 'span',
+				'description' => 'Bars: Start, or the share of the step before.',
+				'fixture'     => [
+					'layout' => 'bars',
+				],
+			],
+			[
+				'name'        => 'rows',
+				'element'     => 'table',
+				'description' => 'Rows: a row per step, named by the title. Stacks under 36rem: name, count, track, then each number with its column name.',
+			],
+			[
+				'name'        => 'number',
+				'element'     => 'span',
+				'description' => 'Rows: the step\'s number. Hidden from assistive technology: the name follows.',
+			],
+			[
+				'name'        => 'track',
+				'element'     => 'span',
+				'description' => 'Rows: the track holding continued and dropoff.',
+			],
+			[
+				'name'        => 'continued',
+				'element'     => 'span',
+				'description' => 'Rows: who continued to the next step (the last step: who reached it), --apui-_size of the track, in --apui-chart-1. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'dropoff',
+				'element'     => 'button | span',
+				'description' => 'Rows: who dropped off after the step, hatched, at least 24px tall: a button named by its count, step and name that fires drop-off-select. A span in groups and when nobody dropped off.',
+			],
+			[
+				'name'        => 'cell',
+				'element'     => 'td | span',
+				'description' => 'A number cell, with data-label for the stacked layout; in groups, the percentage and count under the track. Its value is in a bdi, so signs, units and durations read right in RTL.',
+			],
+			[
+				'name'        => 'coverage',
+				'element'     => 'button',
+				'description' => 'A step\'s coverage marker: a small outline Badge beside its count, named by coverageLabel, that fires coverage-select.',
+			],
+			[
+				'name'        => 'groups',
+				'element'     => 'table',
+				'description' => 'Groups: the small multiples, a column per group, named by the title.',
+				'fixture'     => [
+					'groups' => [
+						[
+							'name'   => 'Desktop',
+							'values' => [ 2650, 1190, 790, 430 ],
+						],
+						[
+							'name'   => 'Mobile',
+							'values' => [ 1960, 660, 370, 150 ],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'group',
+				'element'     => 'button',
+				'description' => 'Groups: a column\'s header button, named "Filter by …", that fires group-select.',
+				'fixture'     => [
+					'groups' => [
+						[
+							'name'   => 'Desktop',
+							'values' => [ 2650, 1190, 790, 430 ],
+						],
+						[
+							'name'   => 'Mobile',
+							'values' => [ 1960, 660, 370, 150 ],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'summary',
+				'element'     => 'span',
+				'description' => 'Groups: a column\'s conversion to the last step and its entries, in a bdi.',
+				'fixture'     => [
+					'groups' => [
+						[
+							'name'   => 'Desktop',
+							'values' => [ 2650, 1190, 790, 430 ],
+						],
+						[
+							'name'   => 'Mobile',
+							'values' => [ 1960, 660, 370, 150 ],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'table',
+				'element'     => 'table',
+				'description' => 'The data table view (bars with tabular), named by the title.',
+				'fixture'     => [
+					'layout'  => 'bars',
+					'tabular' => true,
+				],
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'actions',
+				'description' => 'Controls at the end of the header, such as Tabs.',
+			],
+		],
+		'events'      => [
+			[
+				'name'        => 'drop-off-select',
+				'description' => 'A step\'s drop-off segment was chosen: open "where they went instead" for that step.',
+				'payload'     => '{ index: number }',
+			],
+			[
+				'name'        => 'coverage-select',
+				'description' => 'A step\'s coverage marker was chosen: show what it means.',
+				'payload'     => '{ index: number }',
+			],
+			[
+				'name'        => 'group-select',
+				'description' => 'A group\'s header was chosen: filter the page by its value. name is the display text: filter by index or your own key.',
+				'payload'     => '{ name: string, index: number }',
+			],
+		],
+		'a11y'        => [
+			'element'      => 'div',
+			'keyboard'     => [
+				[
+					'keys'   => 'Tab',
+					'action' => 'Moves to each drop-off, coverage marker and group button.',
+				],
+				[
+					'keys'   => 'Enter, Space',
+					'action' => 'Chooses it.',
+				],
+			],
+			'requirements' => [ 'The chart has a title that names its rows or table; rows are a real table with column headers, and bars have a table view (tabular).', 'Every number is text in the row (or under the bar); the bars, tracks and hatching are drawn from them and hidden or named, never the only way to read a value.', 'The drop-off is a button at least 24px tall, named by how many dropped off after which step; the hatching has an edge and a pattern, never color alone.', 'Steps run from the inline start and bars grow from it, so the funnel mirrors in RTL.', 'Under 36rem the rows stack and each number keeps its column name.' ],
+			'wcag'         => [ '1.1.1', '1.3.1', '1.4.1', '1.4.3', '1.4.10', '1.4.11', '2.1.1', '2.4.7', '2.5.8' ],
+		],
+		'tokens'      => [ '--apui-chart-1', '--apui-chart-hatch', '--apui-surface-sunken', '--apui-border-default', '--apui-border-strong', '--apui-border-muted', '--apui-card-padding', '--apui-text-muted', '--apui-focus-ring-color' ],
+		'fixture'     => [
+			'props' => [
+				'title'       => 'Signup funnel',
+				'description' => 'Visitors who reached each step within 7 days of step 1',
+				'steps'       => [
+					[
+						'label'       => 'Viewed pricing',
+						'value'       => 4820,
+						'description' => 'Page view',
+						'time'        => '4 min',
+					],
+					[
+						'label'         => 'Started signup',
+						'value'         => 1930,
+						'description'   => 'Event',
+						'time'          => '18 min',
+						'coverage'      => '62%',
+						'coverageLabel' => 'Steps on different days count only for full-consent visitors (62% of traffic). Show details',
+					],
+					[
+						'label'       => 'Verified email',
+						'value'       => 1210,
+						'description' => 'Event',
+						'time'        => '1 d 2 h',
+					],
+					[
+						'label'       => 'Signup',
+						'value'       => 604,
+						'description' => 'Event',
+					],
+				],
+			],
+			'parts' => [
+				'locale'      => 'de',
+				'title'       => 'Signup funnel',
+				'description' => 'Visitors who reached each step within 7 days of step 1',
+				'steps'       => [
+					[
+						'label'       => 'Viewed pricing',
+						'value'       => 4820,
+						'description' => 'Page view',
+						'time'        => '4 min',
+					],
+					[
+						'label'         => 'Started signup',
+						'value'         => 1930,
+						'description'   => 'Event',
+						'time'          => '18 min',
+						'coverage'      => '62%',
+						'coverageLabel' => 'Steps on different days count only for full-consent visitors (62% of traffic). Show details',
+					],
+					[
+						'label'       => 'Verified email',
+						'value'       => 1210,
+						'description' => 'Event',
+						'time'        => '1 d 2 h',
+					],
+					[
+						'label'       => 'Signup',
+						'value'       => 604,
+						'description' => 'Event',
+					],
+				],
+				'actions'     => 'Export',
+			],
+		],
+	],
+	'GeoMap'            => [
+		'name'        => 'GeoMap',
+		'description' => 'Where the numbers are (#171): a tile map of countries or regions, each an equal tile colored in five steps of the sequential ramp, with a Fewer to More scale (G6). It is the picture beside a Table that lists the same values, which stays primary. With a dimension its tiles are buttons that filter the page (D-069); unknown and unavailable states gray the map (G28). Drawn as HTML from geoMapGeometry in every stack, in a Card. The grid never mirrors; the scale and messages do (D-071).',
+		'status'      => 'draft',
+		'issue'       => 171,
+		'rootClass'   => 'apui-geo-map',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'geo-map',
+				'capabilities' => [ 'Rendered on the server with x-data="apuiGeoMap": tile buttons dispatch tile-select, so wire: and x-on: listeners filter the page', 'Names come from PHP\'s Locale::getDisplayRegion in the app\'s locale', 'The actions slot holds header controls, such as Country and Region Tabs' ],
+			],
+			'react'    => [
+				'name'         => 'GeoMap',
+				'capabilities' => [ 'actions takes a node', 'onTileSelect' ],
+			],
+			'vue'      => [
+				'name'         => 'GeoMap',
+				'capabilities' => [ 'The actions slot holds header controls', 'tile-select emit' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'data',
+				'type'        => 'array',
+				'required'    => true,
+				'description' => 'The values: [{ code, value, label }]. code is an ISO 3166-1 alpha-2 country ("US") or an ISO 3166-2 region ("US-CA"); value is the number, and anything that isn\'t a finite number is no value (the empty step, never zero). label overrides the tile\'s name. Codes are upper-cased and UK is read as GB; a code the layout lacks is listed in the table but doesn\'t stretch the scale.',
+			],
+			[
+				'name'        => 'layout',
+				'type'        => 'enum',
+				'values'      => [ 'auto', 'world', 'us', 'rank' ],
+				'default'     => 'auto',
+				'description' => 'Where the tiles go: auto (us for US states, world for countries, else rank), world (every UN member state and common territories), us (the 50 states and DC), or rank (the data largest first in a square-ish grid, for regions without a layout). Ignored when tiles is given.',
+			],
+			[
+				'name'        => 'tiles',
+				'type'        => 'array',
+				'description' => 'The app\'s own layout, for regions that have one: [{ code, row, column, label }], rows and columns from 0. Tiles with a repeated code or cell, or a place that isn\'t a whole non-negative number, are left out.',
+			],
+			[
+				'name'        => 'title',
+				'type'        => 'string',
+				'required'    => true,
+				'description' => 'The map\'s heading, and its accessible name.',
+				'a11y'        => 'Names the map: "{title}, tile map" as an image, or the group of tile buttons.',
+			],
+			[
+				'name'        => 'description',
+				'type'        => 'string',
+				'description' => 'Supporting text under the title, such as "The table is the primary view; the map pictures the same numbers."',
+			],
+			[
+				'name'        => 'actions',
+				'type'        => 'node',
+				'description' => 'Controls at the end of the header, such as Country and Region Tabs.',
+			],
+			[
+				'name'        => 'dimension',
+				'type'        => 'string',
+				'description' => 'The dimension the tiles filter by, such as "Country". Set, tiles with a value are buttons that fire tile-select, named with selectHint, and only one is in the tab order. Emitted as data-dimension.',
+				'a11y'        => 'Each tile button is named by its name and value, then "Press Enter to filter by {dimension}."',
+			],
+			[
+				'name'        => 'selected',
+				'type'        => 'array',
+				'description' => 'Codes already filtered: their tiles are aria-pressed and take the tab stop. A selected code without a value has no button, so it isn\'t shown pressed.',
+				'fixture'     => [
+					'dimension' => 'Country',
+				],
+			],
+			[
+				'name'        => 'state',
+				'type'        => 'enum',
+				'values'      => [ 'ready', 'unknown', 'unavailable' ],
+				'default'     => 'ready',
+				'description' => 'unknown greys the map with "No location data"; unavailable greys it with "Region not available", for sources that only give countries (G28). Emitted as data-state on the root; the scale is left out.',
+			],
+			[
+				'name'        => 'locale',
+				'type'        => 'string',
+				'description' => 'The locale for country names (Intl.DisplayNames) and values (Intl.NumberFormat, D-067), such as de for Deutschland and 1.234,5. Laravel\'s pt_BR form is accepted. Unset, names are the app\'s and values print in the built-in English form, as Chart does.',
+			],
+			[
+				'name'        => 'tabular',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Shows the data as a table under the map, when no Table sits beside it.',
+			],
+			[
+				'name'        => 'prefix',
+				'type'        => 'string',
+				'description' => 'Printed before every value, such as $.',
+			],
+			[
+				'name'        => 'suffix',
+				'type'        => 'string',
+				'description' => 'Printed after every value.',
+			],
+			[
+				'name'        => 'notation',
+				'type'        => 'enum',
+				'values'      => [ 'standard', 'compact' ],
+				'default'     => 'standard',
+				'description' => 'standard prints values with thousands separators; compact shortens them to k, M and B, as Chart does.',
+			],
+			[
+				'name'        => 'strings',
+				'type'        => 'object',
+				'description' => 'Replacement strings for translation, by name: tile, selectHint, map, fewer, more, unknown, unavailable, missing. Placeholders such as {name}, {value}, {dimension} and {title} are filled in.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { grid: \'…\', tile: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The card: .apui-card.apui-geo-map, with data-state and data-dimension.',
+			],
+			[
+				'name'        => 'header',
+				'element'     => 'div',
+				'description' => 'The heading and the actions.',
+			],
+			[
+				'name'        => 'title',
+				'element'     => 'h3',
+				'description' => 'The map\'s heading.',
+			],
+			[
+				'name'        => 'description',
+				'element'     => 'p',
+				'description' => 'The supporting text.',
+			],
+			[
+				'name'        => 'actions',
+				'element'     => 'div',
+				'description' => 'The header controls.',
+			],
+			[
+				'name'        => 'body',
+				'element'     => 'div',
+				'description' => 'Holds the grid, the message and the tooltip.',
+			],
+			[
+				'name'        => 'grid',
+				'element'     => 'div',
+				'description' => 'The tiles, --apui-_columns wide: role=img named "{title}, tile map", or role=group named by the title when its tiles are buttons. Never mirrors.',
+			],
+			[
+				'name'        => 'tile',
+				'element'     => 'span | button',
+				'description' => 'A country or region at --apui-_row and --apui-_column, with data-code, data-row, data-column and data-step (0 for no value, 1 to 5 on the ramp). A tile with a value shows its code and carries the tooltip; with a dimension it\'s a button with data-index, data-value, aria-pressed and a roving tabindex.',
+			],
+			[
+				'name'        => 'message',
+				'element'     => 'p',
+				'description' => 'The gray map\'s message: No location data, or Region not available.',
+				'fixture'     => [
+					'state' => 'unknown',
+				],
+			],
+			[
+				'name'        => 'tooltip',
+				'element'     => 'div',
+				'description' => 'The hovered or focused tile\'s name and value. Hidden from assistive technology: the tile\'s name says the same.',
+			],
+			[
+				'name'        => 'scale',
+				'element'     => 'div',
+				'description' => 'Fewer, the five steps, More. Mirrors in RTL. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'scaleStep',
+				'element'     => 'span',
+				'description' => 'A step of the scale with data-step, titled by the values it covers.',
+			],
+			[
+				'name'        => 'table',
+				'element'     => 'table',
+				'description' => 'The data table view (tabular), named by the title.',
+				'fixture'     => [
+					'tabular' => true,
+				],
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'actions',
+				'description' => 'Controls at the end of the header, such as Tabs.',
+			],
+		],
+		'events'      => [
+			[
+				'name'        => 'tile-select',
+				'description' => 'A tile was chosen: filter the page by its value (click to filter, G9).',
+				'payload'     => '{ dimension: string, code: string, value: number, index: number }',
+			],
+		],
+		'a11y'        => [
+			'element'      => 'div',
+			'keyboard'     => [
+				[
+					'keys'   => 'Tab',
+					'action' => 'Moves to the one tile in the tab order: the pressed tile, or the first in reading order.',
+				],
+				[
+					'keys'   => 'ArrowLeft, ArrowRight, ArrowUp, ArrowDown',
+					'action' => 'Moves to the nearest tile with a value in that direction on the map.',
+				],
+				[
+					'keys'   => 'Home, End',
+					'action' => 'Moves to the first or last tile with a value, in reading order.',
+				],
+				[
+					'keys'   => 'Enter, Space',
+					'action' => 'Fires tile-select for the focused tile.',
+				],
+				[
+					'keys'   => 'Escape',
+					'action' => 'Hides the tooltip.',
+				],
+			],
+			'requirements' => [ 'The map is the picture beside a Table (or the tabular view) that lists every value: color and position are never the only way to read one.', 'Without a dimension the grid is one image named "{title}, tile map"; with one, each tile with a value is a button named by its name, value and "Press Enter to filter by {dimension}", and filtered tiles are aria-pressed.', 'Only one tile is in the tab order. The grid doesn\'t mirror in RTL, because a map isn\'t a reading order, so the arrow keys follow the map\'s compass in every text direction; the scale and messages mirror.', 'A tile\'s code is text in its step\'s foreground at 4.5:1 on the fill; the strongest step is 3:1 against the surface, and focus and pressed tiles have a ring.', 'The unknown and unavailable states say so in text, never only by greying.' ],
+			'wcag'         => [ '1.1.1', '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.7', '4.1.2' ],
+		],
+		'tokens'      => [ '--apui-chart-sequential-1', '--apui-chart-sequential-2', '--apui-chart-sequential-3', '--apui-chart-sequential-4', '--apui-chart-sequential-5', '--apui-chart-sequential-1-foreground', '--apui-chart-sequential-2-foreground', '--apui-chart-sequential-3-foreground', '--apui-chart-sequential-4-foreground', '--apui-chart-sequential-5-foreground', '--apui-surface-sunken', '--apui-surface-overlay', '--apui-border-muted', '--apui-card-padding', '--apui-text-default', '--apui-text-muted', '--apui-focus-ring-color' ],
+		'fixture'     => [
+			'props' => [
+				'title'       => 'Visitors by country',
+				'description' => 'The table is the primary view; the map pictures the same numbers.',
+				'data'        => [
+					[
+						'code'  => 'US',
+						'value' => 8240,
+					],
+					[
+						'code'  => 'DE',
+						'value' => 2592,
+					],
+					[
+						'code'  => 'GB',
+						'value' => 1893,
+					],
+					[
+						'code'  => 'CA',
+						'value' => 1509,
+					],
+					[
+						'code'  => 'FR',
+						'value' => 864,
+					],
+				],
+			],
+			'parts' => [
+				'title'       => 'Visitors by country',
+				'description' => 'The table is the primary view; the map pictures the same numbers.',
+				'data'        => [
+					[
+						'code'  => 'US',
+						'value' => 8240,
+					],
+					[
+						'code'  => 'DE',
+						'value' => 2592,
+					],
+					[
+						'code'  => 'GB',
+						'value' => 1893,
+					],
+					[
+						'code'  => 'CA',
+						'value' => 1509,
+					],
+					[
+						'code'  => 'FR',
+						'value' => 864,
+					],
+				],
+				'actions'     => 'Export',
+			],
+		],
+	],
+	'GlobalBar'         => [
+		'name'        => 'GlobalBar',
+		'description' => 'A report\'s scope and filters in one card above the page header: the site, the date range, the comparison, the time zone and Copy link in row one, and the filters as removable chips with Add filter and Clear all in row two. Its state lives in the URL. While a report mode is on (such as bots included), a strip under it says so and offers the way back. Narrow, it collapses into a bottom Drawer. It never has a live region of its own: changes are announced through the page\'s Announcer with a bubbling announce event, { message, politeness }.',
+		'status'      => 'draft',
+		'issue'       => 176,
+		'rootClass'   => 'apui-global-bar',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'global-bar',
+				'capabilities' => [ 'Runs on the apuiGlobalBar Alpine component (attachGlobalBar): it folds chips into "+N more" after every morph, copies the link and moves focus after a removal', 'wire:model binds value, the report state; the component reads it from and writes it to the query string with parseReportState and serializeReportState\'s PHP port, so #[Url] properties stay in step', 'Slots: site, scope and mode; dimensions come from the packages\' registered filter dimensions' ],
+			],
+			'react'    => [
+				'name'         => 'GlobalBar',
+				'capabilities' => [ 'Built on useGlobalBar and the report-state helpers from @artisanpack-ui/behavior; onValueChange receives { state, reason, filter }' ],
+			],
+			'vue'      => [
+				'name'         => 'GlobalBar',
+				'capabilities' => [ 'Built on useGlobalBar and the report-state helpers from @artisanpack-ui/behavior; v-model binds value, and value-change carries { state, reason, filter }', 'Slots: site, scope and mode' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'value',
+				'type'        => 'object',
+				'description' => 'The report state (ReportState): site, range, timeZone, comparison, filters, view and other params. It round-trips through the URL with parseReportState and serializeReportState (D-074). Livewire binds it with wire:model, Vue with v-model.',
+			],
+			[
+				'name'        => 'defaultValue',
+				'type'        => 'object',
+				'description' => 'The initial state of an uncontrolled bar.',
+				'stacks'      => [ 'react' ],
+			],
+			[
+				'name'        => 'dimensions',
+				'type'        => 'array',
+				'description' => 'The dimensions packages register for filtering (ReportDimension: key, label, group, operators, operatorLabels, type, values, package), merged with mergeReportDimensions. Add filter lists them by group; a filter on a dimension that isn\'t registered is dropped from the URL.',
+			],
+			[
+				'name'        => 'ranges',
+				'type'        => 'array',
+				'default'     => [ 'today', '7d', '28d', '90d', 'month' ],
+				'description' => 'The range presets the date range offers, before Custom range.',
+			],
+			[
+				'name'        => 'comparisons',
+				'type'        => 'array',
+				'default'     => [ 'off', 'previous', 'year' ],
+				'description' => 'The comparisons offered, before Custom. Each lists the dates it resolves to (comparisonRange).',
+			],
+			[
+				'name'        => 'today',
+				'type'        => 'string',
+				'description' => 'Today as an ISO date in the report\'s time zone, for the dates presets resolve to. Defaults to reportToday(value.timeZone).',
+			],
+			[
+				'name'        => 'locale',
+				'type'        => 'string',
+				'description' => 'BCP 47 locale for the dates shown in the triggers. Livewire defaults to the app locale, React and Vue to en-US.',
+			],
+			[
+				'name'        => 'timeZoneLabel',
+				'type'        => 'string',
+				'description' => 'The time zone line, such as "America/Chicago · UTC−06:00". It\'s always shown when the state has a time zone; every date in the report is in it.',
+			],
+			[
+				'name'        => 'copyLink',
+				'type'        => 'boolean',
+				'default'     => true,
+				'description' => 'Shows Copy link, which copies the URL that holds the whole bar. It reads "Copied" for 2 seconds; without clipboard access it opens a panel with the URL selected.',
+			],
+			[
+				'name'        => 'mode',
+				'type'        => 'object',
+				'description' => 'A report mode that\'s on, shown as the strip under the bar: { label, description, action, href, icon }, such as { label: \'Bots included.\', description: \'9,870 bot sessions are counted in every number on this page.\', action: \'Exclude bots\' }. The strip has no close button; its action (a link with href, else a button firing mode-exit) is the way back.',
+			],
+			[
+				'name'        => 'label',
+				'type'        => 'string',
+				'default'     => 'Report scope and filters',
+				'description' => 'Names the bar\'s region. Livewire translates the default with __().',
+			],
+			[
+				'name'        => 'strings',
+				'type'        => 'object',
+				'default'     => [
+					'filters'            => 'Filters',
+					'filtersGroup'       => 'Filters, {count} active',
+					'addFilter'          => 'Add filter',
+					'clearAll'           => 'Clear all',
+					'clearAllCount'      => 'Clear all {count}',
+					'more'               => '+{count} more',
+					'moreAccessible'     => 'Show {count} more filters',
+					'moreAccessibleOne'  => 'Show {count} more filter',
+					'moreTitle'          => '{count} more filters',
+					'remove'             => 'Remove filter: {filter}',
+					'copyLink'           => 'Copy link',
+					'copied'             => 'Copied',
+					'copiedAnnouncement' => 'Link to this view copied',
+					'linkLabel'          => 'Link to this view',
+					'site'               => 'Site: {site}',
+					'compareWith'        => 'Compare with',
+					'customRange'        => 'Custom range',
+					'custom'             => 'Custom…',
+					'sheetTitle'         => 'Report scope',
+					'sheetTrigger'       => 'Filters ({count})',
+					'done'               => 'Done',
+					'operators'          => [
+						'is'           => 'is',
+						'is_not'       => 'is not',
+						'contains'     => 'contains',
+						'not_contains' => 'does not contain',
+					],
+					'isAnyOf'            => 'is any of',
+					'isNoneOf'           => 'is none of',
+					'added'              => 'Filter added: {filter}. Report updating.',
+					'changed'            => 'Filter changed: {filter}. Report updating.',
+					'removed'            => 'Filter removed: {filter}. Report updating.',
+					'cleared'            => 'All filters cleared. Report updating.',
+					'updating'           => 'Report updating.',
+				],
+				'description' => 'Built-in text. {count} is a number of filters, {filter} a filter as read ("Country is any of United States, Germany") and {site} the site\'s name. moreAccessibleOne names the more chip when one filter is folded; a translated moreAccessible may carry more plural forms separated by |. Keys you leave out keep their defaults; Livewire translates them through __().',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { bar: \'…\', filterList: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The bar and, while a mode is on, the strip under it. A size container: under 40rem of its own width the narrow layout applies.',
+			],
+			[
+				'name'        => 'bar',
+				'element'     => 'section',
+				'description' => 'The card: a region named with label, holding row one (scope) and row two (filters).',
+			],
+			[
+				'name'        => 'scope',
+				'element'     => 'div',
+				'description' => 'Row one: the site picker, the date range, the comparison, extra scope controls, the time zone and Copy link. It wraps rather than truncating; the time zone moves to the next line first.',
+			],
+			[
+				'name'        => 'site',
+				'element'     => 'div',
+				'description' => 'The site picker: a Combobox trigger (one site, search, or All sites), or ScopeSwitcher once it exists. Named "Site: acme.com".',
+			],
+			[
+				'name'        => 'range',
+				'element'     => 'div',
+				'description' => 'The date range: a DatePicker with presets, its trigger showing the preset and the dates it resolves to.',
+			],
+			[
+				'name'        => 'comparison',
+				'element'     => 'div',
+				'description' => 'The comparison: a Select of Off, Previous period, Same period last year and Custom…, each with its dates; Custom picks a comparison range on the DatePicker (#174).',
+			],
+			[
+				'name'        => 'extra',
+				'element'     => 'div',
+				'description' => 'Extra scope controls from the scope slot, such as a segment picker.',
+			],
+			[
+				'name'        => 'triggerDates',
+				'element'     => 'span',
+				'description' => 'The dates a range or comparison resolves to, muted, inside its trigger: "17 Nov – 14 Dec 2026". Isolated, so it keeps its order in RTL.',
+			],
+			[
+				'name'        => 'timeZone',
+				'element'     => 'span',
+				'description' => 'The time zone with a clock icon, at the end of row one.',
+			],
+			[
+				'name'        => 'timeZoneText',
+				'element'     => 'span',
+				'description' => 'The zone and its offset, always left to right.',
+			],
+			[
+				'name'        => 'copyLink',
+				'element'     => 'button',
+				'description' => 'A ghost Button that copies the URL. data-copied while it reads Copied.',
+			],
+			[
+				'name'        => 'copyLabel',
+				'element'     => 'span',
+				'description' => 'Copy link\'s text. Visually hidden on a narrow bar, where only the icon shows, so the button keeps its name.',
+			],
+			[
+				'name'        => 'linkPanel',
+				'element'     => 'div',
+				'description' => 'Copy link\'s fallback when the clipboard can\'t be used: a panel under the button with the URL in a read-only field, selected. data-state is open or closed; rendered with hidden while closed, which the controller toggles with data-state.',
+			],
+			[
+				'name'        => 'linkInput',
+				'element'     => 'input',
+				'description' => 'The URL, read-only and selected, named with linkLabel.',
+			],
+			[
+				'name'        => 'filters',
+				'element'     => 'div',
+				'description' => 'Row two (role=group), named "Filters, 2 active": the label, the chips, Add filter and Clear all.',
+			],
+			[
+				'name'        => 'filtersLabel',
+				'element'     => 'span',
+				'description' => 'The visible Filters label with its icon. Hidden from screen readers; the group\'s name says it.',
+			],
+			[
+				'name'        => 'filterList',
+				'element'     => 'div',
+				'description' => 'The chips in reading order, then the more chip. One row once the controller folds the rest.',
+			],
+			[
+				'name'        => 'filter',
+				'element'     => 'div',
+				'description' => 'One filter, with data-key: a FilterChip (always active) whose trigger reads dimension, operator and value and edits the filter, and whose clear button is named "Remove filter: Country is United States". data-overflow and hidden while it\'s folded into the more chip (the controller sets both); data-added for 2 seconds after it\'s added.',
+			],
+			[
+				'name'        => 'filterDimension',
+				'element'     => 'span',
+				'description' => 'The dimension\'s name in a chip, such as Country.',
+			],
+			[
+				'name'        => 'filterOperator',
+				'element'     => 'span',
+				'description' => 'The operator in a chip: is, is not, is any of, contains.',
+			],
+			[
+				'name'        => 'filterValue',
+				'element'     => 'span',
+				'description' => 'The value in a chip, cut at 24 characters (truncateReportValue) with the full value in a Tooltip and in the chip\'s name. Isolated; URLs and domains carry dir=ltr.',
+			],
+			[
+				'name'        => 'more',
+				'element'     => 'div',
+				'description' => 'The "+N more" chip, shown while chips are folded into it (data-count). Rendered with hidden; the controller removes it while data-count is set.',
+			],
+			[
+				'name'        => 'moreTrigger',
+				'element'     => 'button',
+				'description' => 'Opens a Popover listing every folded chip; named "Show 3 more filters".',
+			],
+			[
+				'name'        => 'moreLabel',
+				'element'     => 'span',
+				'description' => 'The more chip\'s visible text, "+3 more".',
+			],
+			[
+				'name'        => 'overflowList',
+				'element'     => 'ul',
+				'description' => 'Inside the more chip\'s Popover: one overflowItem per filter, then Clear all with the total.',
+			],
+			[
+				'name'        => 'overflowItem',
+				'element'     => 'li',
+				'description' => 'A filter\'s chip in the Popover, still removable, with the same data-key as its filter. Shown only while that filter is folded (data-overflow): rendered with hidden, which the controller removes while it\'s folded.',
+			],
+			[
+				'name'        => 'addFilter',
+				'element'     => 'button',
+				'description' => 'A ghost Button opening Add filter: a DropdownMenu of the dimensions by group, then the condition and values (a Combobox), then the chip.',
+			],
+			[
+				'name'        => 'clearAll',
+				'element'     => 'button',
+				'description' => 'A link Button that removes every filter. Only while a filter is active.',
+			],
+			[
+				'name'        => 'sheetTrigger',
+				'element'     => 'button',
+				'description' => 'On a narrow bar, "Filters (2)": opens the bottom Drawer holding the sheet.',
+			],
+			[
+				'name'        => 'sheet',
+				'element'     => 'div',
+				'description' => 'The Drawer\'s body: Report scope, then Site, Date range (with the time zone), Compare with and Filters (2), each a sheetSection. Changes apply as they\'re made; Done closes it.',
+			],
+			[
+				'name'        => 'sheetSection',
+				'element'     => 'div',
+				'description' => 'One control in the sheet, under its heading.',
+			],
+			[
+				'name'        => 'sheetHeading',
+				'element'     => 'h3',
+				'description' => 'A sheet section\'s heading.',
+			],
+			[
+				'name'        => 'mode',
+				'element'     => 'div',
+				'description' => 'The report mode strip under the bar, in the warning colors, while value has a mode. It has no close button and no live region of its own: when it appears or changes, its text is announced once through the page\'s Announcer.',
+			],
+			[
+				'name'        => 'modeIcon',
+				'element'     => 'span',
+				'description' => 'The mode\'s icon, such as bot. Hidden from screen readers.',
+			],
+			[
+				'name'        => 'modeText',
+				'element'     => 'span',
+				'description' => 'The mode\'s label, bold, and its description with the count: "Bots included. 9,870 bot sessions are counted in every number on this page."',
+			],
+			[
+				'name'        => 'modeAction',
+				'element'     => 'a | button',
+				'description' => 'The way back, such as Exclude bots: a link with mode.href, else a button that fires mode-exit.',
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'site',
+				'description' => 'The site picker, in place of the default Combobox trigger.',
+			],
+			[
+				'name'        => 'scope',
+				'description' => 'Extra scope controls after the comparison, such as a segment picker.',
+			],
+			[
+				'name'        => 'mode',
+				'description' => 'The strip\'s content, in place of the mode prop\'s label, description and action.',
+			],
+		],
+		'events'      => [
+			[
+				'name'        => 'value-change',
+				'description' => 'A committed change: a site, range or comparison picked, a filter added, changed or removed, all filters cleared. Typing in a search field or moving through a calendar commits nothing. The stacks push one history entry per change (pushReportState), so Back undoes it, and announce it once through the page\'s Announcer (reportChangeAnnouncement).',
+				'payload'     => '{ state: ReportState, reason: \'site\' | \'range\' | \'comparison\' | \'filter-add\' | \'filter-change\' | \'filter-remove\' | \'filters-clear\' | \'mode\' | \'view\', filter?: ReportFilter }',
+			],
+			[
+				'name'        => 'mode-exit',
+				'description' => 'The strip\'s action was pressed, when the mode has no href: turn the mode off.',
+			],
+			[
+				'name'        => 'link-copy',
+				'description' => 'Copy link copied the URL, or opened the panel when it couldn\'t. Bubbles from the root; named apart from the native copy event.',
+				'payload'     => '{ url: string, copied: boolean }',
+			],
+		],
+		'a11y'        => [
+			'element'      => 'div',
+			'keyboard'     => [
+				[
+					'keys'   => 'Tab, Shift+Tab',
+					'action' => 'Through row one (site, range, comparison, extra controls, Copy link), then each chip\'s trigger and remove button, the more chip, Add filter and Clear all.',
+				],
+				[
+					'keys'   => 'Enter, Space',
+					'action' => 'On a picker or a chip, opens its listbox, calendar or panel; on a remove button, removes the filter and moves focus to the next chip, else the previous, else Add filter.',
+				],
+				[
+					'keys'   => 'Escape',
+					'action' => 'Closes the open panel (a picker, a chip\'s panel, the more chip\'s Popover or the link panel) and returns focus to its trigger.',
+				],
+			],
+			'requirements' => [ 'The bar is a region named "Report scope and filters"; the filters row is a group named "Filters, 2 active", so the count is heard before the chips.', 'Each chip\'s remove button is named "Remove filter: Country is United States"; the more chip is named "Show 3 more filters" and its Popover lists every folded chip, each still removable.', 'A value cut at 24 characters keeps its full text in the chip\'s name and shows it in a Tooltip.', 'After a removal focus moves to the next chip, the previous one, or Add filter; after Clear all, to Add filter. A chip added from Add filter takes focus and a ring for 2 seconds.', 'Changes are announced once, politely, through the page\'s Announcer ("Filter added: Country is any of United States, Germany. Report updating."); the bar has no live region of its own.', 'Copy link announces "Link to this view copied"; without the clipboard its panel opens with the URL selected and Escape returns focus to the button.', 'The mode strip is in the warning colors with an icon and words, never color alone, and has no close button: its action is the way back. It isn\'t a live region; when it appears or its text changes, the text is announced once through the page\'s Announcer.', 'Chips fold before focus moves, so focus never lands on a chip that folds: a focused chip that folds (a resize, a chip added to a full row) hands focus to the more chip, and removing the last folded chip from the popover moves it to a chip in the row or Add filter.', 'The more chip\'s Popover may be teleported (Popover\'s portal, on by default): the controller finds its content through the more trigger\'s aria-controls.', 'Triggers size to their labels and the rows wrap, so a 30% longer translation never truncates a control; only chip values cut.', 'The bar mirrors in RTL; dates, domains, URLs and the time zone sit in isolated spans and stay left to right.', 'Narrow, the filters move into a bottom Drawer opened by "Filters (2)"; Copy link keeps its name when only its icon shows.', 'The state comes from the URL and the client, so the server treats it as untrusted: dimensions and operators are checked against the registered dimensions and mapped to columns through the registry, site is authorized against the user\'s sites, time zones must be known zones, and the number of filters and values is capped.' ],
+			'wcag'         => [ '1.3.1', '1.3.2', '1.4.1', '1.4.3', '1.4.10', '1.4.11', '2.1.1', '2.4.3', '2.4.6', '2.4.7', '2.5.8', '3.2.2', '4.1.2', '4.1.3' ],
+		],
+		'tokens'      => [ '--apui-card-radius', '--apui-chip-radius', '--apui-menu-radius', '--apui-border-width', '--apui-border-muted', '--apui-border-default', '--apui-border-strong', '--apui-surface-default', '--apui-surface-overlay', '--apui-elevation-raised', '--apui-elevation-overlay', '--apui-z-dropdown', '--apui-text-default', '--apui-text-muted', '--apui-state-hover', '--apui-control-height-md', '--apui-density', '--apui-color-primary-border', '--apui-color-success-text', '--apui-color-warning-soft', '--apui-color-warning-soft-foreground', '--apui-color-warning-border', '--apui-icon-size-sm', '--apui-icon-size-md', '--apui-space-1', '--apui-space-2', '--apui-space-3', '--apui-space-4', '--apui-font-family-sans', '--apui-font-weight-regular', '--apui-font-weight-medium', '--apui-font-weight-semibold', '--apui-type-body-sm-font-size', '--apui-type-body-sm-line-height', '--apui-type-caption-font-size', '--apui-type-caption-line-height', '--apui-motion-duration-moderate', '--apui-motion-ease-standard', '--apui-focus-ring-width', '--apui-focus-ring-offset', '--apui-focus-ring-color' ],
+		'fixture'     => [
+			'props'  => [
+				'value'         => [
+					'site'       => 'acme-com',
+					'range'      => [
+						'preset' => '28d',
+					],
+					'timeZone'   => 'America/Chicago',
+					'comparison' => 'previous',
+					'filters'    => [
+						[
+							'dimension' => 'country',
+							'operator'  => 'is',
+							'values'    => [ 'US' ],
+						],
+						[
+							'dimension' => 'device',
+							'operator'  => 'is',
+							'values'    => [ 'mobile' ],
+						],
+					],
+					'view'       => [],
+					'params'     => [],
+				],
+				'dimensions'    => [
+					[
+						'key'    => 'country',
+						'label'  => 'Country',
+						'group'  => 'Audience',
+						'values' => [
+							[
+								'value' => 'US',
+								'label' => 'United States',
+							],
+						],
+					],
+					[
+						'key'    => 'device',
+						'label'  => 'Device',
+						'group'  => 'Audience',
+						'values' => [
+							[
+								'value' => 'mobile',
+								'label' => 'Mobile',
+							],
+						],
+					],
+				],
+				'today'         => '2026-12-14',
+				'locale'        => 'en-US',
+				'timeZoneLabel' => 'America/Chicago · UTC−06:00',
+			],
+			'parts'  => [
+				'mode' => [
+					'label'       => 'Bots included.',
+					'description' => '9,870 bot sessions are counted in every number on this page.',
+					'action'      => 'Exclude bots',
+					'icon'        => 'bot',
+				],
+			],
+			'states' => [],
 		],
 	],
 	'Grid'              => [
@@ -7015,7 +10020,7 @@ return [
 					'action' => 'Clears the selection.',
 				],
 			],
-			'requirements' => [ 'The grid is a listbox with aria-multiselectable; each asset is an option with aria-selected, named by its file name.', 'Only the active asset is in the Tab order (roving tabindex); the focus ring shows on its thumbnail.', 'The selection bar\'s count is a polite live region, so changes are announced.', 'Alt text is editable in the details panel and labelled; images without it are flagged there.', 'Removing assets asks for confirmation first.', 'Every icon-only button has a translatable accessible name.', 'Selection is shown by a ring and a checked box, not by color alone.', 'Arrow keys follow the text direction: in RTL ArrowLeft moves to the next asset.' ],
+			'requirements' => [ 'The grid is a listbox with aria-multiselectable; each asset is an option with aria-selected, named by its file name.', 'Only the active asset is in the Tab order (roving tabindex); the focus ring shows on its thumbnail.', 'The selection bar\'s count is a polite live region, so changes are announced.', 'Alt text is editable in the details panel and labeled; images without it are flagged there.', 'Removing assets asks for confirmation first.', 'Every icon-only button has a translatable accessible name.', 'Selection is shown by a ring and a checked box, not by color alone.', 'Arrow keys follow the text direction: in RTL ArrowLeft moves to the next asset.' ],
 			'wcag'         => [ '1.1.1', '1.3.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.7', '3.3.2', '4.1.2', '4.1.3' ],
 		],
 		'tokens'      => [ '--apui-radius-lg', '--apui-radius-md', '--apui-radius-sm', '--apui-border-muted', '--apui-border-default', '--apui-surface-default', '--apui-surface-sunken', '--apui-surface-raised', '--apui-selected-bg', '--apui-color-primary', '--apui-color-primary-soft-foreground', '--apui-checkbox-radius', '--apui-text-default', '--apui-text-muted', '--apui-focus-ring-color' ],
@@ -7770,7 +10775,7 @@ return [
 			[
 				'name'        => 'stat',
 				'type'        => 'object',
-				'description' => 'The metric, with Stat\'s props: { label, value, unit, icon, color, delta, change, trend, description, upLabel, downLabel, flatLabel }. color tints the icon tile and the target bar, and is emitted as data-color on the root.',
+				'description' => 'The metric, with Stat\'s props: { label, value, unit, icon, color, delta, change, trend, sentiment, deltaState, description, live, upLabel, downLabel, flatLabel, positiveLabel, negativeLabel, newLabel, missingLabel }. color tints the icon tile and the target bar, and is emitted as data-color on the root. sentiment, deltaState and live work as in Stat (D-068); live puts the live-value controller on the card\'s root.',
 			],
 			[
 				'name'        => 'sparkline',
@@ -7844,7 +10849,7 @@ return [
 			[
 				'name'        => 'value',
 				'element'     => 'span',
-				'description' => 'The number, in tabular figures.',
+				'description' => 'The number, in tabular figures. data-live when stat.live is set.',
 			],
 			[
 				'name'        => 'unit',
@@ -7859,7 +10864,7 @@ return [
 			[
 				'name'        => 'delta',
 				'element'     => 'span',
-				'description' => 'The change: hidden direction text, an arrow and the change, with data-trend.',
+				'description' => 'The change: hidden direction text (and, with sentiment, hidden sentiment text), an arrow and the change, with data-trend, data-sentiment and data-state.',
 			],
 			[
 				'name'        => 'description',
@@ -7891,10 +10896,10 @@ return [
 		'events'      => [],
 		'a11y'        => [
 			'element'      => 'div',
-			'requirements' => [ 'The sparkline is role=img with a label that states its first and latest values; the target bar is a labeled progressbar with its percentage as text beside it.', 'The change follows Stat: visible text with an arrow and a hidden direction label, never color alone.', 'The icon tile is decorative and hidden from assistive technology.', 'Muted text keeps 4.5:1 on the card; the sparkline and bar keep 3:1.' ],
+			'requirements' => [ 'The sparkline is role=img with a label that states its first and latest values; the target bar is a labeled progressbar with its percentage as text beside it.', 'The change follows Stat: visible text with an arrow and a hidden direction label, never color alone; sentiment sets the color apart from the arrow, with hidden sentiment text. A live value has no live region.', 'The icon tile is decorative and hidden from assistive technology.', 'Muted text keeps 4.5:1 on the card; the sparkline and bar keep 3:1.' ],
 			'wcag'         => [ '1.1.1', '1.3.1', '1.4.1', '1.4.3', '1.4.11' ],
 		],
-		'tokens'      => [ '--apui-card-padding', '--apui-card-radius', '--apui-surface-default', '--apui-border-muted', '--apui-text-muted', '--apui-type-stat-md-font-size', '--apui-type-caption-font-size', '--apui-color-success-text', '--apui-color-error-text', '--apui-chart-1' ],
+		'tokens'      => [ '--apui-card-padding', '--apui-card-radius', '--apui-surface-default', '--apui-border-muted', '--apui-text-muted', '--apui-type-stat-md-font-size', '--apui-type-caption-font-size', '--apui-color-success-text', '--apui-color-error-text', '--apui-chart-1', '--apui-motion-duration-fast' ],
 		'fixture'     => [
 			'props' => [
 				'stat'      => [
@@ -8204,6 +11209,124 @@ return [
 			],
 		],
 	],
+	'LiveIndicator'     => [
+		'name'        => 'LiveIndicator',
+		'description' => 'The status of a view that updates on its own, such as a realtime report: a dot and one line of text that say whether it\'s live, paused by the reader, paused because the tab is hidden, updating, or failing, with how old the numbers on screen are. It owns no live region: each pause, failure and resume is read once by the page\'s Announcer.',
+		'status'      => 'draft',
+		'issue'       => 179,
+		'rootClass'   => 'apui-live-indicator',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'live-indicator',
+				'capabilities' => [ 'The server renders the text for the state, and the state as data-state, data-updated-at and data-retry-in on the root; the apuiLiveIndicator Alpine component keeps the time current and announces when a re-render (wire:poll, a broadcast) changes them', 'Script on the page can call set( state, { updatedAt, retryIn } ) on the Alpine component, such as on visibilitychange, which Livewire can\'t see' ],
+			],
+			'react'    => [
+				'name'         => 'LiveIndicator',
+				'capabilities' => [ 'Built on useLiveIndicator from @artisanpack-ui/behavior/react', 'The first render (and the server\'s) shows the state without the time; the time shows after mount' ],
+			],
+			'vue'      => [
+				'name'         => 'LiveIndicator',
+				'capabilities' => [ 'Built on useLiveIndicator from @artisanpack-ui/behavior/vue', 'The first render (and the server\'s) shows the state without the time; the time shows after mount' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'state',
+				'type'        => 'enum',
+				'values'      => [ 'live', 'paused', 'hidden', 'updating', 'error' ],
+				'default'     => 'live',
+				'description' => 'live: updating on its own (the dot pulses). paused: paused by the reader, or after a long idle. hidden: paused because the tab is hidden, which a page should do to stop polling in the background. updating: an update is on its way, such as when the tab comes back. error: the last update failed and the numbers shown are the last good ones (warning color). Emitted as data-state.',
+				'a11y'        => 'paused and error are announced, and so is the return to live or updating after either. hidden and updating never are.',
+			],
+			[
+				'name'        => 'updatedAt',
+				'type'        => 'string',
+				'description' => 'When the data on screen was last updated: an ISO 8601 string or epoch milliseconds (a Date in React and Vue, a Carbon instance in Livewire). live, paused and error then read how long ago in the locale, short: "updated 3s ago", "last updated 45s ago" (seconds, minutes, hours, then days, in Intl\'s narrow style; "just now" under 2 seconds), refreshed every second under a minute and every 30 seconds after. React and Vue show it after mount, so a server render hydrates without a mismatch. Emitted as data-updated-at.',
+			],
+			[
+				'name'        => 'retryIn',
+				'type'        => 'number',
+				'description' => 'With error, the seconds until the next try, for the announcement: "Live updates failed. Retrying in 10 seconds." Emitted as data-retry-in.',
+			],
+			[
+				'name'        => 'size',
+				'type'        => 'enum',
+				'values'      => [ 'sm', 'md' ],
+				'default'     => 'md',
+				'description' => 'md in page headers and card headers, sm in dense rows and on small widgets. Emitted as data-size.',
+			],
+			[
+				'name'        => 'locale',
+				'type'        => 'string',
+				'description' => 'BCP 47 locale for the relative time and the retry count. Livewire defaults to the app locale, React and Vue to the browser\'s.',
+			],
+			[
+				'name'        => 'announce',
+				'type'        => 'boolean',
+				'default'     => true,
+				'description' => 'Sends each pause, failure and resume to the page\'s Announcer as a bubbling announce event. Turn it off when the page announces these itself, or for a second indicator of the same feed.',
+			],
+			[
+				'name'        => 'strings',
+				'type'        => 'object',
+				'default'     => [
+					'live'             => 'Live',
+					'liveAt'           => 'Live · updated {time}',
+					'paused'           => 'Paused',
+					'pausedAt'         => 'Paused · updated {time}',
+					'hidden'           => 'Live · paused while this tab is hidden',
+					'updating'         => 'Live · updating…',
+					'error'            => 'Couldn\'t update',
+					'errorAt'          => 'Live · last updated {time}',
+					'justNow'          => 'just now',
+					'announcePaused'   => 'Live updates paused.',
+					'announceResumed'  => 'Live updates resumed.',
+					'announceError'    => 'Live updates failed. Retrying in {seconds} seconds.',
+					'announceErrorOne' => 'Live updates failed. Retrying in {seconds} second.',
+					'announceErrorNow' => 'Live updates failed.',
+				],
+				'description' => 'Built-in text: the visible text by state ({time} is the relative time; the keys without At are for no updatedAt), and what\'s announced ({seconds} is retryIn, formatted for the locale; announceErrorOne is used when it is one, and a translated announceError may carry more plural forms separated by |; announceErrorNow is used without it). Name the feed in the announcements when the page has more than one, such as "Realtime paused." Keys you leave out keep their defaults; Livewire translates them through __().',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { dot: \'…\', label: \'…\' }.',
+			],
+		],
+		'sizes'       => [ 'sm', 'md' ],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'span',
+				'description' => 'The indicator, with data-state, data-size, data-updated-at and data-retry-in. Not a live region.',
+			],
+			[
+				'name'        => 'dot',
+				'element'     => 'span',
+				'description' => 'The status dot, hidden from assistive technology: solid success and pulsing while live, solid info while updating, a hollow muted ring while paused or hidden, and warning on error. It never pulses under reduced motion.',
+			],
+			[
+				'name'        => 'label',
+				'element'     => 'span',
+				'description' => 'The state\'s text, with the time, truncated with an ellipsis when squeezed. Tabular figures, so the ticking time doesn\'t shift the row.',
+			],
+		],
+		'slots'       => [],
+		'events'      => [],
+		'a11y'        => [
+			'element'      => 'span',
+			'requirements' => [ 'The text always names the state; the dot\'s color and shape only reinforce it (live success, updating info, paused and hidden a hollow ring, error warning).', 'It owns no live region (D-073). Each pause, failure and resume is announced once through the page\'s Announcer: the root dispatches a bubbling announce event with { message, politeness: \'polite\' }. hidden, updating and the ticking time are never announced, and the state a component renders with isn\'t announced: it\'s already on the page.', 'hidden doesn\'t count as a change, so a failure the tab was hidden through still announces the resume.', 'The live dot\'s pulse stops under reduced motion and in forced colors; the dot stays.', 'There are no single-key shortcuts; pausing and resuming are buttons beside it.', 'Text keeps 4.5:1 on every surface in every theme (the muted and warning text tokens), and the dot 3:1.' ],
+			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.2.2', '4.1.3' ],
+		],
+		'tokens'      => [ '--apui-text-muted', '--apui-color-success-text', '--apui-color-info-text', '--apui-color-warning-text', '--apui-radius-full', '--apui-motion-ease-standard', '--apui-font-family-sans', '--apui-type-body-sm-font-size', '--apui-type-caption-font-size' ],
+		'fixture'     => [
+			'props'  => [
+				'state'    => 'live',
+				'announce' => false,
+			],
+			'states' => [],
+		],
+	],
 	'Loading'           => [
 		'name'        => 'Loading',
 		'description' => 'Shows that work is in progress: a spinner or three dots, inline with a label or as an overlay over the region that is loading. It waits a moment before showing, so fast loads don\'t flash.',
@@ -8309,6 +11432,163 @@ return [
 			'states' => [],
 		],
 	],
+	'LockedField'       => [
+		'name'        => 'LockedField',
+		'description' => 'A setting the app\'s config file fixes, shown where it would be edited: the label, the value read-only with a lock and a "Set in config" badge, and why it can\'t be changed here, naming the file and the config key. It\'s focusable and read as read-only, never disabled, and never looks editable. The lock is presentation: the server must still refuse a change to a locked setting.',
+		'status'      => 'draft',
+		'issue'       => 181,
+		'rootClass'   => 'apui-locked-field',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'locked-field',
+				'capabilities' => [ 'reason is also a named slot; the default strings go through __( \'Set in config\' ) and the two reason sentences', 'Builds the reason with the PHP port of lockedFieldReason, escaping each segment' ],
+			],
+			'react'    => [
+				'name'         => 'LockedField',
+				'capabilities' => [ 'Builds the reason with lockedFieldReason from @artisanpack-ui/behavior, rendering each segment as text or a code element' ],
+			],
+			'vue'      => [
+				'name'         => 'LockedField',
+				'capabilities' => [ '#reason slot; builds the reason with lockedFieldReason from @artisanpack-ui/behavior' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'label',
+				'type'        => 'node',
+				'required'    => true,
+				'description' => 'The setting\'s name, the control\'s label, such as "Tenant resolver".',
+			],
+			[
+				'name'        => 'value',
+				'type'        => 'string',
+				'required'    => true,
+				'description' => 'What the config sets it to, as people read it, such as "Domain" or "13 months". Shown in the read-only control; a long value ends with an ellipsis and is still read in full.',
+			],
+			[
+				'name'        => 'source',
+				'type'        => 'string',
+				'description' => 'The config key that fixes it, such as analytics.tenancy.resolver. Shown as code, left to right, in the reason. Without it (and without reason) there\'s no reason line.',
+			],
+			[
+				'name'        => 'file',
+				'type'        => 'string',
+				'description' => 'The file the key lives in, such as config/analytics.php. With it, the reason names the file and the key.',
+			],
+			[
+				'name'        => 'reason',
+				'type'        => 'node',
+				'description' => 'Replaces the built reason, for a setting fixed by something other than a config key. Keep it to one sentence that says what fixes it and that it can\'t be changed here.',
+			],
+			[
+				'name'        => 'badge',
+				'type'        => 'boolean',
+				'default'     => true,
+				'description' => 'Shows the badge in the box. Turn it off where the whole group is fixed and says so once.',
+			],
+			[
+				'name'        => 'size',
+				'type'        => 'enum',
+				'values'      => [ 'sm', 'md' ],
+				'default'     => 'md',
+				'description' => 'The box\'s height, matching Input\'s sm and md. Emitted as data-size.',
+			],
+			[
+				'name'        => 'badgeLabel',
+				'type'        => 'string',
+				'default'     => 'Set in config',
+				'description' => 'The badge\'s text. Livewire defaults it through __( \'Set in config\' ).',
+			],
+			[
+				'name'        => 'reasonLabel',
+				'type'        => 'string',
+				'default'     => 'Fixed by {source}, so it can\'t be changed here.',
+				'description' => 'The reason with a key only; {source} is the key, shown as code. Livewire defaults it through __().',
+			],
+			[
+				'name'        => 'reasonWithFileLabel',
+				'type'        => 'string',
+				'default'     => 'Fixed in {file} ({source}), so it can\'t be changed here.',
+				'description' => 'The reason with a file; {file} and {source} are shown as code, in the order the translation puts them. Livewire defaults it through __().',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { box: \'…\', reason: \'…\' }.',
+			],
+		],
+		'sizes'       => [ 'sm', 'md' ],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The field: label, box and reason. Carries data-size.',
+			],
+			[
+				'name'        => 'label',
+				'element'     => 'label',
+				'description' => 'The setting\'s name, for the control.',
+			],
+			[
+				'name'        => 'box',
+				'element'     => 'div',
+				'description' => 'The box on the sunken surface with a muted edge and no hover: the lock, the control and the badge. Its focus ring shows when the control has keyboard focus.',
+			],
+			[
+				'name'        => 'icon',
+				'element'     => 'span',
+				'description' => 'The lock, hidden from screen readers.',
+			],
+			[
+				'name'        => 'control',
+				'element'     => 'input',
+				'description' => 'A native text input, readonly (never disabled), holding the value. It\'s in the tab order, read as read-only, and described by the badge and the reason. It has no name, so it isn\'t submitted. Attributes other than class land here.',
+			],
+			[
+				'name'        => 'badge',
+				'element'     => 'span',
+				'description' => '"Set in config", with a code icon hidden from screen readers. Part of the control\'s description.',
+			],
+			[
+				'name'        => 'reason',
+				'element'     => 'p',
+				'description' => 'Why it can\'t be changed here, naming the file and key. Part of the control\'s description.',
+			],
+			[
+				'name'        => 'source',
+				'element'     => 'code',
+				'description' => 'The file or the config key inside the reason: code, dir=ltr and isolated, so it reads the same in RTL.',
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'label',
+				'description' => 'Rich label content.',
+			],
+			[
+				'name'        => 'reason',
+				'description' => 'Replaces the built reason.',
+			],
+		],
+		'events'      => [],
+		'a11y'        => [
+			'element'      => 'div',
+			'requirements' => [ 'The value is a native input with readonly, not disabled, so it\'s focusable, keeps 4.5:1 and is read as read-only with its label.', 'The control is described by the badge and the reason (aria-describedby), so a screen reader hears why it can\'t be changed and what fixes it.', 'The lock and the badge\'s icon are hidden from screen readers; the badge\'s text says it in words, so the lock is never the only cue.', 'The box never looks editable: the sunken surface, a muted edge, no hover change, a default cursor; it keeps the focus ring on keyboard focus.', 'The file and the key are code, dir=ltr and isolated, so they read the same inside an RTL sentence.', 'The value, file and key are text: never rendered as HTML.', 'The lock is presentation only: the server must still refuse a change to a setting the config fixes.' ],
+			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.4.7', '3.3.2', '4.1.2' ],
+		],
+		'tokens'      => [ '--apui-control-height-sm', '--apui-control-height-md', '--apui-input-radius', '--apui-badge-radius', '--apui-radius-xs', '--apui-border-width', '--apui-border-muted', '--apui-border-default', '--apui-surface-sunken', '--apui-text-default', '--apui-text-muted', '--apui-font-family-mono', '--apui-type-code-sm-font-size', '--apui-focus-ring-color' ],
+		'fixture'     => [
+			'props'  => [
+				'label'  => 'Tenant resolver',
+				'value'  => 'Domain',
+				'source' => 'analytics.tenancy.resolver',
+			],
+			'parts'  => [
+				'file' => 'config/analytics.php',
+			],
+			'states' => [ 'focus-visible' ],
+		],
+	],
 	'Markdown'          => [
 		'name'        => 'Markdown',
 		'description' => 'Renders GitHub-flavored Markdown (tables, task lists, strikethrough, autolinks) with the shared prose styles, and optionally edits it: write and split modes add Write, Preview and Split tabs over a Textarea. Every stack writes the same HTML: Livewire with league/commonmark, React and Vue with the behavior package\'s renderMarkdown. Raw HTML is escaped and unsafe link and image URLs are dropped.',
@@ -8318,7 +11598,7 @@ return [
 		'stacks'      => [
 			'livewire' => [
 				'name'         => 'markdown',
-				'capabilities' => [ 'Rendered on the server with league/commonmark (GFM, html_input escape, allow_unsafe_links off), with no script in preview mode', 'wire:model on the component binds the source in write and split modes: it goes to the Textarea, and source defaults to the bound property. Use wire:model.live.debounce for a preview that follows typing; with a deferred wire:model, switching to Preview or Split sends the change first', '2.x EasyMDE options (config, disk, folder, label, hint and the error props) are removed' ],
+				'capabilities' => [ 'Rendered on the server with league/commonmark (GFM, html_input escape, allow_unsafe_links off), with no script in preview mode', 'wire:model on the component binds the source in write and split modes: it goes to the Textarea, and source defaults to the bound property. Use wire:model.live.debounce for a preview that follows typing; with a deferred wire:model, switching to Preview or Split sends the change first', '2.x EasyMDE options (config, disk, folder, label, hint and the error props) are removed', 'The toolbar slot shadows the toolbar prop\'s variable in the view, so the component reads the command list from its class property ($component->toolbar), never from $toolbar; a page can pass both the prop and the slot' ],
 			],
 			'react'    => [
 				'name'         => 'Markdown',
@@ -8347,6 +11627,16 @@ return [
 				'type'        => 'boolean',
 				'default'     => true,
 				'description' => 'Escape raw HTML in the source. false keeps an allowlist of formatting tags (kbd, sup, details, …) with safe attributes and escapes every other tag: script-capable markup never renders. Unsafe link and image URLs are dropped either way.',
+			],
+			[
+				'name'        => 'toolbar',
+				'type'        => 'array',
+				'description' => 'The formatting toolbar over the source in write and split modes. Leave it unset for the default (heading2, heading3 | bold, italic | bulletList, orderedList, taskList | quote, code, link), pass false to hide it, or a list of those commands and | dividers to choose the buttons and their order. It is one tab stop with arrow keys inside, and each button\'s tooltip shows its shortcut.',
+			],
+			[
+				'name'        => 'shortcuts',
+				'type'        => 'object',
+				'description' => 'Changes the toolbar\'s keyboard shortcuts, by command (heading2 … link) and focusToolbar, so the editor never takes keys the app uses globally. Spell one as modifiers and a key joined with +: mod is ⌘ on Apple platforms and Ctrl elsewhere; ctrl, meta, alt and shift are also accepted. false (or an empty string) turns one off. The defaults are mod+alt+2, mod+alt+3, mod+b, mod+i, mod+shift+8, mod+shift+7, mod+shift+9, mod+shift+., mod+e and mod+k, and alt+shift+t to focus the toolbar. In the source, mod+k inserts a link instead of reaching a page-wide ⌘K (Spotlight): set link to false or another key to keep ⌘K global.',
 			],
 			[
 				'name'        => 'tabsLabel',
@@ -8385,6 +11675,78 @@ return [
 				'description' => 'Names the preview region in write and split modes. Translate it: Livewire defaults it through __( \'Rendered preview\' ).',
 			],
 			[
+				'name'        => 'toolbarLabel',
+				'type'        => 'string',
+				'default'     => 'Formatting',
+				'description' => 'Names the toolbar. Translate it: Livewire defaults it through __( \'Formatting\' ).',
+			],
+			[
+				'name'        => 'heading2Label',
+				'type'        => 'string',
+				'default'     => 'Heading 2',
+				'description' => 'The Heading 2 button\'s accessible name and tooltip. Translate it: Livewire defaults it through __( \'Heading 2\' ).',
+			],
+			[
+				'name'        => 'heading3Label',
+				'type'        => 'string',
+				'default'     => 'Heading 3',
+				'description' => 'The Heading 3 button\'s accessible name and tooltip. Translate it: Livewire defaults it through __( \'Heading 3\' ).',
+			],
+			[
+				'name'        => 'boldLabel',
+				'type'        => 'string',
+				'default'     => 'Bold',
+				'description' => 'The Bold button\'s accessible name and tooltip. Translate it: Livewire defaults it through __( \'Bold\' ).',
+			],
+			[
+				'name'        => 'italicLabel',
+				'type'        => 'string',
+				'default'     => 'Italic',
+				'description' => 'The Italic button\'s accessible name and tooltip. Translate it: Livewire defaults it through __( \'Italic\' ).',
+			],
+			[
+				'name'        => 'bulletListLabel',
+				'type'        => 'string',
+				'default'     => 'Bulleted list',
+				'description' => 'The Bulleted list button\'s accessible name and tooltip. Translate it: Livewire defaults it through __( \'Bulleted list\' ).',
+			],
+			[
+				'name'        => 'orderedListLabel',
+				'type'        => 'string',
+				'default'     => 'Numbered list',
+				'description' => 'The Numbered list button\'s accessible name and tooltip. Translate it: Livewire defaults it through __( \'Numbered list\' ).',
+			],
+			[
+				'name'        => 'taskListLabel',
+				'type'        => 'string',
+				'default'     => 'Checklist',
+				'description' => 'The Checklist button\'s accessible name and tooltip. Translate it: Livewire defaults it through __( \'Checklist\' ).',
+			],
+			[
+				'name'        => 'quoteLabel',
+				'type'        => 'string',
+				'default'     => 'Quote',
+				'description' => 'The Quote button\'s accessible name and tooltip. Translate it: Livewire defaults it through __( \'Quote\' ).',
+			],
+			[
+				'name'        => 'codeLabel',
+				'type'        => 'string',
+				'default'     => 'Code',
+				'description' => 'The Code button\'s accessible name and tooltip. Translate it: Livewire defaults it through __( \'Code\' ).',
+			],
+			[
+				'name'        => 'linkLabel',
+				'type'        => 'string',
+				'default'     => 'Link',
+				'description' => 'The Link button\'s accessible name and tooltip. Translate it: Livewire defaults it through __( \'Link\' ).',
+			],
+			[
+				'name'        => 'linkUrlLabel',
+				'type'        => 'string',
+				'default'     => 'url',
+				'description' => 'The placeholder URL a new link gets, selected so typing replaces it. Translate it: Livewire defaults it through __( \'url\' ).',
+			],
+			[
 				'name'        => 'classes',
 				'type'        => 'object',
 				'description' => 'Extra classes per part, such as { preview: \'…\', editor: \'…\' }.',
@@ -8402,6 +11764,21 @@ return [
 				'description' => 'Holds the source Textarea, in the mono font.',
 			],
 			[
+				'name'        => 'toolbar',
+				'element'     => 'div',
+				'description' => 'role=toolbar named by toolbarLabel, with aria-controls on the source Textarea, in write and split modes. One tab stop: roving focus moves between its buttons.',
+			],
+			[
+				'name'        => 'button',
+				'element'     => 'button',
+				'description' => 'A formatting button: icon-only, named by its label, with aria-keyshortcuts and a Tooltip showing the label and shortcut. data-command names it. It doesn\'t take focus on pointerdown, so the source keeps its selection and an on-screen keyboard stays up.',
+			],
+			[
+				'name'        => 'divider',
+				'element'     => 'span',
+				'description' => 'A vertical separator between button groups.',
+			],
+			[
 				'name'        => 'preview',
 				'element'     => 'div',
 				'description' => 'The rendered Markdown in write and split modes: an .apui-prose region named by outputLabel, on a card surface.',
@@ -8409,7 +11786,7 @@ return [
 			[
 				'name'        => 'split',
 				'element'     => 'div',
-				'description' => 'The Split tab\'s two columns: the editor beside the preview, stacked on narrow screens.',
+				'description' => 'The Split tab\'s two columns: the editor beside the preview, its direct children, stacked on narrow screens. The source sets the row\'s height and the preview scrolls inside it; the two scroll together, both ways.',
 			],
 			[
 				'name'        => 'task',
@@ -8417,7 +11794,14 @@ return [
 				'description' => 'A task-list item: a disabled checkbox and the item\'s first line in a label.',
 			],
 		],
-		'slots'       => [],
+		'slots'       => [
+			[
+				'name'        => 'toolbar',
+				'description' => 'Where the toolbar renders, given the built toolbar: a touch layout can dock it above the on-screen keyboard (a fixed or sticky wrapper, or a portal). Without it, the toolbar sits over the source. Blade @scope(\'toolbar\', $toolbar), Vue #toolbar, React renderToolbar.',
+				'scoped'      => true,
+				'parameters'  => [ 'toolbar' ],
+			],
+		],
 		'events'      => [
 			[
 				'name'        => 'source-change',
@@ -8434,13 +11818,29 @@ return [
 				],
 				[
 					'keys'   => 'Tab',
-					'action' => 'From the selected tab into its panel: the Textarea, or the preview\'s links.',
+					'action' => 'From the selected tab into the toolbar, then the Textarea, or the preview\'s links.',
+				],
+				[
+					'keys'   => 'ArrowRight, ArrowLeft, Home, End',
+					'action' => 'In the toolbar: move between buttons, following the text direction. The toolbar is one tab stop.',
+				],
+				[
+					'keys'   => 'Escape',
+					'action' => 'In the toolbar: return to the Textarea, its selection kept.',
+				],
+				[
+					'keys'   => 'Alt+Shift+T',
+					'action' => 'In the Textarea: move to the toolbar. Needs no function key, so it works on iPad keyboards. Remappable through shortcuts.',
+				],
+				[
+					'keys'   => '⌘/Ctrl+B, ⌘/Ctrl+I, ⌘/Ctrl+E, ⌘/Ctrl+K, ⌘/Ctrl+Alt+2, ⌘/Ctrl+Alt+3, ⌘/Ctrl+Shift+7, ⌘/Ctrl+Shift+8, ⌘/Ctrl+Shift+9, ⌘/Ctrl+Shift+.',
+					'action' => 'In the Textarea or the toolbar: bold, italic, code, link, heading 2, heading 3, numbered list, bulleted list, checklist and quote. Each can be remapped or turned off per instance; a handled key goes no further.',
 				],
 			],
-			'requirements' => [ 'Headings keep their levels and tables keep their header cells (th), so the structure reads as written.', 'Task-list checkboxes are real, disabled checkboxes, named by their item\'s text through a label.', 'Raw HTML is escaped, or with sanitize=false filtered to formatting tags; event handlers, styles and unsafe URLs never render.', 'The mode tabs are design-system Tabs named by tabsLabel; the Textarea is named by editorLabel and the preview region by outputLabel.', 'Prose text keeps 4.5:1 on every surface; links are underlined, not marked by color alone.', 'Line length is capped (--apui-measure) for readability; the text reflows at 320px.', 'Code blocks stay LTR in RTL pages; everything else mirrors.' ],
-			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.10', '2.1.1', '4.1.2' ],
+			'requirements' => [ 'Headings keep their levels and tables keep their header cells (th), so the structure reads as written.', 'Task-list checkboxes are real, disabled checkboxes, named by their item\'s text through a label.', 'Raw HTML is escaped, or with sanitize=false filtered to formatting tags; event handlers, styles and unsafe URLs never render.', 'The mode tabs are design-system Tabs named by tabsLabel; the Textarea is named by editorLabel and the preview region by outputLabel.', 'The toolbar is role=toolbar named by toolbarLabel; each button is named by its label and lists its shortcut in aria-keyshortcuts (Meta and Control forms for mod) and its Tooltip. A button whose shortcut is off has neither.', 'Toolbar edits go through the browser\'s text insertion, so they join the undo history and fire input like typing; the Textarea keeps focus, with the caret or selection where the edit leaves it.', 'Default shortcuts avoid keys browsers and operating systems reserve (⌘⇧3 to ⌘⇧5, ⌘⇧C, ⌘H, Ctrl+Alt+T) and never fire on AltGr, so AltGr keeps typing its characters.', 'Prose text keeps 4.5:1 on every surface; links are underlined, not marked by color alone.', 'Line length is capped (--apui-measure) for readability; the text reflows at 320px.', 'Code blocks stay LTR in RTL pages; everything else mirrors.' ],
+			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.10', '1.4.11', '2.1.1', '2.1.4', '2.4.7', '4.1.2' ],
 		],
-		'tokens'      => [ '--apui-border-default', '--apui-border-muted', '--apui-border-width', '--apui-card-padding', '--apui-card-radius', '--apui-checkbox-radius', '--apui-color-primary', '--apui-color-primary-border', '--apui-color-primary-foreground', '--apui-color-primary-text', '--apui-color-warning-soft', '--apui-color-warning-soft-foreground', '--apui-focus-ring-color', '--apui-focus-ring-offset', '--apui-focus-ring-offset-color', '--apui-focus-ring-width', '--apui-font-family-mono', '--apui-font-family-sans', '--apui-font-weight-semibold', '--apui-kbd-radius', '--apui-measure', '--apui-radius-md', '--apui-radius-xs', '--apui-surface-default', '--apui-surface-sunken', '--apui-table-head-weight', '--apui-text-default', '--apui-text-muted', '--apui-type-body-md-font-size', '--apui-type-body-sm-font-size', '--apui-type-body-sm-line-height', '--apui-type-code-md-font-size', '--apui-type-code-md-line-height', '--apui-type-heading-lg-font-size', '--apui-type-heading-lg-letter-spacing', '--apui-type-heading-lg-line-height', '--apui-type-heading-md-font-size', '--apui-type-heading-md-line-height', '--apui-type-heading-sm-font-size', '--apui-type-heading-sm-line-height', '--apui-type-heading-xl-font-size', '--apui-type-heading-xl-letter-spacing', '--apui-type-heading-xl-line-height' ],
+		'tokens'      => [ '--apui-border-default', '--apui-border-muted', '--apui-border-width', '--apui-button-radius', '--apui-card-padding', '--apui-card-radius', '--apui-checkbox-radius', '--apui-color-primary', '--apui-color-primary-border', '--apui-color-primary-foreground', '--apui-color-primary-text', '--apui-color-warning-soft', '--apui-color-warning-soft-foreground', '--apui-control-height-sm', '--apui-focus-ring-color', '--apui-focus-ring-offset', '--apui-focus-ring-offset-color', '--apui-focus-ring-width', '--apui-font-family-mono', '--apui-font-family-sans', '--apui-font-weight-semibold', '--apui-icon-size-sm', '--apui-kbd-radius', '--apui-measure', '--apui-motion-duration-fast', '--apui-motion-ease-standard', '--apui-radius-md', '--apui-radius-xs', '--apui-state-hover', '--apui-state-pressed', '--apui-surface-default', '--apui-surface-sunken', '--apui-table-head-weight', '--apui-text-default', '--apui-text-disabled', '--apui-text-muted', '--apui-type-body-md-font-size', '--apui-type-body-sm-font-size', '--apui-type-body-sm-line-height', '--apui-type-code-md-font-size', '--apui-type-code-md-line-height', '--apui-type-heading-lg-font-size', '--apui-type-heading-lg-letter-spacing', '--apui-type-heading-lg-line-height', '--apui-type-heading-md-font-size', '--apui-type-heading-md-line-height', '--apui-type-heading-sm-font-size', '--apui-type-heading-sm-line-height', '--apui-type-heading-xl-font-size', '--apui-type-heading-xl-letter-spacing', '--apui-type-heading-xl-line-height' ],
 		'fixture'     => [
 			'props' => [
 				'mode'   => 'split',
@@ -8577,7 +11977,7 @@ Bring **photo ID** and proof of income.
 			'requirements' => [ 'A nav landmark, named with label when the page has more than one.', 'The current page\'s item sets aria-current=page; it is shown by surface and color, not color alone.', 'A sub-menu\'s item is a button with aria-expanded and aria-controls pointing at its list (the disclosure pattern); it is not an ARIA menu, so the arrow keys aren\'t used.', 'A sub-menu holding the current page renders open.', 'Disabled links set aria-disabled, lose their href and leave the Tab order.', 'Titles and badges are text, so screen readers read them in order; separators are aria-hidden.', 'The chevron mirrors in RTL and is aria-hidden; the button\'s expanded state carries the meaning.', 'Keep nesting to two levels.', 'Every toggle and sub-menu keeps a stable, server-rendered id in Livewire (D-015).' ],
 			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.7', '4.1.2' ],
 		],
-		'tokens'      => [ '--apui-control-height-sm', '--apui-control-height-md', '--apui-radius-full', '--apui-state-hover', '--apui-selected-bg', '--apui-border-muted', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-color-primary-soft-foreground', '--apui-focus-ring-color' ],
+		'tokens'      => [ '--apui-nav-item-height', '--apui-nav-group-height', '--apui-radius-full', '--apui-state-hover', '--apui-selected-bg', '--apui-border-muted', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-color-primary-soft-foreground', '--apui-focus-ring-color' ],
 		'fixture'     => [
 			'props'  => [
 				'label' => 'Main',
@@ -8677,9 +12077,9 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'surface',
 				'type'        => 'enum',
-				'values'      => [ 'default', 'glass' ],
+				'values'      => [ 'default', 'glass-subtle', 'glass', 'glass-strong' ],
 				'default'     => 'default',
-				'description' => 'The surface. Emitted as data-surface. Glass falls back to the raised surface under reduced transparency and without backdrop-filter, and is opaque in high contrast.',
+				'description' => 'The surface. Emitted as data-surface. Glass falls back to the raised surface under reduced transparency and without backdrop-filter, and is opaque in high contrast. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder.',
 			],
 			[
 				'name'        => 'sticky',
@@ -8805,23 +12205,219 @@ Bring **photo ID** and proof of income.
 			'states' => [],
 		],
 	],
+	'Outline'           => [
+		'name'        => 'Outline',
+		'description' => 'An "On this page" outline for a long document: links to its sections, built from the headings of a container (or a list passed in) and nested by level, with the section being read marked as the reader scrolls. A side panel, or a panel that collapses behind its title for narrow widths.',
+		'status'      => 'draft',
+		'issue'       => 155,
+		'rootClass'   => 'apui-outline',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'outline',
+				'capabilities' => [ 'With items, the server renders the nested list; the apuiOutline Alpine component follows the scroll and turns clicks into jumps. Each link binds x-bind:aria-current="isCurrent($el) ? \'location\' : null": pass the link, never its id written into the expression (ids can come from content people write), and write the x-data options with @js(...)', 'With target (a CSS selector), apuiOutline builds the list in the browser from that container\'s headings and builds it again when they change, such as a Markdown preview re-rendering. The server renders the content part empty with wire:ignore, and the root hidden until there is something to list', 'Opening and closing dispatch open-change; wire:model binds open' ],
+			],
+			'react'    => [
+				'name'         => 'Outline',
+				'capabilities' => [ 'Built on useOutline from @artisanpack-ui/behavior/react', 'target takes a ref, an element or a selector. A list from items renders on the server; one from target renders after mount', 'Controlled open with onOpenChange, or defaultOpen' ],
+			],
+			'vue'      => [
+				'name'         => 'Outline',
+				'capabilities' => [ 'Built on useOutline from @artisanpack-ui/behavior/vue', 'target takes an element (a template ref\'s value) or a selector. A list from items renders on the server; one from target renders after mount', 'v-model:open, or defaultOpen' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'items',
+				'type'        => 'array',
+				'description' => 'The entries as data, in reading order: { id, label, level }. id is the heading\'s id (a leading # is dropped), level 1 to 6 (minLevel when left out). Entries outside minLevel and maxLevel, without an id or label, or repeating an id are dropped. Wins over target.',
+			],
+			[
+				'name'        => 'target',
+				'type'        => 'string',
+				'description' => 'The container whose headings to list: a CSS selector (a ref or element in React, an element in Vue). Headings inside an Outline, hidden ones and ones marked data-outline-ignore are skipped; data-outline-label replaces a heading\'s text. A heading without an id gets one from its text ("Getting started" is getting-started, then getting-started-2), unique in the document; ids already there are kept. The list is built again when the content changes. Point it at the Markdown component\'s preview to outline rendered Markdown.',
+			],
+			[
+				'name'        => 'minLevel',
+				'type'        => 'number',
+				'default'     => 2,
+				'description' => 'The shallowest heading level listed. 2 leaves out the page\'s h1 title.',
+			],
+			[
+				'name'        => 'maxLevel',
+				'type'        => 'number',
+				'default'     => 3,
+				'description' => 'The deepest heading level listed. Deeper levels nest under the shallower ones; a skipped level (an h4 straight under an h2) nests under the nearest shallower heading.',
+			],
+			[
+				'name'        => 'layout',
+				'type'        => 'enum',
+				'values'      => [ 'panel', 'collapsible' ],
+				'default'     => 'panel',
+				'description' => 'panel: a title over the list, for a sidebar beside the document. collapsible: a bordered panel whose title is a button that shows and hides the list, for narrow widths above the document; a jump closes it. Emitted as data-layout.',
+			],
+			[
+				'name'        => 'open',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Whether a collapsible outline shows its list. Emitted as data-state (open, closed). A panel always shows it.',
+			],
+			[
+				'name'        => 'defaultOpen',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Whether a collapsible outline starts open when open isn\'t controlled.',
+				'stacks'      => [ 'react', 'vue' ],
+			],
+			[
+				'name'        => 'offset',
+				'type'        => 'number',
+				'default'     => 0,
+				'description' => 'Space kept clear above a heading, in px, such as a sticky header\'s height: a section is current once its heading passes this line, and a jump lands its heading here. Leave it at 0 to use the headings\' own scroll-margin-top for jumps.',
+			],
+			[
+				'name'        => 'idPrefix',
+				'type'        => 'string',
+				'default'     => '',
+				'description' => 'Put before every id Outline gives a target\'s headings: user-content- makes "Config" user-content-config. Use it when people write the content, so a heading\'s text can\'t take an id the app uses or shadow a global such as window.config. Ids headings already have are kept.',
+			],
+			[
+				'name'        => 'title',
+				'type'        => 'string',
+				'default'     => 'On this page',
+				'description' => 'The visible title, which also names the navigation landmark. Translate it: Livewire defaults it through __( \'On this page\' ).',
+				'a11y'        => 'Names the nav landmark (aria-labelledby), so it\'s distinct from the site\'s main navigation.',
+			],
+			[
+				'name'        => 'hideTitle',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Keeps a panel\'s title for screen readers only, where the page shows its own heading above the outline. The collapsible layout always shows it: it\'s the button\'s text.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { link: \'…\', title: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'nav',
+				'description' => 'The navigation landmark, with data-layout and, when collapsible, data-state. Hidden while there\'s nothing to list.',
+			],
+			[
+				'name'        => 'title',
+				'element'     => 'p',
+				'description' => 'The title that names the landmark: a paragraph in a panel (.apui-sr-only with hideTitle), a span inside the trigger when collapsible.',
+			],
+			[
+				'name'        => 'trigger',
+				'element'     => 'button',
+				'description' => 'The collapsible layout\'s button, holding the title and the icon, with aria-expanded and aria-controls pointing at the content.',
+			],
+			[
+				'name'        => 'icon',
+				'element'     => 'span',
+				'description' => 'The trigger\'s chevron-down, turned while open. Hidden from assistive technology; it stops turning under reduced motion.',
+			],
+			[
+				'name'        => 'content',
+				'element'     => 'div',
+				'description' => 'The region holding the list; hidden while a collapsible outline is closed.',
+			],
+			[
+				'name'        => 'list',
+				'element'     => 'ul',
+				'description' => 'The entries of one level. The top list draws the rail the current section\'s indicator sits on; nested lists sit inside their parent\'s item.',
+			],
+			[
+				'name'        => 'item',
+				'element'     => 'li',
+				'description' => 'One entry, with data-level (the heading\'s level): its link, then the list of the entries under it.',
+			],
+			[
+				'name'        => 'link',
+				'element'     => 'a',
+				'description' => 'Links to a heading (href="#id"). The section being read has aria-current="location": the primary text color, a medium weight and an indicator on the rail.',
+			],
+		],
+		'events'      => [
+			[
+				'name'        => 'open-change',
+				'description' => 'A collapsible outline opened or closed from its trigger, or closed after a jump. Setting open doesn\'t fire it.',
+				'payload'     => 'boolean',
+			],
+		],
+		'a11y'        => [
+			'role'         => 'navigation',
+			'element'      => 'nav',
+			'keyboard'     => [
+				[
+					'keys'   => 'Tab',
+					'action' => 'Moves through the trigger (when collapsible) and the links, in reading order.',
+				],
+				[
+					'keys'   => 'Enter',
+					'action' => 'On a link, scrolls to its section, puts the section\'s id in the URL and moves focus to the heading, so the next Tab continues from there.',
+				],
+				[
+					'keys'   => 'Enter / Space',
+					'action' => 'On the trigger, shows or hides the list.',
+				],
+			],
+			'requirements' => [ 'A nav landmark named by its title (aria-labelledby), holding nested lists that mirror the heading levels.', 'The link to the section being read has aria-current="location". It\'s marked by an indicator, a medium weight and color together, never color alone, and isn\'t a live region: scrolling announces nothing.', 'A section is current once its heading passes the reading line (offset px below the top of whatever scrolls it, the window or a pane), or, at the end of the document, the last heading in view.', 'A jump only goes to a heading (h1 to h6, or role=heading); a link to anything else keeps the browser\'s behavior. It scrolls smoothly, or instantly under prefers-reduced-motion, then moves focus to the heading (giving it tabindex=-1 when it can\'t take focus) and records its id in the URL, so Back returns. Modified clicks (new tab, new window) keep the browser\'s meaning.', 'The collapsible layout\'s trigger is a button with aria-expanded and aria-controls; the hidden list leaves the tab order. Its chevron stops turning under reduced motion.', 'Links keep 4.5:1 (--apui-text-muted, --apui-color-primary-text) and the indicator 3:1 (--apui-color-primary) on every surface in every theme; links and the trigger show a visible focus ring.', 'The rail and indicator sit on the start edge and mirror in RTL.' ],
+			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.4', '2.4.7', '4.1.2' ],
+		],
+		'tokens'      => [ '--apui-text-muted', '--apui-text-default', '--apui-color-primary', '--apui-color-primary-text', '--apui-border-muted', '--apui-border-width', '--apui-selected-indicator-width', '--apui-surface-default', '--apui-state-hover', '--apui-radius-md', '--apui-control-height-sm', '--apui-icon-size-sm', '--apui-font-family-sans', '--apui-font-weight-medium', '--apui-font-weight-semibold', '--apui-type-body-sm-font-size', '--apui-type-body-sm-line-height', '--apui-motion-duration-fast', '--apui-motion-ease-standard', '--apui-focus-ring-width', '--apui-focus-ring-offset', '--apui-focus-ring-color', '--apui-focus-ring-offset-color' ],
+		'fixture'     => [
+			'props' => [
+				'items' => [
+					[
+						'id'    => 'getting-started',
+						'label' => 'Getting started',
+						'level' => 2,
+					],
+					[
+						'id'    => 'install',
+						'label' => 'Install',
+						'level' => 3,
+					],
+					[
+						'id'    => 'configure',
+						'label' => 'Configure',
+						'level' => 3,
+					],
+					[
+						'id'    => 'usage',
+						'label' => 'Usage',
+						'level' => 2,
+					],
+					[
+						'id'    => 'troubleshooting',
+						'label' => 'Troubleshooting',
+						'level' => 2,
+					],
+				],
+			],
+		],
+	],
 	'PageHeader'        => [
 		'name'        => 'PageHeader',
-		'description' => 'The title block at the top of a page: breadcrumbs, then the title with its description and meta beside the actions, then tabs. Replaces Livewire\'s header.',
+		'description' => 'The title block at the top of a page: breadcrumbs, then the title with its media, description and meta beside the actions, then tabs. Replaces Livewire\'s header.',
 		'status'      => 'draft',
 		'issue'       => 58,
 		'rootClass'   => 'apui-page-header',
 		'stacks'      => [
 			'livewire' => [
 				'name'         => 'page-header',
-				'capabilities' => [ 'Slots: breadcrumbs, meta, actions and tabs; title and description also take slots' ],
+				'capabilities' => [ 'Slots: breadcrumbs, meta, media, actions and tabs; title and description also take slots' ],
 			],
 			'react'    => [
 				'name' => 'PageHeader',
 			],
 			'vue'      => [
 				'name'         => 'PageHeader',
-				'capabilities' => [ 'Slots: title, description, breadcrumbs, meta, actions and tabs' ],
+				'capabilities' => [ 'Slots: title, description, breadcrumbs, meta, media, actions and tabs' ],
 			],
 		],
 		'props'       => [
@@ -8853,6 +12449,12 @@ Bring **photo ID** and proof of income.
 				'description' => 'Status above the title, such as a badge and an edited time.',
 			],
 			[
+				'name'        => 'media',
+				'type'        => 'node',
+				'description' => 'A mark before the title for a page about one thing: an Avatar for a person, a square Avatar or logo for a company or product, or an icon tile. Sized to the title; pair it with meta for the thing\'s status, owner and dates.',
+				'a11y'        => 'Decorative when it repeats the title: an Avatar without name or alt, or an image with alt="". Name it only when it adds information the title doesn\'t give.',
+			],
+			[
 				'name'        => 'actions',
 				'type'        => 'node',
 				'description' => 'Buttons at the inline end of the title row, the primary one last. Keep to three; overflow into a DropdownMenu.',
@@ -8882,12 +12484,17 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'row',
 				'element'     => 'div',
-				'description' => 'The title block and the actions, side by side; the actions wrap under the title when there\'s no room.',
+				'description' => 'The title block (meta, media, title and description) and the actions, side by side; the actions wrap under the title when there\'s no room.',
 			],
 			[
 				'name'        => 'meta',
 				'element'     => 'div',
 				'description' => 'Status above the title.',
+			],
+			[
+				'name'        => 'media',
+				'element'     => 'div',
+				'description' => 'Holds the media before the title, on the title\'s line; the meta, title and description line up after it. Comes between the meta and the title in the markup.',
 			],
 			[
 				'name'        => 'title',
@@ -8928,6 +12535,10 @@ Bring **photo ID** and proof of income.
 				'description' => 'Status above the title.',
 			],
 			[
+				'name'        => 'media',
+				'description' => 'The avatar, logo or icon tile before the title.',
+			],
+			[
 				'name'        => 'actions',
 				'description' => 'The buttons.',
 			],
@@ -8938,10 +12549,10 @@ Bring **photo ID** and proof of income.
 		],
 		'a11y'        => [
 			'element'      => 'div',
-			'requirements' => [ 'The title is the page\'s h1 unless level says otherwise; keep one h1 per page.', 'The description is plain text after the heading, so it\'s read in order.', 'Actions keep the order they\'re read in: the primary action last, at the inline end.', 'The row wraps rather than overflowing at 320px (reflow).' ],
-			'wcag'         => [ '1.3.1', '1.3.2', '1.4.3', '1.4.10', '2.4.6' ],
+			'requirements' => [ 'The title is the page\'s h1 unless level says otherwise; keep one h1 per page.', 'The media never replaces the title: the title stays the heading, and the media is decorative (no name, aria-hidden or alt="") unless it carries information the title doesn\'t.', 'The description is plain text after the heading, so it\'s read in order.', 'Actions keep the order they\'re read in: the primary action last, at the inline end.', 'The row wraps rather than overflowing at 320px (reflow).' ],
+			'wcag'         => [ '1.1.1', '1.3.1', '1.3.2', '1.4.3', '1.4.10', '2.4.6' ],
 		],
-		'tokens'      => [ '--apui-type-heading-xl-font-family', '--apui-type-heading-xl-font-size', '--apui-type-heading-xl-line-height', '--apui-type-heading-xl-font-weight', '--apui-type-heading-xl-letter-spacing', '--apui-type-body-md-font-size', '--apui-type-body-md-line-height', '--apui-text-default', '--apui-text-muted', '--apui-measure', '--apui-space-2', '--apui-space-4' ],
+		'tokens'      => [ '--apui-type-heading-xl-font-family', '--apui-type-heading-xl-font-size', '--apui-type-heading-xl-line-height', '--apui-type-heading-xl-font-weight', '--apui-type-heading-xl-letter-spacing', '--apui-type-body-md-font-size', '--apui-type-body-md-line-height', '--apui-text-default', '--apui-text-muted', '--apui-measure', '--apui-space-2', '--apui-space-3', '--apui-space-4', '--apui-control-height-md' ],
 		'fixture'     => [
 			'props' => [
 				'title'       => 'Dashboard',
@@ -9730,7 +13341,7 @@ Bring **photo ID** and proof of income.
 					'action' => 'Closes the popover and returns focus to the trigger.',
 				],
 			],
-			'requirements' => [ 'The panel is role=dialog, labelled by its title (or an aria-label), and isn\'t modal: the page stays usable.', 'The trigger has aria-haspopup=dialog, aria-expanded and aria-controls.', 'Focus moves into the panel when it opens and returns to the trigger on Escape.', 'start and end follow the reading direction, and the panel flips to stay in the viewport.', 'Text keeps 4.5:1 and the panel\'s edge 3:1 on the overlay surface in every theme.', 'Every part keeps a stable, server-rendered id in Livewire, so morphs never replace the panel (D-015).', 'Keep it to a short task: don\'t put a long form in a popover.' ],
+			'requirements' => [ 'The panel is role=dialog, labeled by its title (or an aria-label), and isn\'t modal: the page stays usable.', 'The trigger has aria-haspopup=dialog, aria-expanded and aria-controls.', 'Focus moves into the panel when it opens and returns to the trigger on Escape.', 'start and end follow the reading direction, and the panel flips to stay in the viewport.', 'Text keeps 4.5:1 and the panel\'s edge 3:1 on the overlay surface in every theme.', 'Every part keeps a stable, server-rendered id in Livewire, so morphs never replace the panel (D-015).', 'Keep it to a short task: don\'t put a long form in a popover.' ],
 			'wcag'         => [ '1.3.1', '1.4.3', '1.4.11', '1.4.13', '2.1.1', '2.4.3', '2.4.7', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-popover-radius', '--apui-surface-overlay', '--apui-elevation-overlay', '--apui-z-overlay', '--apui-border-muted', '--apui-text-default' ],
@@ -9813,7 +13424,7 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'valueText',
 				'type'        => 'string',
-				'description' => 'The value in words, such as 8 of 12: shown at the end of the head and read as aria-valuetext. Without it, a labelled bar shows the percentage.',
+				'description' => 'The value in words, such as 8 of 12: shown at the end of the head and read as aria-valuetext. Without it, a labeled bar shows the percentage.',
 			],
 			[
 				'name'        => 'classes',
@@ -10626,7 +14237,7 @@ Bring **photo ID** and proof of income.
 					'action' => 'Chooses the focused star.',
 				],
 			],
-			'requirements' => [ 'Read-only: role=img with the value label, such as "4.2 out of 5"; the stars are decorative.', 'Input: native radios sharing one name, so the platform supplies roving focus and arrow keys. Each radio is labelled with the value label, such as "3 out of 5".', 'The stars run in the inline direction and mirror under RTL; the half star fills from the start side, and arrow keys follow the text direction.', 'The filled stars follow the native :checked state, so they update before a deferred wire:model round trip.', 'Visible focus ring on the star whose radio has :focus-visible.', 'Show the numeric value next to the stars; color is never the only cue.', 'Every label is translatable.' ],
+			'requirements' => [ 'Read-only: role=img with the value label, such as "4.2 out of 5"; the stars are decorative.', 'Input: native radios sharing one name, so the platform supplies roving focus and arrow keys. Each radio is labeled with the value label, such as "3 out of 5".', 'The stars run in the inline direction and mirror under RTL; the half star fills from the start side, and arrow keys follow the text direction.', 'The filled stars follow the native :checked state, so they update before a deferred wire:model round trip.', 'Visible focus ring on the star whose radio has :focus-visible.', 'Show the numeric value next to the stars; color is never the only cue.', 'Every label is translatable.' ],
 			'wcag'         => [ '1.1.1', '1.3.1', '1.4.3', '1.4.11', '2.1.1', '2.4.7', '2.5.8', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-color-accent', '--apui-color-accent-border', '--apui-color-accent-soft', '--apui-border-default', '--apui-icon-size-sm', '--apui-icon-size-lg', '--apui-radius-xs', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-focus-ring-color' ],
@@ -10637,6 +14248,503 @@ Bring **photo ID** and proof of income.
 				'label' => 'Rate the viewing',
 			],
 			'states' => [ 'hover', 'focus-visible', 'readonly', 'disabled' ],
+		],
+	],
+	'ReportShell'       => [
+		'name'        => 'ReportShell',
+		'description' => 'The frame for report pages: AppShell with a navigation built from a page registry that packages add to, the GlobalBar and PageHeader slots, the page-scale loading, refreshing, stale, empty and error states, and the page\'s Announcer. Embedded in a host admin, it hands the sidebar to the host and its navigation becomes underline links under the header.',
+		'status'      => 'draft',
+		'issue'       => 177,
+		'rootClass'   => 'apui-report-shell',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'report-shell',
+				'capabilities' => [ 'Slots: brand, footer, global-bar, page-header, notice, mobile-actions, empty-state and error-state; the default slot is the page\'s content', 'pages takes arrays in the registry\'s shape; packages register theirs in a service provider and the app passes the merged list, which the Blade component orders with the PHP port of sortReportPages and groupReportPages', 'current defaults to the request\'s path; wire:model binds collapsed as on AppShell', 'The Announcer inside is wire:ignore; speak with $this->dispatch( \'announce\', message: … )' ],
+			],
+			'react'    => [
+				'name'         => 'ReportShell',
+				'capabilities' => [ 'Orders and groups pages with sortReportPages and groupReportPages from @artisanpack-ui/behavior; the Announcer is built on useAnnouncer', 'renderLink renders each navigation link, for a router\'s Link' ],
+			],
+			'vue'      => [
+				'name'         => 'ReportShell',
+				'capabilities' => [ 'Slots: brand, footer, global-bar, page-header, notice, mobile-actions, empty-state and error-state; the default slot is the page\'s content', 'Orders and groups pages with sortReportPages and groupReportPages from @artisanpack-ui/behavior; the Announcer is built on useAnnouncer' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'pages',
+				'type'        => 'array',
+				'required'    => true,
+				'description' => 'The report pages, as registered: { id, label, href, icon?, group?, order?, package?, badge?, utility?, hidden? }. They\'re shown by group (as groups lists them; ungrouped first), then order (default 100), then label. A later registration with the same id replaces an earlier one, so an app can override a package\'s page; hidden pages are left out. utility pages, such as Settings, come last in the sidebar and sit at the end of the embedded navigation.',
+			],
+			[
+				'name'        => 'groups',
+				'type'        => 'array',
+				'description' => 'The navigation groups in order, with their section titles: [{ id: \'reports\', label: \'Reports\' }]. Groups not listed follow, untitled.',
+			],
+			[
+				'name'        => 'current',
+				'type'        => 'string',
+				'description' => 'The current page: an id, or a path. A path under a page\'s href keeps that page current, so a drill-down keeps its report highlighted. Livewire defaults to the request\'s path.',
+				'a11y'        => 'The current page\'s link has aria-current=page in the sidebar, the Drawer and the embedded navigation.',
+			],
+			[
+				'name'        => 'embedded',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Mounts the shell in a host\'s content slot: no sidebar, skip link, main landmark or page surface (the host has them), and the navigation becomes underline links under the page header. Emitted as data-embedded.',
+			],
+			[
+				'name'        => 'state',
+				'type'        => 'enum',
+				'values'      => [ 'ready', 'loading', 'refreshing', 'stale', 'empty', 'error' ],
+				'default'     => 'ready',
+				'description' => 'The page\'s state. loading: first load; the content\'s skeletons are the app\'s, the bar and header never are. refreshing: the old content stays, dimmed, under a busy line until the new data replaces it in one paint. stale: show notice (such as an info Alert, "Still processing the last hour"). empty and error: emptyState or errorState replaces the content. Emitted as data-state.',
+				'a11y'        => 'loading and refreshing set aria-busy on the content; the page announces nothing until data arrives.',
+			],
+			[
+				'name'        => 'globalBar',
+				'type'        => 'node',
+				'description' => 'The GlobalBar: the report\'s scope and filters, above the page header (under it when embedded). Never a skeleton: it comes from the URL.',
+			],
+			[
+				'name'        => 'pageHeader',
+				'type'        => 'node',
+				'description' => 'The PageHeader: the page\'s title, one line on what it answers, and its actions.',
+			],
+			[
+				'name'        => 'notice',
+				'type'        => 'node',
+				'description' => 'One page-level notice under the bar, such as an info Alert while the range includes data still processing. The only page-level notice.',
+			],
+			[
+				'name'        => 'emptyState',
+				'type'        => 'node',
+				'description' => 'The page-scale EmptyState shown in place of the content when state is empty.',
+				'fixture'     => [
+					'state' => 'empty',
+				],
+			],
+			[
+				'name'        => 'errorState',
+				'type'        => 'node',
+				'description' => 'The page-scale ErrorState shown in place of the content when state is error.',
+				'fixture'     => [
+					'state' => 'error',
+				],
+			],
+			[
+				'name'        => 'mobileActions',
+				'type'        => 'node',
+				'description' => 'Controls at the end of the mobile bar, such as the site switcher.',
+			],
+			[
+				'name'        => 'brand',
+				'type'        => 'node',
+				'description' => 'The brand at the top of the sidebar, as on AppShell.',
+			],
+			[
+				'name'        => 'footer',
+				'type'        => 'node',
+				'description' => 'The foot of the sidebar, as on AppShell.',
+			],
+			[
+				'name'        => 'collapsed',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Shrinks the sidebar to its icons, as on AppShell. From 48rem to 64rem it shows only its icons regardless. Livewire binds it with wire:model.',
+			],
+			[
+				'name'        => 'collapsible',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Adds AppShell\'s collapse button at the foot of the sidebar.',
+			],
+			[
+				'name'        => 'navOpen',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Whether the mobile navigation Drawer is open. Vue binds it with v-model:nav-open.',
+			],
+			[
+				'name'        => 'locale',
+				'type'        => 'string',
+				'description' => 'BCP 47 locale for ordering labels. Livewire defaults to the app locale, React and Vue to the browser\'s.',
+			],
+			[
+				'name'        => 'label',
+				'type'        => 'string',
+				'default'     => 'Reports',
+				'description' => 'Names the navigation: the sidebar\'s landmark, the Drawer and the embedded nav. Livewire translates the default with __().',
+			],
+			[
+				'name'        => 'skipLabel',
+				'type'        => 'string',
+				'default'     => 'Skip to main content',
+				'description' => 'The skip link\'s text, as on AppShell. Livewire translates the default with __().',
+			],
+			[
+				'name'        => 'collapseLabel',
+				'type'        => 'string',
+				'default'     => 'Collapse sidebar',
+				'description' => 'Names AppShell\'s collapse button. Livewire translates the default with __().',
+			],
+			[
+				'name'        => 'navTriggerLabel',
+				'type'        => 'string',
+				'default'     => 'Open navigation',
+				'description' => 'Names the mobile bar\'s menu button. Livewire translates the default with __().',
+			],
+			[
+				'name'        => 'busyLabel',
+				'type'        => 'string',
+				'default'     => 'Report updating',
+				'description' => 'Names the busy line while refreshing. Livewire translates the default with __().',
+			],
+			[
+				'name'        => 'creditLabel',
+				'type'        => 'string',
+				'default'     => 'Provided by {package}',
+				'description' => 'The credit under a package\'s page header, with {package} for the package\'s name. Livewire translates the default with __( \'Provided by :package\' ).',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { content: \'…\', nav: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The frame. Standalone it is also .apui-app-shell (AppShell\'s grid, sidebar and main column); embedded it is a plain column. Carries data-state and data-embedded.',
+			],
+			[
+				'name'        => 'skipLink',
+				'element'     => 'a',
+				'description' => 'AppShell\'s skip link to the main landmark. Standalone only.',
+			],
+			[
+				'name'        => 'sidebar',
+				'element'     => 'aside',
+				'description' => 'AppShell\'s sidebar, named with label: the brand, a Menu of the pages by group (section titles from groups, utility pages last) and the footer. From 48rem to 64rem it shows icons only, with the labels kept for screen readers; under 48rem it\'s hidden and the mobile bar opens the same Menu in a Drawer. Standalone only.',
+			],
+			[
+				'name'        => 'brand',
+				'element'     => 'div',
+				'description' => 'AppShell\'s brand. Standalone only.',
+			],
+			[
+				'name'        => 'footer',
+				'element'     => 'div',
+				'description' => 'AppShell\'s sidebar foot. Standalone only.',
+			],
+			[
+				'name'        => 'collapseTrigger',
+				'element'     => 'button',
+				'description' => 'AppShell\'s collapse button, when collapsible. Hidden from 48rem to 64rem, where the sidebar is icons regardless.',
+			],
+			[
+				'name'        => 'main',
+				'element'     => 'main',
+				'description' => 'AppShell\'s main landmark: the mobile bar, the bar (with the busy line), the notice, the page header, the credit and the content. Standalone only.',
+			],
+			[
+				'name'        => 'mobileBar',
+				'element'     => 'header',
+				'description' => 'Under 48rem, the top bar: the navigation button, the current page\'s title and mobileActions.',
+			],
+			[
+				'name'        => 'navTrigger',
+				'element'     => 'button',
+				'description' => 'Opens the navigation Drawer: a ghost icon-only Button named with navTriggerLabel, aria-haspopup=dialog and aria-expanded.',
+			],
+			[
+				'name'        => 'title',
+				'element'     => 'span',
+				'description' => 'The current page\'s label in the mobile bar.',
+			],
+			[
+				'name'        => 'mobileActions',
+				'element'     => 'div',
+				'description' => 'The mobileActions content at the end of the mobile bar.',
+			],
+			[
+				'name'        => 'globalBar',
+				'element'     => 'div',
+				'description' => 'Holds the GlobalBar, then the busy line. Rendered when there\'s a globalBar or while refreshing.',
+			],
+			[
+				'name'        => 'busy',
+				'element'     => 'div',
+				'description' => 'While refreshing: an indeterminate Progress, 3px, named with busyLabel, inside the globalBar part after the bar. Rendered with hidden in every other state (or left out), so headless mode drops it too. It hangs in the middle of the gap under the bar, so it takes no room and nothing moves when it shows.',
+				'fixture'     => [
+					'state' => 'refreshing',
+				],
+			],
+			[
+				'name'        => 'notice',
+				'element'     => 'div',
+				'description' => 'Holds the notice.',
+			],
+			[
+				'name'        => 'pageHeader',
+				'element'     => 'div',
+				'description' => 'Holds the PageHeader.',
+			],
+			[
+				'name'        => 'credit',
+				'element'     => 'p',
+				'description' => 'On a page a package registered: creditLabel, such as "Provided by artisanpack-ui/forms", muted, under the page header.',
+			],
+			[
+				'name'        => 'nav',
+				'element'     => 'nav',
+				'description' => 'Embedded only: the navigation as underline links under the page header, named with label. It scrolls sideways when it doesn\'t fit.',
+				'fixture'     => [
+					'embedded' => true,
+				],
+			],
+			[
+				'name'        => 'navList',
+				'element'     => 'ul',
+				'description' => 'The embedded navigation\'s list of pages, in the registry\'s order.',
+				'fixture'     => [
+					'embedded' => true,
+				],
+			],
+			[
+				'name'        => 'navLink',
+				'element'     => 'a',
+				'description' => 'One page\'s link: muted text; the current one default text with the primary underline and aria-current=page.',
+				'fixture'     => [
+					'embedded' => true,
+				],
+			],
+			[
+				'name'        => 'utility',
+				'element'     => 'div',
+				'description' => 'Embedded only: the utility pages (Settings) as ghost icon-only link Buttons with Tooltips, at the end of the navigation row.',
+				'fixture'     => [
+					'embedded' => true,
+				],
+			],
+			[
+				'name'        => 'content',
+				'element'     => 'div',
+				'description' => 'The page\'s content: AppShell\'s content part, standalone. aria-busy while loading or refreshing; dimmed to 55% while refreshing.',
+			],
+			[
+				'name'        => 'state',
+				'element'     => 'div',
+				'description' => 'In place of the content when state is empty or error: emptyState or errorState.',
+				'fixture'     => [
+					'state'      => 'empty',
+					'emptyState' => 'No data in this range',
+				],
+			],
+			[
+				'name'        => 'announcer',
+				'element'     => 'div',
+				'description' => 'The page\'s Announcer (.apui-announcer, its polite and assertive regions). Its own parts keep the announcer scope.',
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'brand',
+				'description' => 'The brand at the top of the sidebar.',
+			],
+			[
+				'name'        => 'footer',
+				'description' => 'The foot of the sidebar.',
+			],
+			[
+				'name'        => 'globalBar',
+				'description' => 'The GlobalBar.',
+			],
+			[
+				'name'        => 'pageHeader',
+				'description' => 'The PageHeader.',
+			],
+			[
+				'name'        => 'notice',
+				'description' => 'One page-level notice, such as an Alert.',
+			],
+			[
+				'name'        => 'mobileActions',
+				'description' => 'Controls at the end of the mobile bar.',
+			],
+			[
+				'name'        => 'emptyState',
+				'description' => 'The page\'s empty state.',
+			],
+			[
+				'name'        => 'errorState',
+				'description' => 'The page\'s error state.',
+			],
+		],
+		'events'      => [
+			[
+				'name'        => 'collapsed-change',
+				'description' => 'The collapse button collapsed or expanded the sidebar, as on AppShell.',
+				'payload'     => 'boolean',
+			],
+			[
+				'name'        => 'nav-open-change',
+				'description' => 'The mobile navigation Drawer opened or closed itself: the button, Escape, the backdrop or following a link. Setting navOpen doesn\'t fire it.',
+				'payload'     => 'boolean',
+			],
+		],
+		'a11y'        => [
+			'element'      => 'div',
+			'keyboard'     => [
+				[
+					'keys'   => 'Tab',
+					'action' => 'Standalone, the skip link comes first; then the sidebar\'s links, the bar, the header and the content. Embedded, the header, the navigation links and the bar.',
+				],
+				[
+					'keys'   => 'Enter',
+					'action' => 'On a navigation link, opens the page; on the mobile bar\'s button, opens the navigation Drawer.',
+				],
+				[
+					'keys'   => 'Escape',
+					'action' => 'Closes the navigation Drawer and returns focus to its button.',
+				],
+			],
+			'requirements' => [ 'Standalone keeps AppShell\'s landmarks: the skip link first, the sidebar an aside named with label, the main landmark. Embedded adds none of them (the host has them), only a nav named with label.', 'The current page\'s link carries aria-current=page wherever the navigation shows: sidebar, Drawer or embedded links. The embedded navigation is links, not tabs: each opens a page.', 'From 48rem to 64rem the sidebar\'s Menu shows icons only; the labels stay in the accessibility tree and show as Tooltips.', 'Under 48rem the sidebar is replaced by the mobile bar; its button opens the same navigation in a modal Drawer that traps focus and returns it on close.', 'The page\'s one Announcer is inside the shell; widgets dispatch announce events to it and never announce on their own.', 'loading and refreshing set aria-busy on the content; refreshing names the busy line with busyLabel. Nothing is announced until data arrives, then the page\'s own message (such as "Report updated") is.', 'The bar and the page header are never skeletons, so the page keeps its headings and controls while loading.', 'Layout uses logical properties: the sidebar moves to the inline end in RTL and the embedded navigation mirrors.', 'Every built-in string is a translatable prop.' ],
+			'wcag'         => [ '1.3.1', '1.3.2', '1.4.3', '1.4.10', '1.4.11', '2.1.1', '2.4.1', '2.4.3', '2.4.7', '4.1.2', '4.1.3' ],
+		],
+		'tokens'      => [ '--apui-sidebar-width', '--apui-sidebar-width-collapsed', '--apui-shell-gutter', '--apui-panel-gap', '--apui-navbar-height', '--apui-radius-lg', '--apui-radius-xs', '--apui-border-width', '--apui-border-muted', '--apui-surface-page', '--apui-surface-default', '--apui-control-height-md', '--apui-progress-height', '--apui-selected-indicator-width', '--apui-color-primary', '--apui-text-default', '--apui-text-muted', '--apui-focus-ring-color', '--apui-focus-ring-width' ],
+		'fixture'     => [
+			'content' => 'Page content',
+			'props'   => [
+				'pages'      => [
+					[
+						'id'    => 'overview',
+						'label' => 'Overview',
+						'href'  => '/analytics',
+						'icon'  => 'house',
+					],
+					[
+						'id'    => 'acquisition',
+						'label' => 'Acquisition',
+						'href'  => '/analytics/acquisition',
+						'icon'  => 'trending-up',
+						'group' => 'reports',
+					],
+					[
+						'id'      => 'forms',
+						'label'   => 'Forms',
+						'href'    => '/analytics/forms',
+						'icon'    => 'file-text',
+						'group'   => 'reports',
+						'package' => 'artisanpack-ui/forms',
+					],
+					[
+						'id'      => 'settings',
+						'label'   => 'Settings',
+						'href'    => '/analytics/settings',
+						'icon'    => 'settings',
+						'utility' => true,
+					],
+				],
+				'groups'     => [
+					[
+						'id'    => 'reports',
+						'label' => 'Reports',
+					],
+				],
+				'current'    => 'forms',
+				'globalBar'  => 'Global bar',
+				'pageHeader' => 'Forms',
+				'brand'      => 'Analytics',
+			],
+			'parts'   => [
+				'notice'        => 'Still processing the last hour',
+				'mobileActions' => 'acme.com',
+				'footer'        => 'Olivia Rhye',
+				'collapsible'   => true,
+			],
+			'states'  => [],
+		],
+	],
+	'RestrictedValue'   => [
+		'name'        => 'RestrictedValue',
+		'description' => 'Says that something is hidden from this viewer and what would show it, such as "Name and email need the \'View user-level data\' ability": a lock and the text. It has no prop or slot for the hidden value, because the server never sends it. Use one per view, inline under a heading or as a notice above a table, never one per row or cell.',
+		'status'      => 'draft',
+		'issue'       => 181,
+		'rootClass'   => 'apui-restricted-value',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'restricted-value',
+				'capabilities' => [ 'The default slot is the text; text defaults through __( \'Hidden. You don\\\'t have access to this.\' )' ],
+			],
+			'react'    => [
+				'name'         => 'RestrictedValue',
+				'capabilities' => [ 'children is the text' ],
+			],
+			'vue'      => [
+				'name'         => 'RestrictedValue',
+				'capabilities' => [ 'The default slot is the text' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'text',
+				'type'        => 'string',
+				'default'     => 'Hidden. You don\'t have access to this.',
+				'description' => 'What is hidden and what would show it, such as "Names and emails are hidden. Viewing them needs the \'View user-level data\' ability; a site owner can grant it." The default slot replaces it. Livewire defaults it through __().',
+			],
+			[
+				'name'        => 'variant',
+				'type'        => 'enum',
+				'values'      => [ 'inline', 'notice' ],
+				'default'     => 'inline',
+				'description' => 'inline is a small pill with a dashed edge, under a name or in a summary; notice is a line above the table or list it applies to. Emitted as data-variant.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { text: \'…\' }.',
+			],
+		],
+		'variants'    => [ 'inline', 'notice' ],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'span',
+				'description' => 'The placeholder: a span inline, a p as a notice. Carries data-variant. It has no value attribute or data of any kind about what\'s hidden.',
+			],
+			[
+				'name'        => 'icon',
+				'element'     => 'span',
+				'description' => 'The lock, hidden from screen readers.',
+			],
+			[
+				'name'        => 'text',
+				'element'     => 'span',
+				'description' => 'What is hidden and what would show it.',
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'default',
+				'description' => 'The text, replacing text.',
+			],
+		],
+		'events'      => [],
+		'a11y'        => [
+			'element'      => 'span',
+			'requirements' => [ 'The text says what is hidden and what would show it; the lock is hidden from screen readers and is never the only cue.', 'It\'s plain text, not a control or a live region, and never takes focus.', 'One per view: a notice above a table names what the whole table hides, so screen readers don\'t hear it on every row.', 'It never carries the hidden value: no prop, slot, attribute, title or tooltip with it. The server must not send what the viewer can\'t see; the placeholder is presentation only.', 'Text keeps 4.5:1 on its fill in every theme; the inline pill\'s dashed edge is decoration, not information.' ],
+			'wcag'         => [ '1.1.1', '1.3.1', '1.4.1', '1.4.3' ],
+		],
+		'tokens'      => [ '--apui-surface-sunken', '--apui-border-default', '--apui-border-width', '--apui-radius-full', '--apui-text-muted', '--apui-type-caption-font-size', '--apui-type-body-sm-font-size', '--apui-icon-size-sm' ],
+		'fixture'     => [
+			'content' => 'Name and email need the \'View user-level data\' ability',
+			'props'   => [
+				'variant' => 'inline',
+			],
+			'states'  => [],
 		],
 	],
 	'RichTextEditor'    => [
@@ -11025,6 +15133,367 @@ Bring **photo ID** and proof of income.
 			'states' => [ 'disabled', 'invalid', 'readonly' ],
 		],
 	],
+	'SaveStatus'        => [
+		'name'        => 'SaveStatus',
+		'description' => 'An autosave indicator for a page header, toolbar or status bar: saving, saved (with how long ago), offline with changes waiting, error and conflict, each as an icon and text. Changes of meaning, not every save, are announced through the page\'s Announcer (or the component\'s own visually hidden live region when there\'s none), so a screen reader hears "Saved" once while someone types.',
+		'status'      => 'draft',
+		'issue'       => 156,
+		'rootClass'   => 'apui-save-status',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'save-status',
+				'capabilities' => [ 'The server renders the text and icon for the state, and the state as data-state, data-saved-at, data-queued and data-message on the root; the apuiSaveStatus Alpine component keeps the relative time current and announces when a re-render changes them', 'Script on the page can call set( state, { savedAt, queued, message } ) on the Alpine component, for saves that never reach the server, such as an offline queue', 'A Livewire request renders once, so saving never arrives from the server on its own: the page calls set( \'saving\' ) while the request runs, and the re-render replaces it' ],
+			],
+			'react'    => [
+				'name'         => 'SaveStatus',
+				'capabilities' => [ 'Built on useSaveStatus from @artisanpack-ui/behavior/react', 'The first render (and the server\'s) shows saved without the time; the relative time shows after mount' ],
+			],
+			'vue'      => [
+				'name'         => 'SaveStatus',
+				'capabilities' => [ 'Built on useSaveStatus from @artisanpack-ui/behavior/vue', 'The first render (and the server\'s) shows saved without the time; the relative time shows after mount' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'status',
+				'type'        => 'enum',
+				'values'      => [ 'idle', 'saving', 'saved', 'offline', 'error', 'conflict' ],
+				'default'     => 'idle',
+				'description' => 'The save\'s state. idle: nothing changed since the page loaded. saving: a save is in flight. saved: the last change is saved. offline: changes are waiting for the connection (warning color). error: the last save failed. conflict: someone else changed it, so this copy can\'t be saved over theirs. Emitted as data-state.',
+				'a11y'        => 'Changes of meaning are announced politely; idle and saving never are.',
+			],
+			[
+				'name'        => 'savedAt',
+				'type'        => 'string',
+				'description' => 'When the last save finished: an ISO 8601 string or epoch milliseconds (a Date in React and Vue, a Carbon instance in Livewire). saved then reads "Saved 2 minutes ago" in the locale (minutes, hours under a day, then calendar days, weeks, months and years), kept current every 30 seconds. React and Vue show it after mount, so a server render hydrates without a mismatch. Emitted as data-saved-at.',
+			],
+			[
+				'name'        => 'queued',
+				'type'        => 'number',
+				'default'     => 0,
+				'description' => 'How many changes are waiting while offline: "Offline · 3 changes waiting". Emitted as data-queued.',
+			],
+			[
+				'name'        => 'message',
+				'type'        => 'string',
+				'description' => 'Replaces the text of saved, offline, error or conflict, such as why a save failed. It\'s announced in place of the state\'s text. Emitted as data-message.',
+			],
+			[
+				'name'        => 'size',
+				'type'        => 'enum',
+				'values'      => [ 'sm', 'md' ],
+				'default'     => 'md',
+				'description' => 'md beside page titles and in toolbars, sm in status bars and other dense rows. Emitted as data-size.',
+			],
+			[
+				'name'        => 'locale',
+				'type'        => 'string',
+				'description' => 'BCP 47 locale for the relative time. Livewire defaults to the app locale, React and Vue to the browser\'s.',
+			],
+			[
+				'name'        => 'throttle',
+				'type'        => 'number',
+				'default'     => 2000,
+				'description' => 'The minimum time between two announcements, in ms. A newer one replaces one still waiting, and a return to saving drops it.',
+				'a11y'        => 'Keeps flapping states (offline, back, offline) from flooding the live region.',
+			],
+			[
+				'name'        => 'strings',
+				'type'        => 'object',
+				'default'     => [
+					'idle'      => 'All changes saved',
+					'saving'    => 'Saving…',
+					'saved'     => 'Saved',
+					'savedAt'   => 'Saved {time}',
+					'justNow'   => 'just now',
+					'offline'   => 'Offline',
+					'queuedOne' => 'Offline · {count} change waiting',
+					'queued'    => 'Offline · {count} changes waiting',
+					'error'     => 'Couldn\'t save',
+					'conflict'  => 'Changed elsewhere',
+				],
+				'description' => 'Built-in text, by state: {time} is the relative time (or justNow under 45 seconds) and {count} the changes waiting, formatted for the locale. The count picks its form by Intl.PluralRules: queuedOne and queued, plus queuedZero, queuedTwo, queuedFew and queuedMany for languages that need them (each falls back to queued). Keys you leave out keep their defaults; Livewire translates them through __().',
+				'a11y'        => 'saved and offline are also what\'s announced, without the time or the count.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { icon: \'…\', label: \'…\' }.',
+			],
+		],
+		'sizes'       => [ 'sm', 'md' ],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'span',
+				'description' => 'The indicator, with data-state and data-size. Not itself a live region.',
+			],
+			[
+				'name'        => 'icon',
+				'element'     => 'span',
+				'description' => 'The state\'s icon: cloud-check, loader-circle (spinning while saving), check, cloud-off, circle-alert or triangle-alert. Hidden from assistive technology.',
+			],
+			[
+				'name'        => 'label',
+				'element'     => 'span',
+				'description' => 'The state\'s text, truncated with an ellipsis when squeezed.',
+			],
+			[
+				'name'        => 'announcer',
+				'element'     => 'span',
+				'description' => 'The fallback live region (role=status), visually hidden with .apui-sr-only. Announcements go to the page\'s Announcer (D-073); this region holds one for 5 seconds, then empties, only when no Announcer heard it.',
+			],
+		],
+		'slots'       => [],
+		'events'      => [],
+		'a11y'        => [
+			'element'      => 'span',
+			'requirements' => [ 'Every state has its own icon and text; color only reinforces it (offline warning, error and conflict error, the saved check success).', 'Announcements go to the page\'s Announcer as a bubbling announce event (D-073). The announcer part is a visually hidden role=status region used only as the fallback, when no Announcer heard the event, so a page never has two regions saying it. The visible text isn\'t live, so the time ticking over isn\'t read out.', 'idle and saving are never announced. Other states are announced when their message differs from the last one announced, so "Saved" is said once while someone types, and again once an error, offline or conflict announcement has gone out.', 'Announcements leave out the relative time and the queued count, are at least throttle ms apart, and the region empties after 5 seconds.', 'The state a component renders with is not announced: it\'s already on the page.', 'The saving icon stops spinning under reduced motion.', 'Text keeps 4.5:1 on every surface in every theme: the muted, warning and error text tokens.' ],
+			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '2.2.2', '4.1.3' ],
+		],
+		'tokens'      => [ '--apui-text-muted', '--apui-color-success-text', '--apui-color-warning-text', '--apui-color-error-text', '--apui-icon-size-sm', '--apui-icon-size-md', '--apui-font-family-sans', '--apui-type-body-sm-font-size', '--apui-type-caption-font-size' ],
+		'fixture'     => [
+			'props'  => [
+				'status'   => 'saved',
+				'throttle' => 0,
+			],
+			'states' => [],
+		],
+	],
+	'SegmentedControl'  => [
+		'name'        => 'SegmentedControl',
+		'description' => 'Chooses one setting from two to five short options, such as Pinned / Daily / None or a density, as joined segments on a track. A radio group with native radios, so it works as a form field. Use Tabs to switch panels and RadioGroup for options with descriptions.',
+		'status'      => 'draft',
+		'issue'       => 152,
+		'rootClass'   => 'apui-segmented-control',
+		'stacks'      => [
+			'livewire' => [
+				'name' => 'segmented-control',
+			],
+			'react'    => [
+				'name' => 'SegmentedControl',
+			],
+			'vue'      => [
+				'name' => 'SegmentedControl',
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'options',
+				'type'        => 'array',
+				'required'    => true,
+				'description' => 'The options: strings, or { value, label, icon, disabled } objects. An icon sits before the label; the label is always there, so every segment has a name.',
+			],
+			[
+				'name'        => 'value',
+				'type'        => 'string',
+				'description' => 'The selected value. Livewire binds it with wire:model, Vue with v-model.',
+			],
+			[
+				'name'        => 'defaultValue',
+				'type'        => 'string',
+				'description' => 'The initial value of an uncontrolled control.',
+				'stacks'      => [ 'react' ],
+			],
+			[
+				'name'        => 'label',
+				'type'        => 'node',
+				'required'    => true,
+				'description' => 'Names the group. Rendered above the track and referenced by aria-labelledby.',
+				'a11y'        => 'The radiogroup\'s accessible name.',
+			],
+			[
+				'name'        => 'hideLabel',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Hides the label visually, for a control whose setting row already says what it is. It still names the group.',
+			],
+			[
+				'name'        => 'hint',
+				'type'        => 'node',
+				'description' => 'Help text under the track, linked to the group with aria-describedby.',
+			],
+			[
+				'name'        => 'error',
+				'type'        => 'string',
+				'description' => 'Validation message. Marks the control invalid and is linked with aria-describedby.',
+			],
+			[
+				'name'        => 'invalid',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Marks the control invalid without a message. Emitted as data-invalid.',
+				'a11y'        => 'Sets aria-invalid on the radiogroup.',
+			],
+			[
+				'name'        => 'disabled',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Disables every segment. An option\'s own disabled disables only that one. Emitted as data-disabled.',
+			],
+			[
+				'name'        => 'required',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Marks the control required and shows the required mark after the label.',
+				'a11y'        => 'Sets aria-required on the radiogroup and required on the radios.',
+			],
+			[
+				'name'        => 'size',
+				'type'        => 'enum',
+				'values'      => [ 'sm', 'md', 'lg' ],
+				'default'     => 'md',
+				'description' => 'Follows the control heights. Comfortable density grows every size to at least 44px. Emitted as data-size.',
+			],
+			[
+				'name'        => 'fullWidth',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Stretches the track to its container and shares it equally between the segments. Emitted as data-full-width.',
+			],
+			[
+				'name'        => 'errorField',
+				'type'        => 'string',
+				'description' => 'The validation key to read from $errors. Defaults to the wire:model name.',
+				'stacks'      => [ 'livewire' ],
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { track: \'…\', item: \'…\' }.',
+			],
+		],
+		'sizes'       => [ 'sm', 'md', 'lg' ],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The control: label, track, hint and error.',
+			],
+			[
+				'name'        => 'label',
+				'element'     => 'span',
+				'description' => 'Names the group. Visually hidden with hideLabel.',
+			],
+			[
+				'name'        => 'required',
+				'element'     => 'span',
+				'description' => 'The required mark after the label. Hidden from screen readers; the group is aria-required.',
+			],
+			[
+				'name'        => 'track',
+				'element'     => 'div',
+				'description' => 'The radiogroup: the well the segments sit in. The sunken surface, and the glass inset on glass.',
+			],
+			[
+				'name'        => 'item',
+				'element'     => 'label',
+				'description' => 'One segment. The whole segment is its radio\'s label, so it\'s clickable anywhere.',
+			],
+			[
+				'name'        => 'control',
+				'element'     => 'input',
+				'description' => 'The native radio, invisible over its segment. Attributes other than class land on every radio.',
+			],
+			[
+				'name'        => 'icon',
+				'element'     => 'span',
+				'description' => 'An option\'s icon, before its text. Decorative: the text names the segment.',
+			],
+			[
+				'name'        => 'itemText',
+				'element'     => 'span',
+				'description' => 'The option\'s label text.',
+			],
+			[
+				'name'        => 'hint',
+				'element'     => 'p',
+				'description' => 'Help text.',
+			],
+			[
+				'name'        => 'error',
+				'element'     => 'p',
+				'description' => 'Validation message, with an icon.',
+			],
+		],
+		'events'      => [
+			[
+				'name'        => 'value-change',
+				'description' => 'The selected value changed. React and Vue pass the option\'s value as given; Livewire gives the string.',
+				'payload'     => 'string | number',
+			],
+		],
+		'a11y'        => [
+			'element'      => 'div',
+			'keyboard'     => [
+				[
+					'keys'   => 'Tab',
+					'action' => 'Moves focus into the control, to the checked segment or the first one. The control is one tab stop.',
+				],
+				[
+					'keys'   => 'ArrowRight, ArrowDown',
+					'action' => 'Moves to the next segment and checks it, following the text direction: under RTL, ArrowLeft moves to the next.',
+				],
+				[
+					'keys'   => 'ArrowLeft, ArrowUp',
+					'action' => 'Moves to the previous segment and checks it, following the text direction.',
+				],
+				[
+					'keys'   => 'Space',
+					'action' => 'Checks the focused segment.',
+				],
+			],
+			'requirements' => [ 'The track is role="radiogroup", named by the label with aria-labelledby; each segment\'s native input type=radio has the radio role, so it isn\'t a tablist and has no panels.', 'Native radios sharing one name: the given name, else the control id. The platform supplies the single tab stop, roving focus and arrow keys, and the value submits with a form.', 'Arrow keys follow the text direction under RTL; the segments\' order and the icons that point a direction mirror.', 'Hint and error are linked to the radiogroup with aria-describedby; invalid sets aria-invalid and required sets aria-required on it.', 'The checked segment is raised and carries a 3:1 control edge, so the choice never rests on its fill alone (WCAG 1.4.11).', 'Unchecked text is --apui-text-muted (4.5:1 on the sunken track, and --apui-text-muted-glass on the glass inset).', 'Visible focus ring on the segment while its radio has :focus-visible; its gap takes the track\'s color.', 'Each segment is at least 24px tall (WCAG 2.5.8) and at least 44px in comfortable density.', 'Disabled uses --apui-text-disabled and not-allowed, never opacity alone; a disabled segment is skipped by the arrow keys.', 'Under forced colors the track keeps an edge and the checked segment takes Highlight.', 'Use RadioGroup for more than about five options or options that need a description, and Tabs to switch between panels.' ],
+			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.1.1', '2.4.7', '2.5.8', '3.3.1', '3.3.2', '4.1.2' ],
+		],
+		'tokens'      => [ '--apui-segmented-control-radius', '--apui-control-height-sm', '--apui-control-height-md', '--apui-control-height-lg', '--apui-density', '--apui-target-size-min', '--apui-surface-sunken', '--apui-surface-raised', '--apui-surface-default', '--apui-surface-glass-inset', '--apui-border-default', '--apui-border-muted', '--apui-color-error-border', '--apui-color-error-text', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-focus-ring-color', '--apui-focus-ring-offset-color' ],
+		'fixture'     => [
+			'props'  => [
+				'label'   => 'Show on dashboard',
+				'value'   => 'daily',
+				'options' => [
+					[
+						'value' => 'pinned',
+						'label' => 'Pinned',
+					],
+					[
+						'value' => 'daily',
+						'label' => 'Daily',
+					],
+					[
+						'value' => 'none',
+						'label' => 'None',
+					],
+					[
+						'value'    => 'weekly',
+						'label'    => 'Weekly',
+						'disabled' => true,
+					],
+				],
+			],
+			'parts'  => [
+				'required' => true,
+				'hint'     => 'Pinned widgets stay at the top.',
+				'error'    => 'Choose when to show it.',
+				'options'  => [
+					[
+						'value' => 'pinned',
+						'label' => 'Pinned',
+						'icon'  => 'star',
+					],
+					[
+						'value' => 'daily',
+						'label' => 'Daily',
+					],
+					[
+						'value' => 'none',
+						'label' => 'None',
+					],
+				],
+			],
+			'states' => [ 'hover', 'focus-visible', 'disabled', 'invalid' ],
+		],
+	],
 	'Select'            => [
 		'name'        => 'Select',
 		'description' => 'Chooses one value from a short list with the native select element. It shares the Input field anatomy; searchable and rich options are the Combobox family (#54).',
@@ -11229,6 +15698,401 @@ Bring **photo ID** and proof of income.
 				'leadingIcon' => 'user',
 			],
 			'states' => [ 'hover', 'focus-visible', 'disabled', 'invalid' ],
+		],
+	],
+	'SettingsLayout'    => [
+		'name'        => 'SettingsLayout',
+		'description' => 'A settings page inside AppShell: navigation by task (a Menu), the current section\'s title and description, its SettingsSections, and a save bar that appears on the first change, sticks to the bottom, counts the changes and the errors to fix, and saves or discards them. While anything is unsaved, leaving the page asks first: Stay, Discard and leave, or Save and leave.',
+		'status'      => 'draft',
+		'issue'       => 184,
+		'rootClass'   => 'apui-settings-layout',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'settings-layout',
+				'capabilities' => [ 'The Livewire component passes changes and errors after each update; the save bar\'s attributes follow every morph', 'apuiSettingsLayout guards links, wire:navigate and unload while dirty, and its saveAndLeave() calls the save method through $wire before leaving', 'The default strings go through __() and trans_choice(), built with the PHP port of the settings-layout helpers' ],
+			],
+			'react'    => [
+				'name'         => 'SettingsLayout',
+				'capabilities' => [ 'useSettingsLayout from @artisanpack-ui/behavior guards navigation and drives the leave Dialog; navigate takes the router\'s navigate for client-side routes' ],
+			],
+			'vue'      => [
+				'name'         => 'SettingsLayout',
+				'capabilities' => [ 'useSettingsLayout from @artisanpack-ui/behavior guards navigation and drives the leave Dialog; navigate takes router.push for client-side routes' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'sections',
+				'type'        => 'array',
+				'required'    => true,
+				'description' => 'The settings groups, in order, as the navigation shows them: { id, label, href, icon? }. Group them by task ("Get tracking working", "Keep or delete data"), not by config key. The first is usually the settings home ("All settings").',
+			],
+			[
+				'name'        => 'current',
+				'type'        => 'string',
+				'description' => 'The id of the section this page shows; its navigation item gets aria-current="page".',
+			],
+			[
+				'name'        => 'title',
+				'type'        => 'node',
+				'required'    => true,
+				'description' => 'The section\'s heading, such as "What gets tracked".',
+			],
+			[
+				'name'        => 'description',
+				'type'        => 'node',
+				'description' => 'One line under the title: what the section covers and which site it applies to.',
+			],
+			[
+				'name'        => 'headingLevel',
+				'type'        => 'number',
+				'default'     => 1,
+				'description' => 'The title\'s heading level, 1 to 6. Use 2 when the page already has an h1, such as a ReportShell\'s PageHeader.',
+			],
+			[
+				'name'        => 'changes',
+				'type'        => 'array',
+				'default'     => [],
+				'description' => 'The unsaved changes: { id?, label, summary? }, such as { label: "Video tracking", summary: "off" }. Their count shows in the save bar; the list shows in the leave confirmation. A number also works where the list isn\'t kept.',
+			],
+			[
+				'name'        => 'errors',
+				'type'        => 'array',
+				'default'     => [],
+				'description' => 'The errors to fix before saving: { field, message, href? }, as ValidationSummary takes them. With any, the save bar adds "· 2 to fix" and a ValidationSummary shows them in the summary part, each linked to its field. A number also works when the summary is rendered elsewhere.',
+				'a11y'        => 'The summary is an alert ValidationSummary, so a failed save is read once; the bar\'s count isn\'t.',
+			],
+			[
+				'name'        => 'saving',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'A save is in flight: the bar says "Saving…" and the Save button shows its loading state.',
+			],
+			[
+				'name'        => 'guard',
+				'type'        => 'boolean',
+				'default'     => true,
+				'description' => 'Asks before leaving while anything is unsaved: a link that leaves the page (same tab, no modifier keys, not a download, not a jump within the page), Livewire\'s wire:navigate and a router\'s navigation open the leave confirmation; a reload or tab close gets the browser\'s own prompt. A link with data-settings-guard="off" is never held.',
+			],
+			[
+				'name'        => 'leaveSection',
+				'type'        => 'string',
+				'description' => 'The section the leave confirmation names, "2 unsaved changes in What gets tracked." Defaults to the current section\'s label.',
+			],
+			[
+				'name'        => 'navLabel',
+				'type'        => 'string',
+				'default'     => 'Settings',
+				'description' => 'The navigation landmark\'s name. Livewire defaults it through __( \'Settings\' ).',
+			],
+			[
+				'name'        => 'saveBarLabel',
+				'type'        => 'string',
+				'default'     => 'Unsaved changes',
+				'description' => 'The save bar region\'s name.',
+			],
+			[
+				'name'        => 'strings',
+				'type'        => 'object',
+				'description' => 'Replacement text, by name (SETTINGS_LAYOUT_STRINGS): changes, changesOne, errors, status, saving, discard, save, errorsTitle, errorsTitleOne, leaveTitle, leaveDescription, leaveDescriptionPlain, stay, discardAndLeave, saveAndLeave, announce, change. A plural name may add a category suffix (changesFew). Livewire defaults each through its catalogue.',
+			],
+			[
+				'name'        => 'locale',
+				'type'        => 'string',
+				'description' => 'BCP 47 locale for the counts\' digits and plural forms. Defaults to the app\'s.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { nav: \'…\', saveBar: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The page: navigation and body side by side from 48rem, stacked under it. Carries data-dirty while anything is unsaved.',
+			],
+			[
+				'name'        => 'nav',
+				'element'     => 'div',
+				'description' => 'Holds the section navigation, a Menu (its root is the nav landmark, named with navLabel). It sticks under the top of the page from 48rem; under 48rem it becomes a row of underline links that scrolls sideways.',
+			],
+			[
+				'name'        => 'body',
+				'element'     => 'div',
+				'description' => 'The header, the summary, the content and the save bar.',
+			],
+			[
+				'name'        => 'header',
+				'element'     => 'header',
+				'description' => 'The title and the description.',
+			],
+			[
+				'name'        => 'title',
+				'element'     => 'h1',
+				'description' => 'The section\'s heading, at headingLevel.',
+			],
+			[
+				'name'        => 'description',
+				'element'     => 'p',
+				'description' => 'One muted line under the title.',
+			],
+			[
+				'name'        => 'summary',
+				'element'     => 'div',
+				'description' => 'A ValidationSummary of errors, titled "2 things to fix before saving", each linked to its field. Hidden while empty.',
+			],
+			[
+				'name'        => 'content',
+				'element'     => 'div',
+				'description' => 'The default slot: the SettingsSections, usually in Cards, and LockedFields for values the config fixes.',
+			],
+			[
+				'name'        => 'saveBar',
+				'element'     => 'div',
+				'description' => 'The save bar: role=region named with saveBarLabel. data-state is clean, dirty, invalid or saving; rendered with hidden while clean (the controller keeps hidden in step with data-state, so headless mode hides it too); data-changes and data-errors hold the counts the controller reads. It sticks 16px above the bottom of the viewport, or flush with it under 48rem.',
+			],
+			[
+				'name'        => 'saveBarIcon',
+				'element'     => 'span',
+				'description' => 'A pencil, or an alert while there are errors to fix; hidden from screen readers.',
+			],
+			[
+				'name'        => 'saveBarStatus',
+				'element'     => 'span',
+				'description' => '"2 unsaved changes", "2 unsaved changes · 2 to fix" or "Saving…" (settingsSaveBarStatus).',
+			],
+			[
+				'name'        => 'saveBarActions',
+				'element'     => 'span',
+				'description' => 'Discard (a ghost Button) and Save changes (a solid primary Button).',
+			],
+			[
+				'name'        => 'leaveDialog',
+				'element'     => 'div',
+				'description' => 'The leave confirmation, a Dialog with an alert icon: "Leave without saving?", "2 unsaved changes in What gets tracked.", the list of changes, and Stay, Discard and leave (an outline error Button) and Save and leave. Open only while a navigation is held.',
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'default',
+				'description' => 'The section\'s settings: SettingsSections, usually in Cards.',
+			],
+			[
+				'name'        => 'title',
+				'description' => 'Rich title content.',
+			],
+			[
+				'name'        => 'description',
+				'description' => 'Rich description content.',
+			],
+			[
+				'name'        => 'actions',
+				'description' => 'Extra buttons in the header, such as "Which setting do I need?".',
+			],
+		],
+		'events'      => [
+			[
+				'name'        => 'save',
+				'description' => 'Save changes was pressed in the bar, or Save and leave in the confirmation. Livewire calls the component\'s save method instead.',
+			],
+			[
+				'name'        => 'discard',
+				'description' => 'Discard was pressed in the bar. Livewire calls the component\'s discard method instead.',
+			],
+			[
+				'name'        => 'leave-request',
+				'description' => 'A navigation was held because something is unsaved; the confirmation opens. Dispatched on the root.',
+				'payload'     => '{ href }',
+			],
+			[
+				'name'        => 'leave',
+				'description' => 'The page is about to leave from the confirmation, by Discard and leave or Save and leave (after a save that left nothing unsaved). Cancelable: preventing it stays on the page.',
+				'payload'     => '{ href, action: \'discard\' | \'save\' }',
+			],
+		],
+		'a11y'        => [
+			'element'      => 'div',
+			'requirements' => [ 'The navigation is a nav landmark named "Settings", with the current section aria-current="page".', 'The save bar is a region named "Unsaved changes", after the content in reading order, so Tab reaches Discard and Save after the fields.', 'The first time the bar appears, the page\'s Announcer reads "2 unsaved changes. Save or discard them with the bar at the bottom of the page." once; later counts aren\'t read, and nothing is read on load.', 'Errors are listed at the top in an alert ValidationSummary linked to their fields, and shown under each field; the bar also counts them, in text, never by color alone.', 'The leave confirmation is a modal alert Dialog: focus moves into it, Escape and Stay close it and put focus back on the link that opened it.', 'Values a config file fixes are LockedFields, which Save skips.', 'The guard is a courtesy: the server saves only what it\'s sent, and validates it.' ],
+			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '2.1.1', '2.4.1', '2.4.3', '2.4.7', '3.2.2', '3.3.1', '3.3.4', '4.1.3' ],
+		],
+		'tokens'      => [ '--apui-surface-raised', '--apui-surface-page', '--apui-border-width', '--apui-border-muted', '--apui-radius-lg', '--apui-radius-xs', '--apui-elevation-raised', '--apui-z-sticky', '--apui-text-default', '--apui-text-muted', '--apui-color-error-soft-foreground', '--apui-color-primary', '--apui-selected-indicator-width', '--apui-focus-ring-width', '--apui-focus-ring-color', '--apui-icon-size-sm', '--apui-type-heading-lg-font-size', '--apui-type-heading-lg-line-height', '--apui-type-body-md-font-size', '--apui-type-body-md-line-height', '--apui-font-weight-semibold', '--apui-font-weight-medium', '--apui-font-family-sans' ],
+		'fixture'     => [
+			'content' => 'Settings',
+			'props'   => [
+				'sections'     => [
+					[
+						'id'    => 'home',
+						'label' => 'All settings',
+						'href'  => '/analytics/settings',
+						'icon'  => 'settings',
+					],
+					[
+						'id'    => 'tracking',
+						'label' => 'Get tracking working',
+						'href'  => '/analytics/settings/tracking',
+						'icon'  => 'activity',
+					],
+					[
+						'id'    => 'tracked',
+						'label' => 'What gets tracked',
+						'href'  => '/analytics/settings/tracked',
+						'icon'  => 'mouse-pointer',
+					],
+					[
+						'id'    => 'retention',
+						'label' => 'Keep or delete data',
+						'href'  => '/analytics/settings/retention',
+						'icon'  => 'archive',
+					],
+				],
+				'current'      => 'tracked',
+				'title'        => 'What gets tracked',
+				'headingLevel' => 2,
+			],
+			'parts'   => [
+				'description' => 'Auto-events, query parameters, excluded paths, bots and your own traffic. Applies to acme.com.',
+				'changes'     => [
+					[
+						'id'      => 'video',
+						'label'   => 'Video tracking',
+						'summary' => 'off',
+					],
+					[
+						'id'      => 'params',
+						'label'   => 'Query parameters',
+						'summary' => 'added ref',
+					],
+				],
+				'errors'      => [
+					[
+						'field'   => 'excluded-path',
+						'message' => 'Already in the list.',
+					],
+				],
+			],
+			'states'  => [],
+		],
+	],
+	'SettingsSection'   => [
+		'name'        => 'SettingsSection',
+		'description' => 'One group of settings in a SettingsLayout: a description column (title, an optional badge, one or two lines of what it does) beside its fields, dropping under them when the section is narrow. Sections follow each other in a Card, divided by a muted line.',
+		'status'      => 'draft',
+		'issue'       => 184,
+		'rootClass'   => 'apui-settings-section',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'settings-section',
+				'capabilities' => [ 'title and description are also named slots' ],
+			],
+			'react'    => [
+				'name' => 'SettingsSection',
+			],
+			'vue'      => [
+				'name'         => 'SettingsSection',
+				'capabilities' => [ '#title and #description slots' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'title',
+				'type'        => 'node',
+				'required'    => true,
+				'description' => 'The group\'s name, such as "Built-in events". It names the section (aria-labelledby).',
+			],
+			[
+				'name'        => 'description',
+				'type'        => 'node',
+				'description' => 'What the group does, in a line or two, such as "On by default. Each can be turned off for this site."',
+			],
+			[
+				'name'        => 'changed',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'The group has unsaved changes: a soft info Badge, "Changed", follows the title. Emitted as data-changed.',
+			],
+			[
+				'name'        => 'changedLabel',
+				'type'        => 'string',
+				'default'     => 'Changed',
+				'description' => 'The badge\'s text. Livewire defaults it through __( \'Changed\' ).',
+			],
+			[
+				'name'        => 'headingLevel',
+				'type'        => 'number',
+				'default'     => 3,
+				'description' => 'The title\'s heading level, one below the SettingsLayout\'s title.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { header: \'…\', content: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'section',
+				'description' => 'The group, named by its title. Wraps its two columns with no query: the header keeps 12rem to 18rem and the content at least 20rem. Carries data-changed.',
+			],
+			[
+				'name'        => 'header',
+				'element'     => 'div',
+				'description' => 'The description column: title, badge and description.',
+			],
+			[
+				'name'        => 'title',
+				'element'     => 'h3',
+				'description' => 'The group\'s name, at headingLevel, followed by the badge.',
+			],
+			[
+				'name'        => 'badge',
+				'element'     => 'span',
+				'description' => '"Changed", a soft info Badge, while the group has unsaved changes.',
+			],
+			[
+				'name'        => 'description',
+				'element'     => 'p',
+				'description' => 'What the group does, in muted small text.',
+			],
+			[
+				'name'        => 'content',
+				'element'     => 'div',
+				'description' => 'The default slot: the group\'s fields, toggles and LockedFields.',
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'default',
+				'description' => 'The group\'s fields.',
+			],
+			[
+				'name'        => 'title',
+				'description' => 'Rich title content.',
+			],
+			[
+				'name'        => 'description',
+				'description' => 'Rich description content, such as a line with a link to the docs.',
+			],
+		],
+		'events'      => [],
+		'a11y'        => [
+			'element'      => 'section',
+			'requirements' => [ 'The section is a region named by its title heading (aria-labelledby), at a level one below the page\'s title.', '"Changed" is text in a Badge, never color alone.', 'The description comes before the fields in reading order, in LTR and RTL; in RTL the description column is at the right.' ],
+			'wcag'         => [ '1.3.1', '1.3.2', '1.4.1', '1.4.3', '1.4.10', '2.4.6' ],
+		],
+		'tokens'      => [ '--apui-border-width', '--apui-border-muted', '--apui-text-default', '--apui-text-muted', '--apui-type-body-md-font-size', '--apui-type-body-md-line-height', '--apui-type-body-sm-font-size', '--apui-type-body-sm-line-height', '--apui-font-weight-semibold', '--apui-font-family-sans' ],
+		'fixture'     => [
+			'content' => 'Fields',
+			'props'   => [
+				'title'       => 'Built-in events',
+				'description' => 'On by default. Each can be turned off for this site.',
+			],
+			'parts'   => [
+				'changed' => true,
+			],
+			'states'  => [],
 		],
 	],
 	'Signature'         => [
@@ -11915,7 +16779,7 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'itemGroup',
 				'element'     => 'div',
-				'description' => 'A group of results, labelled by its label.',
+				'description' => 'A group of results, labeled by its label.',
 			],
 			[
 				'name'        => 'itemGroupLabel',
@@ -12028,7 +16892,7 @@ Bring **photo ID** and proof of income.
 					'action' => 'Move between the query and the Esc button; focus stays in the palette.',
 				],
 			],
-			'requirements' => [ 'A dialog named by label, holding a combobox (the query) that controls an always-open listbox; the active result is aria-activedescendant and aria-selected.', 'Focus moves to the query on open and returns to where it was on close.', 'A modal palette sets aria-modal, hides the rest of the page from assistive technology and locks scroll.', 'Groups are role group, labelled by their label with aria-labelledby.', 'The results count ("3 results", "No results") is announced politely after typing, inside the panel; the strings are translatable.', 'The listbox sets aria-busy while loading.', 'The shortcut is exposed with aria-keyshortcuts, and a single-key shortcut never fires while typing in a field.', 'The Esc button\'s accessible name contains its visible text: "Esc, Close", with "Close" translatable.', 'Text keeps 4.5:1 and the panel\'s edge 3:1 on the overlay surface in every theme.', 'Arrow keys keep their vertical meaning in RTL; the layout mirrors with logical properties.', 'Every part keeps a stable, server-rendered id in Livewire and items carry wire:key (D-015).', 'Matches are marked with <mark>, whose text stays in the option\'s accessible name; the Enter glyph is aria-hidden.' ],
+			'requirements' => [ 'A dialog named by label, holding a combobox (the query) that controls an always-open listbox; the active result is aria-activedescendant and aria-selected.', 'Focus moves to the query on open and returns to where it was on close.', 'A modal palette sets aria-modal, hides the rest of the page from assistive technology and locks scroll.', 'Groups are role group, labeled by their label with aria-labelledby.', 'The results count ("3 results", "No results") is announced politely after typing, inside the panel; the strings are translatable.', 'The listbox sets aria-busy while loading.', 'The shortcut is exposed with aria-keyshortcuts, and a single-key shortcut never fires while typing in a field.', 'The Esc button\'s accessible name contains its visible text: "Esc, Close", with "Close" translatable.', 'Text keeps 4.5:1 and the panel\'s edge 3:1 on the overlay surface in every theme.', 'Arrow keys keep their vertical meaning in RTL; the layout mirrors with logical properties.', 'Every part keeps a stable, server-rendered id in Livewire and items carry wire:key (D-015).', 'Matches are marked with <mark>, whose text stays in the option\'s accessible name; the Enter glyph is aria-hidden.' ],
 			'wcag'         => [ '1.3.1', '1.4.3', '1.4.11', '2.1.1', '2.1.2', '2.1.4', '2.4.3', '2.4.7', '4.1.2', '4.1.3' ],
 		],
 		'tokens'      => [ '--apui-spotlight-width', '--apui-radius-overlay', '--apui-menu-item-radius', '--apui-kbd-radius', '--apui-surface-overlay', '--apui-surface-default', '--apui-surface-raised', '--apui-elevation-overlay', '--apui-backdrop', '--apui-z-modal', '--apui-border-muted', '--apui-border-default', '--apui-state-hover', '--apui-selected-bg', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-color-primary-border' ],
@@ -12228,7 +17092,7 @@ Bring **photo ID** and proof of income.
 				'name'        => 'trend',
 				'type'        => 'enum',
 				'values'      => [ 'up', 'down', 'flat' ],
-				'description' => 'The change\'s direction: an up or down arrow in success or error text, or a dash. Emitted as data-trend on delta.',
+				'description' => 'The change\'s direction: an up or down arrow, or a dash. Emitted as data-trend on delta. Without sentiment it also sets the color: success text up, error text down.',
 				'a11y'        => 'The arrow is decorative; upLabel, downLabel or flatLabel is read before the delta, so the direction isn\'t only color or shape.',
 			],
 			[
@@ -12281,6 +17145,63 @@ Bring **photo ID** and proof of income.
 				'description' => 'Hidden text before a flat delta. Translate it: Livewire defaults it through __( \'No change\' ).',
 			],
 			[
+				'name'        => 'sentiment',
+				'type'        => 'enum',
+				'values'      => [ 'positive', 'negative', 'neutral' ],
+				'description' => 'Whether the change is good, bad or neither, apart from its direction (D-068): bounce rate going down is positive. Sets the delta\'s color (success text, error text, muted) and is emitted as data-sentiment on delta. Unset, the color follows trend.',
+				'a11y'        => 'positiveLabel or negativeLabel is read after the direction label, so good and bad are never color alone.',
+			],
+			[
+				'name'        => 'deltaState',
+				'type'        => 'enum',
+				'values'      => [ 'value', 'new', 'missing' ],
+				'default'     => 'value',
+				'description' => 'new: a percent change from a previous 0 to a nonzero value (0 to 0 is flat, and a points change is a value), shown as a neutral "New" pill with no arrow. missing: nothing to compare, shown as "—" with missingLabel as its hidden text. Emitted as data-state on delta. formatDelta returns the matching state.',
+			],
+			[
+				'name'        => 'newLabel',
+				'type'        => 'string',
+				'default'     => 'New',
+				'description' => 'The pill\'s text when deltaState is new. Translate it: Livewire defaults it through __( \'New\' ).',
+				'fixture'     => [
+					'deltaState' => 'new',
+				],
+			],
+			[
+				'name'        => 'missingLabel',
+				'type'        => 'string',
+				'default'     => 'No data to compare',
+				'description' => 'Hidden text for the dash when deltaState is missing. Translate it: Livewire defaults it through __( \'No data to compare\' ).',
+				'fixture'     => [
+					'deltaState' => 'missing',
+				],
+			],
+			[
+				'name'        => 'positiveLabel',
+				'type'        => 'string',
+				'default'     => 'Better',
+				'description' => 'Hidden text after the direction label when sentiment is positive. Translate it: Livewire defaults it through __( \'Better\' ).',
+				'fixture'     => [
+					'sentiment' => 'positive',
+				],
+			],
+			[
+				'name'        => 'negativeLabel',
+				'type'        => 'string',
+				'default'     => 'Worse',
+				'description' => 'Hidden text after the direction label when sentiment is negative. Translate it: Livewire defaults it through __( \'Worse\' ).',
+				'fixture'     => [
+					'sentiment' => 'negative',
+				],
+			],
+			[
+				'name'        => 'live',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'The value changes in place (G25): it is marked data-live, keeps the width of its widest value so nothing beside it moves, and crossfades a new number in 150 ms, instantly under reduced motion. The root takes the live-value controller (Alpine apuiStat, attachStatLive in React and Vue).',
+				'a11y'        => 'No live region: the page announces meaningful changes once (G15), so a ticking value never chatters.',
+			],
+			[
 				'name'        => 'classes',
 				'type'        => 'object',
 				'description' => 'Extra classes per part, such as { value: \'…\', delta: \'…\' }.',
@@ -12312,7 +17233,7 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'value',
 				'element'     => 'span',
-				'description' => 'The number, in tabular figures.',
+				'description' => 'The number, in tabular figures. data-live when live.',
 			],
 			[
 				'name'        => 'unit',
@@ -12327,7 +17248,7 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'delta',
 				'element'     => 'span',
-				'description' => 'The change: hidden direction text, an arrow and the change, with data-trend.',
+				'description' => 'The change: hidden direction text (and, with sentiment, hidden sentiment text), an arrow and the change, with data-trend, data-sentiment and data-state.',
 			],
 			[
 				'name'        => 'description',
@@ -12344,10 +17265,10 @@ Bring **photo ID** and proof of income.
 		'events'      => [],
 		'a11y'        => [
 			'element'      => 'div',
-			'requirements' => [ 'The change is visible text with an arrow, and a hidden direction label (upLabel, downLabel, flatLabel): color is never the only signal.', 'The value uses tabular figures; the label and description keep 4.5:1 (--apui-text-muted) on the default and emphasis fills.', 'Up and down deltas keep 4.5:1 in success and error text.', 'The icon tile is decorative and hidden from assistive technology.' ],
+			'requirements' => [ 'The change is visible text with an arrow, and a hidden direction label (upLabel, downLabel, flatLabel): color is never the only signal. With sentiment, a hidden positiveLabel or negativeLabel follows it.', 'The value uses tabular figures; the label and description keep 4.5:1 (--apui-text-muted) on the default and emphasis fills.', 'Positive and negative deltas keep 4.5:1 in success and error text; neutral and missing deltas use --apui-text-muted, and the New pill its soft foreground on its soft fill.', 'The icon tile is decorative and hidden from assistive technology.', 'A live value has no live region and crossfades only without prefers-reduced-motion; the old value\'s ghost is hidden from assistive technology.' ],
 			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11' ],
 		],
-		'tokens'      => [ '--apui-card-padding', '--apui-card-radius', '--apui-surface-default', '--apui-border-muted', '--apui-border-width', '--apui-text-default', '--apui-text-muted', '--apui-color-neutral-soft', '--apui-color-neutral-soft-foreground', '--apui-color-success-text', '--apui-color-error-text', '--apui-type-stat-sm-font-size', '--apui-type-stat-md-font-size', '--apui-type-stat-lg-font-size', '--apui-type-body-sm-font-size', '--apui-type-caption-font-size', '--apui-radius-md', '--apui-icon-size-sm', '--apui-icon-size-md' ],
+		'tokens'      => [ '--apui-card-padding', '--apui-card-radius', '--apui-surface-default', '--apui-border-muted', '--apui-border-width', '--apui-text-default', '--apui-text-muted', '--apui-color-neutral-soft', '--apui-color-neutral-soft-foreground', '--apui-color-success-text', '--apui-color-error-text', '--apui-type-stat-sm-font-size', '--apui-type-stat-md-font-size', '--apui-type-stat-lg-font-size', '--apui-type-body-sm-font-size', '--apui-type-caption-font-size', '--apui-radius-md', '--apui-icon-size-sm', '--apui-icon-size-md', '--apui-radius-full', '--apui-motion-duration-fast', '--apui-motion-ease-standard' ],
 		'fixture'     => [
 			'props' => [
 				'label'       => 'Total revenue',
@@ -12636,6 +17557,201 @@ Bring **photo ID** and proof of income.
 			'states'  => [],
 		],
 	],
+	'SummaryCallout'    => [
+		'name'        => 'SummaryCallout',
+		'description' => 'One sentence that answers the page\'s question before any chart, with its figures emphasised. The ai variant leads with an AI label and has an Explain button that opens a Popover listing the figures behind the sentence; the plain variant is a rule-based sentence with no label. While the AI writes, skeleton lines and a status take the sentence\'s place.',
+		'status'      => 'draft',
+		'issue'       => 178,
+		'rootClass'   => 'apui-summary-callout',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'summary-callout',
+				'capabilities' => [ 'explain and caption are also named slots; wire:model binds open through $wire.entangle()' ],
+			],
+			'react'    => [
+				'name' => 'SummaryCallout',
+			],
+			'vue'      => [
+				'name'         => 'SummaryCallout',
+				'capabilities' => [ '#explain and #caption slots; v-model:open binds the Explain popover' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'variant',
+				'type'        => 'enum',
+				'values'      => [ 'ai', 'plain' ],
+				'default'     => 'plain',
+				'description' => 'ai: written by AI, so it always leads with the AI label. plain: a rule-based sentence, with no label. Never put AI text in the plain variant, or plain text beside an AI label. Emitted as data-variant.',
+			],
+			[
+				'name'        => 'state',
+				'type'        => 'enum',
+				'values'      => [ 'ready', 'writing' ],
+				'default'     => 'ready',
+				'description' => 'writing: skeleton lines in place of the sentence, writingLabel beside an xs spinner, and aria-busy on the root, while the AI writes. Fall back to the plain variant if it fails or takes too long. Emitted as data-state.',
+			],
+			[
+				'name'        => 'caption',
+				'type'        => 'node',
+				'description' => 'The line under the sentence: where it came from, such as "Written by AI from this report\'s totals. No visitor-level data is sent.", or "Summary from the numbers below".',
+			],
+			[
+				'name'        => 'explain',
+				'type'        => 'node',
+				'description' => 'The Explain popover\'s content: the figures the sentence used, as a list, a note, and actions such as Copy summary and Use the plain summary. Set, it shows the Explain button.',
+			],
+			[
+				'name'        => 'open',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Whether the Explain popover is open. Livewire binds it with wire:model, Vue with v-model:open.',
+			],
+			[
+				'name'        => 'aiLabel',
+				'type'        => 'string',
+				'default'     => 'AI',
+				'description' => 'The AI label\'s text, in the ai variant. Livewire defaults it through __( \'AI\' ).',
+			],
+			[
+				'name'        => 'aiDescription',
+				'type'        => 'string',
+				'default'     => 'Written by AI',
+				'description' => 'Hidden text after the AI label, so a screen reader hears what the badge means. Livewire defaults it through __( \'Written by AI\' ).',
+			],
+			[
+				'name'        => 'explainLabel',
+				'type'        => 'string',
+				'default'     => 'Explain',
+				'description' => 'The Explain button\'s text. Livewire defaults it through __( \'Explain\' ).',
+			],
+			[
+				'name'        => 'explainTitle',
+				'type'        => 'string',
+				'default'     => 'How this summary was written',
+				'description' => 'The Explain popover\'s title, which names it. Livewire defaults it through __( \'How this summary was written\' ).',
+			],
+			[
+				'name'        => 'writingLabel',
+				'type'        => 'string',
+				'default'     => 'Writing summary…',
+				'description' => 'The status while writing. Livewire defaults it through __( \'Writing summary…\' ).',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { text: \'…\' }.',
+			],
+		],
+		'variants'    => [ 'ai', 'plain' ],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The callout: data-variant, data-state, and aria-busy while writing. Place it in a Card or a WidgetFrame\'s body.',
+			],
+			[
+				'name'        => 'body',
+				'element'     => 'div',
+				'description' => 'The AI label and the sentence, on one row.',
+			],
+			[
+				'name'        => 'aiLabel',
+				'element'     => 'span',
+				'description' => 'The AI label, in the ai variant: a soft secondary Badge (.apui-badge, sm) with a sparkles icon and aiLabel, then aiDescription as hidden text.',
+			],
+			[
+				'name'        => 'text',
+				'element'     => 'p',
+				'description' => 'The sentence, at body-lg: the default slot. Wrap each figure or name it turns on, such as "10%" or "organic search", in a mark: it\'s semibold on a primary soft tint, so emphasis is never color alone. AI output is untrusted: never render it as HTML. Have the AI return the sentence as text segments, escape each, and add the marks yourself.',
+			],
+			[
+				'name'        => 'placeholder',
+				'element'     => 'div',
+				'description' => 'While writing: two Skeleton text lines in the sentence\'s place, hidden from screen readers.',
+				'fixture'     => [
+					'state' => 'writing',
+				],
+			],
+			[
+				'name'        => 'meta',
+				'element'     => 'div',
+				'description' => 'The row under the sentence: the Explain button, the caption and the status.',
+			],
+			[
+				'name'        => 'explainTrigger',
+				'element'     => 'button',
+				'description' => 'Opens the Explain popover: a ghost, primary, xs Button with an info icon and explainLabel, aria-haspopup=dialog, aria-expanded and aria-controls.',
+			],
+			[
+				'name'        => 'caption',
+				'element'     => 'span',
+				'description' => 'Where the sentence came from.',
+			],
+			[
+				'name'        => 'status',
+				'element'     => 'span',
+				'description' => 'While writing: an xs Loading spinner and writingLabel. It isn\'t a live region; the page\'s Announcer reads the sentence once it lands.',
+				'fixture'     => [
+					'state' => 'writing',
+				],
+			],
+			[
+				'name'        => 'explain',
+				'element'     => 'div',
+				'description' => 'The Explain panel: a Popover (.apui-popover, Popover\'s parts and scope), non-modal role=dialog, named by explainTitle.',
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'default',
+				'description' => 'The sentence. Wrap the figures it turns on in mark (the emphasis part).',
+			],
+			[
+				'name'        => 'caption',
+				'description' => 'Replaces the caption prop.',
+			],
+			[
+				'name'        => 'explain',
+				'description' => 'Replaces the explain prop.',
+			],
+		],
+		'events'      => [
+			[
+				'name'        => 'open-change',
+				'description' => 'The Explain popover opened or closed itself: the button, Escape or an outside click. Setting open doesn\'t fire it.',
+				'payload'     => 'boolean',
+			],
+		],
+		'a11y'        => [
+			'element'      => 'div',
+			'keyboard'     => [
+				[
+					'keys'   => 'Enter, Space',
+					'action' => 'On the Explain button: opens the popover and moves focus into it.',
+				],
+				[
+					'keys'   => 'Escape',
+					'action' => 'Closes the popover and returns focus to the Explain button.',
+				],
+			],
+			'requirements' => [ 'The AI label is text ("AI") with hidden aiDescription, never an icon alone; AI and plain sentences are never mixed in one callout.', 'Emphasis is semibold as well as tinted, so it never relies on color; in forced colors it is Mark and MarkText.', 'While writing the root is aria-busy, the skeleton is hidden from screen readers and the status is visible text. The callout never announces itself: the page\'s Announcer reads the new sentence.', 'The Explain button is a Button with aria-haspopup=dialog, aria-expanded and aria-controls; the popover is Popover\'s non-modal dialog named by explainTitle, focus moves in when it opens and back on Escape.', 'Explain lists every figure the sentence uses, so each claim can be checked.', 'Text keeps 4.5:1: the sentence on the surface, the emphasis\'s primary soft foreground on its tint, the caption in muted text.' ],
+			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '2.1.1', '2.4.3', '2.4.7', '4.1.2' ],
+		],
+		'tokens'      => [ '--apui-color-primary-soft', '--apui-color-primary-soft-foreground', '--apui-font-family-sans', '--apui-font-weight-semibold', '--apui-radius-sm', '--apui-text-default', '--apui-text-muted', '--apui-type-body-lg-font-size', '--apui-type-body-lg-line-height', '--apui-type-body-sm-font-size', '--apui-type-body-sm-line-height', '--apui-type-caption-font-size', '--apui-type-caption-line-height' ],
+		'fixture'     => [
+			'content' => 'Sessions are up 10% on the previous 28 days.',
+			'props'   => [
+				'variant' => 'ai',
+			],
+			'parts'   => [
+				'caption' => 'Written by AI from this report\'s totals.',
+				'explain' => 'Sessions: 24,615 against 22,418 (+9.8%).',
+				'open'    => true,
+			],
+			'states'  => [],
+		],
+	],
 	'Swap'              => [
 		'name'        => 'Swap',
 		'description' => 'A two-state toggle that swaps its on and off content, such as a sun and a moon: a native checkbox with an accessible name over the content, with an optional fade or rotate. No Claude Design spec; token-driven like Grid and Stack.',
@@ -12817,6 +17933,13 @@ Bring **photo ID** and proof of income.
 				'description' => 'The dot path to each row\'s unique key, used for selection, expansion and list keys.',
 			],
 			[
+				'name'        => 'rowLabel',
+				'type'        => 'function',
+				'stacks'      => [ 'react', 'vue' ],
+				'description' => 'Names a row for the {row} placeholder in selectRowLabel and expandLabel: (row) => string, such as row => `order #${row.number}`. When it returns a blank string, or isn\'t set, the row\'s first column is used, then its key. Livewire doesn\'t take it yet; there {row} is always the first column.',
+				'a11y'        => 'Use it when the first column doesn\'t identify the row, so a row box reads "Select order #1048" rather than "Select 12 Mar".',
+			],
+			[
 				'name'        => 'title',
 				'type'        => 'node',
 				'description' => 'The title at the start of the toolbar. It names the table unless label is set.',
@@ -12836,9 +17959,9 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'surface',
 				'type'        => 'enum',
-				'values'      => [ 'default', 'glass' ],
+				'values'      => [ 'default', 'glass-subtle', 'glass', 'glass-strong' ],
 				'default'     => 'default',
-				'description' => 'glass puts the table on a translucent surface; the header row turns transparent.',
+				'description' => 'glass puts the table on a translucent surface; the header row turns transparent. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder.',
 			],
 			[
 				'name'        => 'stickyHeader',
@@ -12938,7 +18061,7 @@ Bring **photo ID** and proof of income.
 				'name'        => 'selectRowLabel',
 				'type'        => 'string',
 				'default'     => 'Select {row}',
-				'description' => 'Each row box\'s accessible name; {row} is the row\'s first column. Translate it: Livewire defaults it through __( \'Select {row}\' ).',
+				'description' => 'Each row box\'s accessible name; {row} is the row\'s name from rowLabel, else its first column. Translate it: Livewire defaults it through __( \'Select {row}\' ).',
 			],
 			[
 				'name'        => 'sortLabel',
@@ -12950,7 +18073,7 @@ Bring **photo ID** and proof of income.
 				'name'        => 'expandLabel',
 				'type'        => 'string',
 				'default'     => 'Show details for {row}',
-				'description' => 'Each expand button\'s accessible name; {row} is the row\'s first column. aria-expanded announces whether it is open. Translate it: Livewire defaults it through __( \'Show details for {row}\' ).',
+				'description' => 'Each expand button\'s accessible name; {row} is the row\'s name from rowLabel, else its first column. aria-expanded announces whether it is open. Translate it: Livewire defaults it through __( \'Show details for {row}\' ).',
 			],
 			[
 				'name'        => 'actionsLabel',
@@ -13315,7 +18438,7 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'content',
 				'element'     => 'div',
-				'description' => 'A tab\'s panel: role tabpanel, labelled by its trigger and hidden while another tab is selected. The spec calls it panel; it keeps Zag\'s name (D-019).',
+				'description' => 'A tab\'s panel: role tabpanel, labeled by its trigger and hidden while another tab is selected. The spec calls it panel; it keeps Zag\'s name (D-019).',
 			],
 		],
 		'events'      => [
@@ -13349,7 +18472,7 @@ Bring **photo ID** and proof of income.
 					'action' => 'From the selected tab, moves into its panel; the other tabs are out of the Tab order.',
 				],
 			],
-			'requirements' => [ 'role=tablist with role=tab triggers and role=tabpanel panels; the selected trigger sets aria-selected=true and aria-controls its panel.', 'Each panel is labelled by its trigger with aria-labelledby and is hidden while another tab is selected.', 'Only the selected tab is in the Tab order (roving tabindex); the panel takes focus next.', 'Disabled tabs set disabled and aria-disabled and are skipped by the arrow keys.', 'The tablist sets aria-orientation; the arrow keys follow it, and follow the text direction in RTL.', 'A tablist on a page with several sets of tabs is named with label.', 'A count in a trigger is part of its name, so screen readers announce it.', 'The focus ring shows on the focused trigger; the selected trigger is shown by surface and edge, not by color alone.', 'Every part keeps a stable, server-rendered id in Livewire (D-015).' ],
+			'requirements' => [ 'role=tablist with role=tab triggers and role=tabpanel panels; the selected trigger sets aria-selected=true and aria-controls its panel.', 'Each panel is labeled by its trigger with aria-labelledby and is hidden while another tab is selected.', 'Only the selected tab is in the Tab order (roving tabindex); the panel takes focus next.', 'Disabled tabs set disabled and aria-disabled and are skipped by the arrow keys.', 'The tablist sets aria-orientation; the arrow keys follow it, and follow the text direction in RTL.', 'A tablist on a page with several sets of tabs is named with label.', 'A count in a trigger is part of its name, so screen readers announce it.', 'The focus ring shows on the focused trigger; the selected trigger is shown by surface and edge, not by color alone.', 'Every part keeps a stable, server-rendered id in Livewire (D-015).' ],
 			'wcag'         => [ '1.3.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.7', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-tabs-radius', '--apui-surface-sunken', '--apui-surface-raised', '--apui-border-muted', '--apui-selected-indicator-width', '--apui-color-primary', '--apui-color-primary-soft', '--apui-color-primary-soft-foreground', '--apui-color-neutral-soft', '--apui-color-neutral-soft-foreground', '--apui-control-height-sm', '--apui-control-height-md', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-focus-ring-color' ],
@@ -14012,22 +19135,22 @@ Bring **photo ID** and proof of income.
 	],
 	'Timeline'          => [
 		'name'        => 'Timeline',
-		'description' => 'Events in order, newest or oldest first, each with an icon or dot marker, a head, a time and optional body text or a card. Compose it from TimelineItem children, or pass the same events as items. For steps still to come, use Steps.',
+		'description' => 'Events in order, newest or oldest first, each with an icon or dot marker, a head, a time and optional body text or a card. Compose it from TimelineItem children, or pass the same events as items. With variant sessions, it shows one person\'s sessions grouped by day, then device, from days. For steps still to come, use Steps.',
 		'status'      => 'draft',
 		'issue'       => 61,
 		'rootClass'   => 'apui-timeline',
 		'stacks'      => [
 			'livewire' => [
 				'name'         => 'timeline',
-				'capabilities' => [ 'Children: timeline-item; items renders the same children, before them', 'A timeline-item\'s default slot is its head; its card slot holds rich card content', 'A 2.x timeline-item\'s subtitle still works, as time; first, last and pending are ignored' ],
+				'capabilities' => [ 'Children: timeline-item; items renders the same children, before them', 'A timeline-item\'s default slot is its head; its card slot holds rich card content', 'A 2.x timeline-item\'s subtitle still works, as time; first, last and pending are ignored', 'With variant="sessions", days renders the grouped sessions; build it with the PHP port of groupTimelineSessions' ],
 			],
 			'react'    => [
 				'name'         => 'Timeline',
-				'capabilities' => [ 'Children: TimelineItem, after items; children of an item are its head' ],
+				'capabilities' => [ 'Children: TimelineItem, after items; children of an item are its head', 'With variant="sessions", days renders the grouped sessions (groupTimelineSessions from @artisanpack-ui/behavior builds it)' ],
 			],
 			'vue'      => [
 				'name'         => 'Timeline',
-				'capabilities' => [ 'Children: TimelineItem, after items; an item\'s default slot is its head' ],
+				'capabilities' => [ 'Children: TimelineItem, after items; an item\'s default slot is its head', 'With variant="sessions", days renders the grouped sessions (groupTimelineSessions from @artisanpack-ui/behavior builds it)' ],
 			],
 		],
 		'props'       => [
@@ -14039,9 +19162,201 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'variant',
 				'type'        => 'enum',
-				'values'      => [ 'icon', 'dot' ],
+				'values'      => [ 'icon', 'dot', 'sessions' ],
 				'default'     => 'icon',
-				'description' => 'Icon markers in a soft circle, or small dots for a compact status history. Dots leave the icons out. Emitted as data-variant.',
+				'description' => 'Icon markers in a soft circle, small dots for a compact status history, or sessions: one person\'s sessions grouped by day, then device, from days (D-080). Dots leave the icons out. Emitted as data-variant.',
+			],
+			[
+				'name'        => 'days',
+				'type'        => 'array',
+				'description' => 'With variant sessions, the days to show, newest first: { key, label, devices: [{ key, label, icon, sessions: [{ id, time, datetime, badge, linked, meta, events }] }] }. groupTimelineSessions from @artisanpack-ui/behavior builds it from a flat list of sessions, in the locale and time zone. A session\'s meta is a list of { label?, value } (the value in a bdi, so paths stay left to right); its events are { id, time, datetime, title, icon }, oldest first. Every value is text.',
+				'fixture'     => [
+					'variant' => 'sessions',
+				],
+			],
+			[
+				'name'        => 'headingLevel',
+				'type'        => 'number',
+				'default'     => 3,
+				'description' => 'With variant sessions, the heading level of each day, 2 to 6.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'linkedLabel',
+				'type'        => 'string',
+				'default'     => 'Before sign-in · linked',
+				'description' => 'With variant sessions, the label on a session from before sign-in that was linked to the person. Livewire translates the default with __().',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
 			],
 			[
 				'name'        => 'label',
@@ -14054,7 +19369,7 @@ Bring **photo ID** and proof of income.
 				'description' => 'Extra classes per part, its items\' included, such as { marker: \'…\', time: \'…\' }.',
 			],
 		],
-		'variants'    => [ 'icon', 'dot' ],
+		'variants'    => [ 'icon', 'dot', 'sessions' ],
 		'parts'       => [
 			[
 				'name'        => 'root',
@@ -14091,14 +19406,1743 @@ Bring **photo ID** and proof of income.
 				'element'     => 'div',
 				'description' => 'A sunken box under the head, such as a comment.',
 			],
+			[
+				'name'        => 'day',
+				'element'     => 'li',
+				'description' => 'With variant sessions, one day: its heading and its devices.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'dayHead',
+				'element'     => 'h3',
+				'description' => 'The day, such as Monday, December 14, 2026, as a heading at headingLevel.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'deviceList',
+				'element'     => 'ul',
+				'description' => 'The day\'s devices, by their newest session.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'device',
+				'element'     => 'li',
+				'description' => 'One device\'s sessions that day, with a rail down from its icon.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'rail',
+				'element'     => 'span',
+				'description' => 'The device\'s icon in a soft circle; the line to its last session is drawn from the inline start, so it mirrors in RTL. Hidden from assistive technology.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'deviceLabel',
+				'element'     => 'p',
+				'description' => 'The device class, browser family and OS, such as Desktop · Chrome · macOS. Never a raw user agent.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'sessionList',
+				'element'     => 'ol',
+				'description' => 'The device\'s sessions, newest first.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'session',
+				'element'     => 'li',
+				'description' => 'One session as a small card. data-linked for a session from before sign-in, which has a dashed edge and the linked label.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'sessionHead',
+				'element'     => 'div',
+				'description' => 'The session\'s time, its badge and the linked label.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'sessionTime',
+				'element'     => 'time',
+				'description' => 'The start and end, such as 1:40 – 1:52 PM, with datetime.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'sessionBadge',
+				'element'     => 'span',
+				'description' => 'A goal or note on the session: a soft Badge, such as Signup · $240.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'linked',
+				'element'     => 'span',
+				'description' => '"Before sign-in · linked": an outline, neutral Badge with a link icon, on a linked session.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'sessionMeta',
+				'element'     => 'ul',
+				'description' => 'The session\'s facts: source, landing page and counts.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'metaItem',
+				'element'     => 'li',
+				'description' => 'One fact; a labeled value sits in a bdi.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'eventList',
+				'element'     => 'ol',
+				'description' => 'What happened in the session, oldest first.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'event',
+				'element'     => 'li',
+				'description' => 'One event: its time, icon and title.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'eventTime',
+				'element'     => 'time',
+				'description' => 'When it happened, with datetime.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'eventIcon',
+				'element'     => 'span',
+				'description' => 'The event\'s icon. Hidden from assistive technology.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
+			[
+				'name'        => 'eventTitle',
+				'element'     => 'span',
+				'description' => 'What happened, such as Page view /pricing.',
+				'fixture'     => [
+					'variant' => 'sessions',
+					'days'    => [
+						[
+							'key'     => '2026-12-14',
+							'label'   => 'Monday, December 14, 2026',
+							'devices' => [
+								[
+									'key'      => 'desktop',
+									'label'    => 'Desktop · Chrome · macOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's1',
+											'time'     => '1:40 – 1:52 PM',
+											'datetime' => '2026-12-14T19:40:00.000Z',
+											'badge'    => [
+												'label' => 'Signup · $240',
+												'icon'  => 'circle-check',
+												'color' => 'success',
+											],
+											'linked'   => false,
+											'meta'     => [
+												[
+													'value' => 'Source: Email · newsletter',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/pricing',
+												],
+												[
+													'value' => '6 page views',
+												],
+											],
+											'events'   => [
+												[
+													'id'       => 's1-0',
+													'time'     => '1:40 PM',
+													'datetime' => '2026-12-14T19:40:00.000Z',
+													'title'    => 'Page view /pricing',
+													'icon'     => 'eye',
+												],
+												[
+													'id'       => 's1-1',
+													'time'     => '1:51 PM',
+													'datetime' => '2026-12-14T19:51:00.000Z',
+													'title'    => 'Goal completed: Signup ($240)',
+													'icon'     => 'circle-check',
+												],
+											],
+										],
+									],
+								],
+							],
+						],
+						[
+							'key'     => '2026-12-12',
+							'label'   => 'Saturday, December 12, 2026',
+							'devices' => [
+								[
+									'key'      => 'mobile',
+									'label'    => 'Mobile · Safari · iOS',
+									'icon'     => 'monitor',
+									'sessions' => [
+										[
+											'id'       => 's2',
+											'time'     => '9:04 – 9:10 PM',
+											'datetime' => '2026-12-13T03:04:00.000Z',
+											'linked'   => true,
+											'meta'     => [
+												[
+													'value' => 'Source: Social · linkedin.com',
+												],
+												[
+													'label' => 'Landing:',
+													'value' => '/blog/privacy-first-analytics',
+												],
+											],
+											'events'   => [],
+										],
+									],
+								],
+							],
+						],
+					],
+				],
+			],
 		],
 		'events'      => [],
 		'a11y'        => [
 			'element'      => 'ol',
-			'requirements' => [ 'An ordered list, so the count and position are announced.', 'Times use time elements, with datetime for the machine-readable value.', 'Markers are decorative and hidden: what happened is in the head, never only in an icon or color.', 'Times and body text keep 4.5:1 (--apui-text-muted).' ],
+			'requirements' => [ 'An ordered list, so the count and position are announced.', 'Times use time elements, with datetime for the machine-readable value.', 'Markers are decorative and hidden: what happened is in the head, never only in an icon or color.', 'Times and body text keep 4.5:1 (--apui-text-muted).', 'With variant sessions: days are headings at headingLevel, so a screen reader can move day by day; devices, sessions and events are nested lists, so counts and positions are announced.', 'A linked session is labeled "Before sign-in · linked", never only dashed.', 'Device and event icons are decorative and hidden; device labels name the class, browser family and OS, never a raw user agent.', 'Paths and other values sit in bdi, so they stay left to right in RTL.' ],
 			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3' ],
 		],
-		'tokens'      => [ '--apui-text-default', '--apui-text-muted', '--apui-border-muted', '--apui-border-default', '--apui-surface-sunken', '--apui-color-neutral-soft', '--apui-color-neutral-soft-foreground', '--apui-focus-ring-offset-color', '--apui-radius-full', '--apui-radius-md', '--apui-type-body-md-font-size', '--apui-type-body-sm-font-size', '--apui-type-caption-font-size', '--apui-icon-size-md' ],
+		'tokens'      => [ '--apui-text-default', '--apui-text-muted', '--apui-border-muted', '--apui-border-default', '--apui-surface-sunken', '--apui-color-neutral-soft', '--apui-color-neutral-soft-foreground', '--apui-focus-ring-offset-color', '--apui-radius-full', '--apui-radius-md', '--apui-type-body-md-font-size', '--apui-type-body-sm-font-size', '--apui-type-caption-font-size', '--apui-icon-size-md', '--apui-surface-default', '--apui-font-family-mono', '--apui-font-weight-medium', '--apui-font-weight-semibold', '--apui-icon-size-sm' ],
 		'fixture'     => [
 			'props' => [
 				'items' => [
@@ -14183,9 +21227,9 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'surface',
 				'type'        => 'enum',
-				'values'      => [ 'overlay', 'glass' ],
+				'values'      => [ 'overlay', 'glass-subtle', 'glass', 'glass-strong' ],
 				'default'     => 'overlay',
-				'description' => 'The toast\'s surface. Emitted as data-surface. Glass falls back to the overlay surface under reduced transparency and in high contrast.',
+				'description' => 'The toast\'s surface. Emitted as data-surface. Glass falls back to the overlay surface under reduced transparency and in high contrast. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder.',
 			],
 			[
 				'name'        => 'icon',
@@ -14293,7 +21337,7 @@ Bring **photo ID** and proof of income.
 					'action' => 'On a toast in a toaster, dismisses it.',
 				],
 			],
-			'requirements' => [ 'The toaster\'s region is a labelled landmark (role=region, translatable "Notifications") with aria-live=polite; an error toast is role=alert, announced at once.', 'A toast times out after its duration (default 5000ms), paused while the region is hovered or focused; duration 0 keeps it.', 'Toasts with actions don\'t dismiss themselves (WCAG 2.2.1).', 'Never the only place an error is reported: blocking errors use Alert.', 'The close button has an accessible name (translatable, "Dismiss notification").', 'Text keeps 4.5:1 on the overlay, inverse and glass surfaces; the icon tint is --apui-color-<c>-text.', 'The region sits at the bottom end of the viewport and mirrors in RTL.' ],
+			'requirements' => [ 'The toaster\'s region is a labeled landmark (role=region, translatable "Notifications") with aria-live=polite; an error toast is role=alert, announced at once.', 'A toast times out after its duration (default 5000ms), paused while the region is hovered or focused; duration 0 keeps it.', 'Toasts with actions don\'t dismiss themselves (WCAG 2.2.1).', 'Never the only place an error is reported: blocking errors use Alert.', 'The close button has an accessible name (translatable, "Dismiss notification").', 'Text keeps 4.5:1 on the overlay, inverse and glass surfaces; the icon tint is --apui-color-<c>-text.', 'The region sits at the bottom end of the viewport and mirrors in RTL.' ],
 			'wcag'         => [ '1.3.1', '1.4.3', '1.4.11', '2.1.1', '2.2.1', '2.4.7', '4.1.2', '4.1.3' ],
 		],
 		'tokens'      => [ '--apui-toast-radius', '--apui-surface-overlay', '--apui-surface-inverse', '--apui-surface-glass', '--apui-surface-glass-border', '--apui-surface-glass-blur', '--apui-surface-glass-saturation', '--apui-elevation-overlay', '--apui-elevation-glass', '--apui-z-toast', '--apui-border-muted', '--apui-text-default', '--apui-text-muted', '--apui-text-muted-glass', '--apui-text-inverse', '--apui-color-success-text', '--apui-color-warning-text', '--apui-color-error-text', '--apui-color-info-text' ],
@@ -14626,6 +21670,129 @@ Bring **photo ID** and proof of income.
 			'states'  => [],
 		],
 	],
+	'TruncateMiddle'    => [
+		'name'        => 'TruncateMiddle',
+		'description' => 'Cuts a long path or title in the middle, so its folder and its slug both stay readable, with the whole value in a Tooltip and in the accessible name. Paths are always left to right. The cut follows the column\'s width.',
+		'status'      => 'draft',
+		'issue'       => 182,
+		'rootClass'   => 'apui-truncate-middle',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'truncate-middle',
+				'capabilities' => [ 'Splits the value with a PHP port of truncateMiddleParts, so the server renders the start and end; the apuiTruncateMiddle Alpine component measures, shows the Tooltip and adds the tab stop, again after a morph' ],
+			],
+			'react'    => [
+				'name'         => 'TruncateMiddle',
+				'capabilities' => [ 'Splits the value with truncateMiddleParts and measures with useTruncateMiddle from @artisanpack-ui/behavior/react' ],
+			],
+			'vue'      => [
+				'name'         => 'TruncateMiddle',
+				'capabilities' => [ 'Splits the value with truncateMiddleParts and measures with useTruncateMiddle from @artisanpack-ui/behavior/vue' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'value',
+				'type'        => 'string',
+				'required'    => true,
+				'description' => 'The whole path or title. It\'s the accessible name and the Tooltip\'s text, and it\'s always rendered as text, never as markup.',
+			],
+			[
+				'name'        => 'kind',
+				'type'        => 'enum',
+				'values'      => [ 'path', 'text' ],
+				'default'     => 'path',
+				'description' => 'path keeps the last segment (with its slash) when it fits in end, and is always left to right and isolated (dir=ltr). text keeps the last words and follows its own direction (dir=auto). Emitted as data-kind.',
+			],
+			[
+				'name'        => 'end',
+				'type'        => 'number',
+				'default'     => 16,
+				'description' => 'The most characters the end keeps whole; the start gives way first, and only an end longer than the space is cut too.',
+			],
+			[
+				'name'        => 'tooltip',
+				'type'        => 'boolean',
+				'default'     => true,
+				'description' => 'Shows the whole value in a Tooltip while it\'s cut. Turn it off where the value already shows in full nearby.',
+			],
+			[
+				'name'        => 'placement',
+				'type'        => 'enum',
+				'values'      => [ 'top', 'bottom' ],
+				'default'     => 'top',
+				'description' => 'The side the Tooltip sits on.',
+			],
+			[
+				'name'        => 'delay',
+				'type'        => 'number',
+				'default'     => 400,
+				'description' => 'Milliseconds the pointer rests before the Tooltip shows. Keyboard focus shows it at once.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { start: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'span',
+				'description' => 'An inline flex box, never wider than its container. Carries data-kind and, once measured, data-truncated. While cut and not inside a link, button or widget cell (a grid cell, option or tab that takes focus), it gets tabindex=0 so the Tooltip can be reached by keyboard.',
+			],
+			[
+				'name'        => 'label',
+				'element'     => 'span',
+				'description' => 'The whole value, visually hidden and left out of a selection: the accessible name, once. Carries the apui-sr-only class, so it stays hidden in headless mode too (D-012).',
+			],
+			[
+				'name'        => 'start',
+				'element'     => 'span',
+				'description' => 'The value up to the kept end, cut with an ellipsis when the space runs out. aria-hidden: the label is the name.',
+			],
+			[
+				'name'        => 'end',
+				'element'     => 'span',
+				'description' => 'The kept end (the slug, or the last words). aria-hidden. Empty, and not shown, when the value is short.',
+			],
+			[
+				'name'        => 'tooltip',
+				'element'     => 'span',
+				'description' => 'The whole value in Tooltip\'s look (.apui-tooltip), shown while the value is cut, on hover after delay and at once on keyboard focus; Escape hides it. aria-hidden and never linked with aria-describedby, so the value isn\'t read twice. Hidden until shown.',
+			],
+		],
+		'slots'       => [],
+		'events'      => [
+			[
+				'name'        => 'truncated-change',
+				'description' => 'The value started or stopped being cut: on the first measure when it\'s cut, and whenever the width changes that. A bubbling DOM event whose detail is { truncated }; React and Vue callbacks get the boolean.',
+				'payload'     => '{ truncated: boolean }',
+			],
+		],
+		'a11y'        => [
+			'element'      => 'span',
+			'keyboard'     => [
+				[
+					'keys'   => 'Tab',
+					'action' => 'While the value is cut and not inside a control, the root is a tab stop and shows the Tooltip. Inside a link, button or widget cell, focusing that control shows it. A container with tabindex=-1, such as main or a dialog, is never taken for the control.',
+				],
+				[
+					'keys'   => 'Escape',
+					'action' => 'Hides the Tooltip.',
+				],
+			],
+			'requirements' => [ 'The whole value is the accessible name exactly once: the visually hidden label carries it, and the visible start and end are aria-hidden (as flex items, a name computed from them would read a space at the cut).', 'The Tooltip shows the whole value only while it\'s cut, on hover and on keyboard focus, stays while the pointer is over it (WCAG 1.4.13) and hides on Escape. It\'s aria-hidden and never a description.', 'A path is left to right and isolated in any page direction; text follows its own direction.', 'Values are rendered as text only: paths and titles come from visitors and are never markup.', 'Not color alone: the ellipsis marks the cut.' ],
+			'wcag'         => [ '1.3.1', '1.4.10', '1.4.13', '2.1.1', '2.4.7', '4.1.2' ],
+		],
+		'tokens'      => [ '--apui-surface-inverse', '--apui-text-inverse', '--apui-tooltip-radius', '--apui-z-tooltip', '--apui-radius-xs', '--apui-focus-ring-color', '--apui-focus-ring-width', '--apui-focus-ring-offset', '--apui-focus-ring-offset-color' ],
+		'fixture'     => [
+			'props'  => [
+				'value' => '/blog/2026/11/how-we-measure-engaged-time-without-cookies',
+			],
+			'states' => [ 'focus-visible' ],
+		],
+	],
 	'UserMenu'          => [
 		'name'        => 'UserMenu',
 		'description' => 'The account menu: an avatar button that opens a DropdownMenu with the person\'s identity, a workspace switcher, a theme control, your items and Log out, which always comes last. Composed from Avatar and DropdownMenu, on the same menu machine.',
@@ -14710,9 +21877,9 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'surface',
 				'type'        => 'enum',
-				'values'      => [ 'overlay', 'glass' ],
+				'values'      => [ 'overlay', 'glass-subtle', 'glass', 'glass-strong' ],
 				'default'     => 'overlay',
-				'description' => 'The menu\'s surface. Emitted as data-surface.',
+				'description' => 'The menu\'s surface. Emitted as data-surface. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder.',
 			],
 			[
 				'name'        => 'portal',
@@ -14866,7 +22033,7 @@ Bring **photo ID** and proof of income.
 					'action' => 'Closes the menu and returns focus to the trigger.',
 				],
 			],
-			'requirements' => [ 'The trigger is a button with aria-haspopup=menu, aria-expanded and the person\'s name as its accessible name, also when compact.', 'Workspace and theme options are menuitemradio in labelled groups, with aria-checked.', 'The theme options show icons; their names stay in the accessibility tree.', 'Log out is always the last item, after a separator.', 'The avatars inside are decorative: the trigger and the header already say the name.', 'Everything DropdownMenu requires: focus moves in on open and back to the trigger on close, stable ids in Livewire.' ],
+			'requirements' => [ 'The trigger is a button with aria-haspopup=menu, aria-expanded and the person\'s name as its accessible name, also when compact.', 'Workspace and theme options are menuitemradio in labeled groups, with aria-checked.', 'The theme options show icons; their names stay in the accessibility tree.', 'Log out is always the last item, after a separator.', 'The avatars inside are decorative: the trigger and the header already say the name.', 'Everything DropdownMenu requires: focus moves in on open and back to the trigger on close, stable ids in Livewire.' ],
 			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '2.1.1', '2.4.3', '2.4.7', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-button-radius', '--apui-state-hover', '--apui-text-default', '--apui-text-muted', '--apui-tabs-radius', '--apui-surface-sunken', '--apui-surface-raised', '--apui-border-muted', '--apui-focus-ring-color', '--apui-focus-ring-offset-color' ],
@@ -15027,6 +22194,298 @@ Bring **photo ID** and proof of income.
 			],
 			'parts'  => [],
 			'states' => [],
+		],
+	],
+	'WidgetFrame'       => [
+		'name'        => 'WidgetFrame',
+		'description' => 'The frame every report widget shares: a Card whose header holds the title, an optional scope line (site, range and comparison, with a link to the full report) and a read-only filter line, a status and the actions; then the body and a footer. Compact and full sizes, and the shared states at widget scale: loading, refreshing, stale, empty and error.',
+		'status'      => 'draft',
+		'issue'       => 178,
+		'rootClass'   => 'apui-widget-frame',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'widget-frame',
+				'capabilities' => [ 'actions, footer, loadingState, emptyState and errorState are also named slots' ],
+			],
+			'react'    => [
+				'name' => 'WidgetFrame',
+			],
+			'vue'      => [
+				'name'         => 'WidgetFrame',
+				'capabilities' => [ '#actions, #footer, #loading-state, #empty-state and #error-state slots' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'title',
+				'type'        => 'string',
+				'required'    => true,
+				'description' => 'The widget\'s name, such as "Top pages". It\'s the heading, and it names the root.',
+			],
+			[
+				'name'        => 'headingLevel',
+				'type'        => 'number',
+				'default'     => 3,
+				'description' => 'The title\'s heading level, 2 to 6, so the widget fits the page\'s outline: 2 for a widget on a host\'s own page, 3 under a report\'s page header.',
+			],
+			[
+				'name'        => 'description',
+				'type'        => 'node',
+				'description' => 'A line under the title, such as "Daily sessions".',
+			],
+			[
+				'name'        => 'scope',
+				'type'        => 'node',
+				'description' => 'What the numbers cover: the site, range and comparison, such as "acme.com · Last 28 days vs previous 28". Show it when the widget sits outside a report shell, where no global bar says it; inside the shell, leave it out.',
+			],
+			[
+				'name'        => 'reportHref',
+				'type'        => 'string',
+				'description' => 'A link to the full report, filtered the same way, at the end of the scope line. It renders as a Link.',
+			],
+			[
+				'name'        => 'reportLabel',
+				'type'        => 'string',
+				'default'     => 'Open report',
+				'description' => 'The report link\'s text, such as "Open in Analytics". Translate it: Livewire defaults it through __( \'Open report\' ).',
+			],
+			[
+				'name'        => 'filters',
+				'type'        => 'array',
+				'description' => 'The filters the numbers are narrowed by, read-only, as readable strings such as ["Country is United States"]. They show as one line after a filter icon, separated by middle dots.',
+			],
+			[
+				'name'        => 'filtersLabel',
+				'type'        => 'string',
+				'default'     => 'Filters',
+				'description' => 'Names the filter list for screen readers. Livewire defaults it through __( \'Filters\' ).',
+			],
+			[
+				'name'        => 'size',
+				'type'        => 'enum',
+				'values'      => [ 'compact', 'full' ],
+				'default'     => 'full',
+				'description' => 'full has the card padding and a heading-sized title; compact has 12px padding, a body-sized title and one-line scope and filter lines, for a sidebar or a row of small widgets. Emitted as data-size. The content chooses what to show at each size.',
+			],
+			[
+				'name'        => 'state',
+				'type'        => 'enum',
+				'values'      => [ 'ready', 'loading', 'refreshing', 'stale', 'empty', 'error' ],
+				'default'     => 'ready',
+				'description' => 'The data\'s state. loading shows loadingState (or skeleton lines) after 300ms, so fast queries never flash; refreshing keeps the old content, dimmed, under a progress line, with "Updating" in the header; stale keeps the content and shows staleLabel as a badge; empty and error replace the content. loading and refreshing set aria-busy on the root. Emitted as data-state.',
+			],
+			[
+				'name'        => 'refreshingLabel',
+				'type'        => 'string',
+				'default'     => 'Updating',
+				'description' => 'The status while refreshing, beside an xs spinner. Livewire defaults it through __( \'Updating\' ).',
+			],
+			[
+				'name'        => 'loadingLabel',
+				'type'        => 'string',
+				'default'     => 'Loading',
+				'description' => 'Hidden text in the loading state, since the skeleton is hidden from screen readers. Livewire defaults it through __( \'Loading\' ).',
+			],
+			[
+				'name'        => 'staleLabel',
+				'type'        => 'string',
+				'default'     => 'Processing',
+				'description' => 'The stale badge\'s text, such as "Processing" while the last hour still counts, or "Out of date". Say why and since when in the footer. Livewire defaults it through __( \'Processing\' ).',
+			],
+			[
+				'name'        => 'emptyText',
+				'type'        => 'string',
+				'default'     => 'No data for this period.',
+				'description' => 'The empty state\'s text. Livewire defaults it through __( \'No data for this period.\' ).',
+			],
+			[
+				'name'        => 'error',
+				'type'        => 'string',
+				'description' => 'The error state\'s message, such as "Couldn\'t load top pages." Shown with state error; errorState replaces it.',
+			],
+			[
+				'name'        => 'actions',
+				'type'        => 'node',
+				'description' => 'Controls at the end of the header, such as a chart and table switch or a DropdownMenu.',
+			],
+			[
+				'name'        => 'footer',
+				'type'        => 'node',
+				'description' => 'The footer row, such as "Last hour still counting · 2 min ago" or a link to more rows.',
+			],
+			[
+				'name'        => 'loadingState',
+				'type'        => 'node',
+				'description' => 'The loading state: Skeletons in the content\'s final shape (label line, value block, chart area, table rows at row height), so nothing jumps when data lands. Unset, three text lines.',
+			],
+			[
+				'name'        => 'emptyState',
+				'type'        => 'node',
+				'description' => 'The empty state\'s content, such as an EmptyState. Replaces emptyText.',
+			],
+			[
+				'name'        => 'errorState',
+				'type'        => 'node',
+				'description' => 'The error state\'s content, such as an Alert with a Retry button. Replaces the error message.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { body: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The frame, a Card\'s surface and edge. It carries data-size and data-state, aria-labelledby the title, and aria-busy while loading or refreshing.',
+			],
+			[
+				'name'        => 'header',
+				'element'     => 'div',
+				'description' => 'The title group, the status and the actions.',
+			],
+			[
+				'name'        => 'titleGroup',
+				'element'     => 'div',
+				'description' => 'The title, description, scope and filter lines.',
+			],
+			[
+				'name'        => 'title',
+				'element'     => 'h3',
+				'description' => 'The widget\'s heading, at headingLevel.',
+			],
+			[
+				'name'        => 'description',
+				'element'     => 'p',
+				'description' => 'The line under the title.',
+			],
+			[
+				'name'        => 'scope',
+				'element'     => 'p',
+				'description' => 'Site, range and comparison (scopeText), then the report link. In a compact widget it is one line: only scopeText is cut with an ellipsis, so the link keeps its whole label and focus ring.',
+			],
+			[
+				'name'        => 'scopeText',
+				'element'     => 'span',
+				'description' => 'The scope line\'s text, before the report link: site, range and comparison.',
+			],
+			[
+				'name'        => 'reportLink',
+				'element'     => 'a',
+				'description' => 'The link to the full report: a Link (.apui-link) with reportLabel.',
+			],
+			[
+				'name'        => 'filters',
+				'element'     => 'div',
+				'description' => 'The read-only filter line: the filter icon and the list.',
+			],
+			[
+				'name'        => 'filterIcon',
+				'element'     => 'span',
+				'description' => 'The filter icon, hidden from screen readers.',
+			],
+			[
+				'name'        => 'filterList',
+				'element'     => 'ul',
+				'description' => 'The filters as a list named with filtersLabel. The middle dots between items are generated and never read.',
+			],
+			[
+				'name'        => 'filter',
+				'element'     => 'li',
+				'description' => 'One filter, such as "Country is United States".',
+			],
+			[
+				'name'        => 'status',
+				'element'     => 'span',
+				'description' => 'Refreshing: an xs spinner and refreshingLabel. Stale: a soft info Badge with staleLabel.',
+			],
+			[
+				'name'        => 'actions',
+				'element'     => 'div',
+				'description' => 'The actions content at the end of the header.',
+			],
+			[
+				'name'        => 'progress',
+				'element'     => 'div',
+				'description' => 'The indeterminate 3px line over the body while refreshing. Hidden from screen readers; aria-busy and the status carry it. It stops, full width, under reduced motion.',
+			],
+			[
+				'name'        => 'body',
+				'element'     => 'div',
+				'description' => 'The content: a Stat, a Chart, a Table, a list. Dimmed while refreshing.',
+			],
+			[
+				'name'        => 'state',
+				'element'     => 'div',
+				'description' => 'Loading, empty or error in the body, in place of the content (data-state).',
+				'fixture'     => [
+					'state' => 'error',
+					'error' => 'Couldn\'t load top pages.',
+				],
+			],
+			[
+				'name'        => 'footer',
+				'element'     => 'div',
+				'description' => 'The footer row, separated by an edge.',
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'default',
+				'description' => 'The widget\'s content.',
+			],
+			[
+				'name'        => 'description',
+				'description' => 'Rich content for the line under the title.',
+			],
+			[
+				'name'        => 'scope',
+				'description' => 'Rich content for the scope line.',
+			],
+			[
+				'name'        => 'actions',
+				'description' => 'Replaces the actions prop.',
+			],
+			[
+				'name'        => 'footer',
+				'description' => 'Replaces the footer prop.',
+			],
+			[
+				'name'        => 'loadingState',
+				'description' => 'Replaces the loadingState prop.',
+			],
+			[
+				'name'        => 'emptyState',
+				'description' => 'Replaces the emptyState prop.',
+			],
+			[
+				'name'        => 'errorState',
+				'description' => 'Replaces the errorState prop.',
+			],
+		],
+		'events'      => [],
+		'a11y'        => [
+			'element'      => 'div',
+			'requirements' => [ 'The title is a real heading at headingLevel, and it names the root (aria-labelledby).', 'loading and refreshing set aria-busy on the root. The frame never announces: the page\'s Announcer says when new numbers land.', 'The loading skeleton is hidden from screen readers; loadingLabel is the state\'s hidden text.', 'Refreshing keeps the old content in place, dimmed, until the new content replaces it in one paint, so nothing moves; the dimmed values are a passing state, marked busy, and the status reads refreshingLabel.', 'The filter line is a list named with filtersLabel; its separators are never read. The scope and filters are text, never color alone.', 'Empty and error are text; the error keeps 4.5:1 in --apui-color-error-text.', 'The progress line is hidden from screen readers, stops under reduced motion, and is Highlight in forced colors.' ],
+			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.2.2', '2.4.6', '4.1.2' ],
+		],
+		'tokens'      => [ '--apui-border-muted', '--apui-border-width', '--apui-card-padding', '--apui-card-radius', '--apui-color-error-text', '--apui-color-primary', '--apui-color-primary-soft', '--apui-elevation-raised', '--apui-font-family-sans', '--apui-font-weight-semibold', '--apui-icon-size-md', '--apui-icon-size-sm', '--apui-motion-duration-fast', '--apui-motion-ease-standard', '--apui-radius-full', '--apui-surface-default', '--apui-text-default', '--apui-text-muted', '--apui-type-body-md-font-size', '--apui-type-body-md-line-height', '--apui-type-body-sm-font-size', '--apui-type-body-sm-line-height', '--apui-type-caption-font-size', '--apui-type-caption-line-height', '--apui-type-heading-sm-font-size', '--apui-type-heading-sm-line-height' ],
+		'fixture'     => [
+			'content' => '10,584 sessions',
+			'props'   => [
+				'title' => 'Top pages',
+			],
+			'parts'   => [
+				'description' => 'Sessions by page',
+				'scope'       => 'acme.com · Last 28 days vs previous 28',
+				'reportHref'  => '#pages',
+				'filters'     => [ 'Country is United States' ],
+				'actions'     => 'Menu',
+				'footer'      => 'Updated 2 minutes ago',
+				'state'       => 'refreshing',
+			],
+			'states'  => [],
 		],
 	],
 ];

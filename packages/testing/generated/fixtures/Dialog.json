@@ -187,6 +187,22 @@
       "content": "They'll get an email with a link to join the project."
     },
     {
+      "id": "size=md surface=glass-subtle state=default",
+      "props": {
+        "open": true,
+        "modal": false,
+        "portal": false,
+        "title": "Invite member",
+        "description": "Members can edit every listing.",
+        "icon": "user",
+        "footer": "Send invite",
+        "size": "md",
+        "surface": "glass-subtle"
+      },
+      "state": "default",
+      "content": "They'll get an email with a link to join the project."
+    },
+    {
       "id": "size=md surface=glass state=default",
       "props": {
         "open": true,
@@ -198,6 +214,22 @@
         "footer": "Send invite",
         "size": "md",
         "surface": "glass"
+      },
+      "state": "default",
+      "content": "They'll get an email with a link to join the project."
+    },
+    {
+      "id": "size=md surface=glass-strong state=default",
+      "props": {
+        "open": true,
+        "modal": false,
+        "portal": false,
+        "title": "Invite member",
+        "description": "Members can edit every listing.",
+        "icon": "user",
+        "footer": "Send invite",
+        "size": "md",
+        "surface": "glass-strong"
       },
       "state": "default",
       "content": "They'll get an email with a link to join the project."

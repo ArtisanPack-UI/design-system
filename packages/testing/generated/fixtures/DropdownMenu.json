@@ -66,6 +66,59 @@
       "content": null
     },
     {
+      "id": "surface=glass-subtle state=default",
+      "props": {
+        "open": true,
+        "portal": false,
+        "label": "Options",
+        "items": [
+          {
+            "type": "group",
+            "label": "Listing",
+            "items": [
+              {
+                "value": "edit",
+                "label": "Edit",
+                "icon": "pencil",
+                "shortcut": "E"
+              },
+              {
+                "value": "duplicate",
+                "label": "Duplicate",
+                "icon": "copy"
+              },
+              {
+                "value": "archive",
+                "label": "Archive",
+                "disabled": true
+              }
+            ]
+          },
+          {
+            "type": "separator"
+          },
+          {
+            "type": "checkbox",
+            "value": "grid",
+            "label": "Show grid",
+            "checked": true
+          },
+          {
+            "type": "separator"
+          },
+          {
+            "value": "delete",
+            "label": "Delete",
+            "icon": "trash",
+            "color": "error"
+          }
+        ],
+        "surface": "glass-subtle"
+      },
+      "state": "default",
+      "content": null
+    },
+    {
       "id": "surface=glass state=default",
       "props": {
         "open": true,
@@ -114,6 +167,59 @@
           }
         ],
         "surface": "glass"
+      },
+      "state": "default",
+      "content": null
+    },
+    {
+      "id": "surface=glass-strong state=default",
+      "props": {
+        "open": true,
+        "portal": false,
+        "label": "Options",
+        "items": [
+          {
+            "type": "group",
+            "label": "Listing",
+            "items": [
+              {
+                "value": "edit",
+                "label": "Edit",
+                "icon": "pencil",
+                "shortcut": "E"
+              },
+              {
+                "value": "duplicate",
+                "label": "Duplicate",
+                "icon": "copy"
+              },
+              {
+                "value": "archive",
+                "label": "Archive",
+                "disabled": true
+              }
+            ]
+          },
+          {
+            "type": "separator"
+          },
+          {
+            "type": "checkbox",
+            "value": "grid",
+            "label": "Show grid",
+            "checked": true
+          },
+          {
+            "type": "separator"
+          },
+          {
+            "value": "delete",
+            "label": "Delete",
+            "icon": "trash",
+            "color": "error"
+          }
+        ],
+        "surface": "glass-strong"
       },
       "state": "default",
       "content": null

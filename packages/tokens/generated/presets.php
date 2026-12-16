@@ -245,6 +245,45 @@ return [
 						'high-contrast' => '#000000',
 					],
 				],
+				'surface.glass-subtle'          => [
+					'changed'  => true,
+					'value'    => [
+						'light'         => 'oklch(99% 0.006 151.88 / 0.72)',
+						'dark'          => 'oklch(23% 0.01 151.88 / 0.62)',
+						'high-contrast' => 'var(--apui-surface-glass)',
+					],
+					'resolved' => [
+						'light'         => 'oklch(99% 0.006 151.88 / 0.72)',
+						'dark'          => 'oklch(23% 0.01 151.88 / 0.62)',
+						'high-contrast' => '#ffffff',
+					],
+				],
+				'surface.glass-strong'          => [
+					'changed'  => true,
+					'value'    => [
+						'light'         => 'oklch(99% 0.006 151.88 / 0.88)',
+						'dark'          => 'oklch(23% 0.01 151.88 / 0.88)',
+						'high-contrast' => 'var(--apui-surface-glass)',
+					],
+					'resolved' => [
+						'light'         => 'oklch(99% 0.006 151.88 / 0.88)',
+						'dark'          => 'oklch(23% 0.01 151.88 / 0.88)',
+						'high-contrast' => '#ffffff',
+					],
+				],
+				'surface.glass-inset'           => [
+					'changed'  => true,
+					'value'    => [
+						'light'         => 'oklch(23% 0.01 151.88 / 0.03)',
+						'dark'          => 'oklch(0% 0 0 / 0.22)',
+						'high-contrast' => 'var(--apui-gray-50)',
+					],
+					'resolved' => [
+						'light'         => 'oklch(23% 0.01 151.88 / 0.03)',
+						'dark'          => 'oklch(0% 0 0 / 0.22)',
+						'high-contrast' => '#f3f8f4',
+					],
+				],
 				'text.default'                  => [
 					'changed'  => false,
 					'value'    => [
@@ -362,6 +401,19 @@ return [
 						'high-contrast' => '#000000',
 					],
 				],
+				'border.default-glass'          => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-600)',
+						'dark'          => 'var(--apui-gray-400)',
+						'high-contrast' => 'var(--apui-gray-1000)',
+					],
+					'resolved' => [
+						'light'         => '#646664',
+						'dark'          => '#9d9f9d',
+						'high-contrast' => '#000000',
+					],
+				],
 				'focus-ring.color'              => [
 					'changed'  => false,
 					'value'    => [
@@ -427,6 +479,19 @@ return [
 						'high-contrast' => 'oklch(0% 0 0 / 0.7)',
 					],
 				],
+				'backdrop-scrim'                => [
+					'changed'  => true,
+					'value'    => [
+						'light'         => 'oklch(97% 0.006 151.88 / 0.45)',
+						'dark'          => 'oklch(12% 0.01 151.88 / 0.45)',
+						'high-contrast' => 'oklch(0% 0 0 / 0)',
+					],
+					'resolved' => [
+						'light'         => 'oklch(97% 0.006 151.88 / 0.45)',
+						'dark'          => 'oklch(12% 0.01 151.88 / 0.45)',
+						'high-contrast' => 'oklch(0% 0 0 / 0)',
+					],
+				],
 				'selected.bg'                   => [
 					'changed'  => false,
 					'value'    => [
@@ -453,6 +518,32 @@ return [
 						'high-contrast' => '#0d5029',
 					],
 				],
+				'chart.other-glass'             => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-600)',
+						'dark'          => 'var(--apui-gray-400)',
+						'high-contrast' => 'var(--apui-gray-600)',
+					],
+					'resolved' => [
+						'light'         => '#646664',
+						'dark'          => '#9d9f9d',
+						'high-contrast' => '#646664',
+					],
+				],
+				'chart.hatch-glass'             => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-600)',
+						'dark'          => 'var(--apui-gray-400)',
+						'high-contrast' => 'var(--apui-gray-700)',
+					],
+					'resolved' => [
+						'light'         => '#646664',
+						'dark'          => '#9d9f9d',
+						'high-contrast' => '#4b514d',
+					],
+				],
 				'chart.grid'                    => [
 					'changed'  => false,
 					'value'    => [
@@ -477,6 +568,227 @@ return [
 						'light'         => '#646664',
 						'dark'          => '#bcbebc',
 						'high-contrast' => '#3b413d',
+					],
+				],
+				'chart.comparison'              => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-600)',
+						'dark'          => 'var(--apui-gray-400)',
+						'high-contrast' => 'var(--apui-gray-700)',
+					],
+					'resolved' => [
+						'light'         => '#646664',
+						'dark'          => '#9d9f9d',
+						'high-contrast' => '#4b514d',
+					],
+				],
+				'chart.other'                   => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-500)',
+						'dark'          => 'var(--apui-gray-500)',
+						'high-contrast' => 'var(--apui-gray-600)',
+					],
+					'resolved' => [
+						'light'         => '#7d817d',
+						'dark'          => '#7d817d',
+						'high-contrast' => '#646664',
+					],
+				],
+				'chart.hatch'                   => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-500)',
+						'dark'          => 'var(--apui-gray-500)',
+						'high-contrast' => 'var(--apui-gray-700)',
+					],
+					'resolved' => [
+						'light'         => '#7d817d',
+						'dark'          => '#7d817d',
+						'high-contrast' => '#4b514d',
+					],
+				],
+				'chart.pattern'                 => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-surface-default)',
+						'dark'          => 'var(--apui-surface-default)',
+						'high-contrast' => 'var(--apui-surface-default)',
+					],
+					'resolved' => [
+						'light'         => '#fbfcfb',
+						'dark'          => '#181e1a',
+						'high-contrast' => '#ffffff',
+					],
+				],
+				'chart.sequential.1'            => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-steel-100)',
+						'dark'          => 'var(--apui-steel-900)',
+						'high-contrast' => 'var(--apui-steel-100)',
+					],
+					'resolved' => [
+						'light'         => '#deeee0',
+						'dark'          => '#05381a',
+						'high-contrast' => '#deeee0',
+					],
+				],
+				'chart.sequential.2'            => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-steel-300)',
+						'dark'          => 'var(--apui-steel-700)',
+						'high-contrast' => 'var(--apui-steel-300)',
+					],
+					'resolved' => [
+						'light'         => '#97cea5',
+						'dark'          => '#1f6f3d',
+						'high-contrast' => '#97cea5',
+					],
+				],
+				'chart.sequential.3'            => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-steel-500)',
+						'dark'          => 'var(--apui-steel-500)',
+						'high-contrast' => 'var(--apui-steel-500)',
+					],
+					'resolved' => [
+						'light'         => '#4d9864',
+						'dark'          => '#4d9864',
+						'high-contrast' => '#4d9864',
+					],
+				],
+				'chart.sequential.4'            => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-steel-700)',
+						'dark'          => 'var(--apui-steel-300)',
+						'high-contrast' => 'var(--apui-steel-700)',
+					],
+					'resolved' => [
+						'light'         => '#1f6f3d',
+						'dark'          => '#97cea5',
+						'high-contrast' => '#1f6f3d',
+					],
+				],
+				'chart.sequential.5'            => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-steel-900)',
+						'dark'          => 'var(--apui-steel-100)',
+						'high-contrast' => 'var(--apui-steel-900)',
+					],
+					'resolved' => [
+						'light'         => '#05381a',
+						'dark'          => '#deeee0',
+						'high-contrast' => '#05381a',
+					],
+				],
+				'chart.sequential.1-foreground' => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-900)',
+						'dark'          => 'var(--apui-gray-50)',
+						'high-contrast' => 'var(--apui-gray-1000)',
+					],
+					'resolved' => [
+						'light'         => '#232824',
+						'dark'          => '#f3f8f4',
+						'high-contrast' => '#000000',
+					],
+				],
+				'chart.sequential.2-foreground' => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-900)',
+						'dark'          => 'var(--apui-gray-50)',
+						'high-contrast' => 'var(--apui-gray-1000)',
+					],
+					'resolved' => [
+						'light'         => '#232824',
+						'dark'          => '#f3f8f4',
+						'high-contrast' => '#000000',
+					],
+				],
+				'chart.sequential.3-foreground' => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-1000)',
+						'dark'          => 'var(--apui-gray-925)',
+						'high-contrast' => 'var(--apui-gray-1000)',
+					],
+					'resolved' => [
+						'light'         => '#000000',
+						'dark'          => '#181e1a',
+						'high-contrast' => '#000000',
+					],
+				],
+				'chart.sequential.4-foreground' => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-25)',
+						'dark'          => 'var(--apui-gray-925)',
+						'high-contrast' => 'var(--apui-gray-0)',
+					],
+					'resolved' => [
+						'light'         => '#fbfcfb',
+						'dark'          => '#181e1a',
+						'high-contrast' => '#ffffff',
+					],
+				],
+				'chart.sequential.5-foreground' => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-25)',
+						'dark'          => 'var(--apui-gray-925)',
+						'high-contrast' => 'var(--apui-gray-0)',
+					],
+					'resolved' => [
+						'light'         => '#fbfcfb',
+						'dark'          => '#181e1a',
+						'high-contrast' => '#ffffff',
+					],
+				],
+				'chart.diverging.3'             => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-150)',
+						'dark'          => 'var(--apui-gray-800)',
+						'high-contrast' => 'var(--apui-gray-150)',
+					],
+					'resolved' => [
+						'light'         => '#e3e5e3',
+						'dark'          => '#3b413d',
+						'high-contrast' => '#e3e5e3',
+					],
+				],
+				'chart.diverging.4'             => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-steel-300)',
+						'dark'          => 'var(--apui-steel-700)',
+						'high-contrast' => 'var(--apui-steel-300)',
+					],
+					'resolved' => [
+						'light'         => '#97cea5',
+						'dark'          => '#1f6f3d',
+						'high-contrast' => '#97cea5',
+					],
+				],
+				'chart.diverging.5'             => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-steel-700)',
+						'dark'          => 'var(--apui-steel-300)',
+						'high-contrast' => 'var(--apui-steel-800)',
+					],
+					'resolved' => [
+						'light'         => '#1f6f3d',
+						'dark'          => '#97cea5',
+						'high-contrast' => '#0d5029',
 					],
 				],
 				'syntax.keyword'                => [
@@ -593,6 +905,19 @@ return [
 					'resolved' => [
 						'light'         => '#1f6f3d',
 						'dark'          => '#6ab57f',
+						'high-contrast' => '#0d5029',
+					],
+				],
+				'color.primary-text-glass'      => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-steel-800)',
+						'dark'          => 'var(--apui-steel-300)',
+						'high-contrast' => 'var(--apui-steel-800)',
+					],
+					'resolved' => [
+						'light'         => '#0d5029',
+						'dark'          => '#97cea5',
 						'high-contrast' => '#0d5029',
 					],
 				],
@@ -713,6 +1038,19 @@ return [
 						'high-contrast' => '#000000',
 					],
 				],
+				'color.neutral-text-glass'      => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-800)',
+						'dark'          => 'var(--apui-gray-200)',
+						'high-contrast' => 'var(--apui-gray-1000)',
+					],
+					'resolved' => [
+						'light'         => '#3b413d',
+						'dark'          => '#d5dad6',
+						'high-contrast' => '#000000',
+					],
+				],
 				'color.success-foreground'      => [
 					'changed'  => false,
 					'value'    => [
@@ -806,6 +1144,11 @@ return [
 					'changed'  => true,
 					'value'    => '56px',
 					'resolved' => '56px',
+				],
+				'nav.item-height-compact'       => [
+					'changed'  => false,
+					'value'    => 'var(--apui-control-height-sm)',
+					'resolved' => '32px',
 				],
 				'font-family.sans'              => [
 					'changed'  => true,
@@ -1021,6 +1364,15 @@ return [
 						'comfortable' => '32px',
 					],
 				],
+				'dashboard.gap'                 => [
+					'changed'  => false,
+					'value'    => 'var(--apui-panel-gap)',
+					'resolved' => [
+						'compact'     => '8px',
+						'default'     => '16px',
+						'comfortable' => '16px',
+					],
+				],
 				'dialog.radius'                 => [
 					'changed'  => false,
 					'value'    => 'var(--apui-radius-overlay)',
@@ -1123,6 +1475,19 @@ return [
 						'comfortable' => '56px',
 					],
 				],
+				'nav.item-height'               => [
+					'changed'  => false,
+					'value'    => [
+						'compact'     => 'var(--apui-nav-item-height-compact)',
+						'default'     => 'var(--apui-control-height-md)',
+						'comfortable' => 'var(--apui-nav-item-height-comfortable)',
+					],
+					'resolved' => [
+						'compact'     => '32px',
+						'default'     => '40px',
+						'comfortable' => '44px',
+					],
+				],
 				'surface.page'                  => [
 					'changed'  => true,
 					'value'    => [
@@ -1214,6 +1579,19 @@ return [
 						'high-contrast' => '#4c5055',
 					],
 				],
+				'chart.pattern'                 => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-surface-default)',
+						'dark'          => 'var(--apui-surface-default)',
+						'high-contrast' => 'var(--apui-surface-default)',
+					],
+					'resolved' => [
+						'light'         => '#ffffff',
+						'dark'          => '#191d22',
+						'high-contrast' => '#ffffff',
+					],
+				],
 				'color.primary'                 => [
 					'changed'  => true,
 					'value'    => [
@@ -1301,6 +1679,19 @@ return [
 					],
 					'resolved' => [
 						'light'         => '#4c5055',
+						'dark'          => '#d6d9dd',
+						'high-contrast' => '#000000',
+					],
+				],
+				'color.primary-text-glass'      => [
+					'changed'  => true,
+					'value'    => [
+						'light'         => 'var(--apui-color-neutral-text-glass)',
+						'dark'          => 'var(--apui-color-neutral-text-glass)',
+						'high-contrast' => 'var(--apui-color-neutral-text-glass)',
+					],
+					'resolved' => [
+						'light'         => '#3c4045',
 						'dark'          => '#d6d9dd',
 						'high-contrast' => '#000000',
 					],
@@ -1467,6 +1858,11 @@ return [
 					'changed'  => true,
 					'value'    => '44px',
 					'resolved' => '44px',
+				],
+				'nav.item-height-compact'       => [
+					'changed'  => false,
+					'value'    => 'var(--apui-control-height-sm)',
+					'resolved' => '26px',
 				],
 				'font-family.sans'              => [
 					'changed'  => true,
@@ -1672,6 +2068,15 @@ return [
 					'value'    => 'var(--apui-radius-xs)',
 					'resolved' => '2px',
 				],
+				'dashboard.gap'                 => [
+					'changed'  => false,
+					'value'    => 'var(--apui-panel-gap)',
+					'resolved' => [
+						'compact'     => '8px',
+						'default'     => '16px',
+						'comfortable' => '16px',
+					],
+				],
 				'dialog.radius'                 => [
 					'changed'  => false,
 					'value'    => 'var(--apui-radius-overlay)',
@@ -1784,6 +2189,19 @@ return [
 						'comfortable' => '44px',
 					],
 				],
+				'nav.item-height'               => [
+					'changed'  => false,
+					'value'    => [
+						'compact'     => 'var(--apui-nav-item-height-compact)',
+						'default'     => 'var(--apui-control-height-md)',
+						'comfortable' => 'var(--apui-nav-item-height-comfortable)',
+					],
+					'resolved' => [
+						'compact'     => '26px',
+						'default'     => '32px',
+						'comfortable' => '44px',
+					],
+				],
 				'surface.sunken'                => [
 					'changed'  => false,
 					'value'    => [
@@ -1860,6 +2278,19 @@ return [
 						'light'         => '#262626',
 						'dark'          => '#f7f7f7',
 						'high-contrast' => '#000000',
+					],
+				],
+				'surface.glass-inset'           => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'oklch(23% 0.01 250 / 0.03)',
+						'dark'          => 'oklch(0% 0 0 / 0.22)',
+						'high-contrast' => 'var(--apui-gray-50)',
+					],
+					'resolved' => [
+						'light'         => 'oklch(23% 0.01 250 / 0.03)',
+						'dark'          => 'oklch(0% 0 0 / 0.22)',
+						'high-contrast' => '#f7f7f7',
 					],
 				],
 				'text.default'                  => [
@@ -1979,6 +2410,19 @@ return [
 						'high-contrast' => '#000000',
 					],
 				],
+				'border.default-glass'          => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-600)',
+						'dark'          => 'var(--apui-gray-400)',
+						'high-contrast' => 'var(--apui-gray-1000)',
+					],
+					'resolved' => [
+						'light'         => '#666666',
+						'dark'          => '#9f9f9f',
+						'high-contrast' => '#000000',
+					],
+				],
 				'focus-ring.color'              => [
 					'changed'  => true,
 					'value'    => [
@@ -2018,6 +2462,32 @@ return [
 						'high-contrast' => '#eef6ff',
 					],
 				],
+				'chart.other-glass'             => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-600)',
+						'dark'          => 'var(--apui-gray-400)',
+						'high-contrast' => 'var(--apui-gray-600)',
+					],
+					'resolved' => [
+						'light'         => '#666666',
+						'dark'          => '#9f9f9f',
+						'high-contrast' => '#666666',
+					],
+				],
+				'chart.hatch-glass'             => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-600)',
+						'dark'          => 'var(--apui-gray-400)',
+						'high-contrast' => 'var(--apui-gray-700)',
+					],
+					'resolved' => [
+						'light'         => '#666666',
+						'dark'          => '#9f9f9f',
+						'high-contrast' => '#505050',
+					],
+				],
 				'chart.grid'                    => [
 					'changed'  => false,
 					'value'    => [
@@ -2042,6 +2512,136 @@ return [
 						'light'         => '#666666',
 						'dark'          => '#bebebe',
 						'high-contrast' => '#404040',
+					],
+				],
+				'chart.comparison'              => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-600)',
+						'dark'          => 'var(--apui-gray-400)',
+						'high-contrast' => 'var(--apui-gray-700)',
+					],
+					'resolved' => [
+						'light'         => '#666666',
+						'dark'          => '#9f9f9f',
+						'high-contrast' => '#505050',
+					],
+				],
+				'chart.other'                   => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-500)',
+						'dark'          => 'var(--apui-gray-500)',
+						'high-contrast' => 'var(--apui-gray-600)',
+					],
+					'resolved' => [
+						'light'         => '#808080',
+						'dark'          => '#808080',
+						'high-contrast' => '#666666',
+					],
+				],
+				'chart.hatch'                   => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-500)',
+						'dark'          => 'var(--apui-gray-500)',
+						'high-contrast' => 'var(--apui-gray-700)',
+					],
+					'resolved' => [
+						'light'         => '#808080',
+						'dark'          => '#808080',
+						'high-contrast' => '#505050',
+					],
+				],
+				'chart.pattern'                 => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-surface-default)',
+						'dark'          => 'var(--apui-surface-default)',
+						'high-contrast' => 'var(--apui-surface-default)',
+					],
+					'resolved' => [
+						'light'         => '#fcfcfc',
+						'dark'          => '#1d1d1d',
+						'high-contrast' => '#ffffff',
+					],
+				],
+				'chart.sequential.1-foreground' => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-900)',
+						'dark'          => 'var(--apui-gray-50)',
+						'high-contrast' => 'var(--apui-gray-1000)',
+					],
+					'resolved' => [
+						'light'         => '#262626',
+						'dark'          => '#f7f7f7',
+						'high-contrast' => '#000000',
+					],
+				],
+				'chart.sequential.2-foreground' => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-900)',
+						'dark'          => 'var(--apui-gray-50)',
+						'high-contrast' => 'var(--apui-gray-1000)',
+					],
+					'resolved' => [
+						'light'         => '#262626',
+						'dark'          => '#f7f7f7',
+						'high-contrast' => '#000000',
+					],
+				],
+				'chart.sequential.3-foreground' => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-1000)',
+						'dark'          => 'var(--apui-gray-925)',
+						'high-contrast' => 'var(--apui-gray-1000)',
+					],
+					'resolved' => [
+						'light'         => '#000000',
+						'dark'          => '#1d1d1d',
+						'high-contrast' => '#000000',
+					],
+				],
+				'chart.sequential.4-foreground' => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-25)',
+						'dark'          => 'var(--apui-gray-925)',
+						'high-contrast' => 'var(--apui-gray-0)',
+					],
+					'resolved' => [
+						'light'         => '#fcfcfc',
+						'dark'          => '#1d1d1d',
+						'high-contrast' => '#ffffff',
+					],
+				],
+				'chart.sequential.5-foreground' => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-25)',
+						'dark'          => 'var(--apui-gray-925)',
+						'high-contrast' => 'var(--apui-gray-0)',
+					],
+					'resolved' => [
+						'light'         => '#fcfcfc',
+						'dark'          => '#1d1d1d',
+						'high-contrast' => '#ffffff',
+					],
+				],
+				'chart.diverging.3'             => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-150)',
+						'dark'          => 'var(--apui-gray-800)',
+						'high-contrast' => 'var(--apui-gray-150)',
+					],
+					'resolved' => [
+						'light'         => '#e4e4e4',
+						'dark'          => '#404040',
+						'high-contrast' => '#e4e4e4',
 					],
 				],
 				'syntax.comment'                => [
@@ -2132,6 +2732,19 @@ return [
 					'resolved' => [
 						'light'         => '#1f53b8',
 						'dark'          => '#72a3fe',
+						'high-contrast' => '#01477d',
+					],
+				],
+				'color.primary-text-glass'      => [
+					'changed'  => true,
+					'value'    => [
+						'light'         => '#1f53b8',
+						'dark'          => 'var(--apui-color-primary-hover)',
+						'high-contrast' => 'var(--apui-steel-800)',
+					],
+					'resolved' => [
+						'light'         => '#1f53b8',
+						'dark'          => '#a0c1fe',
 						'high-contrast' => '#01477d',
 					],
 				],
@@ -2248,6 +2861,19 @@ return [
 					],
 					'resolved' => [
 						'light'         => '#505050',
+						'dark'          => '#d9d9d9',
+						'high-contrast' => '#000000',
+					],
+				],
+				'color.neutral-text-glass'      => [
+					'changed'  => false,
+					'value'    => [
+						'light'         => 'var(--apui-gray-800)',
+						'dark'          => 'var(--apui-gray-200)',
+						'high-contrast' => 'var(--apui-gray-1000)',
+					],
+					'resolved' => [
+						'light'         => '#404040',
 						'dark'          => '#d9d9d9',
 						'high-contrast' => '#000000',
 					],

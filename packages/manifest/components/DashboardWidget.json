@@ -1,0 +1,265 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "name": "DashboardWidget",
+  "description": "A widget's frame on a DashboardGrid: a card with a header (title, description and actions), a body and a footer, a loading, empty or error state, and in edit mode a grip, a size chip, a remove button and a resize handle.",
+  "status": "draft",
+  "issue": 153,
+  "rootClass": "apui-dashboard-widget",
+  "stacks": {
+    "livewire": {
+      "name": "dashboard-widget",
+      "capabilities": [
+        "Reads editing, the sizes and the strings from the enclosing dashboard-grid through @aware; actions, footer, emptyState and errorState are also named slots"
+      ]
+    },
+    "react": {
+      "name": "DashboardWidget",
+      "capabilities": [
+        "Reads editing, the sizes and the strings from the enclosing DashboardGrid's context"
+      ]
+    },
+    "vue": {
+      "name": "DashboardWidget",
+      "capabilities": [
+        "Reads editing, the sizes and the strings from the enclosing DashboardGrid through inject; #actions, #footer, #empty-state and #error-state slots"
+      ]
+    }
+  },
+  "props": [
+    {
+      "name": "widgetId",
+      "type": "string",
+      "required": true,
+      "description": "The widget's id in the grid's layout, rendered as data-widget-id."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "description": "The widget's name. It names the widget, its grip (\"Move Revenue\") and its remove button, and the announcements use it."
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "description": "A line under the title, such as \"This month\"."
+    },
+    {
+      "name": "sizes",
+      "type": "array",
+      "description": "The names of the grid's sizes this widget supports, such as ['s', 'm']. Unset, it supports them all."
+    },
+    {
+      "name": "editing",
+      "type": "boolean",
+      "description": "Shows the edit tools. Inside a DashboardGrid it follows the grid's editing; set it only for a widget rendered on its own."
+    },
+    {
+      "name": "removable",
+      "type": "boolean",
+      "default": true,
+      "description": "In edit mode, shows the remove button and lets Delete remove it. Turn it off for a widget the dashboard always has."
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "default": false,
+      "description": "Shows the loading state in the body and sets aria-busy on the root."
+    },
+    {
+      "name": "empty",
+      "type": "boolean",
+      "default": false,
+      "description": "Shows the empty state in the body: emptyState, or emptyText."
+    },
+    {
+      "name": "emptyText",
+      "type": "string",
+      "default": "Nothing to show yet.",
+      "description": "The empty state's text. Translate it: Livewire defaults it through __( 'Nothing to show yet.' )."
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "description": "Shows the error state in the body with this message, such as \"Couldn't load revenue.\" errorState replaces the message."
+    },
+    {
+      "name": "actions",
+      "type": "node",
+      "description": "Content at the end of the header, such as a DropdownMenu of the widget's actions. It stays usable in edit mode."
+    },
+    {
+      "name": "footer",
+      "type": "node",
+      "description": "Content in the footer, such as \"Updated 2 minutes ago\" or a link to the full report."
+    },
+    {
+      "name": "emptyState",
+      "type": "node",
+      "description": "The empty state's content, such as an EmptyState with a button that adds data. Replaces emptyText."
+    },
+    {
+      "name": "errorState",
+      "type": "node",
+      "description": "The error state's content, such as an Alert with a retry button. Replaces the error message."
+    },
+    {
+      "name": "classes",
+      "type": "object",
+      "description": "Extra classes per part, such as { body: '…' }."
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "element": "div",
+      "description": "The frame (role=listitem), placed on the grid by --apui-_col, --apui-_row, --apui-_w and --apui-_h. It carries data-size, data-sizes and, while it's moved, data-grabbed, data-dragging or data-resizing."
+    },
+    {
+      "name": "header",
+      "element": "div",
+      "description": "The top row: grip, titles, size chip, actions and remove. In edit mode it's also a drag handle, except over its buttons and actions."
+    },
+    {
+      "name": "grip",
+      "element": "button",
+      "description": "The move handle, in edit mode: named \"Move {title}\", described by the instructions, aria-pressed while held from the keyboard."
+    },
+    {
+      "name": "titleGroup",
+      "element": "div",
+      "description": "The title and description."
+    },
+    {
+      "name": "title",
+      "element": "h3",
+      "description": "The widget's title."
+    },
+    {
+      "name": "description",
+      "element": "p",
+      "description": "The line under the title."
+    },
+    {
+      "name": "sizeChip",
+      "element": "button",
+      "description": "The current size's label, such as Medium, in edit mode. A button (type=button) named \"Change size of {title}, now {size}\" (the grid's sizeButton string) that steps to the next supported size, wrapping to the smallest: resizing without dragging."
+    },
+    {
+      "name": "actions",
+      "element": "div",
+      "description": "The actions content at the end of the header."
+    },
+    {
+      "name": "remove",
+      "element": "button",
+      "description": "Removes the widget, in edit mode when it's removable: named \"Remove {title}\"."
+    },
+    {
+      "name": "body",
+      "element": "div",
+      "description": "The content; inert in edit mode. It scrolls when the content is taller than the widget."
+    },
+    {
+      "name": "state",
+      "element": "div",
+      "description": "Loading, empty or error, in place of the content (data-state)."
+    },
+    {
+      "name": "footer",
+      "element": "div",
+      "description": "The footer content."
+    },
+    {
+      "name": "resize",
+      "element": "span",
+      "description": "The resize handle in the end corner, in edit mode. aria-hidden: Shift and the arrow keys resize from the grip."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "description": "The widget's content: a Stat, a Chart, a Table, a list."
+    },
+    {
+      "name": "actions",
+      "description": "Replaces the actions prop."
+    },
+    {
+      "name": "footer",
+      "description": "Replaces the footer prop."
+    },
+    {
+      "name": "emptyState",
+      "description": "Replaces the emptyState prop."
+    },
+    {
+      "name": "errorState",
+      "description": "Replaces the errorState prop."
+    }
+  ],
+  "a11y": {
+    "role": "listitem",
+    "element": "div",
+    "requirements": [
+      "The root is a listitem in the grid's list, labeled by its title.",
+      "The grip, the size chip and the remove button are buttons named after the title; the resize handle is aria-hidden, since Shift and the arrow keys resize from the grip and a click on the size chip steps the size.",
+      "In edit mode the body is inert, so a drag never clicks the content and the tab order is only the edit tools.",
+      "Loading sets aria-busy on the root; the empty and error states are text, never color alone, and the error keeps 4.5:1.",
+      "The grip, size chip, remove button and resize handle are at least 24px, and 44px in comfortable density."
+    ],
+    "wcag": ["1.3.1", "1.4.1", "1.4.3", "2.5.7", "2.5.8", "4.1.2"]
+  },
+  "tokens": [
+    "--apui-border-default",
+    "--apui-border-muted",
+    "--apui-border-width",
+    "--apui-card-padding",
+    "--apui-card-radius",
+    "--apui-color-error-text",
+    "--apui-color-primary-border",
+    "--apui-color-primary-soft",
+    "--apui-color-primary-soft-foreground",
+    "--apui-density",
+    "--apui-elevation-overlay",
+    "--apui-elevation-raised",
+    "--apui-focus-ring-color",
+    "--apui-focus-ring-offset",
+    "--apui-focus-ring-offset-color",
+    "--apui-focus-ring-width",
+    "--apui-font-family-sans",
+    "--apui-font-weight-medium",
+    "--apui-font-weight-semibold",
+    "--apui-icon-size-md",
+    "--apui-motion-duration-fast",
+    "--apui-motion-ease-standard",
+    "--apui-radius-control",
+    "--apui-radius-full",
+    "--apui-state-hover",
+    "--apui-surface-default",
+    "--apui-surface-sunken",
+    "--apui-text-default",
+    "--apui-text-muted",
+    "--apui-type-body-md-font-size",
+    "--apui-type-body-md-line-height",
+    "--apui-type-body-sm-font-size",
+    "--apui-type-body-sm-line-height",
+    "--apui-type-caption-font-size",
+    "--apui-type-caption-line-height",
+    "--apui-type-heading-sm-font-size",
+    "--apui-type-heading-sm-line-height"
+  ],
+  "fixture": {
+    "content": "$48,200",
+    "props": {
+      "widgetId": "revenue",
+      "title": "Revenue"
+    },
+    "parts": {
+      "editing": true,
+      "description": "This month",
+      "actions": "Menu",
+      "footer": "Updated 2 minutes ago",
+      "error": "Couldn't load revenue."
+    }
+  }
+}

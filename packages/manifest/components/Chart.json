@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/component.schema.json",
   "name": "Chart",
-  "description": "A bar, line, area or donut chart in a Card, drawn as inline SVG from tokens: series colors --apui-chart-1…6 in fixed order, a recessive grid, and a tooltip on hover and keyboard focus of each mark. Every stack computes the same geometry, so there is no chart library. Every chart has a title, a legend for two or more series, and a data table view.",
+  "description": "A bar, line, area, donut or heatmap chart in a Card, drawn as inline SVG from tokens: series colors --apui-chart-1…6 in fixed order, a recessive grid, and a tooltip on hover and keyboard focus of each mark. Every stack computes the same geometry, so there is no chart library. Every chart has a title, a legend for two or more series, and a data table view. 1.1 adds a comparison series for the previous period, annotations, data gaps and the still-processing tail, unusual days with their usual range, ranked horizontal bars with an Other row, and the hour-by-weekday heatmap (D-064).",
   "status": "draft",
   "issue": 63,
   "rootClass": "apui-chart",
@@ -12,6 +12,9 @@
         "Rendered on the server: wire:poll and Livewire updates redraw it, and the tooltip (apuiChart) keeps working through the morph",
         "The actions slot holds header controls, such as a range switch bound with wire:model.live",
         "2.x series in ApexCharts' shape still work: [{ name, data }] or a plain array of values, with labels"
+      ],
+      "differences": [
+        "Until ChartGeometry's PHP port takes on the 1.1 additions (livewire-ui-components#173 and #174), Livewire draws the charts it drew before and ignores the comparison series, annotations, gaps, processing, anomalies, expected, orientation, limit, other, type heatmap, patterns, directLabels, dimension, selected, threshold, band, labelEvery and strings; annotation-select, anomaly-select and mark-select don't fire. The Blade examples that use them say so."
       ]
     },
     "react": {
@@ -27,15 +30,15 @@
     {
       "name": "type",
       "type": "enum",
-      "values": ["bar", "line", "area", "donut"],
+      "values": ["bar", "line", "area", "donut", "heatmap"],
       "default": "bar",
-      "description": "Bars from zero (one series: the first), lines, lines with a soft fill below, or a donut of the first series' values. Emitted as data-type."
+      "description": "Bars from zero (one series: the first), lines, lines with a soft fill below, a donut of the first series' values, or a heatmap: a row per series and a column per label, each cell a step of --apui-chart-sequential-1…5. Emitted as data-type."
     },
     {
       "name": "series",
       "type": "array",
       "required": true,
-      "description": "The data: [{ name, data: number[] }], or a plain array of values for one series named by title. data lines up with labels. Anything that isn't a finite number is a gap. Series take --apui-chart-1…6 in order; keep the order stable when filters change."
+      "description": "The data: [{ name, data: number[] }], or a plain array of values for one series named by title. data lines up with labels. Anything that isn't a finite number is a gap. Series take --apui-chart-1…6 in order; keep the order stable when filters change. Mark one series { comparison: true } to draw it as the previous period: dashed in --apui-chart-comparison with no area (a dashed outline on bars), lined up by index (day offset), not date, with its own legend key, tooltip rows and a change row. Its labels name its own dates in the tooltip and the table. The donut and heatmap ignore it."
     },
     {
       "name": "labels",
@@ -84,6 +87,16 @@
       "description": "standard prints values with thousands separators and up to two decimals (12,500); compact shortens them to k, M and B ($4.1k), the axis sharing the unit of its largest value ($0k … $10k)."
     },
     {
+      "name": "locale",
+      "type": "string",
+      "description": "The locale values, axis ticks, shares and changes print in, through Intl.NumberFormat (D-067), such as de for 1.234,5 and 40,0 %. Laravel's pt_BR form is accepted. Unset, they print in the built-in English form (12,500, $4.1k, +12.5%)."
+    },
+    {
+      "name": "labelEvery",
+      "type": "number",
+      "description": "Line, area and vertical bars: label every nth category on the x axis, such as 7 for weekly labels on a daily axis. The first and last are always labeled. Unset, the axis keeps every label that fits its width (D-087). Tooltips and the table keep every category either way."
+    },
+    {
       "name": "width",
       "type": "number",
       "default": 520,
@@ -94,6 +107,130 @@
       "type": "number",
       "default": 220,
       "description": "The plot's viewBox height."
+    },
+    {
+      "name": "orientation",
+      "type": "enum",
+      "values": ["vertical", "horizontal"],
+      "default": "vertical",
+      "description": "Bars only. horizontal draws ranked rows: the category at the inline start, the bar growing from it, its value as a direct label at the end. Rows aren't a time axis, so they mirror in RTL (D-064). Emitted as data-orientation."
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "description": "Horizontal bars: the most rows shown. Categories past it are summed into an Other row, last and in --apui-chart-other, labeled \"Other (n)\". Pass categories largest first.",
+      "fixture": {
+        "type": "bar",
+        "orientation": "horizontal",
+        "labels": ["google.com", "Direct", "newsletter", "linkedin.com", "github.com"],
+        "series": [
+          {
+            "name": "Visitors",
+            "data": [6912, 4105, 2388, 1640, 1204]
+          }
+        ]
+      }
+    },
+    {
+      "name": "other",
+      "type": "boolean",
+      "default": false,
+      "description": "Horizontal bars: the last category is an Other bucket you grouped yourself, drawn gray and last.",
+      "fixture": {
+        "type": "bar",
+        "orientation": "horizontal",
+        "labels": ["google.com", "Direct", "newsletter", "linkedin.com", "github.com"],
+        "series": [
+          {
+            "name": "Visitors",
+            "data": [6912, 4105, 2388, 1640, 1204]
+          }
+        ]
+      }
+    },
+    {
+      "name": "annotations",
+      "type": "array",
+      "description": "Markers on the category axis, for line, area and vertical bar charts: [{ id, at, end, title, kind }]. at and end are an index or a label; a range (end) is shaded across the plot. Markers sit in a row above the plot, numbered in date order, with a dashed line down to the axis; each marker has a 24-unit target and markers closer than 24 units cluster into one badge with their count. Each is a button: hover or focus shows its title, a click, Enter or Space fires annotation-select for the app's panel. The table view gets an Annotations column with the numbers.",
+      "a11y": "Markers are focusable buttons named by their number and title; clusters by their count and titles."
+    },
+    {
+      "name": "gaps",
+      "type": "array",
+      "description": "Runs of missing data: [{ start, end }] by index or label. The line breaks across them (no zero is drawn) and a hatched band (--apui-chart-hatch) spans from the last point before to the first after."
+    },
+    {
+      "name": "processing",
+      "type": "string",
+      "description": "Where still-processing data starts: an index (a number) or a category label (a string), as at does in annotations; a numeric string is a label, not an index. From there each series draws as a dotted tail over a hatched band to the end of the plot. The manifest types it string; the stacks take number | string."
+    },
+    {
+      "name": "anomalies",
+      "type": "array",
+      "description": "Unusual days: [{ id, at, end, label }]. A warning diamond with \"!\" sits above the day (the middle of a run of days) with a ring on each point, distinct from numbered annotations. Each is a button named by label, or by \"Unusual: value on date\" with the usual range when expected has one; a click, Enter or Space fires anomaly-select. Diamonds too close together move a hit target apart; when there are too many to fit, they cluster as annotations do into one marker named by each day, with data-ids and data-cluster. The table view gets an Unusual column.",
+      "a11y": "The marker is a shape and a glyph, never color alone, and a focusable button with the value and usual range in its name."
+    },
+    {
+      "name": "expected",
+      "type": "object",
+      "description": "The usual range per category, { low: number[], high: number[] }, shaded behind the series and counted on the axis."
+    },
+    {
+      "name": "patterns",
+      "type": "boolean",
+      "default": false,
+      "description": "Fills series 2 to 6 of bars, areas and donut slices, and their legend keys, with a pattern over their color in the palette order (diagonal, dots, horizontal, diagonal, vertical), so no series is told apart by color alone (D-069). Series 1 stays solid; lines aren't filled.",
+      "fixture": {
+        "type": "donut",
+        "labels": ["Desktop", "Mobile", "Tablet"],
+        "series": [13257, 10006, 1352]
+      }
+    },
+    {
+      "name": "directLabels",
+      "type": "boolean",
+      "default": false,
+      "description": "Labels each line or area series at its last point with its name and value, moved apart so they never overlap, and each vertical bar with its value. Replaces the one labeled value."
+    },
+    {
+      "name": "dimension",
+      "type": "string",
+      "description": "What the categories are, such as \"Browser\" (D-069). Set, bars, donut slices and horizontal rows are buttons that fire mark-select (click to filter), named with selectHint, with one tab stop the arrow keys, Home and End move. Line and area charts plot time and ignore it; the Other row never filters. Emitted as data-dimension on the root."
+    },
+    {
+      "name": "selected",
+      "type": "array",
+      "description": "The categories already filtered on: a string names a label, a number an index. Their marks are aria-pressed=\"true\", and the first takes the tab stop.",
+      "fixture": {
+        "dimension": "Browser"
+      }
+    },
+    {
+      "name": "threshold",
+      "type": "object",
+      "description": "Vertical bars: { at, label, below, above } (D-070). A line at the start of category at, labeled in a row above the plot. When above is given, bars from the line on are series 2 (patterned with patterns); below and above name the two sides in the legend and end the bars' names, such as \"Counted as bot\"."
+    },
+    {
+      "name": "band",
+      "type": "object",
+      "description": "Vertical bars: { start, end, label }. Outlines the categories from start to end in --apui-color-warning-border and names them in the legend, such as \"Borderline 60–69\"."
+    },
+    {
+      "name": "strings",
+      "type": "object",
+      "description": "Replacement strings for translation, by name: change, comparisonDate, new, missing, other, position, annotation, annotations, annotationsColumn, anomaly, anomalyRange, unusual, fewer, more, selectHint. The placeholders {count}, {position}, {number}, {title}, {date}, {value}, {low}, {high} and {dimension} are filled in. (labels holds the categories, so Chart's strings are here.)",
+      "fixture": {
+        "type": "bar",
+        "orientation": "horizontal",
+        "labels": ["google.com", "Direct", "newsletter"],
+        "series": [
+          {
+            "name": "Visitors",
+            "data": [6912, 4105, 2388]
+          }
+        ],
+        "limit": 2
+      }
     },
     {
       "name": "classes",
@@ -135,7 +272,7 @@
     {
       "name": "swatch",
       "element": "span",
-      "description": "A legend entry's color, with data-series 1–6. Hidden from assistive technology."
+      "description": "A legend entry's color, with data-series 1–6, or data-comparison for the dashed comparison key. Hidden from assistive technology."
     },
     {
       "name": "body",
@@ -155,12 +292,12 @@
     {
       "name": "axis",
       "element": "text",
-      "description": "A y-axis value or x-axis category label. Hidden from assistive technology."
+      "description": "A y-axis value, an x-axis category label, or a heatmap's row or column label. Hidden from assistive technology."
     },
     {
       "name": "mark",
       "element": "path | rect",
-      "description": "A bar, a donut slice, or a line or area chart's category column: focusable (tabindex=0), role=img with the category and its values as its name, data-series and data-index. Hover or focus opens the tooltip and sets data-state=\"active\"."
+      "description": "A bar, a donut slice, a line or area chart's category column, a heatmap cell or a horizontal bar: focusable, role=img with the category and its values as its name, data-series and data-index. Hover or focus opens the tooltip and sets data-state=\"active\". With a comparison it carries data-tooltip-rows (JSON). Heatmap cells also carry data-row and data-step (0 for no value); only the first cell has tabindex=0 and the arrow keys, Home and End move the tab stop. A vertical bar's category with only a comparison value is a transparent rect with data-empty over its outline, so its tooltip is reachable. A horizontal row's mark is the whole track, holding the bar."
     },
     {
       "name": "line",
@@ -185,22 +322,281 @@
     {
       "name": "dot",
       "element": "circle",
-      "description": "A series' value at the active category."
+      "description": "A series' value at the active category; hollow with data-comparison."
     },
     {
       "name": "value",
       "element": "text | span",
-      "description": "The one labeled value (the first series' maximum) in the plot, and each slice's share in the donut's legend."
+      "description": "The one labeled value (the first series' maximum) in the plot, each slice's share in the donut's legend, and a horizontal bar's direct label."
+    },
+    {
+      "name": "comparison",
+      "element": "path | rect | span",
+      "description": "The comparison series: its dashed line (line and area), a dashed outline per bar (vertical bars), or a dashed outline in a horizontal bar's track. data-comparison on its swatch and dots."
+    },
+    {
+      "name": "tail",
+      "element": "path",
+      "description": "A series' dotted line over still-processing data, with data-series."
+    },
+    {
+      "name": "hatch",
+      "element": "pattern",
+      "description": "The hatching pattern in the plot's defs, with an id unique to the chart; gaps and the processing band fill from it."
+    },
+    {
+      "name": "gap",
+      "element": "rect",
+      "description": "A data gap's hatched band. Hidden from assistive technology."
+    },
+    {
+      "name": "processing",
+      "element": "rect",
+      "description": "The still-processing band, hatched. Hidden from assistive technology."
+    },
+    {
+      "name": "range",
+      "element": "rect",
+      "description": "A range annotation's shaded band. Hidden from assistive technology."
+    },
+    {
+      "name": "annotationLine",
+      "element": "line",
+      "description": "The dashed line from an annotation marker to the axis. Hidden from assistive technology."
+    },
+    {
+      "name": "annotation",
+      "element": "g",
+      "description": "An annotation marker above the plot: role=button, tabindex=0, a hit circle, a circle and its number (or a cluster's count, with data-cluster), data-ids (a JSON list, so an id may hold a space), data-kind and the tooltip attributes."
+    },
+    {
+      "name": "expected",
+      "element": "path",
+      "description": "The usual range, shaded. Hidden from assistive technology."
+    },
+    {
+      "name": "anomaly",
+      "element": "g",
+      "description": "An unusual day's marker: role=button, tabindex=0, a hit circle, a diamond and \"!\", data-id, data-index and the tooltip attributes; a cluster adds data-ids (a JSON list) and data-cluster."
+    },
+    {
+      "name": "hit",
+      "element": "circle",
+      "description": "A marker's transparent 24-unit target, first in an annotation or anomaly, so the 18-unit shape is easy to hit."
+    },
+    {
+      "name": "ring",
+      "element": "circle",
+      "description": "The ring on an unusual day's point. Hidden from assistive technology."
+    },
+    {
+      "name": "rows",
+      "element": "ul",
+      "description": "Horizontal bars: the list of rows. Mirrors in RTL.",
+      "fixture": {
+        "type": "bar",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "name": "row",
+      "element": "li",
+      "description": "A horizontal bar's row, data-other on the Other row.",
+      "fixture": {
+        "type": "bar",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "name": "rowLabel",
+      "element": "span",
+      "description": "The row's category, at the inline start.",
+      "fixture": {
+        "type": "bar",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "name": "track",
+      "element": "span",
+      "description": "The bar's track. The mark inside it fills the track (focusable, role=img, the tooltip target) and holds the bar.",
+      "fixture": {
+        "type": "bar",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "name": "bar",
+      "element": "span",
+      "description": "A horizontal row's bar, --apui-_size of the track, in the mark. Hidden from assistive technology: the mark carries the value.",
+      "fixture": {
+        "type": "bar",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "name": "scale",
+      "element": "div",
+      "description": "The heatmap's legend scale: the fewer label, a scaleStep per step and the more label. Hidden from assistive technology: the cells and the table carry the values.",
+      "fixture": {
+        "type": "heatmap"
+      }
+    },
+    {
+      "name": "scaleStep",
+      "element": "span",
+      "description": "A step of the heatmap's scale, with data-step 1–5.",
+      "fixture": {
+        "type": "heatmap"
+      }
+    },
+    {
+      "name": "pattern",
+      "element": "pattern",
+      "description": "A series pattern in the plot's defs, with data-pattern 2–6 and an id the stack makes unique per chart. Its ink is --apui-chart-pattern over bars and slices, the series color over areas.",
+      "fixture": {
+        "patterns": true,
+        "type": "donut",
+        "labels": ["Desktop", "Mobile", "Tablet"],
+        "series": [13257, 10006, 1352]
+      }
+    },
+    {
+      "name": "patternFill",
+      "element": "path",
+      "description": "The pattern over a mark or area: the same path filled from its pattern, transparent to the pointer so the mark keeps hover, focus and clicks. Hidden from assistive technology.",
+      "fixture": {
+        "patterns": true,
+        "type": "donut",
+        "labels": ["Desktop", "Mobile", "Tablet"],
+        "series": [13257, 10006, 1352]
+      }
+    },
+    {
+      "name": "directLabel",
+      "element": "text",
+      "description": "A direct label: a series' name and last value, or a bar's value. Haloed in the surface. Hidden from assistive technology: the marks carry the values.",
+      "fixture": {
+        "directLabels": true
+      }
+    },
+    {
+      "name": "threshold",
+      "element": "line",
+      "description": "The threshold line at the start of its category. Hidden from assistive technology: the bars' names say which side they're on.",
+      "fixture": {
+        "type": "bar",
+        "labels": [
+          "0–9",
+          "10–19",
+          "20–29",
+          "30–39",
+          "40–49",
+          "50–59",
+          "60–69",
+          "70–79",
+          "80–89",
+          "90–99"
+        ],
+        "series": [
+          {
+            "name": "Sessions",
+            "data": [14200, 4100, 2300, 1500, 1100, 900, 412, 1310, 2900, 5660]
+          }
+        ],
+        "threshold": {
+          "at": "70–79",
+          "label": "Threshold 70",
+          "below": "Counted as human",
+          "above": "Counted as bot"
+        },
+        "band": {
+          "start": "60–69",
+          "label": "Borderline 60–69"
+        }
+      }
+    },
+    {
+      "name": "thresholdLabel",
+      "element": "text",
+      "description": "The threshold's label, after the line in the reading direction (its other side in RTL), in the row above the plot. Hidden from assistive technology.",
+      "fixture": {
+        "type": "bar",
+        "labels": [
+          "0–9",
+          "10–19",
+          "20–29",
+          "30–39",
+          "40–49",
+          "50–59",
+          "60–69",
+          "70–79",
+          "80–89",
+          "90–99"
+        ],
+        "series": [
+          {
+            "name": "Sessions",
+            "data": [14200, 4100, 2300, 1500, 1100, 900, 412, 1310, 2900, 5660]
+          }
+        ],
+        "threshold": {
+          "at": "70–79",
+          "label": "Threshold 70",
+          "below": "Counted as human",
+          "above": "Counted as bot"
+        },
+        "band": {
+          "start": "60–69",
+          "label": "Borderline 60–69"
+        }
+      }
+    },
+    {
+      "name": "band",
+      "element": "rect",
+      "description": "The highlighted band: an outline in --apui-color-warning-border, named in the legend (data-band on its key). Hidden from assistive technology.",
+      "fixture": {
+        "type": "bar",
+        "labels": [
+          "0–9",
+          "10–19",
+          "20–29",
+          "30–39",
+          "40–49",
+          "50–59",
+          "60–69",
+          "70–79",
+          "80–89",
+          "90–99"
+        ],
+        "series": [
+          {
+            "name": "Sessions",
+            "data": [14200, 4100, 2300, 1500, 1100, 900, 412, 1310, 2900, 5660]
+          }
+        ],
+        "threshold": {
+          "at": "70–79",
+          "label": "Threshold 70",
+          "below": "Counted as human",
+          "above": "Counted as bot"
+        },
+        "band": {
+          "start": "60–69",
+          "label": "Borderline 60–69"
+        }
+      }
     },
     {
       "name": "tooltip",
       "element": "div",
-      "description": "The active mark's category and values, on the overlay surface. aria-hidden: the mark's name says the same."
+      "description": "The active mark's category and values, on the overlay surface. aria-hidden: the mark's name says the same. With a comparison the controller fills it with rows (data-part=\"tooltipRow\": a swatch key, the name and data-part=\"tooltipValue\"; data-change on the change row)."
     },
     {
       "name": "table",
       "element": "table",
-      "description": "The data table view (tabular), named by the title."
+      "description": "The data table view (tabular), named by the title. Each value cell holds its value in a bdi, so a sign or unit (+18.4%, -500) reads right in RTL."
     }
   ],
   "slots": [
@@ -209,7 +605,23 @@
       "description": "Controls at the end of the header, such as Tabs."
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "name": "annotation-select",
+      "description": "An annotation marker was clicked or chosen with Enter or Space: its ids (a cluster's, in date order), for the app to open its details, edit or delete. A bubbling DOM event from the root in Livewire.",
+      "payload": "{ ids: string[] }"
+    },
+    {
+      "name": "anomaly-select",
+      "description": "An unusual-day marker was clicked or chosen with Enter or Space: open its panel under the chart. id and index are the first day's; ids lists every day a cluster stands for, in date order (one id otherwise). A bubbling DOM event from the root in Livewire.",
+      "payload": "{ id: string, index: number, ids: string[] }"
+    },
+    {
+      "name": "mark-select",
+      "description": "A mark of a chart with a dimension was clicked or chosen with Enter or Space: filter the page by its category. The Other row never fires it. A bubbling DOM event from the root in Livewire. value is the display text: filter by index or your own key.",
+      "payload": "{ dimension: string, value: string, index: number, series: number }"
+    }
+  ],
   "a11y": {
     "element": "div",
     "requirements": [
@@ -217,9 +629,34 @@
       "Every mark is focusable, with its category and values as its accessible name; the tooltip opens on hover and on keyboard focus, and Escape closes it.",
       "The grid, axis labels, lines, areas and the labeled value are hidden from assistive technology: the marks and the table carry the data.",
       "Series colors follow --apui-chart-1…6 in fixed order. Light-mode --apui-chart-2, -4 and -6 sit under 3:1, so values are always reachable as labels, in the tooltip or in the table, never by color alone.",
-      "The plot stays LTR in every direction; the header and legend mirror."
+      "The plot stays LTR in every direction; the header and legend mirror.",
+      "A comparison series is dashed, keyed with a dashed swatch and named in its tooltip rows and table columns, so it is never told apart by color alone.",
+      "Annotation and unusual-day markers are buttons in the tab order with their meaning in their names; ranges, gaps, the processing band and the usual range are hidden from assistive technology and listed in the table view's columns where they carry data.",
+      "Horizontal bars mirror in RTL: they rank categories rather than plot time.",
+      "A heatmap has one tab stop; the arrow keys, Home and End move between cells, each named by its row, column and value.",
+      "With patterns on, series 2 to 6 of bars, areas and slices carry a pattern and their legend keys repeat it, so series never differ by color alone; in forced colors the patterns stay.",
+      "With a dimension, marks are buttons named by category, value and how to filter (selectHint), with aria-pressed; one mark is in the tab order and the arrow keys, Home and End move it. Line and area charts never filter by a day.",
+      "A threshold's side is in every bar's name (below, above), not only its color; the band is an outline named in the legend."
     ],
-    "wcag": ["1.1.1", "1.3.1", "1.4.1", "1.4.11", "1.4.13", "2.1.1", "2.4.7"]
+    "wcag": ["1.1.1", "1.3.1", "1.4.1", "1.4.3", "1.4.11", "1.4.13", "2.1.1", "2.4.7"],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves to each mark (one cell in a heatmap, one mark in a chart with a dimension), annotation and unusual-day marker."
+      },
+      {
+        "keys": "Enter, Space",
+        "action": "On a marker: fires annotation-select or anomaly-select. On a mark of a chart with a dimension: fires mark-select."
+      },
+      {
+        "keys": "Arrow keys, Home, End",
+        "action": "In a heatmap: moves to the next cell, or the first or last in the row. In a chart with a dimension: moves to the previous or next mark, or the first or last."
+      },
+      {
+        "keys": "Escape",
+        "action": "Closes the tooltip."
+      }
+    ]
   },
   "tokens": [
     "--apui-chart-1",
@@ -234,7 +671,22 @@
     "--apui-elevation-overlay",
     "--apui-border-strong",
     "--apui-card-padding",
-    "--apui-text-muted"
+    "--apui-text-muted",
+    "--apui-chart-comparison",
+    "--apui-chart-other",
+    "--apui-chart-hatch",
+    "--apui-chart-sequential-1",
+    "--apui-chart-sequential-2",
+    "--apui-chart-sequential-3",
+    "--apui-chart-sequential-4",
+    "--apui-chart-sequential-5",
+    "--apui-color-accent-soft",
+    "--apui-color-warning",
+    "--apui-color-warning-border",
+    "--apui-color-warning-foreground",
+    "--apui-surface-sunken",
+    "--apui-focus-ring-color",
+    "--apui-chart-pattern"
   ],
   "fixture": {
     "props": {
@@ -252,10 +704,20 @@
       "notation": "compact"
     },
     "parts": {
+      "locale": "de",
       "type": "area",
       "title": "Analytic",
       "description": "Sales estimation vs target",
-      "labels": ["Q1", "Q2", "Q3", "Q4", "Q1", "Q2", "Q3", "Q4"],
+      "labels": [
+        "Q1 2025",
+        "Q2 2025",
+        "Q3 2025",
+        "Q4 2025",
+        "Q1 2026",
+        "Q2 2026",
+        "Q3 2026",
+        "Q4 2026"
+      ],
       "series": [
         {
           "name": "Sales",
@@ -264,6 +726,11 @@
         {
           "name": "Target",
           "data": [3200000, 4400000, 3800000, 5200000, 6100000, 6600000, 7000000, 6400000]
+        },
+        {
+          "name": "Last year",
+          "data": [500000, 1400000, 2100000, 2900000, 3100000, 3900000, 5200000, 6000000],
+          "comparison": true
         }
       ],
       "prefix": "$",
@@ -271,7 +738,40 @@
       "width": 1000,
       "height": 260,
       "tabular": true,
-      "actions": "Export"
+      "actions": "Export",
+      "annotations": [
+        {
+          "at": 1,
+          "end": 2,
+          "title": "Campaign",
+          "kind": "campaign"
+        },
+        {
+          "at": 5,
+          "title": "Deploy",
+          "kind": "deploy"
+        }
+      ],
+      "gaps": [
+        {
+          "start": 3
+        }
+      ],
+      "processing": "Q4 2026",
+      "anomalies": [
+        {
+          "at": 6
+        }
+      ],
+      "expected": {
+        "low": [400000, 1300000, 2000000, 2700000, 3000000, 3700000, 4800000, 5600000],
+        "high": [900000, 2000000, 2900000, 3600000, 4000000, 4900000, 5900000, 7000000]
+      },
+      "limit": 3,
+      "other": true,
+      "strings": {
+        "other": "Others ({count})"
+      }
     }
   }
 }

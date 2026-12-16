@@ -60,9 +60,9 @@
     {
       "name": "surface",
       "type": "enum",
-      "values": ["overlay", "glass"],
+      "values": ["overlay", "glass-subtle", "glass", "glass-strong"],
       "default": "overlay",
-      "description": "The toast's surface. Emitted as data-surface. Glass falls back to the overlay surface under reduced transparency and in high contrast."
+      "description": "The toast's surface. Emitted as data-surface. Glass falls back to the overlay surface under reduced transparency and in high contrast. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder."
     },
     {
       "name": "icon",
@@ -171,7 +171,7 @@
       }
     ],
     "requirements": [
-      "The toaster's region is a labelled landmark (role=region, translatable \"Notifications\") with aria-live=polite; an error toast is role=alert, announced at once.",
+      "The toaster's region is a labeled landmark (role=region, translatable \"Notifications\") with aria-live=polite; an error toast is role=alert, announced at once.",
       "A toast times out after its duration (default 5000ms), paused while the region is hovered or focused; duration 0 keeps it.",
       "Toasts with actions don't dismiss themselves (WCAG 2.2.1).",
       "Never the only place an error is reported: blocking errors use Alert.",

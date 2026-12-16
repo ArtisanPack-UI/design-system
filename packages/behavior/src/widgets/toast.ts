@@ -39,7 +39,7 @@ export interface ToastOptions {
   /** `inverse` is the dark-on-light (or light-on-dark) treatment. Default `default`. */
   variant?: 'default' | 'inverse';
   /** Default `overlay`. */
-  surface?: 'overlay' | 'glass';
+  surface?: 'overlay' | 'glass-subtle' | 'glass' | 'glass-strong';
   /** An icon name from the registry. Defaults to the color's status icon. */
   icon?: string;
   /** Milliseconds before it dismisses itself, paused on hover and focus. 0 keeps it. Default 5000. */
@@ -54,7 +54,7 @@ export interface ToastOptions {
 export interface ToastMeta {
   color: ToastColor;
   variant: 'default' | 'inverse';
-  surface: 'overlay' | 'glass';
+  surface: 'overlay' | 'glass-subtle' | 'glass' | 'glass-strong';
   icon?: string;
 }
 
@@ -86,6 +86,12 @@ export type ToastApi = zag.Api<PropTypes> & {
 };
 export type ToastGroupProps = zag.GroupProps;
 export type ToastGroupApi = zag.GroupApi<PropTypes>;
+
+/** The toaster's built-in strings: the region's name and the close button's. */
+export const TOAST_LABELS = {
+  group: 'Notifications',
+  close: 'Dismiss notification',
+} as const;
 
 /** The status icon each color shows when a toast names none (registry names, D-017). */
 export const TOAST_ICONS: Readonly<Record<ToastColor, string>> = {
@@ -338,7 +344,7 @@ export function staticToastParts(
       'data-scope': 'toast',
       'data-part': 'close-trigger',
       type: 'button',
-      'aria-label': translations.closeTriggerLabel ?? 'Dismiss notification',
+      'aria-label': translations.closeTriggerLabel ?? TOAST_LABELS.close,
     } as Attrs,
   };
 }

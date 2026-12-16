@@ -8,5 +8,15 @@
     "id": "editor",
     "title": "Write and preview",
     "description": "mode=\"split\" adds Write, Preview and Split tabs over the source, opening side by side. Bind the source so the preview follows the edits."
+  },
+  {
+    "id": "toolbar",
+    "title": "Toolbar and shortcuts",
+    "description": "Write and split modes put a formatting toolbar over the source: one tab stop with arrow keys inside, a tooltip with each button's shortcut, and Esc back to the text. toolbar picks the buttons; shortcuts remaps or turns off keys per instance, here turning off the link shortcut to keep ⌘K free for a page-wide command palette (the Link button still works). Remapped keys should avoid ones browsers and operating systems reserve, such as Ctrl+Shift+K (Firefox's console) and Alt+Shift (Windows' input language switch)."
+  },
+  {
+    "id": "docked",
+    "title": "Toolbar docked for touch",
+    "description": "The toolbar slot gets the built toolbar and places it, so a touch layout can dock it above the on-screen keyboard with a fixed or sticky wrapper. Buttons don't take focus on tap, so the keyboard stays up."
   }
 ]

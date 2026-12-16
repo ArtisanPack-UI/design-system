@@ -248,6 +248,45 @@
           "high-contrast": "#000000"
         }
       },
+      "surface.glass-subtle": {
+        "changed": true,
+        "value": {
+          "light": "oklch(99% 0 0 / 0.72)",
+          "dark": "oklch(23% 0 0 / 0.62)",
+          "high-contrast": "var(--apui-surface-glass)"
+        },
+        "resolved": {
+          "light": "oklch(99% 0 0 / 0.72)",
+          "dark": "oklch(23% 0 0 / 0.62)",
+          "high-contrast": "#ffffff"
+        }
+      },
+      "surface.glass-strong": {
+        "changed": true,
+        "value": {
+          "light": "oklch(99% 0 0 / 0.88)",
+          "dark": "oklch(23% 0 0 / 0.88)",
+          "high-contrast": "var(--apui-surface-glass)"
+        },
+        "resolved": {
+          "light": "oklch(99% 0 0 / 0.88)",
+          "dark": "oklch(23% 0 0 / 0.88)",
+          "high-contrast": "#ffffff"
+        }
+      },
+      "surface.glass-inset": {
+        "changed": true,
+        "value": {
+          "light": "oklch(23% 0 0 / 0.03)",
+          "dark": "oklch(0% 0 0 / 0.22)",
+          "high-contrast": "var(--apui-gray-50)"
+        },
+        "resolved": {
+          "light": "oklch(23% 0 0 / 0.03)",
+          "dark": "oklch(0% 0 0 / 0.22)",
+          "high-contrast": "#f7f7f7"
+        }
+      },
       "text.default": {
         "changed": false,
         "value": {
@@ -365,6 +404,19 @@
           "high-contrast": "#000000"
         }
       },
+      "border.default-glass": {
+        "changed": false,
+        "value": {
+          "light": "var(--apui-gray-600)",
+          "dark": "var(--apui-gray-400)",
+          "high-contrast": "var(--apui-gray-1000)"
+        },
+        "resolved": {
+          "light": "#666666",
+          "dark": "#9f9f9f",
+          "high-contrast": "#000000"
+        }
+      },
       "focus-ring.color": {
         "changed": false,
         "value": {
@@ -430,6 +482,19 @@
           "high-contrast": "oklch(0% 0 0 / 0.7)"
         }
       },
+      "backdrop-scrim": {
+        "changed": true,
+        "value": {
+          "light": "oklch(97% 0 0 / 0.45)",
+          "dark": "oklch(12% 0 0 / 0.45)",
+          "high-contrast": "oklch(0% 0 0 / 0)"
+        },
+        "resolved": {
+          "light": "oklch(97% 0 0 / 0.45)",
+          "dark": "oklch(12% 0 0 / 0.45)",
+          "high-contrast": "oklch(0% 0 0 / 0)"
+        }
+      },
       "selected.bg": {
         "changed": false,
         "value": {
@@ -456,6 +521,32 @@
           "high-contrast": "#76300e"
         }
       },
+      "chart.other-glass": {
+        "changed": false,
+        "value": {
+          "light": "var(--apui-gray-600)",
+          "dark": "var(--apui-gray-400)",
+          "high-contrast": "var(--apui-gray-600)"
+        },
+        "resolved": {
+          "light": "#666666",
+          "dark": "#9f9f9f",
+          "high-contrast": "#666666"
+        }
+      },
+      "chart.hatch-glass": {
+        "changed": false,
+        "value": {
+          "light": "var(--apui-gray-600)",
+          "dark": "var(--apui-gray-400)",
+          "high-contrast": "var(--apui-gray-700)"
+        },
+        "resolved": {
+          "light": "#666666",
+          "dark": "#9f9f9f",
+          "high-contrast": "#505050"
+        }
+      },
       "chart.grid": {
         "changed": false,
         "value": {
@@ -480,6 +571,227 @@
           "light": "#666666",
           "dark": "#bebebe",
           "high-contrast": "#404040"
+        }
+      },
+      "chart.comparison": {
+        "changed": false,
+        "value": {
+          "light": "var(--apui-gray-600)",
+          "dark": "var(--apui-gray-400)",
+          "high-contrast": "var(--apui-gray-700)"
+        },
+        "resolved": {
+          "light": "#666666",
+          "dark": "#9f9f9f",
+          "high-contrast": "#505050"
+        }
+      },
+      "chart.other": {
+        "changed": false,
+        "value": {
+          "light": "var(--apui-gray-500)",
+          "dark": "var(--apui-gray-500)",
+          "high-contrast": "var(--apui-gray-600)"
+        },
+        "resolved": {
+          "light": "#808080",
+          "dark": "#808080",
+          "high-contrast": "#666666"
+        }
+      },
+      "chart.hatch": {
+        "changed": false,
+        "value": {
+          "light": "var(--apui-gray-500)",
+          "dark": "var(--apui-gray-500)",
+          "high-contrast": "var(--apui-gray-700)"
+        },
+        "resolved": {
+          "light": "#808080",
+          "dark": "#808080",
+          "high-contrast": "#505050"
+        }
+      },
+      "chart.pattern": {
+        "changed": false,
+        "value": {
+          "light": "var(--apui-surface-default)",
+          "dark": "var(--apui-surface-default)",
+          "high-contrast": "var(--apui-surface-default)"
+        },
+        "resolved": {
+          "light": "#fcfcfc",
+          "dark": "#1d1d1d",
+          "high-contrast": "#ffffff"
+        }
+      },
+      "chart.sequential.1": {
+        "changed": false,
+        "value": {
+          "light": "var(--apui-steel-100)",
+          "dark": "var(--apui-steel-900)",
+          "high-contrast": "var(--apui-steel-100)"
+        },
+        "resolved": {
+          "light": "#ffe4dc",
+          "dark": "#551f06",
+          "high-contrast": "#ffe4dc"
+        }
+      },
+      "chart.sequential.2": {
+        "changed": false,
+        "value": {
+          "light": "var(--apui-steel-300)",
+          "dark": "var(--apui-steel-700)",
+          "high-contrast": "var(--apui-steel-300)"
+        },
+        "resolved": {
+          "light": "#fab093",
+          "dark": "#984017",
+          "high-contrast": "#fab093"
+        }
+      },
+      "chart.sequential.3": {
+        "changed": false,
+        "value": {
+          "light": "var(--apui-steel-500)",
+          "dark": "var(--apui-steel-500)",
+          "high-contrast": "var(--apui-steel-500)"
+        },
+        "resolved": {
+          "light": "#cd7049",
+          "dark": "#cd7049",
+          "high-contrast": "#cd7049"
+        }
+      },
+      "chart.sequential.4": {
+        "changed": false,
+        "value": {
+          "light": "var(--apui-steel-700)",
+          "dark": "var(--apui-steel-300)",
+          "high-contrast": "var(--apui-steel-700)"
+        },
+        "resolved": {
+          "light": "#984017",
+          "dark": "#fab093",
+          "high-contrast": "#984017"
+        }
+      },
+      "chart.sequential.5": {
+        "changed": false,
+        "value": {
+          "light": "var(--apui-steel-900)",
+          "dark": "var(--apui-steel-100)",
+          "high-contrast": "var(--apui-steel-900)"
+        },
+        "resolved": {
+          "light": "#551f06",
+          "dark": "#ffe4dc",
+          "high-contrast": "#551f06"
+        }
+      },
+      "chart.sequential.1-foreground": {
+        "changed": false,
+        "value": {
+          "light": "var(--apui-gray-900)",
+          "dark": "var(--apui-gray-50)",
+          "high-contrast": "var(--apui-gray-1000)"
+        },
+        "resolved": {
+          "light": "#262626",
+          "dark": "#f7f7f7",
+          "high-contrast": "#000000"
+        }
+      },
+      "chart.sequential.2-foreground": {
+        "changed": false,
+        "value": {
+          "light": "var(--apui-gray-900)",
+          "dark": "var(--apui-gray-50)",
+          "high-contrast": "var(--apui-gray-1000)"
+        },
+        "resolved": {
+          "light": "#262626",
+          "dark": "#f7f7f7",
+          "high-contrast": "#000000"
+        }
+      },
+      "chart.sequential.3-foreground": {
+        "changed": false,
+        "value": {
+          "light": "var(--apui-gray-1000)",
+          "dark": "var(--apui-gray-925)",
+          "high-contrast": "var(--apui-gray-1000)"
+        },
+        "resolved": {
+          "light": "#000000",
+          "dark": "#1d1d1d",
+          "high-contrast": "#000000"
+        }
+      },
+      "chart.sequential.4-foreground": {
+        "changed": false,
+        "value": {
+          "light": "var(--apui-gray-25)",
+          "dark": "var(--apui-gray-925)",
+          "high-contrast": "var(--apui-gray-0)"
+        },
+        "resolved": {
+          "light": "#fcfcfc",
+          "dark": "#1d1d1d",
+          "high-contrast": "#ffffff"
+        }
+      },
+      "chart.sequential.5-foreground": {
+        "changed": false,
+        "value": {
+          "light": "var(--apui-gray-25)",
+          "dark": "var(--apui-gray-925)",
+          "high-contrast": "var(--apui-gray-0)"
+        },
+        "resolved": {
+          "light": "#fcfcfc",
+          "dark": "#1d1d1d",
+          "high-contrast": "#ffffff"
+        }
+      },
+      "chart.diverging.3": {
+        "changed": false,
+        "value": {
+          "light": "var(--apui-gray-150)",
+          "dark": "var(--apui-gray-800)",
+          "high-contrast": "var(--apui-gray-150)"
+        },
+        "resolved": {
+          "light": "#e5e5e5",
+          "dark": "#404040",
+          "high-contrast": "#e5e5e5"
+        }
+      },
+      "chart.diverging.4": {
+        "changed": false,
+        "value": {
+          "light": "var(--apui-steel-300)",
+          "dark": "var(--apui-steel-700)",
+          "high-contrast": "var(--apui-steel-300)"
+        },
+        "resolved": {
+          "light": "#fab093",
+          "dark": "#984017",
+          "high-contrast": "#fab093"
+        }
+      },
+      "chart.diverging.5": {
+        "changed": false,
+        "value": {
+          "light": "var(--apui-steel-700)",
+          "dark": "var(--apui-steel-300)",
+          "high-contrast": "var(--apui-steel-800)"
+        },
+        "resolved": {
+          "light": "#984017",
+          "dark": "#fab093",
+          "high-contrast": "#76300e"
         }
       },
       "syntax.keyword": {
@@ -596,6 +908,19 @@
         "resolved": {
           "light": "#984017",
           "dark": "#e88761",
+          "high-contrast": "#76300e"
+        }
+      },
+      "color.primary-text-glass": {
+        "changed": false,
+        "value": {
+          "light": "var(--apui-steel-800)",
+          "dark": "var(--apui-steel-300)",
+          "high-contrast": "var(--apui-steel-800)"
+        },
+        "resolved": {
+          "light": "#76300e",
+          "dark": "#fab093",
           "high-contrast": "#76300e"
         }
       },
@@ -716,6 +1041,19 @@
           "high-contrast": "#000000"
         }
       },
+      "color.neutral-text-glass": {
+        "changed": false,
+        "value": {
+          "light": "var(--apui-gray-800)",
+          "dark": "var(--apui-gray-200)",
+          "high-contrast": "var(--apui-gray-1000)"
+        },
+        "resolved": {
+          "light": "#404040",
+          "dark": "#d9d9d9",
+          "high-contrast": "#000000"
+        }
+      },
       "color.success-foreground": {
         "changed": false,
         "value": {
@@ -770,5 +1108,5 @@
       }
     }
   },
-  "css": "/*\n * @artisanpack-ui/tokens preset \"coral\".\n * Brand preset generated from #e88761 by apui-generate-preset.\n * Generated by apui-generate-preset. Regenerate rather than edit by hand.\n */\n@layer apui.tokens {\n  [data-preset=\"coral\"] {\n    --apui-gray-25: #fcfcfc;\n    --apui-gray-50: #f7f7f7;\n    --apui-gray-75: #f3f3f3;\n    --apui-gray-100: #ededed;\n    --apui-gray-150: #e5e5e5;\n    --apui-gray-200: #d9d9d9;\n    --apui-gray-300: #bebebe;\n    --apui-gray-400: #9f9f9f;\n    --apui-gray-500: #808080;\n    --apui-gray-600: #666666;\n    --apui-gray-700: #505050;\n    --apui-gray-800: #404040;\n    --apui-gray-850: #303030;\n    --apui-gray-900: #262626;\n    --apui-gray-925: #1d1d1d;\n    --apui-gray-950: #141414;\n    --apui-gray-975: #0d0d0d;\n    --apui-steel-50: #fef3ed;\n    --apui-steel-100: #ffe4dc;\n    --apui-steel-200: #fecdba;\n    --apui-steel-300: #fab093;\n    --apui-steel-400: #e88761;\n    --apui-steel-500: #cd7049;\n    --apui-steel-600: #b45732;\n    --apui-steel-700: #984017;\n    --apui-steel-800: #76300e;\n    --apui-steel-900: #551f06;\n    --apui-steel-950: #3a1303;\n  }\n\n  [data-preset=\"coral\"],\n  [data-preset=\"coral\"][data-theme=\"light\"],\n  [data-theme=\"light\"] [data-preset=\"coral\"],\n  [data-preset=\"coral\"] [data-theme=\"light\"] {\n    --apui-surface-sunken: var(--apui-gray-100);\n    --apui-surface-page: var(--apui-gray-75);\n    --apui-surface-default: var(--apui-gray-25);\n    --apui-surface-raised: var(--apui-gray-0);\n    --apui-surface-overlay: var(--apui-gray-0);\n    --apui-surface-glass: oklch(99% 0 0 / 0.8);\n    --apui-surface-inverse: var(--apui-gray-900);\n    --apui-text-default: var(--apui-gray-900);\n    --apui-text-muted: var(--apui-gray-600);\n    --apui-text-subtle: var(--apui-gray-500);\n    --apui-text-disabled: var(--apui-gray-400);\n    --apui-text-inverse: var(--apui-gray-25);\n    --apui-text-muted-glass: var(--apui-gray-700);\n    --apui-border-muted: var(--apui-gray-150);\n    --apui-border-default: var(--apui-gray-500);\n    --apui-border-strong: var(--apui-gray-700);\n    --apui-focus-ring-color: var(--apui-steel-600);\n    --apui-focus-ring-offset-color: var(--apui-surface-default);\n    --apui-state-hover: oklch(20% 0 0 / 0.05);\n    --apui-state-pressed: oklch(20% 0 0 / 0.1);\n    --apui-backdrop: oklch(15% 0 0 / 0.4);\n    --apui-selected-bg: var(--apui-color-primary-soft);\n    --apui-selected-border: var(--apui-color-primary-border);\n    --apui-chart-grid: var(--apui-border-muted);\n    --apui-chart-axis: var(--apui-text-muted);\n    --apui-syntax-keyword: var(--apui-steel-700);\n    --apui-syntax-comment: var(--apui-gray-600);\n    --apui-color-primary: var(--apui-steel-600);\n    --apui-color-primary-hover: var(--apui-steel-700);\n    --apui-color-primary-foreground: var(--apui-gray-0);\n    --apui-color-primary-soft: var(--apui-steel-100);\n    --apui-color-primary-soft-foreground: var(--apui-steel-700);\n    --apui-color-primary-border: var(--apui-steel-600);\n    --apui-color-primary-text: var(--apui-steel-700);\n    --apui-color-secondary-foreground: var(--apui-gray-0);\n    --apui-color-accent-foreground: var(--apui-marigold-950);\n    --apui-color-neutral: var(--apui-gray-900);\n    --apui-color-neutral-hover: var(--apui-gray-925);\n    --apui-color-neutral-foreground: var(--apui-gray-0);\n    --apui-color-neutral-soft: var(--apui-gray-100);\n    --apui-color-neutral-soft-foreground: var(--apui-gray-800);\n    --apui-color-neutral-border: var(--apui-gray-500);\n    --apui-color-neutral-text: var(--apui-gray-700);\n    --apui-color-success-foreground: var(--apui-gray-0);\n    --apui-color-warning-foreground: var(--apui-orange-950);\n    --apui-color-error-foreground: var(--apui-gray-0);\n    --apui-color-info-foreground: var(--apui-gray-0);\n  }\n\n  [data-preset=\"coral\"][data-theme=\"dark\"],\n  [data-theme=\"dark\"] [data-preset=\"coral\"],\n  [data-preset=\"coral\"] [data-theme=\"dark\"] {\n    --apui-surface-sunken: var(--apui-gray-975);\n    --apui-surface-page: var(--apui-gray-950);\n    --apui-surface-default: var(--apui-gray-925);\n    --apui-surface-raised: var(--apui-gray-900);\n    --apui-surface-overlay: var(--apui-gray-850);\n    --apui-surface-glass: oklch(23% 0 0 / 0.8);\n    --apui-surface-inverse: var(--apui-gray-50);\n    --apui-text-default: var(--apui-gray-50);\n    --apui-text-muted: var(--apui-gray-300);\n    --apui-text-subtle: var(--apui-gray-500);\n    --apui-text-disabled: var(--apui-gray-600);\n    --apui-text-inverse: var(--apui-gray-925);\n    --apui-text-muted-glass: var(--apui-gray-300);\n    --apui-border-muted: var(--apui-gray-850);\n    --apui-border-default: var(--apui-gray-500);\n    --apui-border-strong: var(--apui-gray-300);\n    --apui-focus-ring-color: var(--apui-steel-300);\n    --apui-focus-ring-offset-color: var(--apui-surface-default);\n    --apui-state-hover: oklch(100% 0 0 / 0.06);\n    --apui-state-pressed: oklch(100% 0 0 / 0.12);\n    --apui-backdrop: oklch(0% 0 0 / 0.6);\n    --apui-selected-bg: var(--apui-color-primary-soft);\n    --apui-selected-border: var(--apui-color-primary-border);\n    --apui-chart-grid: var(--apui-border-muted);\n    --apui-chart-axis: var(--apui-text-muted);\n    --apui-syntax-keyword: var(--apui-steel-300);\n    --apui-syntax-comment: var(--apui-gray-400);\n    --apui-color-primary: var(--apui-steel-400);\n    --apui-color-primary-hover: var(--apui-steel-300);\n    --apui-color-primary-foreground: var(--apui-gray-975);\n    --apui-color-primary-soft: var(--apui-steel-900);\n    --apui-color-primary-soft-foreground: var(--apui-steel-300);\n    --apui-color-primary-border: var(--apui-steel-500);\n    --apui-color-primary-text: var(--apui-steel-400);\n    --apui-color-secondary-foreground: var(--apui-gray-975);\n    --apui-color-accent-foreground: var(--apui-gray-975);\n    --apui-color-neutral: var(--apui-gray-50);\n    --apui-color-neutral-hover: var(--apui-gray-75);\n    --apui-color-neutral-foreground: var(--apui-gray-950);\n    --apui-color-neutral-soft: var(--apui-gray-850);\n    --apui-color-neutral-soft-foreground: var(--apui-gray-100);\n    --apui-color-neutral-border: var(--apui-gray-500);\n    --apui-color-neutral-text: var(--apui-gray-200);\n    --apui-color-success-foreground: var(--apui-gray-975);\n    --apui-color-warning-foreground: var(--apui-gray-975);\n    --apui-color-error-foreground: var(--apui-gray-975);\n    --apui-color-info-foreground: var(--apui-gray-975);\n  }\n\n  [data-preset=\"coral\"][data-theme=\"high-contrast\"],\n  [data-theme=\"high-contrast\"] [data-preset=\"coral\"],\n  [data-preset=\"coral\"] [data-theme=\"high-contrast\"] {\n    --apui-surface-sunken: var(--apui-gray-50);\n    --apui-surface-page: var(--apui-gray-0);\n    --apui-surface-default: var(--apui-gray-0);\n    --apui-surface-raised: var(--apui-gray-0);\n    --apui-surface-overlay: var(--apui-gray-0);\n    --apui-surface-glass: #ffffff;\n    --apui-surface-inverse: var(--apui-gray-1000);\n    --apui-text-default: var(--apui-gray-1000);\n    --apui-text-muted: var(--apui-gray-800);\n    --apui-text-subtle: var(--apui-gray-700);\n    --apui-text-disabled: var(--apui-gray-500);\n    --apui-text-inverse: var(--apui-gray-0);\n    --apui-text-muted-glass: var(--apui-gray-800);\n    --apui-border-muted: var(--apui-gray-700);\n    --apui-border-default: var(--apui-gray-1000);\n    --apui-border-strong: var(--apui-gray-1000);\n    --apui-focus-ring-color: var(--apui-steel-800);\n    --apui-focus-ring-offset-color: var(--apui-surface-default);\n    --apui-state-hover: oklch(0% 0 0 / 0.08);\n    --apui-state-pressed: oklch(0% 0 0 / 0.16);\n    --apui-backdrop: oklch(0% 0 0 / 0.7);\n    --apui-selected-bg: var(--apui-color-primary-soft);\n    --apui-selected-border: var(--apui-color-primary-border);\n    --apui-chart-grid: var(--apui-border-muted);\n    --apui-chart-axis: var(--apui-text-muted);\n    --apui-syntax-keyword: var(--apui-steel-800);\n    --apui-syntax-comment: var(--apui-gray-700);\n    --apui-color-primary: var(--apui-steel-800);\n    --apui-color-primary-hover: var(--apui-steel-900);\n    --apui-color-primary-foreground: var(--apui-gray-0);\n    --apui-color-primary-soft: var(--apui-steel-50);\n    --apui-color-primary-soft-foreground: var(--apui-steel-900);\n    --apui-color-primary-border: var(--apui-steel-800);\n    --apui-color-primary-text: var(--apui-steel-800);\n    --apui-color-secondary-foreground: var(--apui-gray-0);\n    --apui-color-accent-foreground: var(--apui-gray-0);\n    --apui-color-neutral: var(--apui-gray-1000);\n    --apui-color-neutral-hover: var(--apui-gray-1000);\n    --apui-color-neutral-foreground: var(--apui-gray-0);\n    --apui-color-neutral-soft: var(--apui-gray-50);\n    --apui-color-neutral-soft-foreground: var(--apui-gray-1000);\n    --apui-color-neutral-border: var(--apui-gray-1000);\n    --apui-color-neutral-text: var(--apui-gray-1000);\n    --apui-color-success-foreground: var(--apui-gray-0);\n    --apui-color-warning-foreground: var(--apui-gray-0);\n    --apui-color-error-foreground: var(--apui-gray-0);\n    --apui-color-info-foreground: var(--apui-gray-0);\n  }\n}\n"
+  "css": "/*\n * @artisanpack-ui/tokens preset \"coral\".\n * Brand preset generated from #e88761 by apui-generate-preset.\n * Generated by apui-generate-preset. Regenerate rather than edit by hand.\n */\n@layer apui.tokens {\n  [data-preset=\"coral\"] {\n    --apui-gray-25: #fcfcfc;\n    --apui-gray-50: #f7f7f7;\n    --apui-gray-75: #f3f3f3;\n    --apui-gray-100: #ededed;\n    --apui-gray-150: #e5e5e5;\n    --apui-gray-200: #d9d9d9;\n    --apui-gray-300: #bebebe;\n    --apui-gray-400: #9f9f9f;\n    --apui-gray-500: #808080;\n    --apui-gray-600: #666666;\n    --apui-gray-700: #505050;\n    --apui-gray-800: #404040;\n    --apui-gray-850: #303030;\n    --apui-gray-900: #262626;\n    --apui-gray-925: #1d1d1d;\n    --apui-gray-950: #141414;\n    --apui-gray-975: #0d0d0d;\n    --apui-steel-50: #fef3ed;\n    --apui-steel-100: #ffe4dc;\n    --apui-steel-200: #fecdba;\n    --apui-steel-300: #fab093;\n    --apui-steel-400: #e88761;\n    --apui-steel-500: #cd7049;\n    --apui-steel-600: #b45732;\n    --apui-steel-700: #984017;\n    --apui-steel-800: #76300e;\n    --apui-steel-900: #551f06;\n    --apui-steel-950: #3a1303;\n  }\n\n  [data-preset=\"coral\"],\n  [data-preset=\"coral\"][data-theme=\"light\"],\n  [data-theme=\"light\"] [data-preset=\"coral\"],\n  [data-preset=\"coral\"] [data-theme=\"light\"] {\n    --apui-surface-sunken: var(--apui-gray-100);\n    --apui-surface-page: var(--apui-gray-75);\n    --apui-surface-default: var(--apui-gray-25);\n    --apui-surface-raised: var(--apui-gray-0);\n    --apui-surface-overlay: var(--apui-gray-0);\n    --apui-surface-glass: oklch(99% 0 0 / 0.8);\n    --apui-surface-inverse: var(--apui-gray-900);\n    --apui-surface-glass-subtle: oklch(99% 0 0 / 0.72);\n    --apui-surface-glass-strong: oklch(99% 0 0 / 0.88);\n    --apui-surface-glass-inset: oklch(23% 0 0 / 0.03);\n    --apui-text-default: var(--apui-gray-900);\n    --apui-text-muted: var(--apui-gray-600);\n    --apui-text-subtle: var(--apui-gray-500);\n    --apui-text-disabled: var(--apui-gray-400);\n    --apui-text-inverse: var(--apui-gray-25);\n    --apui-text-muted-glass: var(--apui-gray-700);\n    --apui-border-muted: var(--apui-gray-150);\n    --apui-border-default: var(--apui-gray-500);\n    --apui-border-strong: var(--apui-gray-700);\n    --apui-border-default-glass: var(--apui-gray-600);\n    --apui-focus-ring-color: var(--apui-steel-600);\n    --apui-focus-ring-offset-color: var(--apui-surface-default);\n    --apui-state-hover: oklch(20% 0 0 / 0.05);\n    --apui-state-pressed: oklch(20% 0 0 / 0.1);\n    --apui-backdrop: oklch(15% 0 0 / 0.4);\n    --apui-backdrop-scrim: oklch(97% 0 0 / 0.45);\n    --apui-selected-bg: var(--apui-color-primary-soft);\n    --apui-selected-border: var(--apui-color-primary-border);\n    --apui-chart-other-glass: var(--apui-gray-600);\n    --apui-chart-hatch-glass: var(--apui-gray-600);\n    --apui-chart-grid: var(--apui-border-muted);\n    --apui-chart-axis: var(--apui-text-muted);\n    --apui-chart-comparison: var(--apui-gray-600);\n    --apui-chart-other: var(--apui-gray-500);\n    --apui-chart-hatch: var(--apui-gray-500);\n    --apui-chart-pattern: var(--apui-surface-default);\n    --apui-chart-sequential-1: var(--apui-steel-100);\n    --apui-chart-sequential-2: var(--apui-steel-300);\n    --apui-chart-sequential-3: var(--apui-steel-500);\n    --apui-chart-sequential-4: var(--apui-steel-700);\n    --apui-chart-sequential-5: var(--apui-steel-900);\n    --apui-chart-sequential-1-foreground: var(--apui-gray-900);\n    --apui-chart-sequential-2-foreground: var(--apui-gray-900);\n    --apui-chart-sequential-3-foreground: var(--apui-gray-1000);\n    --apui-chart-sequential-4-foreground: var(--apui-gray-25);\n    --apui-chart-sequential-5-foreground: var(--apui-gray-25);\n    --apui-chart-diverging-3: var(--apui-gray-150);\n    --apui-chart-diverging-4: var(--apui-steel-300);\n    --apui-chart-diverging-5: var(--apui-steel-700);\n    --apui-syntax-keyword: var(--apui-steel-700);\n    --apui-syntax-comment: var(--apui-gray-600);\n    --apui-color-primary: var(--apui-steel-600);\n    --apui-color-primary-hover: var(--apui-steel-700);\n    --apui-color-primary-foreground: var(--apui-gray-0);\n    --apui-color-primary-soft: var(--apui-steel-100);\n    --apui-color-primary-soft-foreground: var(--apui-steel-700);\n    --apui-color-primary-border: var(--apui-steel-600);\n    --apui-color-primary-text: var(--apui-steel-700);\n    --apui-color-primary-text-glass: var(--apui-steel-800);\n    --apui-color-secondary-foreground: var(--apui-gray-0);\n    --apui-color-accent-foreground: var(--apui-marigold-950);\n    --apui-color-neutral: var(--apui-gray-900);\n    --apui-color-neutral-hover: var(--apui-gray-925);\n    --apui-color-neutral-foreground: var(--apui-gray-0);\n    --apui-color-neutral-soft: var(--apui-gray-100);\n    --apui-color-neutral-soft-foreground: var(--apui-gray-800);\n    --apui-color-neutral-border: var(--apui-gray-500);\n    --apui-color-neutral-text: var(--apui-gray-700);\n    --apui-color-neutral-text-glass: var(--apui-gray-800);\n    --apui-color-success-foreground: var(--apui-gray-0);\n    --apui-color-warning-foreground: var(--apui-orange-950);\n    --apui-color-error-foreground: var(--apui-gray-0);\n    --apui-color-info-foreground: var(--apui-gray-0);\n  }\n\n  [data-preset=\"coral\"][data-theme=\"dark\"],\n  [data-theme=\"dark\"] [data-preset=\"coral\"],\n  [data-preset=\"coral\"] [data-theme=\"dark\"] {\n    --apui-surface-sunken: var(--apui-gray-975);\n    --apui-surface-page: var(--apui-gray-950);\n    --apui-surface-default: var(--apui-gray-925);\n    --apui-surface-raised: var(--apui-gray-900);\n    --apui-surface-overlay: var(--apui-gray-850);\n    --apui-surface-glass: oklch(23% 0 0 / 0.8);\n    --apui-surface-inverse: var(--apui-gray-50);\n    --apui-surface-glass-subtle: oklch(23% 0 0 / 0.62);\n    --apui-surface-glass-strong: oklch(23% 0 0 / 0.88);\n    --apui-surface-glass-inset: oklch(0% 0 0 / 0.22);\n    --apui-text-default: var(--apui-gray-50);\n    --apui-text-muted: var(--apui-gray-300);\n    --apui-text-subtle: var(--apui-gray-500);\n    --apui-text-disabled: var(--apui-gray-600);\n    --apui-text-inverse: var(--apui-gray-925);\n    --apui-text-muted-glass: var(--apui-gray-300);\n    --apui-border-muted: var(--apui-gray-850);\n    --apui-border-default: var(--apui-gray-500);\n    --apui-border-strong: var(--apui-gray-300);\n    --apui-border-default-glass: var(--apui-gray-400);\n    --apui-focus-ring-color: var(--apui-steel-300);\n    --apui-focus-ring-offset-color: var(--apui-surface-default);\n    --apui-state-hover: oklch(100% 0 0 / 0.06);\n    --apui-state-pressed: oklch(100% 0 0 / 0.12);\n    --apui-backdrop: oklch(0% 0 0 / 0.6);\n    --apui-backdrop-scrim: oklch(12% 0 0 / 0.45);\n    --apui-selected-bg: var(--apui-color-primary-soft);\n    --apui-selected-border: var(--apui-color-primary-border);\n    --apui-chart-other-glass: var(--apui-gray-400);\n    --apui-chart-hatch-glass: var(--apui-gray-400);\n    --apui-chart-grid: var(--apui-border-muted);\n    --apui-chart-axis: var(--apui-text-muted);\n    --apui-chart-comparison: var(--apui-gray-400);\n    --apui-chart-other: var(--apui-gray-500);\n    --apui-chart-hatch: var(--apui-gray-500);\n    --apui-chart-pattern: var(--apui-surface-default);\n    --apui-chart-sequential-1: var(--apui-steel-900);\n    --apui-chart-sequential-2: var(--apui-steel-700);\n    --apui-chart-sequential-3: var(--apui-steel-500);\n    --apui-chart-sequential-4: var(--apui-steel-300);\n    --apui-chart-sequential-5: var(--apui-steel-100);\n    --apui-chart-sequential-1-foreground: var(--apui-gray-50);\n    --apui-chart-sequential-2-foreground: var(--apui-gray-50);\n    --apui-chart-sequential-3-foreground: var(--apui-gray-925);\n    --apui-chart-sequential-4-foreground: var(--apui-gray-925);\n    --apui-chart-sequential-5-foreground: var(--apui-gray-925);\n    --apui-chart-diverging-3: var(--apui-gray-800);\n    --apui-chart-diverging-4: var(--apui-steel-700);\n    --apui-chart-diverging-5: var(--apui-steel-300);\n    --apui-syntax-keyword: var(--apui-steel-300);\n    --apui-syntax-comment: var(--apui-gray-400);\n    --apui-color-primary: var(--apui-steel-400);\n    --apui-color-primary-hover: var(--apui-steel-300);\n    --apui-color-primary-foreground: var(--apui-gray-975);\n    --apui-color-primary-soft: var(--apui-steel-900);\n    --apui-color-primary-soft-foreground: var(--apui-steel-300);\n    --apui-color-primary-border: var(--apui-steel-500);\n    --apui-color-primary-text: var(--apui-steel-400);\n    --apui-color-primary-text-glass: var(--apui-steel-300);\n    --apui-color-secondary-foreground: var(--apui-gray-975);\n    --apui-color-accent-foreground: var(--apui-gray-975);\n    --apui-color-neutral: var(--apui-gray-50);\n    --apui-color-neutral-hover: var(--apui-gray-75);\n    --apui-color-neutral-foreground: var(--apui-gray-950);\n    --apui-color-neutral-soft: var(--apui-gray-850);\n    --apui-color-neutral-soft-foreground: var(--apui-gray-100);\n    --apui-color-neutral-border: var(--apui-gray-500);\n    --apui-color-neutral-text: var(--apui-gray-200);\n    --apui-color-neutral-text-glass: var(--apui-gray-200);\n    --apui-color-success-foreground: var(--apui-gray-975);\n    --apui-color-warning-foreground: var(--apui-gray-975);\n    --apui-color-error-foreground: var(--apui-gray-975);\n    --apui-color-info-foreground: var(--apui-gray-975);\n  }\n\n  [data-preset=\"coral\"][data-theme=\"high-contrast\"],\n  [data-theme=\"high-contrast\"] [data-preset=\"coral\"],\n  [data-preset=\"coral\"] [data-theme=\"high-contrast\"] {\n    --apui-surface-sunken: var(--apui-gray-50);\n    --apui-surface-page: var(--apui-gray-0);\n    --apui-surface-default: var(--apui-gray-0);\n    --apui-surface-raised: var(--apui-gray-0);\n    --apui-surface-overlay: var(--apui-gray-0);\n    --apui-surface-glass: #ffffff;\n    --apui-surface-inverse: var(--apui-gray-1000);\n    --apui-surface-glass-subtle: var(--apui-surface-glass);\n    --apui-surface-glass-strong: var(--apui-surface-glass);\n    --apui-surface-glass-inset: var(--apui-gray-50);\n    --apui-text-default: var(--apui-gray-1000);\n    --apui-text-muted: var(--apui-gray-800);\n    --apui-text-subtle: var(--apui-gray-700);\n    --apui-text-disabled: var(--apui-gray-500);\n    --apui-text-inverse: var(--apui-gray-0);\n    --apui-text-muted-glass: var(--apui-gray-800);\n    --apui-border-muted: var(--apui-gray-700);\n    --apui-border-default: var(--apui-gray-1000);\n    --apui-border-strong: var(--apui-gray-1000);\n    --apui-border-default-glass: var(--apui-gray-1000);\n    --apui-focus-ring-color: var(--apui-steel-800);\n    --apui-focus-ring-offset-color: var(--apui-surface-default);\n    --apui-state-hover: oklch(0% 0 0 / 0.08);\n    --apui-state-pressed: oklch(0% 0 0 / 0.16);\n    --apui-backdrop: oklch(0% 0 0 / 0.7);\n    --apui-backdrop-scrim: oklch(0% 0 0 / 0);\n    --apui-selected-bg: var(--apui-color-primary-soft);\n    --apui-selected-border: var(--apui-color-primary-border);\n    --apui-chart-other-glass: var(--apui-gray-600);\n    --apui-chart-hatch-glass: var(--apui-gray-700);\n    --apui-chart-grid: var(--apui-border-muted);\n    --apui-chart-axis: var(--apui-text-muted);\n    --apui-chart-comparison: var(--apui-gray-700);\n    --apui-chart-other: var(--apui-gray-600);\n    --apui-chart-hatch: var(--apui-gray-700);\n    --apui-chart-pattern: var(--apui-surface-default);\n    --apui-chart-sequential-1: var(--apui-steel-100);\n    --apui-chart-sequential-2: var(--apui-steel-300);\n    --apui-chart-sequential-3: var(--apui-steel-500);\n    --apui-chart-sequential-4: var(--apui-steel-700);\n    --apui-chart-sequential-5: var(--apui-steel-900);\n    --apui-chart-sequential-1-foreground: var(--apui-gray-1000);\n    --apui-chart-sequential-2-foreground: var(--apui-gray-1000);\n    --apui-chart-sequential-3-foreground: var(--apui-gray-1000);\n    --apui-chart-sequential-4-foreground: var(--apui-gray-0);\n    --apui-chart-sequential-5-foreground: var(--apui-gray-0);\n    --apui-chart-diverging-3: var(--apui-gray-150);\n    --apui-chart-diverging-4: var(--apui-steel-300);\n    --apui-chart-diverging-5: var(--apui-steel-800);\n    --apui-syntax-keyword: var(--apui-steel-800);\n    --apui-syntax-comment: var(--apui-gray-700);\n    --apui-color-primary: var(--apui-steel-800);\n    --apui-color-primary-hover: var(--apui-steel-900);\n    --apui-color-primary-foreground: var(--apui-gray-0);\n    --apui-color-primary-soft: var(--apui-steel-50);\n    --apui-color-primary-soft-foreground: var(--apui-steel-900);\n    --apui-color-primary-border: var(--apui-steel-800);\n    --apui-color-primary-text: var(--apui-steel-800);\n    --apui-color-primary-text-glass: var(--apui-steel-800);\n    --apui-color-secondary-foreground: var(--apui-gray-0);\n    --apui-color-accent-foreground: var(--apui-gray-0);\n    --apui-color-neutral: var(--apui-gray-1000);\n    --apui-color-neutral-hover: var(--apui-gray-1000);\n    --apui-color-neutral-foreground: var(--apui-gray-0);\n    --apui-color-neutral-soft: var(--apui-gray-50);\n    --apui-color-neutral-soft-foreground: var(--apui-gray-1000);\n    --apui-color-neutral-border: var(--apui-gray-1000);\n    --apui-color-neutral-text: var(--apui-gray-1000);\n    --apui-color-neutral-text-glass: var(--apui-gray-1000);\n    --apui-color-success-foreground: var(--apui-gray-0);\n    --apui-color-warning-foreground: var(--apui-gray-0);\n    --apui-color-error-foreground: var(--apui-gray-0);\n    --apui-color-info-foreground: var(--apui-gray-0);\n  }\n}\n"
 }

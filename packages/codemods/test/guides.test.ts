@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { buildGuide } from '../scripts/build-guides.mjs';
@@ -8,7 +8,7 @@ import type { Stack } from '../src';
 
 const root = join(__dirname, '..');
 const guide = (stack: Stack) =>
-  readFileSync(join(root, '../../docs/upgrade', `${stack}.md`), 'utf8');
+  readFileSync(join(root, '../../docs/upgrading', `${stack}.md`), 'utf8');
 
 describe('upgrade guides', () => {
   it('are up to date with their templates and the rules', () => {
@@ -31,7 +31,9 @@ describe('upgrade guides', () => {
     }
     expect(text).toContain('security fixes only for 12 months');
     // Plain YAML title: the docs site's importer reads it verbatim, quotes included.
-    expect(text).toMatch(/^---\ntitle: Upgrading [^"\n]+\nmenu_order: [1-3]\n---\n\n# Upgrading /);
+    expect(text).toMatch(
+      /^---\ntitle: Upgrading [^"\n]+\nmenu_order: [1-3]0\nredirect_from: upgrade\/(?:livewire|react|vue)\n---\n\n# Upgrading /,
+    );
     expect(text).toContain("@import '@artisanpack-ui/css';");
     expect(text).toContain("@import 'tailwindcss';");
     expect(text).toContain('data-preset');
@@ -61,6 +63,12 @@ describe('upgrade guides', () => {
     expect(guide('react')).toContain('| `onClose` | Now `onOpenChange`.');
     expect(guide('vue')).toContain('| `#actions` | Now `#footer`. | Yes |');
   });
+
+  it("doesn't promise that dotless Font Awesome names still render in Livewire", () => {
+    const text = guide('livewire');
+    expect(text).not.toContain('`fa-user`) still render');
+    expect(text).toContain('a dotless name such as `fa-user` is looked up as a Heroicon');
+  });
 });
 
 describe('guide titles', () => {
@@ -72,7 +80,7 @@ describe('guide titles', () => {
 
   it('writes a plain scalar title', () => {
     expect(build('Upgrading to React 2.0')()).toMatch(
-      /^---\ntitle: Upgrading to React 2\.0\nmenu_order: 2\n---/,
+      /^---\ntitle: Upgrading to React 2\.0\nmenu_order: 20\nredirect_from: upgrade\/react\n---/,
     );
   });
 
@@ -82,4 +90,27 @@ describe('guide titles', () => {
       expect(build(heading)).toThrow(/can't be a plain YAML title/);
     },
   );
+});
+
+describe('public docs', () => {
+  const docsRoot = join(root, '../../docs');
+  const pages = (readdirSync(docsRoot, { recursive: true }) as string[])
+    .filter((file) => file.endsWith('.md'))
+    .map((file) => ({ file, text: readFileSync(join(docsRoot, file), 'utf8') }));
+
+  it('cite no internal decision numbers: the docs site does not publish contributing/', () => {
+    expect(pages.filter(({ text }) => /\bD-0\d\d\b/.test(text)).map((page) => page.file)).toEqual(
+      [],
+    );
+  });
+
+  it('use US spellings in prose', () => {
+    // Code spans keep API names as they are (`aria-labelled-by`).
+    const prose = (text: string) => text.replace(/`[^`\n]*`/g, '');
+    expect(
+      pages
+        .filter(({ text }) => /\b(?:colour(?:s|ed)?|grey|labelled|centre)\b/i.test(prose(text)))
+        .map((page) => page.file),
+    ).toEqual([]);
+  });
 });

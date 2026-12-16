@@ -25,6 +25,71 @@ describe('components/', () => {
     expect(validateManifests(sources).errors).toEqual([]);
   });
 
+  it("lists Table's rowLabel as a React and Vue callback (#141)", () => {
+    const table = JSON.parse(readFileSync(join(root, 'components', 'Table.json'), 'utf8'));
+    const rowLabel = table.props.find((prop: { name: string }) => prop.name === 'rowLabel');
+    expect(rowLabel).toMatchObject({ type: 'function', stacks: ['react', 'vue'] });
+  });
+
+  it('marks none of its own manifests external (#144)', () => {
+    const external = files.filter(
+      (file) => JSON.parse(readFileSync(join(root, 'components', file), 'utf8')).external,
+    );
+    expect(external).toEqual([]);
+  });
+
+  it('declares no announce event: it is the Announcer contract, not a component event (D-073)', () => {
+    const declaring = files.filter((file) =>
+      (JSON.parse(readFileSync(join(root, 'components', file), 'utf8')).events ?? []).some(
+        (event: { name: string }) => event.name === 'announce',
+      ),
+    );
+    expect(declaring).toEqual([]);
+  });
+
+  it('puts a feature a stack is still waiting for in differences, not capabilities', () => {
+    const waiting = files.flatMap((file) => {
+      const { stacks } = JSON.parse(readFileSync(join(root, 'components', file), 'utf8'));
+      return Object.entries(stacks ?? {}).flatMap(([stack, entry]) =>
+        ((entry as { capabilities?: string[] } | false)
+          ? ((entry as { capabilities?: string[] }).capabilities ?? [])
+          : []
+        )
+          .filter((text) => /until then|wait for/i.test(text))
+          .map(() => `${file} ${stack}`),
+      );
+    });
+    expect(waiting).toEqual([]);
+    const chart = JSON.parse(readFileSync(join(root, 'components', 'Chart.json'), 'utf8'));
+    expect(chart.stacks.livewire.differences?.length).toBeGreaterThan(0);
+  });
+
+  it('writes US spellings in the text that becomes the component pages', () => {
+    const british = /(?<![\w`-])(?:colours?|coloured|grey|labelled|centre)(?![\w`-])/i;
+    const sources = [
+      ...files.map((file) => join('components', file)),
+      ...readdirSync(join(root, 'examples')).map((name) => join('examples', name, 'examples.json')),
+    ];
+    expect(sources.filter((file) => british.test(readFileSync(join(root, file), 'utf8')))).toEqual(
+      [],
+    );
+  });
+
+  it('gives no component new since 1.0 a labels table: its strings go in `strings` (D-092)', () => {
+    // 1.0's components were built from issues up to #65; 1.1's start at #141.
+    const withLabels = files
+      .map((file) => JSON.parse(readFileSync(join(root, 'components', file), 'utf8')))
+      .filter((manifest) => manifest.issue >= 141)
+      .filter((manifest) =>
+        (manifest.props ?? []).some(
+          (prop: { name: string; type: string | string[] }) =>
+            prop.name === 'labels' && [prop.type].flat().includes('object'),
+        ),
+      )
+      .map((manifest) => manifest.name);
+    expect(withLabels).toEqual([]);
+  });
+
   it('keeps generated/manifests.php up to date', () => {
     expect(readFileSync(join(root, OUTPUT), 'utf8')).toBe(buildPhp());
   });

@@ -1,6 +1,6 @@
 ---
 title: Spacing and Density
-menu_order: 4
+menu_order: 40
 ---
 
 # Spacing and Density
@@ -43,7 +43,7 @@ Anything smaller than `--apui-target-size-min` (24px) extends its hit area to re
 
 ## Density
 
-`data-density` changes spacing, never control sizes:
+`data-density` changes spacing and navigation item heights, never control sizes, except that a [FilterChip](https://docs.artisanpackui.dev/documentation/design-system/components/filter-chip) grows to at least 44px in comfortable density:
 
 | Token | Compact | Default | Comfortable |
 |---|---|---|---|
@@ -53,6 +53,10 @@ Anything smaller than `--apui-target-size-min` (24px) extends its hit area to re
 | `--apui-row-height` | 32px | 40px | 48px |
 | `--apui-cell-padding-x` | 8px | 12px | 16px |
 | `--apui-field-gap` | 12px | 16px | 24px |
+| `--apui-nav-item-height` | 28px | 36px | 44px |
+| `--apui-nav-group-height` | 28px | 28px | 40px |
+
+The navigation heights size Menu's items and a sub-menu's items, in AppShell's sidebar or anywhere else. In comfortable density, top-level items meet the 44px touch size under every preset and sub-menu items are 40px. The collapsed sidebar's width is `--apui-sidebar-width-collapsed` (64px).
 
 `--apui-density` is a multiplier for your own spacing:
 

@@ -3,8 +3,14 @@
  * component rule of any specificity.
  */
 @layer apui.utilities {
-  /* Visually hidden, still announced by screen readers. */
-  .apui-sr-only {
+  /*
+   * Visually hidden, still announced by screen readers. The Announcer's root
+   * (#175, D-073: the page's two live regions, `.apui-announcer`) is never
+   * seen, only heard, so it is hidden here too: this layer stays in headless
+   * mode (D-012), so its messages never show as text on the page.
+   */
+  .apui-sr-only,
+  .apui-announcer {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;

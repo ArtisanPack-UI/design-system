@@ -12,6 +12,7 @@
     --apui-panel-padding-comfortable: 32px;
     --apui-row-height-compact: 36px;
     --apui-row-height-comfortable: 56px;
+    --apui-nav-item-height-compact: var(--apui-control-height-sm);
     --apui-font-family-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
     --apui-font-family-mono: "JetBrains Mono", ui-monospace, monospace;
     --apui-font-family-display: "Bricolage Grotesque", "Hanken Grotesk", sans-serif;
@@ -75,6 +76,7 @@
     --apui-selected-bg: var(--apui-color-primary-soft);
     --apui-selected-border: var(--apui-color-primary-border);
     --apui-chart-grid: var(--apui-border-muted);
+    --apui-chart-pattern: var(--apui-surface-default);
     --apui-color-primary: var(--apui-color-neutral);
     --apui-color-primary-hover: var(--apui-color-neutral-hover);
     --apui-color-primary-foreground: var(--apui-color-neutral-foreground);
@@ -82,6 +84,7 @@
     --apui-color-primary-soft-foreground: var(--apui-color-neutral-soft-foreground);
     --apui-color-primary-border: var(--apui-color-neutral-border);
     --apui-color-primary-text: var(--apui-color-neutral-text);
+    --apui-color-primary-text-glass: var(--apui-color-neutral-text-glass);
     --apui-elevation-overlay: 0 12px 32px 0 rgb(16 20 24 / 0.1), 0 2px 6px 0 rgb(16 20 24 / 0.06);
     --apui-elevation-raised: 0 1px 2px 0 rgb(16 20 24 / 0.04), 0 2px 8px 0 rgb(16 20 24 / 0.04);
   }
@@ -96,6 +99,7 @@
     --apui-selected-bg: var(--apui-color-primary-soft);
     --apui-selected-border: var(--apui-color-primary-border);
     --apui-chart-grid: var(--apui-border-muted);
+    --apui-chart-pattern: var(--apui-surface-default);
     --apui-color-primary: var(--apui-color-neutral);
     --apui-color-primary-hover: var(--apui-color-neutral-hover);
     --apui-color-primary-foreground: var(--apui-color-neutral-foreground);
@@ -103,6 +107,7 @@
     --apui-color-primary-soft-foreground: var(--apui-color-neutral-soft-foreground);
     --apui-color-primary-border: var(--apui-color-neutral-border);
     --apui-color-primary-text: var(--apui-color-neutral-text);
+    --apui-color-primary-text-glass: var(--apui-color-neutral-text-glass);
     --apui-elevation-overlay: 0 8px 24px 0 rgb(0 0 0 / 0.5), 0 1px 3px 0 rgb(0 0 0 / 0.4);
     --apui-elevation-raised: none;
   }
@@ -117,6 +122,7 @@
     --apui-selected-bg: var(--apui-color-primary-soft);
     --apui-selected-border: var(--apui-color-primary-border);
     --apui-chart-grid: var(--apui-border-muted);
+    --apui-chart-pattern: var(--apui-surface-default);
     --apui-color-primary: var(--apui-color-neutral);
     --apui-color-primary-hover: var(--apui-color-neutral-hover);
     --apui-color-primary-foreground: var(--apui-color-neutral-foreground);
@@ -124,6 +130,7 @@
     --apui-color-primary-soft-foreground: var(--apui-color-neutral-soft-foreground);
     --apui-color-primary-border: var(--apui-color-neutral-border);
     --apui-color-primary-text: var(--apui-color-neutral-text);
+    --apui-color-primary-text-glass: var(--apui-color-neutral-text-glass);
     --apui-elevation-overlay: none;
     --apui-elevation-raised: none;
   }
@@ -135,7 +142,9 @@
     --apui-panel-padding: 24px;
     --apui-panel-gap: 16px;
     --apui-row-height: 48px;
+    --apui-nav-item-height: var(--apui-control-height-md);
     --apui-card-padding: var(--apui-panel-padding);
+    --apui-dashboard-gap: var(--apui-panel-gap);
     --apui-menu-item-height: var(--apui-row-height);
     --apui-table-row-height: var(--apui-row-height);
   }
@@ -146,7 +155,9 @@
     --apui-panel-padding: var(--apui-panel-padding-compact);
     --apui-panel-gap: var(--apui-panel-gap-compact);
     --apui-row-height: var(--apui-row-height-compact);
+    --apui-nav-item-height: var(--apui-nav-item-height-compact);
     --apui-card-padding: var(--apui-panel-padding);
+    --apui-dashboard-gap: var(--apui-panel-gap);
     --apui-menu-item-height: var(--apui-row-height);
     --apui-table-row-height: var(--apui-row-height);
   }
@@ -157,7 +168,9 @@
     --apui-panel-padding: var(--apui-panel-padding-comfortable);
     --apui-panel-gap: var(--apui-panel-gap-comfortable);
     --apui-row-height: var(--apui-row-height-comfortable);
+    --apui-nav-item-height: var(--apui-nav-item-height-comfortable);
     --apui-card-padding: var(--apui-panel-padding);
+    --apui-dashboard-gap: var(--apui-panel-gap);
     --apui-menu-item-height: var(--apui-row-height);
     --apui-table-row-height: var(--apui-row-height);
   }

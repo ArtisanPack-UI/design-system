@@ -86,7 +86,7 @@ describe('the headless bundle', () => {
     for (const layer of ['apui.reset', 'apui.tokens', 'apui.utilities']) {
       expect(headless).toContain(`@layer ${layer} {`);
     }
-    expect(headless).toContain('.apui-sr-only {');
+    expect(headless).toMatch(/\.apui-sr-only[\s,{]/);
   });
 
   it('ships as dist/headless.css, built from the same entry as dist/index.css', () => {
@@ -121,6 +121,86 @@ describe('markup, ARIA and behavior are unchanged', () => {
     expect(await bare.$eval('.apui-sr-only', (el) => getComputedStyle(el).position)).toBe(
       'absolute',
     );
+    await bare.close();
+  });
+});
+
+/** 1.1 components whose state is in markup (`hidden`, D-012), as the stacks render them. */
+const STATEFUL = `
+  <div class="apui-global-bar" data-scope="global-bar" data-part="root">
+    <section data-scope="global-bar" data-part="bar" aria-label="Report scope and filters">
+      <div data-scope="global-bar" data-part="scope">
+        <button type="button" data-scope="global-bar" data-part="copyLink" aria-expanded="false"><span data-scope="global-bar" data-part="copyLabel">Copy link</span></button>
+        <div data-scope="global-bar" data-part="linkPanel" data-state="closed" hidden>
+          <input data-scope="global-bar" data-part="linkInput" readonly aria-label="Link to this view" value="https://example.com/">
+        </div>
+      </div>
+      <div data-scope="global-bar" data-part="filters" role="group" aria-label="Filters, 2 active">
+        <div data-scope="global-bar" data-part="filterList">
+          <div data-scope="global-bar" data-part="filter" data-key="country"><button type="button">Country is United States</button></div>
+          <div data-scope="global-bar" data-part="filter" data-key="page" data-overflow hidden><button type="button">Page is /docs</button></div>
+          <div data-scope="global-bar" data-part="more" data-count="1"><button type="button" data-scope="global-bar" data-part="moreTrigger" aria-label="Show 1 more filter">+1 more</button></div>
+        </div>
+      </div>
+    </section>
+    <ul data-scope="global-bar" data-part="overflowList">
+      <li data-scope="global-bar" data-part="overflowItem" data-key="country" hidden><button type="button">Country is United States</button></li>
+      <li data-scope="global-bar" data-part="overflowItem" data-key="page" data-overflow><button type="button">Page is /docs</button></li>
+    </ul>
+  </div>
+  <div class="apui-settings-layout" data-scope="settings-layout" data-part="root">
+    <div data-scope="settings-layout" data-part="body">
+      <div data-scope="settings-layout" data-part="save-bar" role="region" aria-label="Unsaved changes" data-state="clean" data-changes="0" data-errors="0" hidden>
+        <button type="button">Discard</button><button type="button">Save changes</button>
+      </div>
+    </div>
+  </div>
+  <div class="apui-app-shell apui-report-shell" data-state="ready">
+    <main data-scope="app-shell" data-part="main">
+      <div data-scope="report-shell" data-part="global-bar">
+        <div data-scope="report-shell" data-part="busy" hidden><div class="apui-progress" data-indeterminate role="progressbar" aria-label="Report updating"></div></div>
+      </div>
+      <div data-scope="app-shell" data-part="content">Report</div>
+    </main>
+  </div>
+  <div id="announcer" class="apui-announcer" data-scope="announcer" data-part="root"><div data-scope="announcer" data-part="polite" role="status" aria-live="polite" aria-atomic="true">Report updated.</div><div data-scope="announcer" data-part="assertive" aria-live="assertive" aria-atomic="true"></div></div>
+  <span class="apui-truncate-middle" data-scope="truncate-middle" data-part="root" data-kind="path" dir="ltr"><span id="tm-label" class="apui-sr-only" data-scope="truncate-middle" data-part="label">/blog/2026/11/engaged-time</span><span data-scope="truncate-middle" data-part="start" aria-hidden="true">/blog/2026/11/</span><span data-scope="truncate-middle" data-part="end" aria-hidden="true">engaged-time</span></span>`;
+
+describe('state carried in markup (D-012)', () => {
+  async function page(css: string): Promise<Page> {
+    const p = await browser.newPage();
+    await p.setContent(
+      `<!doctype html><html><head><style>${css}</style></head><body>${STATEFUL}</body></html>`,
+    );
+    return p;
+  }
+
+  it('gives GlobalBar, SettingsLayout and ReportShell the same accessibility tree in both modes', async () => {
+    const styled = await page(dist['index.css']!);
+    const bare = await page(dist['headless.css']!);
+    const [a, b] = [
+      await styled.locator('body').ariaSnapshot(),
+      await bare.locator('body').ariaSnapshot(),
+    ];
+    expect(b).toEqual(a);
+    // Folded chips, the closed link panel, the clean save bar and the idle busy line are gone in both.
+    for (const gone of ['Link to this view', 'Unsaved changes', 'Report updating']) {
+      expect(a, gone).not.toContain(gone);
+    }
+    // The folded chip shows once, in the overflow list, not in the row too.
+    expect(a.split('Page is /docs').length - 1).toBe(1);
+    expect(a.split('Country is United States').length - 1).toBe(1);
+    await Promise.all([styled.close(), bare.close()]);
+  });
+
+  it("keeps the Announcer's messages and TruncateMiddle's label out of sight in headless mode", async () => {
+    const bare = await page(dist['headless.css']!);
+    for (const id of ['#announcer', '#tm-label']) {
+      const rect = await bare.$eval(id, (el) => el.getBoundingClientRect());
+      expect(rect.width, id).toBeLessThanOrEqual(1);
+      expect(rect.height, id).toBeLessThanOrEqual(1);
+      expect(await bare.$eval(id, (el) => getComputedStyle(el).clipPath), id).toBe('inset(50%)');
+    }
     await bare.close();
   });
 });

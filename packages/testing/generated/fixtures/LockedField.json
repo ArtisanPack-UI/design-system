@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "component": "LockedField",
+  "rootClass": "apui-locked-field",
+  "stacks": [
+    "livewire",
+    "react",
+    "vue"
+  ],
+  "names": {
+    "livewire": "locked-field",
+    "react": "LockedField",
+    "vue": "LockedField"
+  },
+  "cases": [
+    {
+      "id": "size=sm state=default",
+      "props": {
+        "label": "Tenant resolver",
+        "value": "Domain",
+        "source": "analytics.tenancy.resolver",
+        "size": "sm"
+      },
+      "state": "default",
+      "content": null
+    },
+    {
+      "id": "size=sm state=focus-visible",
+      "props": {
+        "label": "Tenant resolver",
+        "value": "Domain",
+        "source": "analytics.tenancy.resolver",
+        "size": "sm"
+      },
+      "state": "focus-visible",
+      "content": null
+    },
+    {
+      "id": "size=md state=default",
+      "props": {
+        "label": "Tenant resolver",
+        "value": "Domain",
+        "source": "analytics.tenancy.resolver",
+        "size": "md"
+      },
+      "state": "default",
+      "content": null
+    },
+    {
+      "id": "size=md state=focus-visible",
+      "props": {
+        "label": "Tenant resolver",
+        "value": "Domain",
+        "source": "analytics.tenancy.resolver",
+        "size": "md"
+      },
+      "state": "focus-visible",
+      "content": null
+    }
+  ],
+  "sheets": [
+    {
+      "id": "light",
+      "theme": "light",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "dark",
+      "theme": "dark",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "high-contrast",
+      "theme": "high-contrast",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "rtl",
+      "theme": "light",
+      "density": "default",
+      "dir": "rtl"
+    }
+  ]
+}

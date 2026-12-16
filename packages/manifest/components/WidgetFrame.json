@@ -1,0 +1,330 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "name": "WidgetFrame",
+  "description": "The frame every report widget shares: a Card whose header holds the title, an optional scope line (site, range and comparison, with a link to the full report) and a read-only filter line, a status and the actions; then the body and a footer. Compact and full sizes, and the shared states at widget scale: loading, refreshing, stale, empty and error.",
+  "status": "draft",
+  "issue": 178,
+  "rootClass": "apui-widget-frame",
+  "stacks": {
+    "livewire": {
+      "name": "widget-frame",
+      "capabilities": [
+        "actions, footer, loadingState, emptyState and errorState are also named slots"
+      ]
+    },
+    "react": {
+      "name": "WidgetFrame"
+    },
+    "vue": {
+      "name": "WidgetFrame",
+      "capabilities": ["#actions, #footer, #loading-state, #empty-state and #error-state slots"]
+    }
+  },
+  "props": [
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "description": "The widget's name, such as \"Top pages\". It's the heading, and it names the root."
+    },
+    {
+      "name": "headingLevel",
+      "type": "number",
+      "default": 3,
+      "description": "The title's heading level, 2 to 6, so the widget fits the page's outline: 2 for a widget on a host's own page, 3 under a report's page header."
+    },
+    {
+      "name": "description",
+      "type": "node",
+      "description": "A line under the title, such as \"Daily sessions\"."
+    },
+    {
+      "name": "scope",
+      "type": "node",
+      "description": "What the numbers cover: the site, range and comparison, such as \"acme.com · Last 28 days vs previous 28\". Show it when the widget sits outside a report shell, where no global bar says it; inside the shell, leave it out."
+    },
+    {
+      "name": "reportHref",
+      "type": "string",
+      "description": "A link to the full report, filtered the same way, at the end of the scope line. It renders as a Link."
+    },
+    {
+      "name": "reportLabel",
+      "type": "string",
+      "default": "Open report",
+      "description": "The report link's text, such as \"Open in Analytics\". Translate it: Livewire defaults it through __( 'Open report' )."
+    },
+    {
+      "name": "filters",
+      "type": "array",
+      "description": "The filters the numbers are narrowed by, read-only, as readable strings such as [\"Country is United States\"]. They show as one line after a filter icon, separated by middle dots."
+    },
+    {
+      "name": "filtersLabel",
+      "type": "string",
+      "default": "Filters",
+      "description": "Names the filter list for screen readers. Livewire defaults it through __( 'Filters' )."
+    },
+    {
+      "name": "size",
+      "type": "enum",
+      "values": ["compact", "full"],
+      "default": "full",
+      "description": "full has the card padding and a heading-sized title; compact has 12px padding, a body-sized title and one-line scope and filter lines, for a sidebar or a row of small widgets. Emitted as data-size. The content chooses what to show at each size."
+    },
+    {
+      "name": "state",
+      "type": "enum",
+      "values": ["ready", "loading", "refreshing", "stale", "empty", "error"],
+      "default": "ready",
+      "description": "The data's state. loading shows loadingState (or skeleton lines) after 300ms, so fast queries never flash; refreshing keeps the old content, dimmed, under a progress line, with \"Updating\" in the header; stale keeps the content and shows staleLabel as a badge; empty and error replace the content. loading and refreshing set aria-busy on the root. Emitted as data-state."
+    },
+    {
+      "name": "refreshingLabel",
+      "type": "string",
+      "default": "Updating",
+      "description": "The status while refreshing, beside an xs spinner. Livewire defaults it through __( 'Updating' )."
+    },
+    {
+      "name": "loadingLabel",
+      "type": "string",
+      "default": "Loading",
+      "description": "Hidden text in the loading state, since the skeleton is hidden from screen readers. Livewire defaults it through __( 'Loading' )."
+    },
+    {
+      "name": "staleLabel",
+      "type": "string",
+      "default": "Processing",
+      "description": "The stale badge's text, such as \"Processing\" while the last hour still counts, or \"Out of date\". Say why and since when in the footer. Livewire defaults it through __( 'Processing' )."
+    },
+    {
+      "name": "emptyText",
+      "type": "string",
+      "default": "No data for this period.",
+      "description": "The empty state's text. Livewire defaults it through __( 'No data for this period.' )."
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "description": "The error state's message, such as \"Couldn't load top pages.\" Shown with state error; errorState replaces it."
+    },
+    {
+      "name": "actions",
+      "type": "node",
+      "description": "Controls at the end of the header, such as a chart and table switch or a DropdownMenu."
+    },
+    {
+      "name": "footer",
+      "type": "node",
+      "description": "The footer row, such as \"Last hour still counting · 2 min ago\" or a link to more rows."
+    },
+    {
+      "name": "loadingState",
+      "type": "node",
+      "description": "The loading state: Skeletons in the content's final shape (label line, value block, chart area, table rows at row height), so nothing jumps when data lands. Unset, three text lines."
+    },
+    {
+      "name": "emptyState",
+      "type": "node",
+      "description": "The empty state's content, such as an EmptyState. Replaces emptyText."
+    },
+    {
+      "name": "errorState",
+      "type": "node",
+      "description": "The error state's content, such as an Alert with a Retry button. Replaces the error message."
+    },
+    {
+      "name": "classes",
+      "type": "object",
+      "description": "Extra classes per part, such as { body: '…' }."
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "element": "div",
+      "description": "The frame, a Card's surface and edge. It carries data-size and data-state, aria-labelledby the title, and aria-busy while loading or refreshing."
+    },
+    {
+      "name": "header",
+      "element": "div",
+      "description": "The title group, the status and the actions."
+    },
+    {
+      "name": "titleGroup",
+      "element": "div",
+      "description": "The title, description, scope and filter lines."
+    },
+    {
+      "name": "title",
+      "element": "h3",
+      "description": "The widget's heading, at headingLevel."
+    },
+    {
+      "name": "description",
+      "element": "p",
+      "description": "The line under the title."
+    },
+    {
+      "name": "scope",
+      "element": "p",
+      "description": "Site, range and comparison (scopeText), then the report link. In a compact widget it is one line: only scopeText is cut with an ellipsis, so the link keeps its whole label and focus ring."
+    },
+    {
+      "name": "scopeText",
+      "element": "span",
+      "description": "The scope line's text, before the report link: site, range and comparison."
+    },
+    {
+      "name": "reportLink",
+      "element": "a",
+      "description": "The link to the full report: a Link (.apui-link) with reportLabel."
+    },
+    {
+      "name": "filters",
+      "element": "div",
+      "description": "The read-only filter line: the filter icon and the list."
+    },
+    {
+      "name": "filterIcon",
+      "element": "span",
+      "description": "The filter icon, hidden from screen readers."
+    },
+    {
+      "name": "filterList",
+      "element": "ul",
+      "description": "The filters as a list named with filtersLabel. The middle dots between items are generated and never read."
+    },
+    {
+      "name": "filter",
+      "element": "li",
+      "description": "One filter, such as \"Country is United States\"."
+    },
+    {
+      "name": "status",
+      "element": "span",
+      "description": "Refreshing: an xs spinner and refreshingLabel. Stale: a soft info Badge with staleLabel."
+    },
+    {
+      "name": "actions",
+      "element": "div",
+      "description": "The actions content at the end of the header."
+    },
+    {
+      "name": "progress",
+      "element": "div",
+      "description": "The indeterminate 3px line over the body while refreshing. Hidden from screen readers; aria-busy and the status carry it. It stops, full width, under reduced motion."
+    },
+    {
+      "name": "body",
+      "element": "div",
+      "description": "The content: a Stat, a Chart, a Table, a list. Dimmed while refreshing."
+    },
+    {
+      "name": "state",
+      "element": "div",
+      "description": "Loading, empty or error in the body, in place of the content (data-state).",
+      "fixture": {
+        "state": "error",
+        "error": "Couldn't load top pages."
+      }
+    },
+    {
+      "name": "footer",
+      "element": "div",
+      "description": "The footer row, separated by an edge."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "description": "The widget's content."
+    },
+    {
+      "name": "description",
+      "description": "Rich content for the line under the title."
+    },
+    {
+      "name": "scope",
+      "description": "Rich content for the scope line."
+    },
+    {
+      "name": "actions",
+      "description": "Replaces the actions prop."
+    },
+    {
+      "name": "footer",
+      "description": "Replaces the footer prop."
+    },
+    {
+      "name": "loadingState",
+      "description": "Replaces the loadingState prop."
+    },
+    {
+      "name": "emptyState",
+      "description": "Replaces the emptyState prop."
+    },
+    {
+      "name": "errorState",
+      "description": "Replaces the errorState prop."
+    }
+  ],
+  "events": [],
+  "a11y": {
+    "element": "div",
+    "requirements": [
+      "The title is a real heading at headingLevel, and it names the root (aria-labelledby).",
+      "loading and refreshing set aria-busy on the root. The frame never announces: the page's Announcer says when new numbers land.",
+      "The loading skeleton is hidden from screen readers; loadingLabel is the state's hidden text.",
+      "Refreshing keeps the old content in place, dimmed, until the new content replaces it in one paint, so nothing moves; the dimmed values are a passing state, marked busy, and the status reads refreshingLabel.",
+      "The filter line is a list named with filtersLabel; its separators are never read. The scope and filters are text, never color alone.",
+      "Empty and error are text; the error keeps 4.5:1 in --apui-color-error-text.",
+      "The progress line is hidden from screen readers, stops under reduced motion, and is Highlight in forced colors."
+    ],
+    "wcag": ["1.3.1", "1.4.1", "1.4.3", "1.4.11", "2.2.2", "2.4.6", "4.1.2"]
+  },
+  "tokens": [
+    "--apui-border-muted",
+    "--apui-border-width",
+    "--apui-card-padding",
+    "--apui-card-radius",
+    "--apui-color-error-text",
+    "--apui-color-primary",
+    "--apui-color-primary-soft",
+    "--apui-elevation-raised",
+    "--apui-font-family-sans",
+    "--apui-font-weight-semibold",
+    "--apui-icon-size-md",
+    "--apui-icon-size-sm",
+    "--apui-motion-duration-fast",
+    "--apui-motion-ease-standard",
+    "--apui-radius-full",
+    "--apui-surface-default",
+    "--apui-text-default",
+    "--apui-text-muted",
+    "--apui-type-body-md-font-size",
+    "--apui-type-body-md-line-height",
+    "--apui-type-body-sm-font-size",
+    "--apui-type-body-sm-line-height",
+    "--apui-type-caption-font-size",
+    "--apui-type-caption-line-height",
+    "--apui-type-heading-sm-font-size",
+    "--apui-type-heading-sm-line-height"
+  ],
+  "fixture": {
+    "content": "10,584 sessions",
+    "props": {
+      "title": "Top pages"
+    },
+    "parts": {
+      "description": "Sessions by page",
+      "scope": "acme.com · Last 28 days vs previous 28",
+      "reportHref": "#pages",
+      "filters": ["Country is United States"],
+      "actions": "Menu",
+      "footer": "Updated 2 minutes ago",
+      "state": "refreshing"
+    },
+    "states": []
+  }
+}

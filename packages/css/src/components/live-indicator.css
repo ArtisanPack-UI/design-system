@@ -1,0 +1,124 @@
+/*
+ * LiveIndicator (#179, D-078). Root `.apui-live-indicator` is the status of a
+ * view that updates on its own: a dot part and a label part on one line, with
+ * data-state (live, paused, hidden, updating, error) and data-size (sm, md).
+ * The text always says the state, so the dot only reinforces it:
+ * - live: a solid success dot that pulses (a ring growing from it). Under
+ *   reduced motion the dot is still and the ring never shows.
+ * - updating: a solid info dot, still.
+ * - paused and hidden: a hollow muted ring, so the shape changes too.
+ * - error: a warning dot and warning text: the numbers on screen are old.
+ * It owns no live region: the page's Announcer reads its changes (D-073).
+ * See design/components/LiveIndicator.
+ */
+@layer apui.components {
+  .apui-live-indicator {
+    --apui-_dot: var(--apui-color-success-text);
+    --apui-_size: 8px;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    color: var(--apui-text-muted);
+    font-family: var(--apui-font-family-sans);
+    font-size: var(--apui-type-body-sm-font-size);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--apui-type-body-sm-line-height);
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .apui-live-indicator[data-size='sm'] {
+    --apui-_size: 6px;
+
+    gap: 4px;
+    font-size: var(--apui-type-caption-font-size);
+    line-height: var(--apui-type-caption-line-height);
+  }
+
+  [data-scope='live-indicator'][data-part='dot'] {
+    position: relative;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--apui-_size);
+    block-size: var(--apui-_size);
+    border: 1.5px solid var(--apui-_dot);
+    border-radius: var(--apui-radius-full);
+    background-color: var(--apui-_dot);
+  }
+
+  [data-scope='live-indicator'][data-part='label'] {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .apui-live-indicator[data-state='updating'] {
+    --apui-_dot: var(--apui-color-info-text);
+  }
+
+  .apui-live-indicator:is([data-state='paused'], [data-state='hidden']) {
+    --apui-_dot: var(--apui-text-muted);
+  }
+
+  .apui-live-indicator:is([data-state='paused'], [data-state='hidden'])
+    [data-scope='live-indicator'][data-part='dot'] {
+    background-color: transparent;
+  }
+
+  .apui-live-indicator[data-state='error'] {
+    --apui-_dot: var(--apui-color-warning-text);
+
+    color: var(--apui-color-warning-text);
+  }
+
+  /* The pulse: a ring that grows from the dot and fades. The dot itself never moves. */
+  .apui-live-indicator:not([data-state]) [data-scope='live-indicator'][data-part='dot']::after,
+  .apui-live-indicator[data-state='live'] [data-scope='live-indicator'][data-part='dot']::after {
+    position: absolute;
+    inset: -1.5px;
+    border-radius: inherit;
+    background-color: var(--apui-_dot);
+    content: '';
+    /* A loop, not a transition: it keeps its own period, as Progress's and Loading's loops do (the motion tokens time transitions). */
+    animation: apui-live-indicator-pulse 2s var(--apui-motion-ease-standard) infinite;
+    pointer-events: none;
+  }
+
+  @keyframes apui-live-indicator-pulse {
+    from {
+      opacity: 0.55;
+      scale: 1;
+    }
+
+    to {
+      opacity: 0;
+      scale: 2.75;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .apui-live-indicator [data-scope='live-indicator'][data-part='dot']::after {
+      display: none;
+      animation: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-scope='live-indicator'][data-part='dot'] {
+      border-color: CanvasText;
+      background-color: CanvasText;
+    }
+
+    .apui-live-indicator:is([data-state='paused'], [data-state='hidden'])
+      [data-scope='live-indicator'][data-part='dot'] {
+      background-color: transparent;
+    }
+
+    .apui-live-indicator [data-scope='live-indicator'][data-part='dot']::after {
+      display: none;
+    }
+  }
+}

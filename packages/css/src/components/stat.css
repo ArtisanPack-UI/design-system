@@ -5,6 +5,13 @@
  * delta (data-trend up, down or flat: an arrow and text, never color alone)
  * and description. KpiCard is built from Stat: the rules for the parts they
  * share cover the kpi-card scope too, so the two never drift.
+ *
+ * 1.1 (#173, D-068): data-sentiment on the delta (positive, negative,
+ * neutral) sets its color apart from the arrow, so bounce rate going down
+ * reads as good; data-state="new" draws a neutral New pill and "missing" a
+ * muted dash. A value marked data-live keeps its box and crossfades a new
+ * number over a valueGhost of the old one (150 ms, instant under reduced
+ * motion).
  * See design/components/Stat.
  */
 @layer apui.components {
@@ -160,10 +167,81 @@
     color: var(--apui-color-error-text);
   }
 
+  /* Sentiment, set apart from the arrow (D-068): it wins over the trend's color. */
+  :is([data-scope='stat'], [data-scope='kpi-card'])[data-part='delta'][data-sentiment='positive'] {
+    color: var(--apui-color-success-text);
+  }
+
+  :is([data-scope='stat'], [data-scope='kpi-card'])[data-part='delta'][data-sentiment='negative'] {
+    color: var(--apui-color-error-text);
+  }
+
+  :is([data-scope='stat'], [data-scope='kpi-card'])[data-part='delta'][data-sentiment='neutral'],
+  :is([data-scope='stat'], [data-scope='kpi-card'])[data-part='delta'][data-state='missing'] {
+    color: var(--apui-text-muted);
+  }
+
+  /* No previous value: a neutral pill, no arrow. */
+  :is([data-scope='stat'], [data-scope='kpi-card'])[data-part='delta'][data-state='new'] {
+    padding-inline: 6px;
+    border-radius: var(--apui-radius-full);
+    background: var(--apui-color-neutral-soft);
+    color: var(--apui-color-neutral-soft-foreground);
+  }
+
   :is([data-scope='stat'], [data-scope='kpi-card'])[data-part='delta'] > svg {
     flex: none;
     inline-size: var(--apui-icon-size-sm);
     block-size: var(--apui-icon-size-sm);
+  }
+
+  /*
+   * A live value (G25): its box only grows (the controller locks its width),
+   * and a new number fades in over the old one fading out.
+   */
+  :is([data-scope='stat'], [data-scope='kpi-card'])[data-part='value'][data-live] {
+    position: relative;
+    justify-self: start;
+    white-space: nowrap;
+  }
+
+  :is([data-scope='stat'], [data-scope='kpi-card'])[data-part='value'][data-changing],
+  :is([data-scope='stat'], [data-scope='kpi-card'])[data-part='value'][data-changing]
+    > [data-part='unit'] {
+    animation: apui-stat-value-in var(--apui-motion-duration-fast) var(--apui-motion-ease-standard);
+  }
+
+  :is([data-scope='stat'], [data-scope='kpi-card'])[data-part='valueGhost'] {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    pointer-events: none;
+    animation: apui-stat-value-out var(--apui-motion-duration-fast) var(--apui-motion-ease-standard)
+      forwards;
+  }
+
+  @keyframes apui-stat-value-in {
+    from {
+      color: transparent;
+    }
+  }
+
+  @keyframes apui-stat-value-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is([data-scope='stat'], [data-scope='kpi-card'])[data-part='value'][data-changing],
+    :is([data-scope='stat'], [data-scope='kpi-card'])[data-part='value'][data-changing]
+      > [data-part='unit'] {
+      animation: none;
+    }
+
+    :is([data-scope='stat'], [data-scope='kpi-card'])[data-part='valueGhost'] {
+      display: none;
+    }
   }
 
   /* Emphasis: a soft fill in the stat's color, for the one stat that matters. */
@@ -189,6 +267,10 @@
     }
 
     :is([data-scope='stat'], [data-scope='kpi-card'])[data-part='icon'] {
+      border: 1px solid CanvasText;
+    }
+
+    :is([data-scope='stat'], [data-scope='kpi-card'])[data-part='delta'][data-state='new'] {
       border: 1px solid CanvasText;
     }
   }

@@ -1,0 +1,66 @@
+/*
+ * Glass levels (D-006, #145, D-089). A container takes one of three levels
+ * with data-surface:
+ *
+ *   glass-subtle  chrome over imagery: sidebar, header, tab bar
+ *   glass         content (the level every glass component had before #145)
+ *   glass-strong  overlays: menus, dialogs, sheets, Spotlight
+ *
+ * Each glass component paints its own pane from --apui-_glass and
+ * --apui-_glass-blur, which this file sets per level. It also swaps in the
+ * tokens that hold WCAG AA over any photo laid under --apui-backdrop-scrim,
+ * for everything inside the pane:
+ *
+ *   - muted and subtle text take --apui-text-muted-glass;
+ *   - control edges take --apui-border-default-glass;
+ *   - wells (inputs, search, segmented tracks) take --apui-surface-glass-inset
+ *     instead of the sunken surface, which looks like a hole on glass;
+ *   - role text takes its -text-glass step, and status and accent text step
+ *     up again on the subtle level;
+ *   - chart series, the Other bar and hatching take their -glass step.
+ *
+ * The values come from the theme, so light, dark and high-contrast each keep
+ * their own: in high-contrast every level is opaque and the swaps match the
+ * opaque tokens.
+ */
+@layer apui.components {
+  [data-surface^='glass'] {
+    --apui-_glass: var(--apui-surface-glass);
+    --apui-_glass-blur: var(--apui-surface-glass-blur);
+    --apui-text-muted: var(--apui-text-muted-glass);
+    --apui-text-subtle: var(--apui-text-muted-glass);
+    --apui-border-default: var(--apui-border-default-glass);
+    --apui-surface-sunken: var(--apui-surface-glass-inset);
+    --apui-color-primary-text: var(--apui-color-primary-text-glass);
+    --apui-color-secondary-text: var(--apui-color-secondary-text-glass);
+    --apui-color-accent-text: var(--apui-color-accent-text-glass);
+    --apui-color-neutral-text: var(--apui-color-neutral-text-glass);
+    --apui-color-success-text: var(--apui-color-success-text-glass);
+    --apui-color-warning-text: var(--apui-color-warning-text-glass);
+    --apui-color-error-text: var(--apui-color-error-text-glass);
+    --apui-color-info-text: var(--apui-color-info-text-glass);
+    --apui-chart-1: var(--apui-chart-1-glass);
+    --apui-chart-2: var(--apui-chart-2-glass);
+    --apui-chart-3: var(--apui-chart-3-glass);
+    --apui-chart-4: var(--apui-chart-4-glass);
+    --apui-chart-5: var(--apui-chart-5-glass);
+    --apui-chart-6: var(--apui-chart-6-glass);
+    --apui-chart-other: var(--apui-chart-other-glass);
+    --apui-chart-hatch: var(--apui-chart-hatch-glass);
+  }
+
+  [data-surface='glass-subtle'] {
+    --apui-_glass: var(--apui-surface-glass-subtle);
+    --apui-color-accent-text: var(--apui-color-accent-text-glass-subtle);
+    --apui-color-success-text: var(--apui-color-success-text-glass-subtle);
+    --apui-color-warning-text: var(--apui-color-warning-text-glass-subtle);
+    --apui-color-error-text: var(--apui-color-error-text-glass-subtle);
+    --apui-color-info-text: var(--apui-color-info-text-glass-subtle);
+  }
+
+  /* Overlays blur harder than the glass they sit over. */
+  [data-surface='glass-strong'] {
+    --apui-_glass: var(--apui-surface-glass-strong);
+    --apui-_glass-blur: var(--apui-surface-glass-blur-lg);
+  }
+}

@@ -1,9 +1,9 @@
 ---
 title: Codemods Package
-menu_order: 5
+menu_order: 50
 ---
 
-# @artisanpack-ui/codemods
+# Codemods Package
 
 The codemods that move React and Vue apps from `@artisanpack-ui/react` and `@artisanpack-ui/vue` 1.x to 2.0, and the upgrade rules behind them. Livewire UI Components' `php artisan artisanpack:upgrade-ui` applies the same rules to Blade.
 
@@ -40,7 +40,7 @@ What it can't decide, it leaves alone and reports with the file, line and column
 | `removed` | A prop that was deleted because 2.0 has no equivalent |
 | `class` | A raw DaisyUI class, theme variable or DaisyUI configuration. These are only ever reported, never rewritten |
 
-The step-by-step guides are in [Upgrading](Upgrade).
+The step-by-step guides are in [Upgrading](../upgrading.md).
 
 ## From code
 

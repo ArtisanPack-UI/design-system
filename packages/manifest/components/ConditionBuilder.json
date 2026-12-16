@@ -1,0 +1,252 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "name": "ConditionBuilder",
+  "description": "Rows of property, operator and value with add and remove, limited to the properties a registry marks as filterable, such as an event goal's \"plan is pro\". The value control follows the property's type. Goal types and funnel steps use it.",
+  "status": "draft",
+  "issue": 183,
+  "rootClass": "apui-condition-builder",
+  "stacks": {
+    "livewire": {
+      "name": "condition-builder",
+      "capabilities": [
+        "wire:model binds value through $wire.entangle(); the apuiConditionBuilder Alpine component adds, removes and edits rows with the shared helpers and dispatches value-change",
+        "Server validation errors per row come in through errors, keyed by row id; validate them on the server against the registry (the server-validation example shows the checks; a PHP port of validateConditions is planned)"
+      ]
+    },
+    "react": {
+      "name": "ConditionBuilder",
+      "capabilities": [
+        "Built on useConditionBuilder from @artisanpack-ui/behavior/react; value and onValueChange, or defaultValue"
+      ]
+    },
+    "vue": {
+      "name": "ConditionBuilder",
+      "capabilities": [
+        "Built on useConditionBuilder from @artisanpack-ui/behavior/vue; v-model binds value"
+      ]
+    }
+  },
+  "props": [
+    {
+      "name": "value",
+      "type": "array",
+      "description": "The rows: { id, property, operator, value }, the value always a string. Livewire binds it with wire:model, Vue with v-model."
+    },
+    {
+      "name": "defaultValue",
+      "type": "array",
+      "description": "The rows an uncontrolled builder starts with.",
+      "stacks": ["react"]
+    },
+    {
+      "name": "properties",
+      "type": "array",
+      "required": true,
+      "description": "The registry's properties: { key, label, type (text, url, number, enum, boolean), operators, operatorLabels, values, group, filterable, package }. Only filterable ones are offered, the first registration of a key winning. text and url take is, is not, contains, does not contain and starts with; number takes the comparisons; enum and boolean take is (and is not)."
+    },
+    {
+      "name": "min",
+      "type": "number",
+      "default": 0,
+      "description": "The fewest rows. The builder starts with this many, and remove is hidden at this count."
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "description": "The most rows. At this count Add gives way to the limit text."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "Conditions",
+      "description": "The fieldset's legend. Livewire translates the default with __()."
+    },
+    {
+      "name": "hint",
+      "type": "string",
+      "description": "A line under the rows, such as \"Only properties the event registry marks as filterable.\", linked to the fieldset with aria-describedby."
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "description": "A message for the whole builder, such as \"Add at least one condition.\""
+    },
+    {
+      "name": "errors",
+      "type": "object",
+      "description": "Per-row messages keyed by row id: { [id]: { property?, operator?, value? } }. Each marks its control invalid and shows under its row."
+    },
+    {
+      "name": "size",
+      "type": "enum",
+      "values": ["sm", "md"],
+      "default": "sm",
+      "description": "The controls' size. Emitted as data-size."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": false,
+      "description": "Disables every control. Emitted as data-disabled."
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "description": "Submits the rows in hidden inputs: name[0][property], name[0][operator], name[0][value], …"
+    },
+    {
+      "name": "announce",
+      "type": "boolean",
+      "default": true,
+      "description": "Announces \"Condition added.\" and \"Condition removed.\" through the page's Announcer (a bubbling announce event)."
+    },
+    {
+      "name": "strings",
+      "type": "object",
+      "description": "Replaces the built-in text (CONDITION_STRINGS): the field labels, Add condition, the row and remove names (with {index} and {condition}), the limit ({max}), Yes and No, the announcements, the errors and the operator labels. Livewire translates each through __()."
+    },
+    {
+      "name": "classes",
+      "type": "object",
+      "description": "Extra classes per part, such as { row: '…' }."
+    }
+  ],
+  "sizes": ["sm", "md"],
+  "parts": [
+    {
+      "name": "root",
+      "element": "fieldset",
+      "description": "The builder: a fieldset named by its legend, described by the hint and the error. A size container: under 36rem the fields stack."
+    },
+    {
+      "name": "label",
+      "element": "legend",
+      "description": "The label: the fieldset's legend."
+    },
+    {
+      "name": "list",
+      "element": "div",
+      "description": "The rows."
+    },
+    {
+      "name": "row",
+      "element": "div",
+      "description": "One condition: role=group named \"Condition 2\", with data-id. A grid of property, operator, value and remove."
+    },
+    {
+      "name": "property",
+      "element": "div",
+      "description": "The property's field: a Select of the filterable properties (a Combobox when grouped or long)."
+    },
+    {
+      "name": "operator",
+      "element": "div",
+      "description": "The operator's field: a Select of the operators the property takes."
+    },
+    {
+      "name": "value",
+      "element": "div",
+      "description": "The value's field: an Input (text, number, or url kept left to right), a Select for enum and boolean, or a Combobox for more than 12 values (conditionValueControl)."
+    },
+    {
+      "name": "fieldLabel",
+      "element": "label",
+      "description": "Property, Condition or Value. Shown on the first row only; later rows keep them for screen readers. Under 36rem every row shows them."
+    },
+    {
+      "name": "rowError",
+      "element": "p",
+      "description": "The row's messages, linked to the invalid control with aria-describedby.",
+      "fixture": { "errors": { "c1": { "value": "Enter a value." } } }
+    },
+    {
+      "name": "remove",
+      "element": "button",
+      "description": "A ghost, neutral, small icon-only Button named \"Remove condition 2: Plan is Pro\". Hidden at min. Focus then moves to the next row's first control, else to Add, or to the previous row while Add is hidden or disabled."
+    },
+    {
+      "name": "add",
+      "element": "button",
+      "description": "A ghost, primary, small Button with a plus: \"Add condition\". Focus then moves to the new row's property. Hidden at max."
+    },
+    {
+      "name": "limit",
+      "element": "p",
+      "description": "\"Up to 5 conditions.\", in place of Add at max.",
+      "fixture": { "max": 1 }
+    },
+    {
+      "name": "hint",
+      "element": "p",
+      "description": "The hint."
+    },
+    {
+      "name": "error",
+      "element": "p",
+      "description": "The builder's message, with an icon."
+    }
+  ],
+  "slots": [],
+  "events": [
+    {
+      "name": "value-change",
+      "description": "A row was added, removed or edited. Reports every row; a changed property resets its operator (unless the new property takes it) and its value (unless the type and the listed values still fit).",
+      "payload": "array"
+    }
+  ],
+  "a11y": {
+    "element": "fieldset",
+    "keyboard": [
+      {
+        "keys": "Tab, Shift+Tab",
+        "action": "Through each row's property, operator, value and remove, then Add."
+      },
+      {
+        "keys": "Enter, Space",
+        "action": "On Add, adds a row and focuses its property. On remove, removes the row and focuses the next row's property, else Add, or the previous row while Add is hidden or disabled."
+      }
+    ],
+    "requirements": [
+      "A fieldset with a legend; each row is a group named \"Condition N\", and its controls keep their labels on every row (visually on the first).",
+      "Remove is named with the row's position and its condition (\"Remove condition 2: Plan is Pro\").",
+      "After a removal focus moves to the next row's first control, else to Add, or to the previous row while Add is hidden or disabled; after Add, to the new row's property. Focus never drops to the page.",
+      "Adds and removals are announced once through the page's Announcer; nothing is announced on load.",
+      "Errors are text linked with aria-describedby and mark their control aria-invalid; never color alone.",
+      "Only filterable properties are offered. Conditions come from a browser, so the server checks each property and operator against the registry and maps properties to columns through it, never using a key or value as SQL.",
+      "Every label, name, operator and message is a translatable string."
+    ],
+    "wcag": ["1.3.1", "2.1.1", "2.4.3", "2.4.6", "3.3.1", "3.3.2", "4.1.2", "4.1.3"]
+  },
+  "tokens": [
+    "--apui-text-default",
+    "--apui-text-muted",
+    "--apui-text-disabled",
+    "--apui-color-error-text",
+    "--apui-border-muted",
+    "--apui-border-width",
+    "--apui-control-height-sm",
+    "--apui-control-height-md"
+  ],
+  "fixture": {
+    "props": {
+      "value": [{ "id": "c1", "property": "plan", "operator": "is", "value": "pro" }],
+      "properties": [
+        {
+          "key": "plan",
+          "label": "Plan",
+          "type": "enum",
+          "values": [
+            { "value": "pro", "label": "Pro" },
+            { "value": "team", "label": "Team" }
+          ]
+        },
+        { "key": "seats", "label": "Seats", "type": "number" }
+      ]
+    },
+    "parts": {
+      "hint": "Only properties the event registry marks as filterable.",
+      "error": "Add at least one condition."
+    },
+    "states": ["disabled"]
+  }
+}

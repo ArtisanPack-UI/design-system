@@ -1828,6 +1828,14 @@
         "kind": "manual",
         "note": "Not part of PageHeader: move the content into the `actions` or `meta` slot.",
         "evidence": "resources/views/components/page-header.blade.php:5,8 (only \"the deprecated `header` alias adds its 2.x `middle` slot\"); docs/components/header.md:7; manifest PageHeader.json"
+      },
+      {
+        "stack": "livewire",
+        "component": "header",
+        "from": "iconClasses",
+        "kind": "manual",
+        "note": "PageHeader has no `icon` part. Style it with `class`, or a `classes` key: `root`, `breadcrumbs`, `row`, `meta`, `title`, `description`, `actions`, `tabs`.",
+        "evidence": "livewire-ui-components 3.0 PageHeader renders no media part yet; drop this rule and point `icon` to the `media` slot in the release that ships it (#158)"
       }
     ],
     "Heading": [
@@ -4652,7 +4660,7 @@
         "component": "Drawer",
         "from": "ariaLabelledby",
         "kind": "manual",
-        "note": "Removed: the panel is labelled by its own `title`. Use `title` (or the `title` slot), or an `aria-label` attribute.",
+        "note": "Removed: the panel is labeled by its own `title`. Use `title` (or the `title` slot), or an `aria-label` attribute.",
         "evidence": "packages/vue/src/components/layout/Drawer/types.ts:48-49 (title is the accessible name); Drawer.vue:58-59"
       },
       {
@@ -4927,6 +4935,13 @@
         "to": "multiple",
         "note": "Choices was multiple unless `single`; Combobox is single unless `multiple` (D-020).",
         "evidence": "api-aliases.json Combobox `single` note"
+      },
+      {
+        "stack": "livewire",
+        "from": "readonly",
+        "kind": "keep",
+        "note": "Works as in 2.x once your Livewire UI Components release renders Combobox's `readonly` (earlier 3.0 releases accept it and ignore it): the value shows, but it can't be typed in, chosen, removed or cleared. Unlike `disabled`, it stays focusable and is submitted.",
+        "evidence": "manifest Combobox.json readonly; design-system#120; livewire-ui-components#145 (the aliases accepted `readonly` and ignored it until this)"
       },
       {
         "stack": "livewire",

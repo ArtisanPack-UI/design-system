@@ -307,6 +307,23 @@ describe('date picker (Alpine)', () => {
     await page.close();
   });
 
+  it('names the time list through labels.time, and timeLabel wins over it', async () => {
+    const { page } = await open(
+      markup("{ locale: 'es', time: true, labels: { time: 'Hora' } }", { time: true }),
+    );
+    expect(await page.$eval('#dp-times', (el) => el.getAttribute('aria-label'))).toBe('Hora');
+    await page.close();
+    const both = await open(
+      markup("{ locale: 'es', time: true, timeLabel: 'Horario', labels: { time: 'Hora' } }", {
+        time: true,
+      }),
+    );
+    expect(await both.page.$eval('#dp-times', (el) => el.getAttribute('aria-label'))).toBe(
+      'Horario',
+    );
+    await both.page.close();
+  });
+
   it('follows bound state both ways', async () => {
     const { page } = await open(markup("{ locale: 'en-US', value: null }"));
     await setData(page, '#dp', 'value', '2027-01-05');

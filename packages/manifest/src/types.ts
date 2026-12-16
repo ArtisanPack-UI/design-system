@@ -12,7 +12,9 @@ export const STACKS: readonly Stack[] = ['livewire', 'react', 'vue'];
 
 export type ManifestStatus = 'planned' | 'draft' | 'stable' | 'deprecated';
 
-export type PropType = 'string' | 'boolean' | 'number' | 'enum' | 'object' | 'array' | 'node';
+/** `function` is a callback, such as Table's `rowLabel`. */
+export type PropType =
+  'string' | 'boolean' | 'number' | 'enum' | 'object' | 'array' | 'node' | 'function';
 
 /** How a component ships in one stack. */
 export interface StackEntry {
@@ -35,12 +37,22 @@ export interface ManifestProp {
   /** Set only when the prop exists in some stacks. */
   stacks?: Stack[];
   a11y?: string;
+  /**
+   * Props the prop only takes effect with, such as a horizontal bar chart's
+   * limit. The parity checks look for its effect against a render with these.
+   */
+  fixture?: Record<string, unknown>;
 }
 
 export interface ManifestPart {
   name: string;
   element?: string;
   description: string;
+  /**
+   * Props that make this part render when the fixture's `parts` props can't,
+   * such as a chart type's own parts. The parity checks render with both.
+   */
+  fixture?: Record<string, unknown>;
 }
 
 export interface ManifestSlot {
@@ -75,6 +87,8 @@ export interface ComponentManifest {
   description: string;
   status: ManifestStatus;
   issue?: number;
+  /** A component outside the design system (#144): see `ValidateOptions.external`. */
+  external?: boolean;
   rootClass: string;
   stacks: Record<Stack, StackEntry | false>;
   props: ManifestProp[];
@@ -105,6 +119,17 @@ export interface ManifestFixture {
 export interface ManifestError {
   path: string;
   message: string;
+}
+
+/** How a manifest is validated. */
+export interface ValidateOptions {
+  /**
+   * Treat every manifest as external (#144), as a manifest's own `external`
+   * does: any root class and token prefix, any non-empty set of stacks, and
+   * the package's own prop names. The schema and the props, parts, states,
+   * a11y and fixture checks still apply.
+   */
+  external?: boolean;
 }
 
 export interface ValidationResult {

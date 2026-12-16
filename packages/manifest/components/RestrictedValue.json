@@ -1,0 +1,97 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "name": "RestrictedValue",
+  "description": "Says that something is hidden from this viewer and what would show it, such as \"Name and email need the 'View user-level data' ability\": a lock and the text. It has no prop or slot for the hidden value, because the server never sends it. Use one per view, inline under a heading or as a notice above a table, never one per row or cell.",
+  "status": "draft",
+  "issue": 181,
+  "rootClass": "apui-restricted-value",
+  "stacks": {
+    "livewire": {
+      "name": "restricted-value",
+      "capabilities": [
+        "The default slot is the text; text defaults through __( 'Hidden. You don\\'t have access to this.' )"
+      ]
+    },
+    "react": {
+      "name": "RestrictedValue",
+      "capabilities": ["children is the text"]
+    },
+    "vue": {
+      "name": "RestrictedValue",
+      "capabilities": ["The default slot is the text"]
+    }
+  },
+  "props": [
+    {
+      "name": "text",
+      "type": "string",
+      "default": "Hidden. You don't have access to this.",
+      "description": "What is hidden and what would show it, such as \"Names and emails are hidden. Viewing them needs the 'View user-level data' ability; a site owner can grant it.\" The default slot replaces it. Livewire defaults it through __()."
+    },
+    {
+      "name": "variant",
+      "type": "enum",
+      "values": ["inline", "notice"],
+      "default": "inline",
+      "description": "inline is a small pill with a dashed edge, under a name or in a summary; notice is a line above the table or list it applies to. Emitted as data-variant."
+    },
+    {
+      "name": "classes",
+      "type": "object",
+      "description": "Extra classes per part, such as { text: '…' }."
+    }
+  ],
+  "variants": ["inline", "notice"],
+  "parts": [
+    {
+      "name": "root",
+      "element": "span",
+      "description": "The placeholder: a span inline, a p as a notice. Carries data-variant. It has no value attribute or data of any kind about what's hidden."
+    },
+    {
+      "name": "icon",
+      "element": "span",
+      "description": "The lock, hidden from screen readers."
+    },
+    {
+      "name": "text",
+      "element": "span",
+      "description": "What is hidden and what would show it."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "description": "The text, replacing text."
+    }
+  ],
+  "events": [],
+  "a11y": {
+    "element": "span",
+    "requirements": [
+      "The text says what is hidden and what would show it; the lock is hidden from screen readers and is never the only cue.",
+      "It's plain text, not a control or a live region, and never takes focus.",
+      "One per view: a notice above a table names what the whole table hides, so screen readers don't hear it on every row.",
+      "It never carries the hidden value: no prop, slot, attribute, title or tooltip with it. The server must not send what the viewer can't see; the placeholder is presentation only.",
+      "Text keeps 4.5:1 on its fill in every theme; the inline pill's dashed edge is decoration, not information."
+    ],
+    "wcag": ["1.1.1", "1.3.1", "1.4.1", "1.4.3"]
+  },
+  "tokens": [
+    "--apui-surface-sunken",
+    "--apui-border-default",
+    "--apui-border-width",
+    "--apui-radius-full",
+    "--apui-text-muted",
+    "--apui-type-caption-font-size",
+    "--apui-type-body-sm-font-size",
+    "--apui-icon-size-sm"
+  ],
+  "fixture": {
+    "content": "Name and email need the 'View user-level data' ability",
+    "props": {
+      "variant": "inline"
+    },
+    "states": []
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "component": "ReportShell",
+  "rootClass": "apui-report-shell",
+  "stacks": [
+    "livewire",
+    "react",
+    "vue"
+  ],
+  "names": {
+    "livewire": "report-shell",
+    "react": "ReportShell",
+    "vue": "ReportShell"
+  },
+  "cases": [
+    {
+      "id": "state=default",
+      "props": {
+        "pages": [
+          {
+            "id": "overview",
+            "label": "Overview",
+            "href": "/analytics",
+            "icon": "house"
+          },
+          {
+            "id": "acquisition",
+            "label": "Acquisition",
+            "href": "/analytics/acquisition",
+            "icon": "trending-up",
+            "group": "reports"
+          },
+          {
+            "id": "forms",
+            "label": "Forms",
+            "href": "/analytics/forms",
+            "icon": "file-text",
+            "group": "reports",
+            "package": "artisanpack-ui/forms"
+          },
+          {
+            "id": "settings",
+            "label": "Settings",
+            "href": "/analytics/settings",
+            "icon": "settings",
+            "utility": true
+          }
+        ],
+        "groups": [
+          {
+            "id": "reports",
+            "label": "Reports"
+          }
+        ],
+        "current": "forms",
+        "globalBar": "Global bar",
+        "pageHeader": "Forms",
+        "brand": "Analytics"
+      },
+      "state": "default",
+      "content": "Page content"
+    }
+  ],
+  "sheets": [
+    {
+      "id": "light",
+      "theme": "light",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "dark",
+      "theme": "dark",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "high-contrast",
+      "theme": "high-contrast",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "rtl",
+      "theme": "light",
+      "density": "default",
+      "dir": "rtl"
+    }
+  ]
+}

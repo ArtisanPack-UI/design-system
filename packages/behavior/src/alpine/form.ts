@@ -28,7 +28,7 @@ import {
   safeImageUrl,
   safeLinkUrl,
 } from '../form/rich-text';
-import { rovingKeydown, syncRovingTabIndex } from '../form/roving';
+import { keepRovingTabIndex, rovingKeydown, syncRovingTabIndex } from '../form/roving';
 import {
   initialSignatureMode,
   readSignatureImage,
@@ -264,6 +264,7 @@ export function richTextEditorComponent(options: RichTextEditorOptions = {}) {
   let tiny: TinyEditor | undefined;
   let emitted: string | null = null;
   let removeLimit: (() => void) | undefined;
+  let unroving: (() => void) | undefined;
 
   return {
     value: options.value ?? '',
@@ -275,7 +276,8 @@ export function richTextEditorComponent(options: RichTextEditorOptions = {}) {
     init(this: Magics & RichTextState) {
       const content = this.$refs.content;
       const toolbar = this.$refs.toolbar;
-      if (toolbar) syncRovingTabIndex(toolbar, '[data-part="button"]');
+      // Kept through a morph, which drops the client's tabindex.
+      if (toolbar) unroving = keepRovingTabIndex(toolbar, '[data-part="button"]');
       if (!content) return;
       const tinymce = (window as unknown as { tinymce?: TinyMce }).tinymce;
       this.updateCount(content.textContent ?? '');
@@ -307,6 +309,8 @@ export function richTextEditorComponent(options: RichTextEditorOptions = {}) {
       removeLimit = undefined;
       tiny?.remove();
       tiny = undefined;
+      unroving?.();
+      unroving = undefined;
     },
 
     /** The built-in engine, with the link shortcut, the edit guard and maxLength. */

@@ -1,0 +1,7 @@
+[
+  {
+    "id": "users",
+    "title": "Once per view, never per row",
+    "description": "Without the ability, a notice above the table says what it hides and who can grant access, and the table shows keys only: no column of placeholders. On one person's page the placeholder sits under their key. The names are never sent to the browser."
+  }
+]

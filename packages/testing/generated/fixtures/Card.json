@@ -60,6 +60,18 @@
       "content": "Revenue grew 12% this quarter."
     },
     {
+      "id": "surface=glass-subtle state=default",
+      "props": {
+        "title": "Quarterly report",
+        "description": "Updated 2 hours ago",
+        "interactive": true,
+        "media": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect width='16' height='9' fill='%2394a3b8'/%3E%3C/svg%3E",
+        "surface": "glass-subtle"
+      },
+      "state": "default",
+      "content": "Revenue grew 12% this quarter."
+    },
+    {
       "id": "surface=glass state=default",
       "props": {
         "title": "Quarterly report",
@@ -67,6 +79,18 @@
         "interactive": true,
         "media": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect width='16' height='9' fill='%2394a3b8'/%3E%3C/svg%3E",
         "surface": "glass"
+      },
+      "state": "default",
+      "content": "Revenue grew 12% this quarter."
+    },
+    {
+      "id": "surface=glass-strong state=default",
+      "props": {
+        "title": "Quarterly report",
+        "description": "Updated 2 hours ago",
+        "interactive": true,
+        "media": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect width='16' height='9' fill='%2394a3b8'/%3E%3C/svg%3E",
+        "surface": "glass-strong"
       },
       "state": "default",
       "content": "Revenue grew 12% this quarter."

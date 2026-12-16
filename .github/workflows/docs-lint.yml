@@ -1,0 +1,40 @@
+name: Docs lint
+
+# Checks docs/ against the org docs standard:
+# https://github.com/ArtisanPack-UI/.github/blob/main/DOCS_STANDARD.md
+#
+# Set `archetype` to match the package: package (default),
+# component-library, starter-kit or meta.
+
+on:
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'packages/*/src/**'
+      - 'packages/*/php/**'
+      - 'packages/*/schema/**'
+      - 'packages/*/package.json'
+      - 'composer.json'
+      - '.github/workflows/docs-lint.yml'
+  push:
+    branches: [main, 'release/**']
+    paths:
+      - 'docs/**'
+      - 'packages/*/src/**'
+      - 'packages/*/php/**'
+      - 'packages/*/schema/**'
+      - 'packages/*/package.json'
+      - 'composer.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs-lint:
+    # Tracks the org repo's main on purpose: every ArtisanPack-UI repo calls
+    # the org's own reusable workflows at @main (the .github repo has no tags),
+    # and this job is read-only with no secrets.
+    uses: ArtisanPack-UI/.github/.github/workflows/docs-lint.yml@main
+    with:
+      archetype: component-library

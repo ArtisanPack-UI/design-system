@@ -24,7 +24,7 @@ A codemod rewrites what it can decide: renamed imports and components with every
 
 What it can't decide it leaves alone and reports with the file, line and column: `manual` for a prop with no automatic replacement, `review` for a change worth a look (an event whose payload changed), `removed` for a deleted prop, and `class` for a raw DaisyUI class, theme variable or DaisyUI configuration. DaisyUI classes are only ever reported.
 
-The step-by-step guides are in [docs/upgrade](../../docs/upgrade.md).
+The step-by-step guides are in [docs/upgrading](../../docs/upgrading.md).
 
 ## Use it from code
 

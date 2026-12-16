@@ -1,6 +1,6 @@
 ---
 title: Getting Started with Livewire
-menu_order: 1
+menu_order: 10
 ---
 
 # Getting Started with Livewire
@@ -55,7 +55,7 @@ document.addEventListener('alpine:init', () => window.Alpine.plugin(apuiBehavior
 
 Livewire bundles Alpine and starts it for you, so the plugin registers on `alpine:init`, which fires before Alpine initializes the page. If your app imports and starts Alpine itself, call `Alpine.plugin(apuiBehavior)` before `Alpine.start()` instead.
 
-To use Tailwind alongside the components, see [With Tailwind](Getting-Started-Tailwind).
+To use Tailwind alongside the components, see [With Tailwind](tailwind.md).
 
 ## Without a bundler
 
@@ -78,11 +78,11 @@ php artisan vendor:publish --tag=artisanpack-design-system-assets
 </body>
 ```
 
-`@artisanpackScripts` must come before Livewire's script, because it registers the behavior engine with Alpine as Alpine starts. Publish again with `--force` after each package update. See [Without a Bundler](Getting-Started-Without-A-Bundler) for details.
+`@artisanpackScripts` must come before Livewire's script, because it registers the behavior engine with Alpine as Alpine starts. Publish again with `--force` after each package update. See [Without a Bundler](without-a-bundler.md) for details.
 
 ## The theme script
 
-Add `@apuiThemeScript` to your layout's `<head>`, before any stylesheet. It applies the visitor's stored theme before the first paint and, until they choose one, follows their system's light or dark setting. See [Themes](Theming-Themes).
+Add `@apuiThemeScript` to your layout's `<head>`, before any stylesheet. It applies the visitor's stored theme before the first paint and, until they choose one, follows their system's light or dark setting. See [Themes](../theming/themes.md).
 
 ## Your first component
 
@@ -103,10 +103,10 @@ The components handle Livewire's DOM morphing for you. Two rules keep it working
 1. **Give list items a `wire:key`**, as any Livewire list needs.
 2. **Load the behavior engine before Livewire**, as the snippets above do.
 
-Every part the components render has a stable, server-rendered `id`, so a re-render never replaces an open dialog or a focused field. If you build your own widgets on the engine, see [Alpine and Livewire](Behavior-Alpine-And-Livewire).
+Every part the components render has a stable, server-rendered `id`, so a re-render never replaces an open dialog or a focused field. If you build your own widgets on the engine, see [Alpine and Livewire](../behavior/alpine-and-livewire.md).
 
 ## Next steps
 
-- [Components](Components): every component with a Blade tab.
-- [Theming](Theming): presets and your own brand, including `php artisan artisanpack:generate-preset`.
+- [Components](../components.md): every component with a Blade tab.
+- [Theming](../theming.md): presets and your own brand, including `php artisan artisanpack:generate-preset`.
 - [Livewire UI Components documentation](https://docs.artisanpackui.dev/documentation/livewire-ui-components/home): configuration, the Livewire-only components and the upgrade command.

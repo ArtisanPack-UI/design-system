@@ -1,0 +1,12 @@
+{
+  "filter-chip": {
+    "value-max": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "ch"
+      },
+      "$description": "The widest a FilterChip's value runs before it is cut with an ellipsis."
+    }
+  }
+}

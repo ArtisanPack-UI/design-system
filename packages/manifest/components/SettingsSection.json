@@ -1,0 +1,134 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "name": "SettingsSection",
+  "description": "One group of settings in a SettingsLayout: a description column (title, an optional badge, one or two lines of what it does) beside its fields, dropping under them when the section is narrow. Sections follow each other in a Card, divided by a muted line.",
+  "status": "draft",
+  "issue": 184,
+  "rootClass": "apui-settings-section",
+  "stacks": {
+    "livewire": {
+      "name": "settings-section",
+      "capabilities": ["title and description are also named slots"]
+    },
+    "react": { "name": "SettingsSection" },
+    "vue": {
+      "name": "SettingsSection",
+      "capabilities": ["#title and #description slots"]
+    }
+  },
+  "props": [
+    {
+      "name": "title",
+      "type": "node",
+      "required": true,
+      "description": "The group's name, such as \"Built-in events\". It names the section (aria-labelledby)."
+    },
+    {
+      "name": "description",
+      "type": "node",
+      "description": "What the group does, in a line or two, such as \"On by default. Each can be turned off for this site.\""
+    },
+    {
+      "name": "changed",
+      "type": "boolean",
+      "default": false,
+      "description": "The group has unsaved changes: a soft info Badge, \"Changed\", follows the title. Emitted as data-changed."
+    },
+    {
+      "name": "changedLabel",
+      "type": "string",
+      "default": "Changed",
+      "description": "The badge's text. Livewire defaults it through __( 'Changed' )."
+    },
+    {
+      "name": "headingLevel",
+      "type": "number",
+      "default": 3,
+      "description": "The title's heading level, one below the SettingsLayout's title."
+    },
+    {
+      "name": "classes",
+      "type": "object",
+      "description": "Extra classes per part, such as { header: '…', content: '…' }."
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "element": "section",
+      "description": "The group, named by its title. Wraps its two columns with no query: the header keeps 12rem to 18rem and the content at least 20rem. Carries data-changed."
+    },
+    {
+      "name": "header",
+      "element": "div",
+      "description": "The description column: title, badge and description."
+    },
+    {
+      "name": "title",
+      "element": "h3",
+      "description": "The group's name, at headingLevel, followed by the badge."
+    },
+    {
+      "name": "badge",
+      "element": "span",
+      "description": "\"Changed\", a soft info Badge, while the group has unsaved changes."
+    },
+    {
+      "name": "description",
+      "element": "p",
+      "description": "What the group does, in muted small text."
+    },
+    {
+      "name": "content",
+      "element": "div",
+      "description": "The default slot: the group's fields, toggles and LockedFields."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "description": "The group's fields."
+    },
+    {
+      "name": "title",
+      "description": "Rich title content."
+    },
+    {
+      "name": "description",
+      "description": "Rich description content, such as a line with a link to the docs."
+    }
+  ],
+  "events": [],
+  "a11y": {
+    "element": "section",
+    "requirements": [
+      "The section is a region named by its title heading (aria-labelledby), at a level one below the page's title.",
+      "\"Changed\" is text in a Badge, never color alone.",
+      "The description comes before the fields in reading order, in LTR and RTL; in RTL the description column is at the right."
+    ],
+    "wcag": ["1.3.1", "1.3.2", "1.4.1", "1.4.3", "1.4.10", "2.4.6"]
+  },
+  "tokens": [
+    "--apui-border-width",
+    "--apui-border-muted",
+    "--apui-text-default",
+    "--apui-text-muted",
+    "--apui-type-body-md-font-size",
+    "--apui-type-body-md-line-height",
+    "--apui-type-body-sm-font-size",
+    "--apui-type-body-sm-line-height",
+    "--apui-font-weight-semibold",
+    "--apui-font-family-sans"
+  ],
+  "fixture": {
+    "content": "Fields",
+    "props": {
+      "title": "Built-in events",
+      "description": "On by default. Each can be turned off for this site."
+    },
+    "parts": {
+      "changed": true
+    },
+    "states": []
+  }
+}

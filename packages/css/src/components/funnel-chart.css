@@ -1,0 +1,384 @@
+/*
+ * FunnelChart (#167, D-065). Root `.apui-card.apui-funnel-chart`: where people
+ * drop off between the steps of a flow, drawn as HTML from `funnelGeometry`,
+ * with data-layout:
+ *
+ * - bars (G4, up to four steps): steps, step, column (role=img) holding lost
+ *   (the hatched cap: lost since the step before) over bar, then name, value
+ *   and conversion under it.
+ * - rows (G48): the rows table, a row per step: the step's number, name and
+ *   description, the track (continued solid, then dropoff: a button, hatched,
+ *   at least 24px tall), and aligned number cells (cell, with data-label for
+ *   the stacked layout under 36rem). coverage is a badge button beside the
+ *   count.
+ * - groups (G51): the groups table, the same tracks side by side per
+ *   dimension value; each column header is a group button (click to filter)
+ *   with its summary.
+ *
+ * Header, legend (swatch, data-dropped for the hatched key) and the table
+ * view (table) follow Chart. Steps run from the inline start and bars grow
+ * from it, so everything mirrors in RTL. Sizes come from --apui-_size, a
+ * percentage of step 1. See design/components/FunnelChart.
+ */
+@layer apui.components {
+  .apui-funnel-chart {
+    --apui-_funnel-hatch: repeating-linear-gradient(
+      135deg,
+      var(--apui-chart-hatch) 0 1px,
+      transparent 1px 5px
+    );
+
+    container: apui-funnel / inline-size;
+    display: grid;
+    gap: 12px;
+    padding: var(--apui-card-padding);
+    color: var(--apui-text-default);
+  }
+
+  [data-scope='funnel-chart'][data-part='header'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  [data-scope='funnel-chart'][data-part='header'] > div:first-child {
+    min-inline-size: 0;
+  }
+
+  [data-scope='funnel-chart'][data-part='title'] {
+    margin: 0;
+    font-size: var(--apui-type-body-lg-font-size);
+    font-weight: var(--apui-font-weight-semibold);
+    line-height: var(--apui-type-body-lg-line-height);
+  }
+
+  [data-scope='funnel-chart'][data-part='description'] {
+    margin: 2px 0 0;
+    color: var(--apui-text-muted);
+    font-size: var(--apui-type-body-sm-font-size);
+    line-height: var(--apui-type-body-sm-line-height);
+  }
+
+  [data-scope='funnel-chart'][data-part='actions'] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+  }
+
+  [data-scope='funnel-chart'][data-part='legend'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    color: var(--apui-text-muted);
+    font-size: var(--apui-type-caption-font-size);
+    line-height: var(--apui-type-caption-line-height);
+    list-style: none;
+  }
+
+  [data-scope='funnel-chart'][data-part='legend'] > li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  [data-scope='funnel-chart'][data-part='swatch'] {
+    flex: none;
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 3px;
+    background: var(--apui-chart-1);
+  }
+
+  /* Hatching for who dropped off, with an edge so it reads on any surface. */
+  [data-scope='funnel-chart']:is(
+    [data-part='swatch'][data-dropped],
+    [data-part='lost'],
+    [data-part='dropoff']
+  ) {
+    background: var(--apui-_funnel-hatch);
+    box-shadow: inset 0 0 0 1px var(--apui-border-default);
+  }
+
+  /* Stepped bars (G4). */
+  [data-scope='funnel-chart'][data-part='steps'] {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-scope='funnel-chart'][data-part='step'] {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    min-inline-size: 0;
+    font-size: var(--apui-type-body-sm-font-size);
+    line-height: var(--apui-type-body-sm-line-height);
+  }
+
+  [data-scope='funnel-chart'][data-part='column'] {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    block-size: 160px;
+    margin-block-end: 8px;
+  }
+
+  [data-scope='funnel-chart']:is([data-part='bar'], [data-part='lost']) {
+    flex: none;
+    block-size: var(--apui-_size, 0%);
+  }
+
+  [data-scope='funnel-chart'][data-part='bar'] {
+    background: var(--apui-chart-1);
+  }
+
+  [data-scope='funnel-chart'][data-part='lost'] {
+    border-start-start-radius: 4px;
+    border-start-end-radius: 4px;
+  }
+
+  [data-scope='funnel-chart'][data-part='step'] > [data-scope='funnel-chart'][data-part='name'] {
+    overflow: hidden;
+    font-weight: var(--apui-font-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-scope='funnel-chart']:is([data-part='value'], [data-part='cell']) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-scope='funnel-chart']:is([data-part='conversion'], [data-part='summary']) {
+    color: var(--apui-text-muted);
+  }
+
+  /* Step rows (G48) and small multiples (G51): tables with a track column. */
+  [data-scope='funnel-chart']:is([data-part='rows'], [data-part='groups'], [data-part='table']) {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--apui-type-body-sm-font-size);
+    line-height: var(--apui-type-body-sm-line-height);
+  }
+
+  [data-scope='funnel-chart']:is([data-part='rows'], [data-part='groups'], [data-part='table'])
+    :is(th, td) {
+    padding-block: 8px;
+    padding-inline: 8px;
+    border-block-end: var(--apui-border-width) solid var(--apui-border-muted);
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  [data-scope='funnel-chart']:is([data-part='rows'], [data-part='groups'], [data-part='table'])
+    thead
+    th {
+    color: var(--apui-text-muted);
+    font-weight: var(--apui-font-weight-medium);
+  }
+
+  [data-scope='funnel-chart'][data-part='rows'] tbody th,
+  [data-scope='funnel-chart'][data-part='groups'] tbody th {
+    font-weight: var(--apui-font-weight-medium);
+  }
+
+  /* Numbers line up at the inline end, under their headers. */
+  td[data-scope='funnel-chart'][data-part='cell'],
+  [data-scope='funnel-chart'][data-part='rows'] thead th:nth-child(n + 3),
+  [data-scope='funnel-chart'][data-part='table'] :is(th, td):not(:first-child) {
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  [data-scope='funnel-chart'][data-part='number'] {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 20px;
+    block-size: 20px;
+    margin-inline-end: 6px;
+    border-radius: var(--apui-radius-full);
+    background: var(--apui-surface-sunken);
+    color: var(--apui-text-default);
+    font-size: var(--apui-type-caption-font-size);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-scope='funnel-chart'][data-part='rows']
+    [data-scope='funnel-chart'][data-part='description'] {
+    display: block;
+    margin: 0;
+    font-weight: var(--apui-font-weight-regular);
+  }
+
+  [data-scope='funnel-chart'][data-part='track'] {
+    display: flex;
+    min-inline-size: 120px;
+    block-size: 24px;
+    border-radius: 4px;
+    background: var(--apui-surface-sunken);
+  }
+
+  [data-scope='funnel-chart'][data-part='continued'] {
+    flex: none;
+    inline-size: var(--apui-_size, 0%);
+    background: var(--apui-chart-1);
+  }
+
+  [data-scope='funnel-chart'][data-part='dropoff'] {
+    flex: none;
+    inline-size: var(--apui-_size, 0%);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font: inherit;
+  }
+
+  button[data-scope='funnel-chart'][data-part='dropoff'] {
+    position: relative;
+    cursor: pointer;
+  }
+
+  /* A target past the segment's ends, so a drop-off too small to draw is still selectable. */
+  button[data-scope='funnel-chart'][data-part='dropoff']::after {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: -6px;
+    content: '';
+  }
+
+  button[data-scope='funnel-chart'][data-part='dropoff']:hover {
+    box-shadow: inset 0 0 0 2px var(--apui-border-strong);
+  }
+
+  [data-scope='funnel-chart']:is([data-part='dropoff'], [data-part='group']):focus-visible {
+    outline: var(--apui-focus-ring-width) solid var(--apui-focus-ring-color);
+    outline-offset: var(--apui-focus-ring-offset);
+  }
+
+  [data-scope='funnel-chart'][data-part='coverage'] {
+    margin-inline-end: 6px;
+    cursor: pointer;
+  }
+
+  /* A group's header: a button that filters the page by its value. */
+  [data-scope='funnel-chart'][data-part='group'] {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-inline-size: 100%;
+    margin: 0;
+    padding: 2px 4px;
+    border: 0;
+    border-radius: var(--apui-radius-sm);
+    background: none;
+    color: var(--apui-text-default);
+    font: inherit;
+    font-weight: var(--apui-font-weight-semibold);
+    cursor: pointer;
+  }
+
+  [data-scope='funnel-chart'][data-part='group']:hover {
+    background: var(--apui-surface-sunken);
+  }
+
+  [data-scope='funnel-chart'][data-part='summary'] {
+    display: block;
+    padding-inline: 4px;
+    font-weight: var(--apui-font-weight-regular);
+  }
+
+  [data-scope='funnel-chart'][data-part='groups'] td {
+    display: table-cell;
+  }
+
+  [data-scope='funnel-chart'][data-part='groups'] [data-scope='funnel-chart'][data-part='cell'] {
+    display: block;
+    margin-block-start: 4px;
+    text-align: start;
+  }
+
+  [data-scope='funnel-chart'][data-part='groups'] [data-scope='funnel-chart'][data-part='track'] {
+    min-inline-size: 80px;
+    block-size: 12px;
+  }
+
+  /* Under 36rem, step rows stack: name, count, track, then the numbers. */
+  @container apui-funnel (width < 36rem) {
+    [data-scope='funnel-chart'][data-part='rows'] thead {
+      position: absolute;
+      overflow: hidden;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      block-size: 1px;
+      white-space: nowrap;
+    }
+
+    [data-scope='funnel-chart'][data-part='rows'] tbody tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 12px;
+      padding-block: 10px;
+      border-block-end: var(--apui-border-width) solid var(--apui-border-muted);
+    }
+
+    [data-scope='funnel-chart'][data-part='rows'] tbody :is(th, td) {
+      padding: 0;
+      border: 0;
+    }
+
+    [data-scope='funnel-chart'][data-part='rows'] tbody th,
+    [data-scope='funnel-chart'][data-part='rows'] tbody td:has([data-part='track']) {
+      grid-column: 1 / -1;
+    }
+
+    [data-scope='funnel-chart'][data-part='rows'] [data-scope='funnel-chart'][data-part='cell'] {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    [data-scope='funnel-chart'][data-part='rows']
+      [data-scope='funnel-chart'][data-part='cell']::before {
+      /*
+       * Seen, not read: the column header already names the cell, so the
+       * label is empty alt text. Browsers without alt text keep the first.
+       */
+      content: attr(data-label);
+      content: attr(data-label) / '';
+      color: var(--apui-text-muted);
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-scope='funnel-chart']:is(
+      [data-part='bar'],
+      [data-part='continued'],
+      [data-part='swatch']:not([data-dropped])
+    ) {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    [data-scope='funnel-chart']:is(
+      [data-part='swatch'][data-dropped],
+      [data-part='lost'],
+      [data-part='dropoff']
+    ) {
+      forced-color-adjust: none;
+      background: repeating-linear-gradient(135deg, CanvasText 0 1px, Canvas 1px 5px);
+      box-shadow: inset 0 0 0 1px CanvasText;
+    }
+
+    [data-scope='funnel-chart']:is([data-part='dropoff'], [data-part='group']):focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

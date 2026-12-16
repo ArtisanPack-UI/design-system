@@ -1,0 +1,17 @@
+[
+  {
+    "id": "setting",
+    "title": "A setting in a form",
+    "description": "Pinned, Daily or None for a dashboard widget. It's a radio group, so Tab reaches it once, the arrow keys move the choice, and the value submits with the form under its name."
+  },
+  {
+    "id": "sizes",
+    "title": "Sizes, icons and full width",
+    "description": "sm, md and lg follow the control heights. An icon sits before each label, and fullWidth shares the container equally between the segments. In comfortable density every segment is at least 44px."
+  },
+  {
+    "id": "glass",
+    "title": "On glass over a photo",
+    "description": "In a glass header over a photo, the track becomes the glass inset rather than the sunken surface, and the muted text and edges switch to their glass tokens. The header's own label names the control, so hideLabel keeps it for screen readers only."
+  }
+]

@@ -248,6 +248,7 @@ export {
   timeOptions,
   toIso,
   type DatePickerMode,
+  type DatePickerSelecting,
   type DatePickerValue,
   type TimeOption,
 } from '../widgets/date-picker';
@@ -528,3 +529,107 @@ export {
   type ClipboardLabels,
   type ClipboardStatus,
 } from '../widgets/clipboard';
+export { useSaveStatus, type UseSaveStatusOptions, type UseSaveStatusResult } from './save-status';
+export {
+  SAVE_STATUS_ICONS,
+  SAVE_STATUS_STRINGS,
+  SAVE_STATUS_STATES,
+  saveStatusLabel,
+  saveStatusMessage,
+  type SaveStatusStrings,
+  type SaveStatusState,
+  type SaveStatusTime,
+} from '../widgets/save-status';
+export { useAnnouncer, type AnnounceFunction } from './announcer';
+export {
+  useLiveIndicator,
+  type UseLiveIndicatorOptions,
+  type UseLiveIndicatorResult,
+} from './live-indicator';
+export {
+  LIVE_INDICATOR_STRINGS,
+  type LiveIndicatorStrings,
+  type LiveIndicatorState,
+} from '../widgets/live-indicator';
+export { useEventLog, type UseEventLogOptions } from './event-log';
+export { useTruncateMiddle, type UseTruncateMiddleOptions } from './truncate-middle';
+export {
+  useConditionBuilder,
+  type ConditionBuilderApi,
+  type UseConditionBuilderOptions,
+} from './condition-builder';
+export {
+  useSettingsLayout,
+  type UseSettingsLayoutOptions,
+  type UseSettingsLayoutResult,
+} from './settings-layout';
+export {
+  announceFrom,
+  type AnnounceDetail,
+  type AnnouncerOptions,
+  type AnnouncerPoliteness,
+} from '../widgets/announcer';
+export { useOutline, type UseOutlineOptions, type UseOutlineResult } from './outline';
+export {
+  OUTLINE_LABELS,
+  OUTLINE_LAYOUTS,
+  outlineIdsFor,
+  outlineLayout,
+  type OutlineLabels,
+  type OutlineLayout,
+  type OutlineNode,
+} from '../widgets/outline';
+export { useFilterChip, type FilterChipApi, type UseFilterChipOptions } from './filter-chip';
+export {
+  FILTER_CHIP_STRINGS,
+  FILTER_CHIP_MAX_VALUES,
+  filterChipClearLabel,
+  filterChipSummary,
+  type FilterChipStrings,
+  type FilterChipOptions,
+  type FilterChipParts,
+  type FilterChipSummary,
+  type FilterChipValue,
+} from '../widgets/filter-chip';
+export { useGlobalBar, type UseGlobalBarOptions } from './global-bar';
+export {
+  dragContextAttrs,
+  dragItemAttrs,
+  useDragContext,
+  vDragContext,
+  vDragItem,
+  type UseDragContextOptions,
+} from './drag-and-drop';
+export {
+  applyDragMove,
+  configureDragAndDrop,
+  revertDragItem,
+  revertDragMove,
+  type DragCancelDetail,
+  type DragContextOptions,
+  type DragDropDetail,
+  type DragEndDetail,
+  type DragEventDetail,
+  type DragId,
+  type DragMove,
+  type DragOverDetail,
+} from '../widgets/drag-and-drop';
+export {
+  useDashboardGrid,
+  type UseDashboardGridOptions,
+  type UseDashboardGridResult,
+} from './dashboard-grid';
+export {
+  DASHBOARD_COLUMNS,
+  DASHBOARD_GRID_STRINGS,
+  DASHBOARD_SIZES,
+  dashboardNormalize,
+  dashboardReadingOrder,
+  dashboardRenderOrder,
+  formatDashboardLabel,
+  type DashboardGridStrings,
+  type DashboardItem,
+  type DashboardLayout,
+  type DashboardLayoutChange,
+  type DashboardSize,
+} from '../widgets/dashboard-grid';

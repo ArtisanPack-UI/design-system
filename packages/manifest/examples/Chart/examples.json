@@ -13,5 +13,35 @@
     "id": "donut",
     "title": "Donut with a data table",
     "description": "A donut of one series' values, its legend listing each slice's share. tabular adds the data table view under the plot."
+  },
+  {
+    "id": "comparison",
+    "title": "This period against the previous",
+    "description": "Mark a series { comparison: true } to draw the previous period dashed and gray, lined up by day offset, with its own legend key. Its labels name its own dates, so the tooltip rows read both days and a Change row; the table gets Previous and Change columns."
+  },
+  {
+    "id": "annotations",
+    "title": "Annotations, gaps and unusual days",
+    "description": "annotations put numbered markers above a time axis (a range shades the plot), gaps and processing hatch missing and unfinished data, and anomalies mark unusual days over the expected range. Markers are buttons: annotation-select and anomaly-select open the app's panel. Add annotation is the app's own form in the actions slot."
+  },
+  {
+    "id": "horizontal",
+    "title": "Ranked horizontal bars",
+    "description": "orientation=\"horizontal\" draws a row per category with its value at the end, mirrored in RTL. limit sums the rest into a gray Other row, last; a comparison series draws a dashed outline in each track."
+  },
+  {
+    "id": "heatmap",
+    "title": "Heatmap",
+    "description": "type=\"heatmap\" draws a row per series and a column per label on the sequential ramp, with a Fewer to More scale. One cell is in the tab order; the arrow keys move between cells and open their tooltips."
+  },
+  {
+    "id": "histogram",
+    "title": "Histogram with a threshold",
+    "description": "Bars by score bucket with threshold: a labeled line at the start of its bucket, the bars from it on in series 2 and named by their side. band outlines the borderline buckets and names them in the legend. The label follows the reading direction; the axis stays left to right."
+  },
+  {
+    "id": "filter",
+    "title": "Click to filter, with patterns",
+    "description": "dimension makes bars, slices and horizontal rows buttons that fire mark-select, with one tab stop the arrow keys move; selected presses the categories already filtered. patterns fills series 2 on, so no slice is told apart by color alone."
   }
 ]

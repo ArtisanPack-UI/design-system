@@ -1,9 +1,9 @@
 ---
 title: Tokens Package
-menu_order: 1
+menu_order: 10
 ---
 
-# @artisanpack-ui/tokens
+# Tokens Package
 
 The design tokens, the presets and the preset generator.
 
@@ -30,7 +30,7 @@ npm install @artisanpack-ui/tokens
 
 | Command | Does |
 |---|---|
-| `npx apui-generate-preset` | Generates a brand preset from your colors and fonts. See [Brand Presets](Theming-Brand-Presets) |
+| `npx apui-generate-preset` | Generates a brand preset from your colors and fonts. See [Brand Presets](../theming/brand-presets.md) |
 
 ## TypeScript
 
@@ -42,7 +42,7 @@ tokens['color.primary'].resolved.dark; // '#60aaf3'
 presets.harbor.description;
 ```
 
-See [Design Tokens](Foundations-Design-Tokens) for the token tiers, names and modes.
+See [Design Tokens](../foundations/design-tokens.md) for the token tiers, names and modes.
 
 ## Upgrading from 1.x
 

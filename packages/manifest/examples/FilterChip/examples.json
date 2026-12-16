@@ -1,0 +1,17 @@
+[
+  {
+    "id": "bar",
+    "title": "Filtering an issue board",
+    "description": "One chip per filter, in a row over the board. Each opens a panel with the control that sets it: checkboxes for labels, radios for the milestone. A chip shows its value once it's applied, and its clear button empties it; the board re-renders from the same state."
+  },
+  {
+    "id": "states",
+    "title": "States",
+    "description": "Resting, applied with one value, applied with more values than fit (the rest are counted, and read as \"and 2 more\"), applied without a clear button for a filter that always has a value, and disabled. sm suits dense toolbars."
+  },
+  {
+    "id": "glass",
+    "title": "On glass, at comfortable density",
+    "description": "Over a picture, a glass container keeps resting chips on an opaque fill, so their text and edge never depend on what's behind. Comfortable density grows every chip to at least 44px for touch."
+  }
+]

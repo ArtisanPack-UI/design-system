@@ -159,6 +159,31 @@
       "stacks": ["react"]
     },
     {
+      "name": "comparison",
+      "type": "array",
+      "description": "A comparison range drawn on the same calendar as the value: two ISO dates, or one while its end is being picked (D-072). Its days have a dashed edge in --apui-chart-comparison over a hatch, and each day's name ends with comparisonLabel. Livewire passes it as a prop and takes changes from comparison-change (wire:comparison-change), Vue binds it with v-model:comparison.",
+      "a11y": "Each day in it is named \"{date}, comparison range\", so it never rests on the dashed edge alone."
+    },
+    {
+      "name": "selecting",
+      "type": "enum",
+      "values": ["range", "comparison"],
+      "default": "range",
+      "description": "Which range a picked day sets: the value, or the comparison (a custom comparison). While it's comparison, a click, Enter or Space on a day sets comparison instead of the value and the calendar stays open. Emitted as data-selecting on the root and the grid."
+    },
+    {
+      "name": "matchLength",
+      "type": "boolean",
+      "default": false,
+      "description": "With selecting comparison, one picked day starts a whole comparison as long as the value (\"Pick any range of the same length\"). Without it, the first day starts the comparison and the second ends it. A whole range that would run past min or max, or over an unavailable day, isn't picked."
+    },
+    {
+      "name": "comparisonLabel",
+      "type": "string",
+      "default": "comparison range",
+      "description": "Added after a comma to the name of each day in the comparison range. Livewire defaults it through __( 'comparison range' )."
+    },
+    {
       "name": "portal",
       "type": "boolean",
       "default": true,
@@ -339,7 +364,7 @@
     {
       "name": "tableCellTrigger",
       "element": "div",
-      "description": "A day: today, selected, in range, outside the month or unavailable through data attributes."
+      "description": "A day: today, selected, in range, outside the month or unavailable through data attributes, and in the comparison range through data-comparison, data-comparison-start and data-comparison-end."
     },
     {
       "name": "time",
@@ -391,6 +416,11 @@
       "name": "open-change",
       "description": "The popover opened or closed itself: the trigger, Escape, outside click or a choice. Setting open doesn't fire it.",
       "payload": "boolean"
+    },
+    {
+      "name": "comparison-change",
+      "description": "A picked day changed the comparison range, while selecting is comparison. Reports the ISO dates: one while the end is still to pick, then two.",
+      "payload": "array"
     }
   ],
   "a11y": {
@@ -401,7 +431,7 @@
       },
       {
         "keys": "Enter, Space",
-        "action": "On the trigger, opens the calendar; on a day, chooses it."
+        "action": "On the trigger, opens the calendar; on a day, chooses it (or, while selecting is comparison, sets the comparison range from it)."
       },
       {
         "keys": "ArrowLeft, ArrowRight",
@@ -429,9 +459,11 @@
       "The month is role=grid; each day names its full localized date, and its cell carries aria-selected, aria-disabled and aria-current=date for today.",
       "Arrow keys follow the text direction, and the previous and next arrows mirror in RTL.",
       "Month and weekday names come from Intl in the locale; every built-in label is a translatable prop.",
-      "The calendar button is labelled and reports aria-expanded and aria-controls.",
+      "The calendar button is labeled and reports aria-expanded and aria-controls.",
       "The time list is a listbox of options with roving focus; the time zone is always visible when set.",
       "Unavailable days are struck through as well as muted, never color alone; the selected day is filled, today has a ring.",
+      "The comparison range is a dashed edge over a hatch, never color alone, and each of its days is named \"{date}, comparison range\" (comparisonLabel). Where it overlaps the value, the value's fill shows inside the dashed edge.",
+      "While selecting is comparison, each pick is announced through the page's Announcer (\"Comparison range starts {start}\", \"Comparison range: {start} to {end}\", dates in the locale), and a refused same-length pick says why (\"That range goes past the dates you can pick\"). The strings are translatable (the behavior engine's comparisonPicked, comparisonStarted and comparisonRefused labels).",
       "Hint and error are linked to the input with aria-describedby; invalid sets aria-invalid.",
       "Every server-rendered part keeps a stable id in Livewire; the calendar is client-rendered inside wire:ignore (D-015)."
     ],
@@ -476,7 +508,8 @@
     "--apui-text-default",
     "--apui-text-muted",
     "--apui-text-disabled",
-    "--apui-focus-ring-color"
+    "--apui-focus-ring-color",
+    "--apui-chart-comparison"
   ],
   "fixture": {
     "props": {

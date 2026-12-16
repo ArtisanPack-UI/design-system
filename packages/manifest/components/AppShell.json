@@ -163,6 +163,7 @@
   "tokens": [
     "--apui-sidebar-width",
     "--apui-sidebar-width-collapsed",
+    "--apui-nav-item-height",
     "--apui-shell-gutter",
     "--apui-panel-gap",
     "--apui-radius-lg",

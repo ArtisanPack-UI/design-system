@@ -106,7 +106,7 @@
     {
       "name": "content",
       "element": "div",
-      "description": "A tab's panel: role tabpanel, labelled by its trigger and hidden while another tab is selected. The spec calls it panel; it keeps Zag's name (D-019)."
+      "description": "A tab's panel: role tabpanel, labeled by its trigger and hidden while another tab is selected. The spec calls it panel; it keeps Zag's name (D-019)."
     }
   ],
   "events": [
@@ -136,7 +136,7 @@
     ],
     "requirements": [
       "role=tablist with role=tab triggers and role=tabpanel panels; the selected trigger sets aria-selected=true and aria-controls its panel.",
-      "Each panel is labelled by its trigger with aria-labelledby and is hidden while another tab is selected.",
+      "Each panel is labeled by its trigger with aria-labelledby and is hidden while another tab is selected.",
       "Only the selected tab is in the Tab order (roving tabindex); the panel takes focus next.",
       "Disabled tabs set disabled and aria-disabled and are skipped by the arrow keys.",
       "The tablist sets aria-orientation; the arrow keys follow it, and follow the text direction in RTL.",

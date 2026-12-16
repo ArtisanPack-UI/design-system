@@ -9,6 +9,7 @@ import { type DatePickerValue, timeOptions, useDatePicker } from '../../src/vue'
 import { DATE_PICKER_IDS, type DatePickerFixture, installDatePicker } from './date-picker-shared';
 
 const value = ref<DatePickerValue>(null);
+const comparison = ref<string[]>([]);
 
 const Picker = defineComponent({
   props: { options: { type: Object as () => DatePickerFixture, required: true } },
@@ -16,6 +17,7 @@ const Picker = defineComponent({
     const options = props.options;
     const controlled = options.mode !== 'uncontrolled';
     value.value = options.initial ?? null;
+    comparison.value = options.picker?.comparison ?? [];
     const dp = useDatePicker(() => ({
       id: 'dp',
       ids: DATE_PICKER_IDS,
@@ -27,6 +29,12 @@ const Picker = defineComponent({
         if (controlled) value.value = details.value;
       },
       onOpenChange: (details) => fixture.events.push(['open-change', details]),
+      // The comparison range (D-072), controlled like the value.
+      comparison: comparison.value,
+      onComparisonChange: (details) => {
+        fixture.events.push(['comparison-change', details]);
+        comparison.value = details.value;
+      },
     }));
     const range = options.picker?.mode === 'range';
 

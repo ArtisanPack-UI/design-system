@@ -1,0 +1,96 @@
+/*
+ * TruncateMiddle (#182, G38, D-083). Root `.apui-truncate-middle`, with
+ * data-kind (path or text) and, once the controller has measured,
+ * data-truncated. Parts, scoped truncate-middle: label (the whole value,
+ * visually hidden: the accessible name), start (cut with an ellipsis) and end
+ * (kept whole), both aria-hidden, and tooltip (Tooltip's look,
+ * `.apui-tooltip`, aria-hidden too).
+ *
+ * The start and end together are the value, so a copy of what shows is
+ * whole; the label is left out of a selection. A path is always left to right
+ * and isolated, in any page direction (D-004); text follows its own
+ * direction. See design/components/TruncateMiddle.
+ */
+@layer apui.components {
+  .apui-truncate-middle {
+    display: inline-flex;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    vertical-align: bottom;
+    unicode-bidi: isolate;
+    white-space: nowrap;
+  }
+
+  .apui-truncate-middle[data-kind='path'] {
+    direction: ltr;
+  }
+
+  [data-scope='truncate-middle'][data-part='label'] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  [data-scope='truncate-middle']:is([data-part='start'], [data-part='end']) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: pre;
+  }
+
+  /* The start gives way first; the end keeps the slug until it alone is too long. */
+  [data-scope='truncate-middle'][data-part='start'] {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+  }
+
+  [data-scope='truncate-middle'][data-part='end'] {
+    flex: 0 0 auto;
+    max-inline-size: calc(100% - 2ch);
+  }
+
+  [data-scope='truncate-middle'][data-part='end']:empty {
+    display: none;
+  }
+
+  /* Reached by keyboard only while cut and not inside a control (the controller adds the tab stop). */
+  .apui-truncate-middle:focus-visible {
+    border-radius: var(--apui-radius-xs);
+    outline: var(--apui-focus-ring-width) solid transparent;
+    box-shadow:
+      0 0 0 var(--apui-focus-ring-offset) var(--apui-focus-ring-offset-color),
+      0 0 0 calc(var(--apui-focus-ring-offset) + var(--apui-focus-ring-width))
+        var(--apui-focus-ring-color);
+  }
+
+  /* Paths are long: a wider label than Tooltip's 240px, wrapped anywhere. */
+  [data-scope='truncate-middle'][data-part='tooltip'] {
+    z-index: var(--apui-z-tooltip);
+    position: fixed;
+    /* stylelint-disable-next-line apui/mirror-safe-shorthand -- floating-ui writes physical x/y from the viewport's top-left (positioning.ts); logical insets put it off screen in RTL */
+    inset: 0 auto auto 0;
+    inline-size: max-content;
+    max-inline-size: min(480px, calc(100vw - 16px));
+    white-space: normal;
+  }
+
+  .apui-truncate-middle[data-kind='path'] [data-part='tooltip'] {
+    direction: ltr;
+  }
+
+  @media (forced-colors: active) {
+    .apui-truncate-middle:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+
+    [data-scope='truncate-middle'][data-part='tooltip'] {
+      border: 1px solid CanvasText;
+    }
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "name": "LiveIndicator",
+  "description": "The status of a view that updates on its own, such as a realtime report: a dot and one line of text that say whether it's live, paused by the reader, paused because the tab is hidden, updating, or failing, with how old the numbers on screen are. It owns no live region: each pause, failure and resume is read once by the page's Announcer.",
+  "status": "draft",
+  "issue": 179,
+  "rootClass": "apui-live-indicator",
+  "stacks": {
+    "livewire": {
+      "name": "live-indicator",
+      "capabilities": [
+        "The server renders the text for the state, and the state as data-state, data-updated-at and data-retry-in on the root; the apuiLiveIndicator Alpine component keeps the time current and announces when a re-render (wire:poll, a broadcast) changes them",
+        "Script on the page can call set( state, { updatedAt, retryIn } ) on the Alpine component, such as on visibilitychange, which Livewire can't see"
+      ]
+    },
+    "react": {
+      "name": "LiveIndicator",
+      "capabilities": [
+        "Built on useLiveIndicator from @artisanpack-ui/behavior/react",
+        "The first render (and the server's) shows the state without the time; the time shows after mount"
+      ]
+    },
+    "vue": {
+      "name": "LiveIndicator",
+      "capabilities": [
+        "Built on useLiveIndicator from @artisanpack-ui/behavior/vue",
+        "The first render (and the server's) shows the state without the time; the time shows after mount"
+      ]
+    }
+  },
+  "props": [
+    {
+      "name": "state",
+      "type": "enum",
+      "values": ["live", "paused", "hidden", "updating", "error"],
+      "default": "live",
+      "description": "live: updating on its own (the dot pulses). paused: paused by the reader, or after a long idle. hidden: paused because the tab is hidden, which a page should do to stop polling in the background. updating: an update is on its way, such as when the tab comes back. error: the last update failed and the numbers shown are the last good ones (warning color). Emitted as data-state.",
+      "a11y": "paused and error are announced, and so is the return to live or updating after either. hidden and updating never are."
+    },
+    {
+      "name": "updatedAt",
+      "type": "string",
+      "description": "When the data on screen was last updated: an ISO 8601 string or epoch milliseconds (a Date in React and Vue, a Carbon instance in Livewire). live, paused and error then read how long ago in the locale, short: \"updated 3s ago\", \"last updated 45s ago\" (seconds, minutes, hours, then days, in Intl's narrow style; \"just now\" under 2 seconds), refreshed every second under a minute and every 30 seconds after. React and Vue show it after mount, so a server render hydrates without a mismatch. Emitted as data-updated-at."
+    },
+    {
+      "name": "retryIn",
+      "type": "number",
+      "description": "With error, the seconds until the next try, for the announcement: \"Live updates failed. Retrying in 10 seconds.\" Emitted as data-retry-in."
+    },
+    {
+      "name": "size",
+      "type": "enum",
+      "values": ["sm", "md"],
+      "default": "md",
+      "description": "md in page headers and card headers, sm in dense rows and on small widgets. Emitted as data-size."
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "description": "BCP 47 locale for the relative time and the retry count. Livewire defaults to the app locale, React and Vue to the browser's."
+    },
+    {
+      "name": "announce",
+      "type": "boolean",
+      "default": true,
+      "description": "Sends each pause, failure and resume to the page's Announcer as a bubbling announce event. Turn it off when the page announces these itself, or for a second indicator of the same feed."
+    },
+    {
+      "name": "strings",
+      "type": "object",
+      "default": {
+        "live": "Live",
+        "liveAt": "Live · updated {time}",
+        "paused": "Paused",
+        "pausedAt": "Paused · updated {time}",
+        "hidden": "Live · paused while this tab is hidden",
+        "updating": "Live · updating…",
+        "error": "Couldn't update",
+        "errorAt": "Live · last updated {time}",
+        "justNow": "just now",
+        "announcePaused": "Live updates paused.",
+        "announceResumed": "Live updates resumed.",
+        "announceError": "Live updates failed. Retrying in {seconds} seconds.",
+        "announceErrorOne": "Live updates failed. Retrying in {seconds} second.",
+        "announceErrorNow": "Live updates failed."
+      },
+      "description": "Built-in text: the visible text by state ({time} is the relative time; the keys without At are for no updatedAt), and what's announced ({seconds} is retryIn, formatted for the locale; announceErrorOne is used when it is one, and a translated announceError may carry more plural forms separated by |; announceErrorNow is used without it). Name the feed in the announcements when the page has more than one, such as \"Realtime paused.\" Keys you leave out keep their defaults; Livewire translates them through __()."
+    },
+    {
+      "name": "classes",
+      "type": "object",
+      "description": "Extra classes per part, such as { dot: '…', label: '…' }."
+    }
+  ],
+  "sizes": ["sm", "md"],
+  "parts": [
+    {
+      "name": "root",
+      "element": "span",
+      "description": "The indicator, with data-state, data-size, data-updated-at and data-retry-in. Not a live region."
+    },
+    {
+      "name": "dot",
+      "element": "span",
+      "description": "The status dot, hidden from assistive technology: solid success and pulsing while live, solid info while updating, a hollow muted ring while paused or hidden, and warning on error. It never pulses under reduced motion."
+    },
+    {
+      "name": "label",
+      "element": "span",
+      "description": "The state's text, with the time, truncated with an ellipsis when squeezed. Tabular figures, so the ticking time doesn't shift the row."
+    }
+  ],
+  "slots": [],
+  "events": [],
+  "a11y": {
+    "element": "span",
+    "requirements": [
+      "The text always names the state; the dot's color and shape only reinforce it (live success, updating info, paused and hidden a hollow ring, error warning).",
+      "It owns no live region (D-073). Each pause, failure and resume is announced once through the page's Announcer: the root dispatches a bubbling announce event with { message, politeness: 'polite' }. hidden, updating and the ticking time are never announced, and the state a component renders with isn't announced: it's already on the page.",
+      "hidden doesn't count as a change, so a failure the tab was hidden through still announces the resume.",
+      "The live dot's pulse stops under reduced motion and in forced colors; the dot stays.",
+      "There are no single-key shortcuts; pausing and resuming are buttons beside it.",
+      "Text keeps 4.5:1 on every surface in every theme (the muted and warning text tokens), and the dot 3:1."
+    ],
+    "wcag": ["1.3.1", "1.4.1", "1.4.3", "1.4.11", "2.2.2", "4.1.3"]
+  },
+  "tokens": [
+    "--apui-text-muted",
+    "--apui-color-success-text",
+    "--apui-color-info-text",
+    "--apui-color-warning-text",
+    "--apui-radius-full",
+    "--apui-motion-ease-standard",
+    "--apui-font-family-sans",
+    "--apui-type-body-sm-font-size",
+    "--apui-type-caption-font-size"
+  ],
+  "fixture": {
+    "props": {
+      "state": "live",
+      "announce": false
+    },
+    "states": []
+  }
+}

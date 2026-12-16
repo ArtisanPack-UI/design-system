@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "component": "DashboardGrid",
+  "rootClass": "apui-dashboard-grid",
+  "stacks": [
+    "livewire",
+    "react",
+    "vue"
+  ],
+  "names": {
+    "livewire": "dashboard-grid",
+    "react": "DashboardGrid",
+    "vue": "DashboardGrid"
+  },
+  "cases": [
+    {
+      "id": "state=default",
+      "props": {
+        "layout": [
+          {
+            "id": "revenue",
+            "x": 0,
+            "y": 0,
+            "w": 12,
+            "h": 2,
+            "size": "xl"
+          }
+        ],
+        "label": "Store overview"
+      },
+      "state": "default",
+      "content": "Widgets"
+    }
+  ],
+  "sheets": [
+    {
+      "id": "light",
+      "theme": "light",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "dark",
+      "theme": "dark",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "high-contrast",
+      "theme": "high-contrast",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "rtl",
+      "theme": "light",
+      "density": "default",
+      "dir": "rtl"
+    }
+  ]
+}

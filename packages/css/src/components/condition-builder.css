@@ -1,0 +1,165 @@
+/*
+ * ConditionBuilder (#183, G50, D-084). Root `.apui-condition-builder`, a
+ * fieldset, with data-size (sm, md) and data-disabled. Parts, scoped
+ * condition-builder: label (the legend), hint, list, row (a group with data-id),
+ * property, operator, value (each a field holding a Select, Combobox or
+ * Input), fieldLabel, rowError, remove, add, limit and error. The controls
+ * are the stacks' own components; this lays them out.
+ *
+ * Rows are a grid of property, operator, value and remove, the field labels
+ * visible on the first row only (each control keeps its name). Under 36rem
+ * of the builder's own width, a container query, the fields stack in each
+ * row and every row shows its labels. See design/components/ConditionBuilder.
+ */
+@layer apui.components {
+  .apui-condition-builder {
+    container: apui-condition-builder / inline-size;
+    display: grid;
+    gap: 8px;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--apui-text-default);
+    font-family: var(--apui-font-family-sans);
+  }
+
+  [data-scope='condition-builder'][data-part='label'] {
+    margin-block-end: 4px;
+    padding: 0;
+    color: var(--apui-text-default);
+    font-size: var(--apui-type-body-sm-font-size);
+    font-weight: var(--apui-font-weight-medium);
+    line-height: var(--apui-type-body-sm-line-height);
+  }
+
+  :is(
+    [data-scope='condition-builder'][data-part='hint'],
+    [data-scope='condition-builder'][data-part='limit']
+  ) {
+    margin: 0;
+    color: var(--apui-text-muted);
+    font-size: var(--apui-type-caption-font-size);
+    line-height: var(--apui-type-caption-line-height);
+  }
+
+  [data-scope='condition-builder'][data-part='list'] {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-scope='condition-builder'][data-part='row'] {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.4fr)
+      var(--apui-control-height-sm);
+    gap: 4px 8px;
+    align-items: end;
+    min-inline-size: 0;
+  }
+
+  .apui-condition-builder[data-size='md'] [data-scope='condition-builder'][data-part='row'] {
+    grid-template-columns:
+      minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.4fr)
+      var(--apui-control-height-md);
+  }
+
+  :is(
+    [data-scope='condition-builder'][data-part='property'],
+    [data-scope='condition-builder'][data-part='operator'],
+    [data-scope='condition-builder'][data-part='value']
+  ) {
+    display: grid;
+    gap: 4px;
+    min-inline-size: 0;
+  }
+
+  [data-scope='condition-builder'][data-part='fieldLabel'] {
+    color: var(--apui-text-default);
+    font-size: var(--apui-type-body-sm-font-size);
+    font-weight: var(--apui-font-weight-medium);
+    line-height: var(--apui-type-body-sm-line-height);
+  }
+
+  /* One visible header row: later rows keep their labels for screen readers only. */
+  [data-scope='condition-builder'][data-part='row']:not(:first-of-type) [data-part='fieldLabel'] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  [data-scope='condition-builder'][data-part='remove'] {
+    justify-self: center;
+  }
+
+  [data-scope='condition-builder'][data-part='rowError'] {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 6px;
+    align-items: baseline;
+    margin: 0;
+    color: var(--apui-color-error-text);
+    font-size: var(--apui-type-caption-font-size);
+    line-height: var(--apui-type-caption-line-height);
+  }
+
+  [data-scope='condition-builder'][data-part='error'] {
+    margin: 0;
+    color: var(--apui-color-error-text);
+    font-size: var(--apui-type-body-sm-font-size);
+    line-height: var(--apui-type-body-sm-line-height);
+  }
+
+  [data-scope='condition-builder'][data-part='add'] {
+    justify-self: start;
+  }
+
+  .apui-condition-builder[data-disabled]
+    [data-scope='condition-builder']:is([data-part='label'], [data-part='fieldLabel']) {
+    color: var(--apui-text-disabled);
+  }
+
+  @container apui-condition-builder (width < 36rem) {
+    [data-scope='condition-builder'][data-part='row'],
+    .apui-condition-builder[data-size='md'] [data-scope='condition-builder'][data-part='row'] {
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding-block-end: 8px;
+      border-block-end: var(--apui-border-width) solid var(--apui-border-muted);
+    }
+
+    :is(
+      [data-scope='condition-builder'][data-part='property'],
+      [data-scope='condition-builder'][data-part='operator'],
+      [data-scope='condition-builder'][data-part='value']
+    ) {
+      grid-column: 1;
+    }
+
+    [data-scope='condition-builder'][data-part='remove'] {
+      grid-row: 1;
+      grid-column: 2;
+      align-self: end;
+    }
+
+    [data-scope='condition-builder'][data-part='row']:not(:first-of-type) [data-part='fieldLabel'] {
+      position: static;
+      inline-size: auto;
+      block-size: auto;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-scope='condition-builder']:is([data-part='rowError'], [data-part='error']) {
+      color: CanvasText;
+    }
+  }
+}

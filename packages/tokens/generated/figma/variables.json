@@ -4303,6 +4303,134 @@
           }
         },
         {
+          "name": "semantic/nav/item-height-compact",
+          "type": "FLOAT",
+          "description": "AppShell and Menu navigation item height, compact.\nCSS: --apui-nav-item-height-compact",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-nav-item-height-compact)"
+          },
+          "values": {
+            "Strata": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/control-height/sm"
+              }
+            },
+            "Forest": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/control-height/sm"
+              }
+            },
+            "Harbor": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/control-height/sm"
+              }
+            },
+            "Ledger": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/control-height/sm"
+              }
+            }
+          }
+        },
+        {
+          "name": "semantic/nav/item-height-comfortable",
+          "type": "FLOAT",
+          "description": "AppShell and Menu navigation item height, comfortable: the 44px touch size. A literal, not control-height.lg, which presets such as Ledger shrink to 38px (D-088, as D-061 does for FilterChip).\nCSS: --apui-nav-item-height-comfortable",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-nav-item-height-comfortable)"
+          },
+          "values": {
+            "Strata": 44,
+            "Forest": 44,
+            "Harbor": 44,
+            "Ledger": 44
+          }
+        },
+        {
+          "name": "semantic/nav/group-height-compact",
+          "type": "FLOAT",
+          "description": "Height of a navigation group's nested items (a Menu sub-menu), compact.\nCSS: --apui-nav-group-height-compact",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-nav-group-height-compact)"
+          },
+          "values": {
+            "Strata": 28,
+            "Forest": 28,
+            "Harbor": 28,
+            "Ledger": 28
+          }
+        },
+        {
+          "name": "semantic/nav/group-height-comfortable",
+          "type": "FLOAT",
+          "description": "Height of a navigation group's nested items (a Menu sub-menu), comfortable.\nCSS: --apui-nav-group-height-comfortable",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-nav-group-height-comfortable)"
+          },
+          "values": {
+            "Strata": 40,
+            "Forest": 40,
+            "Harbor": 40,
+            "Ledger": 40
+          }
+        },
+        {
+          "name": "semantic/tile/height-compact",
+          "type": "FLOAT",
+          "description": "Height of one row of a tiled grid of panels (DashboardGrid), compact.\nCSS: --apui-tile-height-compact",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-tile-height-compact)"
+          },
+          "values": {
+            "Strata": 51.2,
+            "Forest": 51.2,
+            "Harbor": 51.2,
+            "Ledger": 51.2
+          }
+        },
+        {
+          "name": "semantic/tile/height-comfortable",
+          "type": "FLOAT",
+          "description": "Height of one row of a tiled grid of panels (DashboardGrid), comfortable.\nCSS: --apui-tile-height-comfortable",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-tile-height-comfortable)"
+          },
+          "values": {
+            "Strata": 76.8,
+            "Forest": 76.8,
+            "Harbor": 76.8,
+            "Ledger": 76.8
+          }
+        },
+        {
           "name": "semantic/font-family/sans",
           "type": "STRING",
           "description": "UI and body text. Add a script font for Arabic or Hebrew (the RTL example uses Noto Sans Arabic).\nCSS: --apui-font-family-sans",
@@ -4402,6 +4530,24 @@
             "Forest": 12,
             "Harbor": 12,
             "Ledger": 12
+          }
+        },
+        {
+          "name": "semantic/surface/glass-blur-lg",
+          "type": "FLOAT",
+          "description": "Backdrop blur for --apui-surface-glass-strong: overlays blur harder than the glass they sit over.\nCSS: --apui-surface-glass-blur-lg",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-surface-glass-blur-lg)"
+          },
+          "values": {
+            "Strata": 32,
+            "Forest": 32,
+            "Harbor": 32,
+            "Ledger": 32
           }
         },
         {
@@ -4520,6 +4666,41 @@
               "alias": {
                 "collection": "Tokens",
                 "name": "primitive/duration/300"
+              }
+            }
+          }
+        },
+        {
+          "name": "semantic/motion/duration-highlight",
+          "type": "FLOAT",
+          "description": "How long a just-arrived item's highlight takes to fade (EventLog's new rows, D-079).\nCSS: --apui-motion-duration-highlight",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-motion-duration-highlight)"
+          },
+          "values": {
+            "Strata": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/duration/1000"
+              }
+            },
+            "Forest": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/duration/1000"
+              }
+            },
+            "Harbor": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/duration/1000"
+              }
+            },
+            "Ledger": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/duration/1000"
               }
             }
           }
@@ -7847,6 +8028,127 @@
           }
         },
         {
+          "name": "component/dashboard/columns",
+          "type": "FLOAT",
+          "description": "DashboardGrid's columns at 64rem and wider; the stored layout uses this many (D-063).\nCSS: --apui-dashboard-columns",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-dashboard-columns)"
+          },
+          "values": {
+            "Strata": 12,
+            "Forest": 12,
+            "Harbor": 12,
+            "Ledger": 12
+          }
+        },
+        {
+          "name": "component/dashboard/columns-md",
+          "type": "FLOAT",
+          "description": "DashboardGrid's columns under 64rem of its own width, never more than dashboard.columns.\nCSS: --apui-dashboard-columns-md",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-dashboard-columns-md)"
+          },
+          "values": {
+            "Strata": 6,
+            "Forest": 6,
+            "Harbor": 6,
+            "Ledger": 6
+          }
+        },
+        {
+          "name": "component/dashboard/columns-sm",
+          "type": "FLOAT",
+          "description": "DashboardGrid's columns under 36rem of its own width, never more than dashboard.columns.\nCSS: --apui-dashboard-columns-sm",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-dashboard-columns-sm)"
+          },
+          "values": {
+            "Strata": 1,
+            "Forest": 1,
+            "Harbor": 1,
+            "Ledger": 1
+          }
+        },
+        {
+          "name": "component/dashboard/row",
+          "type": "FLOAT",
+          "description": "The height of one DashboardGrid row. Follows density through --apui-tile-height.\nCSS: --apui-dashboard-row",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-dashboard-row)"
+          },
+          "values": {
+            "Strata": {
+              "alias": {
+                "collection": "Density",
+                "name": "tile/height"
+              }
+            },
+            "Forest": {
+              "alias": {
+                "collection": "Density",
+                "name": "tile/height"
+              }
+            },
+            "Harbor": {
+              "alias": {
+                "collection": "Density",
+                "name": "tile/height"
+              }
+            },
+            "Ledger": {
+              "alias": {
+                "collection": "Density",
+                "name": "tile/height"
+              }
+            }
+          }
+        },
+        {
+          "name": "component/dashboard/gap",
+          "type": "FLOAT",
+          "description": "The gap between DashboardGrid cells. Follows density through --apui-panel-gap.\nCSS: --apui-dashboard-gap",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-dashboard-gap)"
+          },
+          "values": {
+            "Strata": {
+              "alias": {
+                "collection": "Density",
+                "name": "panel/gap"
+              }
+            },
+            "Forest": {
+              "alias": {
+                "collection": "Density",
+                "name": "panel/gap"
+              }
+            },
+            "Harbor": {
+              "alias": {
+                "collection": "Density",
+                "name": "panel/gap"
+              }
+            },
+            "Ledger": {
+              "alias": {
+                "collection": "Density",
+                "name": "panel/gap"
+              }
+            }
+          }
+        },
+        {
           "name": "component/dialog/radius",
           "type": "FLOAT",
           "description": "CSS: --apui-dialog-radius",
@@ -7954,6 +8256,21 @@
                 "name": "semantic/radius/overlay"
               }
             }
+          }
+        },
+        {
+          "name": "component/filter-chip/value-max",
+          "type": "STRING",
+          "description": "The widest a FilterChip's value runs before it is cut with an ellipsis.\nCSS: --apui-filter-chip-value-max",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-filter-chip-value-max)"
+          },
+          "values": {
+            "Strata": "24ch",
+            "Forest": "24ch",
+            "Harbor": "24ch",
+            "Ledger": "24ch"
           }
         },
         {
@@ -8097,7 +8414,7 @@
         {
           "name": "component/menu/item-height",
           "type": "FLOAT",
-          "description": "Menu item height. Follows density through --apui-row-height.\nCSS: --apui-menu-item-height",
+          "description": "DropdownMenu and listbox item height (navigation Menu items use nav.item-height). Follows density through --apui-row-height.\nCSS: --apui-menu-item-height",
           "scopes": [
             "WIDTH_HEIGHT",
             "GAP"
@@ -8206,6 +8523,43 @@
           }
         },
         {
+          "name": "component/segmented-control/radius",
+          "type": "FLOAT",
+          "description": "SegmentedControl's track and its segments (#152), like segmented Tabs.\nCSS: --apui-segmented-control-radius",
+          "scopes": [
+            "CORNER_RADIUS"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-segmented-control-radius)"
+          },
+          "values": {
+            "Strata": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/radius/control"
+              }
+            },
+            "Forest": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/radius/control"
+              }
+            },
+            "Harbor": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/radius/control"
+              }
+            },
+            "Ledger": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/radius/control"
+              }
+            }
+          }
+        },
+        {
           "name": "component/shell/gutter",
           "type": "FLOAT",
           "description": "Gap between AppShell islands (sidebar, top bar, content).\nCSS: --apui-shell-gutter",
@@ -8241,7 +8595,7 @@
         {
           "name": "component/sidebar/width",
           "type": "FLOAT",
-          "description": "AppShell sidebar width; collapsed 64px.\nCSS: --apui-sidebar-width",
+          "description": "AppShell sidebar width.\nCSS: --apui-sidebar-width",
           "scopes": [
             "WIDTH_HEIGHT",
             "GAP"
@@ -8254,6 +8608,24 @@
             "Forest": 248,
             "Harbor": 248,
             "Ledger": 248
+          }
+        },
+        {
+          "name": "component/sidebar/width-collapsed",
+          "type": "FLOAT",
+          "description": "AppShell sidebar width while collapsed to icons (#147).\nCSS: --apui-sidebar-width-collapsed",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-sidebar-width-collapsed)"
+          },
+          "values": {
+            "Strata": 64,
+            "Forest": 64,
+            "Harbor": 64,
+            "Ledger": 64
           }
         },
         {
@@ -9114,6 +9486,330 @@
           }
         },
         {
+          "name": "theme/light/surface/glass-subtle",
+          "type": "COLOR",
+          "description": "Light value of surface/glass-subtle for each preset. Use the Theme variable instead.\nCSS: --apui-surface-glass-subtle",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-surface-glass-subtle)"
+          },
+          "hidden": true,
+          "values": {
+            "Strata": {
+              "r": 0.975656,
+              "g": 0.98881,
+              "b": 1,
+              "a": 0.72
+            },
+            "Forest": {
+              "r": 0.976182,
+              "g": 0.992009,
+              "b": 0.979332,
+              "a": 0.72
+            },
+            "Harbor": {
+              "r": 0.975656,
+              "g": 0.98881,
+              "b": 1,
+              "a": 0.72
+            },
+            "Ledger": {
+              "r": 0.975656,
+              "g": 0.98881,
+              "b": 1,
+              "a": 0.72
+            }
+          }
+        },
+        {
+          "name": "theme/dark/surface/glass-subtle",
+          "type": "COLOR",
+          "description": "Dark value of surface/glass-subtle for each preset. Use the Theme variable instead.\nCSS: --apui-surface-glass-subtle",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-surface-glass-subtle)"
+          },
+          "hidden": true,
+          "values": {
+            "Strata": {
+              "r": 0.099753,
+              "g": 0.115093,
+              "b": 0.131469,
+              "a": 0.62
+            },
+            "Forest": {
+              "r": 0.100235,
+              "g": 0.118858,
+              "b": 0.104251,
+              "a": 0.62
+            },
+            "Harbor": {
+              "r": 0.099753,
+              "g": 0.115093,
+              "b": 0.131469,
+              "a": 0.62
+            },
+            "Ledger": {
+              "r": 0.099753,
+              "g": 0.115093,
+              "b": 0.131469,
+              "a": 0.62
+            }
+          }
+        },
+        {
+          "name": "theme/high-contrast/surface/glass-subtle",
+          "type": "COLOR",
+          "description": "High contrast value of surface/glass-subtle for each preset. Use the Theme variable instead.\nCSS: --apui-surface-glass-subtle",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-surface-glass-subtle)"
+          },
+          "hidden": true,
+          "values": {
+            "Strata": {
+              "alias": {
+                "collection": "Theme",
+                "name": "surface/glass"
+              }
+            },
+            "Forest": {
+              "alias": {
+                "collection": "Theme",
+                "name": "surface/glass"
+              }
+            },
+            "Harbor": {
+              "alias": {
+                "collection": "Theme",
+                "name": "surface/glass"
+              }
+            },
+            "Ledger": {
+              "alias": {
+                "collection": "Theme",
+                "name": "surface/glass"
+              }
+            }
+          }
+        },
+        {
+          "name": "theme/light/surface/glass-strong",
+          "type": "COLOR",
+          "description": "Light value of surface/glass-strong for each preset. Use the Theme variable instead.\nCSS: --apui-surface-glass-strong",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-surface-glass-strong)"
+          },
+          "hidden": true,
+          "values": {
+            "Strata": {
+              "r": 0.975656,
+              "g": 0.98881,
+              "b": 1,
+              "a": 0.88
+            },
+            "Forest": {
+              "r": 0.976182,
+              "g": 0.992009,
+              "b": 0.979332,
+              "a": 0.88
+            },
+            "Harbor": {
+              "r": 0.975656,
+              "g": 0.98881,
+              "b": 1,
+              "a": 0.88
+            },
+            "Ledger": {
+              "r": 0.975656,
+              "g": 0.98881,
+              "b": 1,
+              "a": 0.88
+            }
+          }
+        },
+        {
+          "name": "theme/dark/surface/glass-strong",
+          "type": "COLOR",
+          "description": "Dark value of surface/glass-strong for each preset. Use the Theme variable instead.\nCSS: --apui-surface-glass-strong",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-surface-glass-strong)"
+          },
+          "hidden": true,
+          "values": {
+            "Strata": {
+              "r": 0.099753,
+              "g": 0.115093,
+              "b": 0.131469,
+              "a": 0.88
+            },
+            "Forest": {
+              "r": 0.100235,
+              "g": 0.118858,
+              "b": 0.104251,
+              "a": 0.88
+            },
+            "Harbor": {
+              "r": 0.099753,
+              "g": 0.115093,
+              "b": 0.131469,
+              "a": 0.88
+            },
+            "Ledger": {
+              "r": 0.099753,
+              "g": 0.115093,
+              "b": 0.131469,
+              "a": 0.88
+            }
+          }
+        },
+        {
+          "name": "theme/high-contrast/surface/glass-strong",
+          "type": "COLOR",
+          "description": "High contrast value of surface/glass-strong for each preset. Use the Theme variable instead.\nCSS: --apui-surface-glass-strong",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-surface-glass-strong)"
+          },
+          "hidden": true,
+          "values": {
+            "Strata": {
+              "alias": {
+                "collection": "Theme",
+                "name": "surface/glass"
+              }
+            },
+            "Forest": {
+              "alias": {
+                "collection": "Theme",
+                "name": "surface/glass"
+              }
+            },
+            "Harbor": {
+              "alias": {
+                "collection": "Theme",
+                "name": "surface/glass"
+              }
+            },
+            "Ledger": {
+              "alias": {
+                "collection": "Theme",
+                "name": "surface/glass"
+              }
+            }
+          }
+        },
+        {
+          "name": "theme/light/surface/glass-inset",
+          "type": "COLOR",
+          "description": "Light value of surface/glass-inset for each preset. Use the Theme variable instead.\nCSS: --apui-surface-glass-inset",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-surface-glass-inset)"
+          },
+          "hidden": true,
+          "values": {
+            "Strata": {
+              "r": 0.099753,
+              "g": 0.115093,
+              "b": 0.131469,
+              "a": 0.03
+            },
+            "Forest": {
+              "r": 0.100235,
+              "g": 0.118858,
+              "b": 0.104251,
+              "a": 0.03
+            },
+            "Harbor": {
+              "r": 0.099753,
+              "g": 0.115093,
+              "b": 0.131469,
+              "a": 0.03
+            },
+            "Ledger": {
+              "r": 0.099753,
+              "g": 0.115093,
+              "b": 0.131469,
+              "a": 0.03
+            }
+          }
+        },
+        {
+          "name": "theme/dark/surface/glass-inset",
+          "type": "COLOR",
+          "description": "Dark value of surface/glass-inset for each preset. Use the Theme variable instead.\nCSS: --apui-surface-glass-inset",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-surface-glass-inset)"
+          },
+          "hidden": true,
+          "values": {
+            "Strata": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 0.22
+            },
+            "Forest": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 0.22
+            },
+            "Harbor": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 0.22
+            },
+            "Ledger": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 0.22
+            }
+          }
+        },
+        {
+          "name": "theme/high-contrast/surface/glass-inset",
+          "type": "COLOR",
+          "description": "High contrast value of surface/glass-inset for each preset. Use the Theme variable instead.\nCSS: --apui-surface-glass-inset",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-surface-glass-inset)"
+          },
+          "hidden": true,
+          "values": {
+            "Strata": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/50"
+              }
+            },
+            "Forest": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/50"
+              }
+            },
+            "Harbor": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/50"
+              }
+            },
+            "Ledger": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/50"
+              }
+            }
+          }
+        },
+        {
           "name": "theme/light/border/muted",
           "type": "COLOR",
           "description": "Light value of border/muted for each preset. Use the Theme variable instead.\nCSS: --apui-border-muted",
@@ -9650,6 +10346,114 @@
               "g": 0,
               "b": 0,
               "a": 0.7
+            }
+          }
+        },
+        {
+          "name": "theme/light/backdrop-scrim",
+          "type": "COLOR",
+          "description": "Light value of backdrop-scrim for each preset. Use the Theme variable instead.\nCSS: --apui-backdrop-scrim",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-backdrop-scrim)"
+          },
+          "hidden": true,
+          "values": {
+            "Strata": {
+              "r": 0.94947,
+              "g": 0.962558,
+              "b": 0.9767,
+              "a": 0.45
+            },
+            "Forest": {
+              "r": 0.949993,
+              "g": 0.96574,
+              "b": 0.953128,
+              "a": 0.45
+            },
+            "Harbor": {
+              "r": 0.94947,
+              "g": 0.962558,
+              "b": 0.9767,
+              "a": 0.45
+            },
+            "Ledger": {
+              "r": 0.94947,
+              "g": 0.962558,
+              "b": 0.9767,
+              "a": 0.45
+            }
+          }
+        },
+        {
+          "name": "theme/dark/backdrop-scrim",
+          "type": "COLOR",
+          "description": "Dark value of backdrop-scrim for each preset. Use the Theme variable instead.\nCSS: --apui-backdrop-scrim",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-backdrop-scrim)"
+          },
+          "hidden": true,
+          "values": {
+            "Strata": {
+              "r": 0.01483,
+              "g": 0.023441,
+              "b": 0.035084,
+              "a": 0.45
+            },
+            "Forest": {
+              "r": 0.014979,
+              "g": 0.025932,
+              "b": 0.017253,
+              "a": 0.45
+            },
+            "Harbor": {
+              "r": 0.01483,
+              "g": 0.023441,
+              "b": 0.035084,
+              "a": 0.45
+            },
+            "Ledger": {
+              "r": 0.01483,
+              "g": 0.023441,
+              "b": 0.035084,
+              "a": 0.45
+            }
+          }
+        },
+        {
+          "name": "theme/high-contrast/backdrop-scrim",
+          "type": "COLOR",
+          "description": "High contrast value of backdrop-scrim for each preset. Use the Theme variable instead.\nCSS: --apui-backdrop-scrim",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-backdrop-scrim)"
+          },
+          "hidden": true,
+          "values": {
+            "Strata": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 0
+            },
+            "Forest": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 0
+            },
+            "Harbor": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 0
+            },
+            "Ledger": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 0
             }
           }
         },
@@ -10410,6 +11214,114 @@
           }
         },
         {
+          "name": "theme/light/color/primary-text-glass",
+          "type": "COLOR",
+          "description": "Light value of color/primary-text-glass for each preset. Use the Theme variable instead.\nCSS: --apui-color-primary-text-glass",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-color-primary-text-glass)"
+          },
+          "hidden": true,
+          "values": {
+            "Strata": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/800"
+              }
+            },
+            "Forest": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/800"
+              }
+            },
+            "Harbor": {
+              "alias": {
+                "collection": "Theme",
+                "name": "color/neutral-text-glass"
+              }
+            },
+            "Ledger": {
+              "r": 0.121569,
+              "g": 0.32549,
+              "b": 0.721569,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "theme/dark/color/primary-text-glass",
+          "type": "COLOR",
+          "description": "Dark value of color/primary-text-glass for each preset. Use the Theme variable instead.\nCSS: --apui-color-primary-text-glass",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-color-primary-text-glass)"
+          },
+          "hidden": true,
+          "values": {
+            "Strata": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/300"
+              }
+            },
+            "Forest": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/300"
+              }
+            },
+            "Harbor": {
+              "alias": {
+                "collection": "Theme",
+                "name": "color/neutral-text-glass"
+              }
+            },
+            "Ledger": {
+              "alias": {
+                "collection": "Theme",
+                "name": "color/primary-hover"
+              }
+            }
+          }
+        },
+        {
+          "name": "theme/high-contrast/color/primary-text-glass",
+          "type": "COLOR",
+          "description": "High contrast value of color/primary-text-glass for each preset. Use the Theme variable instead.\nCSS: --apui-color-primary-text-glass",
+          "scopes": [],
+          "codeSyntax": {
+            "WEB": "var(--apui-color-primary-text-glass)"
+          },
+          "hidden": true,
+          "values": {
+            "Strata": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/800"
+              }
+            },
+            "Forest": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/800"
+              }
+            },
+            "Harbor": {
+              "alias": {
+                "collection": "Theme",
+                "name": "color/neutral-text-glass"
+              }
+            },
+            "Ledger": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/800"
+              }
+            }
+          }
+        },
+        {
           "name": "theme/light/elevation/overlay",
           "type": "STRING",
           "description": "Light value of elevation/overlay for each preset. Use the Theme variable instead.\nCSS: --apui-elevation-overlay",
@@ -10771,6 +11683,102 @@
           }
         },
         {
+          "name": "surface/glass-subtle",
+          "type": "COLOR",
+          "description": "Glass for chrome over imagery: sidebar, header, tab bar. The most see-through level; pair it with --apui-backdrop-scrim over a photo. 72% in light, so muted text holds 4.5:1 on an inset over any spot under the scrim.\nCSS: --apui-surface-glass-subtle",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-surface-glass-subtle)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "theme/light/surface/glass-subtle"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "theme/dark/surface/glass-subtle"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "theme/high-contrast/surface/glass-subtle"
+              }
+            }
+          }
+        },
+        {
+          "name": "surface/glass-strong",
+          "type": "COLOR",
+          "description": "Glass for overlays over imagery: menus, dialogs, sheets, Spotlight. Blurs with --apui-surface-glass-blur-lg.\nCSS: --apui-surface-glass-strong",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-surface-glass-strong)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "theme/light/surface/glass-strong"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "theme/dark/surface/glass-strong"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "theme/high-contrast/surface/glass-strong"
+              }
+            }
+          }
+        },
+        {
+          "name": "surface/glass-inset",
+          "type": "COLOR",
+          "description": "A well on any glass level (input, search, segmented track) in place of --apui-surface-sunken, which reads as a hole on glass. The glass rule swaps it in.\nCSS: --apui-surface-glass-inset",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-surface-glass-inset)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "theme/light/surface/glass-inset"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "theme/dark/surface/glass-inset"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "theme/high-contrast/surface/glass-inset"
+              }
+            }
+          }
+        },
+        {
           "name": "text/default",
           "type": "COLOR",
           "description": "Primary text and icons on every surface. 12:1 or better in light and dark.\nCSS: --apui-text-default",
@@ -11050,6 +12058,37 @@
           }
         },
         {
+          "name": "border/default-glass",
+          "type": "COLOR",
+          "description": "Control edges on any glass level, swapped in for --apui-border-default by the glass rule. 3:1 or better over any spot under the scrim.\nCSS: --apui-border-default-glass",
+          "scopes": [
+            "STROKE_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-border-default-glass)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/600"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/400"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/1000"
+              }
+            }
+          }
+        },
+        {
           "name": "border/soft-edge-width",
           "type": "FLOAT",
           "description": "Edge drawn around soft-tinted status surfaces (soft Badge, soft Alert) so the tint is not the only boundary. 0 in light and dark, where the spec draws none; 1px in high-contrast, where the fill alone sits too close to the page. Paint it with the tone border color.\nCSS: --apui-border-soft-edge-width",
@@ -11226,6 +12265,39 @@
               "alias": {
                 "collection": "Tokens",
                 "name": "theme/high-contrast/backdrop"
+              }
+            }
+          }
+        },
+        {
+          "name": "backdrop-scrim",
+          "type": "COLOR",
+          "description": "Laid over a photo or other imagery behind glass, so the glass levels hold their contrast. 45% is the floor the contrast tests measure; go up to 58% for busier imagery. None in high-contrast.\nCSS: --apui-backdrop-scrim",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-backdrop-scrim)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "theme/light/backdrop-scrim"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "theme/dark/backdrop-scrim"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "theme/high-contrast/backdrop-scrim"
               }
             }
           }
@@ -11493,6 +12565,270 @@
           }
         },
         {
+          "name": "chart/1-glass",
+          "type": "COLOR",
+          "description": "Series 1 on any glass level, swapped in for --apui-chart-1 by the glass rule. 3:1 or better over any spot under the scrim.\nCSS: --apui-chart-1-glass",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-1-glass)"
+          },
+          "values": {
+            "Light": {
+              "r": 0,
+              "g": 0.352941,
+              "b": 0.615686,
+              "a": 1
+            },
+            "Dark": {
+              "r": 0.27451,
+              "g": 0.619608,
+              "b": 0.94902,
+              "a": 1
+            },
+            "High contrast": {
+              "r": 0,
+              "g": 0.352941,
+              "b": 0.615686,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "chart/2-glass",
+          "type": "COLOR",
+          "description": "Series 2 on any glass level, swapped in for --apui-chart-2 by the glass rule. 3:1 or better over any spot under the scrim.\nCSS: --apui-chart-2-glass",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-2-glass)"
+          },
+          "values": {
+            "Light": {
+              "r": 0,
+              "g": 0.466667,
+              "b": 0.419608,
+              "a": 1
+            },
+            "Dark": {
+              "r": 0.007843,
+              "g": 0.662745,
+              "b": 0.607843,
+              "a": 1
+            },
+            "High contrast": {
+              "r": 0,
+              "g": 0.466667,
+              "b": 0.419608,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "chart/3-glass",
+          "type": "COLOR",
+          "description": "Series 3 on any glass level, swapped in for --apui-chart-3 by the glass rule. 3:1 or better over any spot under the scrim.\nCSS: --apui-chart-3-glass",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-3-glass)"
+          },
+          "values": {
+            "Light": {
+              "r": 0.615686,
+              "g": 0.14902,
+              "b": 0.007843,
+              "a": 1
+            },
+            "Dark": {
+              "r": 0.945098,
+              "g": 0.458824,
+              "b": 0.337255,
+              "a": 1
+            },
+            "High contrast": {
+              "r": 0.615686,
+              "g": 0.14902,
+              "b": 0.007843,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "chart/4-glass",
+          "type": "COLOR",
+          "description": "Series 4 on any glass level, swapped in for --apui-chart-4 by the glass rule. 3:1 or better over any spot under the scrim.\nCSS: --apui-chart-4-glass",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-4-glass)"
+          },
+          "values": {
+            "Light": {
+              "r": 0.592157,
+              "g": 0.352941,
+              "b": 0,
+              "a": 1
+            },
+            "Dark": {
+              "r": 0.788235,
+              "g": 0.560784,
+              "b": 0.117647,
+              "a": 1
+            },
+            "High contrast": {
+              "r": 0.592157,
+              "g": 0.352941,
+              "b": 0,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "chart/5-glass",
+          "type": "COLOR",
+          "description": "Series 5 on any glass level, swapped in for --apui-chart-5 by the glass rule. 3:1 or better over any spot under the scrim.\nCSS: --apui-chart-5-glass",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-5-glass)"
+          },
+          "values": {
+            "Light": {
+              "r": 0.568627,
+              "g": 0.145098,
+              "b": 0.423529,
+              "a": 1
+            },
+            "Dark": {
+              "r": 0.890196,
+              "g": 0.447059,
+              "b": 0.717647,
+              "a": 1
+            },
+            "High contrast": {
+              "r": 0.568627,
+              "g": 0.145098,
+              "b": 0.423529,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "chart/6-glass",
+          "type": "COLOR",
+          "description": "Series 6 on any glass level, swapped in for --apui-chart-6 by the glass rule. 3:1 or better over any spot under the scrim.\nCSS: --apui-chart-6-glass",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-6-glass)"
+          },
+          "values": {
+            "Light": {
+              "r": 0.168627,
+              "g": 0.470588,
+              "b": 0.082353,
+              "a": 1
+            },
+            "Dark": {
+              "r": 0.356863,
+              "g": 0.658824,
+              "b": 0.290196,
+              "a": 1
+            },
+            "High contrast": {
+              "r": 0.168627,
+              "g": 0.470588,
+              "b": 0.082353,
+              "a": 1
+            }
+          }
+        },
+        {
+          "name": "chart/other-glass",
+          "type": "COLOR",
+          "description": "The other mark on any glass level, swapped in for --apui-chart-other by the glass rule. 3:1 or better over any spot under the scrim.\nCSS: --apui-chart-other-glass",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-other-glass)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/600"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/400"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/600"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/hatch-glass",
+          "type": "COLOR",
+          "description": "The hatch mark on any glass level, swapped in for --apui-chart-hatch by the glass rule. 3:1 or better over any spot under the scrim.\nCSS: --apui-chart-hatch-glass",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-hatch-glass)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/600"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/400"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/700"
+              }
+            }
+          }
+        },
+        {
           "name": "chart/grid",
           "type": "COLOR",
           "description": "Gridlines and baselines. Recessive by design.\nCSS: --apui-chart-grid",
@@ -11554,6 +12890,623 @@
               "alias": {
                 "collection": "Theme",
                 "name": "text/muted"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/comparison",
+          "type": "COLOR",
+          "description": "The comparison series (the previous period): a dashed line or outline with no area, so it reads as context and never competes with series 1. 3:1 on every surface.\nCSS: --apui-chart-comparison",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-comparison)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/600"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/400"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/700"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/other",
+          "type": "COLOR",
+          "description": "The Other bucket that groups what is past a ranked chart's limit: always last, never a filter. 3:1 on every surface.\nCSS: --apui-chart-other",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-other)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/500"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/500"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/600"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/hatch",
+          "type": "COLOR",
+          "description": "Hatching for incomplete data: data-gap and still-processing bands and a funnel's drop-off. 3:1 on every surface.\nCSS: --apui-chart-hatch",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-hatch)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/500"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/500"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/700"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/pattern",
+          "type": "COLOR",
+          "description": "The ink of the series patterns over bars and donut slices (D-069): the surface's tone, so the stripes read as gaps in the fill.\nCSS: --apui-chart-pattern",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-pattern)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Theme",
+                "name": "surface/default"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Theme",
+                "name": "surface/default"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Theme",
+                "name": "surface/default"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/sequential/1",
+          "type": "COLOR",
+          "description": "Sequential ramp, step 1 of 5 (1 fewest, 5 most): one hue, lightness only, for heatmaps and maps. In dark the ramp runs from the surface to the lightest step, so the most is always the most contrast; step 5 is 3:1 on every surface.\nCSS: --apui-chart-sequential-1",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-sequential-1)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/100"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/900"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/100"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/sequential/2",
+          "type": "COLOR",
+          "description": "Sequential ramp, step 2 of 5 (1 fewest, 5 most): one hue, lightness only, for heatmaps and maps. In dark the ramp runs from the surface to the lightest step, so the most is always the most contrast; step 5 is 3:1 on every surface.\nCSS: --apui-chart-sequential-2",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-sequential-2)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/300"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/700"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/300"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/sequential/3",
+          "type": "COLOR",
+          "description": "Sequential ramp, step 3 of 5 (1 fewest, 5 most): one hue, lightness only, for heatmaps and maps. In dark the ramp runs from the surface to the lightest step, so the most is always the most contrast; step 5 is 3:1 on every surface.\nCSS: --apui-chart-sequential-3",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-sequential-3)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/500"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/500"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/500"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/sequential/4",
+          "type": "COLOR",
+          "description": "Sequential ramp, step 4 of 5 (1 fewest, 5 most): one hue, lightness only, for heatmaps and maps. In dark the ramp runs from the surface to the lightest step, so the most is always the most contrast; step 5 is 3:1 on every surface.\nCSS: --apui-chart-sequential-4",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-sequential-4)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/700"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/300"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/700"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/sequential/5",
+          "type": "COLOR",
+          "description": "Sequential ramp, step 5 of 5 (1 fewest, 5 most): one hue, lightness only, for heatmaps and maps. In dark the ramp runs from the surface to the lightest step, so the most is always the most contrast; step 5 is 3:1 on every surface.\nCSS: --apui-chart-sequential-5",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-sequential-5)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/900"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/100"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/900"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/sequential/1-foreground",
+          "type": "COLOR",
+          "description": "Text on --apui-chart-sequential-1, such as a GeoMap tile code: 4.5:1.\nCSS: --apui-chart-sequential-1-foreground",
+          "scopes": [
+            "TEXT_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-sequential-1-foreground)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/900"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/50"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/1000"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/sequential/2-foreground",
+          "type": "COLOR",
+          "description": "Text on --apui-chart-sequential-2, such as a GeoMap tile code: 4.5:1.\nCSS: --apui-chart-sequential-2-foreground",
+          "scopes": [
+            "TEXT_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-sequential-2-foreground)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/900"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/50"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/1000"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/sequential/3-foreground",
+          "type": "COLOR",
+          "description": "Text on --apui-chart-sequential-3, such as a GeoMap tile code: 4.5:1.\nCSS: --apui-chart-sequential-3-foreground",
+          "scopes": [
+            "TEXT_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-sequential-3-foreground)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/1000"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/925"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/1000"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/sequential/4-foreground",
+          "type": "COLOR",
+          "description": "Text on --apui-chart-sequential-4, such as a GeoMap tile code: 4.5:1.\nCSS: --apui-chart-sequential-4-foreground",
+          "scopes": [
+            "TEXT_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-sequential-4-foreground)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/25"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/925"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/0"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/sequential/5-foreground",
+          "type": "COLOR",
+          "description": "Text on --apui-chart-sequential-5, such as a GeoMap tile code: 4.5:1.\nCSS: --apui-chart-sequential-5-foreground",
+          "scopes": [
+            "TEXT_FILL"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-sequential-5-foreground)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/25"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/925"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/0"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/diverging/1",
+          "type": "COLOR",
+          "description": "Diverging ramp, step 1 of 5 (1 fell most, 3 no change, 5 grew most): orange to blue around a surface tone, never red to green. Steps 1 and 5 are 3:1 on every surface; values still carry a sign.\nCSS: --apui-chart-diverging-1",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-diverging-1)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/orange/600"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/orange/400"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/orange/700"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/diverging/2",
+          "type": "COLOR",
+          "description": "Diverging ramp, step 2 of 5 (1 fell most, 3 no change, 5 grew most): orange to blue around a surface tone, never red to green. Steps 1 and 5 are 3:1 on every surface; values still carry a sign.\nCSS: --apui-chart-diverging-2",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-diverging-2)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/orange/300"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/orange/700"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/orange/300"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/diverging/3",
+          "type": "COLOR",
+          "description": "Diverging ramp, step 3 of 5 (1 fell most, 3 no change, 5 grew most): orange to blue around a surface tone, never red to green. Steps 1 and 5 are 3:1 on every surface; values still carry a sign.\nCSS: --apui-chart-diverging-3",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-diverging-3)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/150"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/800"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/150"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/diverging/4",
+          "type": "COLOR",
+          "description": "Diverging ramp, step 4 of 5 (1 fell most, 3 no change, 5 grew most): orange to blue around a surface tone, never red to green. Steps 1 and 5 are 3:1 on every surface; values still carry a sign.\nCSS: --apui-chart-diverging-4",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-diverging-4)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/300"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/700"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/300"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/diverging/5",
+          "type": "COLOR",
+          "description": "Diverging ramp, step 5 of 5 (1 fell most, 3 no change, 5 grew most): orange to blue around a surface tone, never red to green. Steps 1 and 5 are 3:1 on every surface; values still carry a sign.\nCSS: --apui-chart-diverging-5",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-diverging-5)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/700"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/300"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/steel/800"
               }
             }
           }
@@ -11980,6 +13933,39 @@
           }
         },
         {
+          "name": "color/primary-text-glass",
+          "type": "COLOR",
+          "description": "Role text on any glass level, swapped in for --apui-color-primary-text by the glass rule. 4.5:1 or better over any spot under the scrim.\nCSS: --apui-color-primary-text-glass",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-color-primary-text-glass)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "theme/light/color/primary-text-glass"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "theme/dark/color/primary-text-glass"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "theme/high-contrast/color/primary-text-glass"
+              }
+            }
+          }
+        },
+        {
           "name": "color/secondary",
           "type": "COLOR",
           "description": "Secondary actions that still need weight. Slate by default so it never competes with primary. Fill of the solid variant (Button, Badge, Toggle on, Checkbox checked when primary).\nCSS: --apui-color-secondary",
@@ -12192,6 +14178,39 @@
               "alias": {
                 "collection": "Tokens",
                 "name": "primitive/slate/400"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/slate/800"
+              }
+            }
+          }
+        },
+        {
+          "name": "color/secondary-text-glass",
+          "type": "COLOR",
+          "description": "Role text on any glass level, swapped in for --apui-color-secondary-text by the glass rule. 4.5:1 or better over any spot under the scrim.\nCSS: --apui-color-secondary-text-glass",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-color-secondary-text-glass)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/slate/800"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/slate/300"
               }
             },
             "High contrast": {
@@ -12426,6 +14445,72 @@
           }
         },
         {
+          "name": "color/accent-text-glass",
+          "type": "COLOR",
+          "description": "Role text on any glass level, swapped in for --apui-color-accent-text by the glass rule. 4.5:1 or better over any spot under the scrim.\nCSS: --apui-color-accent-text-glass",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-color-accent-text-glass)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/marigold/800"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/marigold/300"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/marigold/800"
+              }
+            }
+          }
+        },
+        {
+          "name": "color/accent-text-glass-subtle",
+          "type": "COLOR",
+          "description": "Status and accent text on --apui-surface-glass-subtle. The same as on the other levels in light.\nCSS: --apui-color-accent-text-glass-subtle",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-color-accent-text-glass-subtle)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/marigold/800"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/marigold/200"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/marigold/800"
+              }
+            }
+          }
+        },
+        {
           "name": "color/neutral",
           "type": "COLOR",
           "description": "Ink-colored actions and chrome. A solid neutral button is the quiet alternative to primary. Fill of the solid variant (Button, Badge, Toggle on, Checkbox checked when primary).\nCSS: --apui-color-neutral",
@@ -12632,6 +14717,39 @@
               "alias": {
                 "collection": "Tokens",
                 "name": "primitive/gray/700"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/200"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/1000"
+              }
+            }
+          }
+        },
+        {
+          "name": "color/neutral-text-glass",
+          "type": "COLOR",
+          "description": "Role text on any glass level, swapped in for --apui-color-neutral-text by the glass rule. 4.5:1 or better over any spot under the scrim.\nCSS: --apui-color-neutral-text-glass",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-color-neutral-text-glass)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/800"
               }
             },
             "Dark": {
@@ -12872,6 +14990,72 @@
           }
         },
         {
+          "name": "color/success-text-glass",
+          "type": "COLOR",
+          "description": "Role text on any glass level, swapped in for --apui-color-success-text by the glass rule. 4.5:1 or better over any spot under the scrim.\nCSS: --apui-color-success-text-glass",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-color-success-text-glass)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/green/800"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/green/300"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/green/800"
+              }
+            }
+          }
+        },
+        {
+          "name": "color/success-text-glass-subtle",
+          "type": "COLOR",
+          "description": "Status and accent text on --apui-surface-glass-subtle. The same as on the other levels in light.\nCSS: --apui-color-success-text-glass-subtle",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-color-success-text-glass-subtle)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/green/800"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/green/200"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/green/800"
+              }
+            }
+          }
+        },
+        {
           "name": "color/warning",
           "type": "COLOR",
           "description": "Needs attention, pending, low stock. Fill of the solid variant (Button, Badge, Toggle on, Checkbox checked when primary). Below 3:1 against canvas in light, so solid accent and warning carry a 1px edge in their -edge color.\nCSS: --apui-color-warning",
@@ -13084,6 +15268,72 @@
               "alias": {
                 "collection": "Tokens",
                 "name": "primitive/orange/400"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/orange/800"
+              }
+            }
+          }
+        },
+        {
+          "name": "color/warning-text-glass",
+          "type": "COLOR",
+          "description": "Role text on any glass level, swapped in for --apui-color-warning-text by the glass rule. 4.5:1 or better over any spot under the scrim.\nCSS: --apui-color-warning-text-glass",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-color-warning-text-glass)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/orange/800"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/orange/300"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/orange/800"
+              }
+            }
+          }
+        },
+        {
+          "name": "color/warning-text-glass-subtle",
+          "type": "COLOR",
+          "description": "Status and accent text on --apui-surface-glass-subtle. The same as on the other levels in light.\nCSS: --apui-color-warning-text-glass-subtle",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-color-warning-text-glass-subtle)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/orange/800"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/orange/200"
               }
             },
             "High contrast": {
@@ -13318,6 +15568,72 @@
           }
         },
         {
+          "name": "color/error-text-glass",
+          "type": "COLOR",
+          "description": "Role text on any glass level, swapped in for --apui-color-error-text by the glass rule. 4.5:1 or better over any spot under the scrim.\nCSS: --apui-color-error-text-glass",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-color-error-text-glass)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/red/800"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/red/300"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/red/800"
+              }
+            }
+          }
+        },
+        {
+          "name": "color/error-text-glass-subtle",
+          "type": "COLOR",
+          "description": "Status and accent text on --apui-surface-glass-subtle. The same as on the other levels in light.\nCSS: --apui-color-error-text-glass-subtle",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-color-error-text-glass-subtle)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/red/800"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/red/200"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/red/800"
+              }
+            }
+          }
+        },
+        {
           "name": "color/info",
           "type": "COLOR",
           "description": "Neutral information, tips, new. Fill of the solid variant (Button, Badge, Toggle on, Checkbox checked when primary).\nCSS: --apui-color-info",
@@ -13530,6 +15846,72 @@
               "alias": {
                 "collection": "Tokens",
                 "name": "primitive/cyan/400"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/cyan/800"
+              }
+            }
+          }
+        },
+        {
+          "name": "color/info-text-glass",
+          "type": "COLOR",
+          "description": "Role text on any glass level, swapped in for --apui-color-info-text by the glass rule. 4.5:1 or better over any spot under the scrim.\nCSS: --apui-color-info-text-glass",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-color-info-text-glass)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/cyan/800"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/cyan/300"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/cyan/800"
+              }
+            }
+          }
+        },
+        {
+          "name": "color/info-text-glass-subtle",
+          "type": "COLOR",
+          "description": "Status and accent text on --apui-surface-glass-subtle. The same as on the other levels in light.\nCSS: --apui-color-info-text-glass-subtle",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-color-info-text-glass-subtle)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/cyan/800"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/cyan/200"
               }
             },
             "High contrast": {
@@ -13792,6 +16174,92 @@
               "alias": {
                 "collection": "Tokens",
                 "name": "semantic/field/gap-comfortable"
+              }
+            }
+          }
+        },
+        {
+          "name": "nav/item-height",
+          "type": "FLOAT",
+          "description": "AppShell and Menu navigation item height. Follows data-density (#147).\nCSS: --apui-nav-item-height",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-nav-item-height)"
+          },
+          "values": {
+            "Compact": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/nav/item-height-compact"
+              }
+            },
+            "Default": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/control-height/md"
+              }
+            },
+            "Comfortable": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/nav/item-height-comfortable"
+              }
+            }
+          }
+        },
+        {
+          "name": "nav/group-height",
+          "type": "FLOAT",
+          "description": "Height of a navigation group's nested items (a Menu sub-menu). Follows data-density (#147).\nCSS: --apui-nav-group-height",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-nav-group-height)"
+          },
+          "values": {
+            "Compact": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/nav/group-height-compact"
+              }
+            },
+            "Default": 28,
+            "Comfortable": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/nav/group-height-comfortable"
+              }
+            }
+          }
+        },
+        {
+          "name": "tile/height",
+          "type": "FLOAT",
+          "description": "Height of one row of a tiled grid of panels (DashboardGrid). Follows data-density.\nCSS: --apui-tile-height",
+          "scopes": [
+            "WIDTH_HEIGHT",
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-tile-height)"
+          },
+          "values": {
+            "Compact": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/tile/height-compact"
+              }
+            },
+            "Default": 64,
+            "Comfortable": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "semantic/tile/height-comfortable"
               }
             }
           }

@@ -1,6 +1,6 @@
 ---
 title: Themes
-menu_order: 1
+menu_order: 10
 ---
 
 # Themes
@@ -19,7 +19,7 @@ High contrast raises every contrast pair, removes shadows in favor of edges, mak
 
 ## Letting visitors choose
 
-The [ThemeToggle](components/theme-toggle) component offers four choices: **Light**, **Dark**, **High contrast** and **System**. System follows the operating system's light or dark setting and updates live when it changes. The choice is stored in `localStorage` under `apui-theme`, so it persists across visits, and every toggle on the page, and in other tabs, stays in sync.
+The [ThemeToggle](https://docs.artisanpackui.dev/documentation/design-system/components/theme-toggle) component offers four choices: **Light**, **Dark**, **High contrast** and **System**. System follows the operating system's light or dark setting and updates live when it changes. The choice is stored in `localStorage` under `apui-theme`, so it persists across visits, and every toggle on the page, and in other tabs, stays in sync.
 
 ## Applying the theme before the first paint
 
@@ -55,4 +55,4 @@ Any element can set its own theme:
 </section>
 ```
 
-An element with `data-theme` resets its text color and `color-scheme` for its subtree, but doesn't paint a background. Put a themed region on a surface: a component such as [Card](components/card), or `background: var(--apui-surface-page)`.
+An element with `data-theme` resets its text color and `color-scheme` for its subtree, but doesn't paint a background. Put a themed region on a surface: a component such as [Card](https://docs.artisanpackui.dev/documentation/design-system/components/card), or `background: var(--apui-surface-page)`.

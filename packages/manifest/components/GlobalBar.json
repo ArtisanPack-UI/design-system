@@ -1,0 +1,484 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "name": "GlobalBar",
+  "description": "A report's scope and filters in one card above the page header: the site, the date range, the comparison, the time zone and Copy link in row one, and the filters as removable chips with Add filter and Clear all in row two. Its state lives in the URL. While a report mode is on (such as bots included), a strip under it says so and offers the way back. Narrow, it collapses into a bottom Drawer. It never has a live region of its own: changes are announced through the page's Announcer with a bubbling announce event, { message, politeness }.",
+  "status": "draft",
+  "issue": 176,
+  "rootClass": "apui-global-bar",
+  "stacks": {
+    "livewire": {
+      "name": "global-bar",
+      "capabilities": [
+        "Runs on the apuiGlobalBar Alpine component (attachGlobalBar): it folds chips into \"+N more\" after every morph, copies the link and moves focus after a removal",
+        "wire:model binds value, the report state; the component reads it from and writes it to the query string with parseReportState and serializeReportState's PHP port, so #[Url] properties stay in step",
+        "Slots: site, scope and mode; dimensions come from the packages' registered filter dimensions"
+      ]
+    },
+    "react": {
+      "name": "GlobalBar",
+      "capabilities": [
+        "Built on useGlobalBar and the report-state helpers from @artisanpack-ui/behavior; onValueChange receives { state, reason, filter }"
+      ]
+    },
+    "vue": {
+      "name": "GlobalBar",
+      "capabilities": [
+        "Built on useGlobalBar and the report-state helpers from @artisanpack-ui/behavior; v-model binds value, and value-change carries { state, reason, filter }",
+        "Slots: site, scope and mode"
+      ]
+    }
+  },
+  "props": [
+    {
+      "name": "value",
+      "type": "object",
+      "description": "The report state (ReportState): site, range, timeZone, comparison, filters, view and other params. It round-trips through the URL with parseReportState and serializeReportState (D-074). Livewire binds it with wire:model, Vue with v-model."
+    },
+    {
+      "name": "defaultValue",
+      "type": "object",
+      "description": "The initial state of an uncontrolled bar.",
+      "stacks": ["react"]
+    },
+    {
+      "name": "dimensions",
+      "type": "array",
+      "description": "The dimensions packages register for filtering (ReportDimension: key, label, group, operators, operatorLabels, type, values, package), merged with mergeReportDimensions. Add filter lists them by group; a filter on a dimension that isn't registered is dropped from the URL."
+    },
+    {
+      "name": "ranges",
+      "type": "array",
+      "default": ["today", "7d", "28d", "90d", "month"],
+      "description": "The range presets the date range offers, before Custom range."
+    },
+    {
+      "name": "comparisons",
+      "type": "array",
+      "default": ["off", "previous", "year"],
+      "description": "The comparisons offered, before Custom. Each lists the dates it resolves to (comparisonRange)."
+    },
+    {
+      "name": "today",
+      "type": "string",
+      "description": "Today as an ISO date in the report's time zone, for the dates presets resolve to. Defaults to reportToday(value.timeZone)."
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "description": "BCP 47 locale for the dates shown in the triggers. Livewire defaults to the app locale, React and Vue to en-US."
+    },
+    {
+      "name": "timeZoneLabel",
+      "type": "string",
+      "description": "The time zone line, such as \"America/Chicago · UTC−06:00\". It's always shown when the state has a time zone; every date in the report is in it."
+    },
+    {
+      "name": "copyLink",
+      "type": "boolean",
+      "default": true,
+      "description": "Shows Copy link, which copies the URL that holds the whole bar. It reads \"Copied\" for 2 seconds; without clipboard access it opens a panel with the URL selected."
+    },
+    {
+      "name": "mode",
+      "type": "object",
+      "description": "A report mode that's on, shown as the strip under the bar: { label, description, action, href, icon }, such as { label: 'Bots included.', description: '9,870 bot sessions are counted in every number on this page.', action: 'Exclude bots' }. The strip has no close button; its action (a link with href, else a button firing mode-exit) is the way back."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "Report scope and filters",
+      "description": "Names the bar's region. Livewire translates the default with __()."
+    },
+    {
+      "name": "strings",
+      "type": "object",
+      "default": {
+        "filters": "Filters",
+        "filtersGroup": "Filters, {count} active",
+        "addFilter": "Add filter",
+        "clearAll": "Clear all",
+        "clearAllCount": "Clear all {count}",
+        "more": "+{count} more",
+        "moreAccessible": "Show {count} more filters",
+        "moreAccessibleOne": "Show {count} more filter",
+        "moreTitle": "{count} more filters",
+        "remove": "Remove filter: {filter}",
+        "copyLink": "Copy link",
+        "copied": "Copied",
+        "copiedAnnouncement": "Link to this view copied",
+        "linkLabel": "Link to this view",
+        "site": "Site: {site}",
+        "compareWith": "Compare with",
+        "customRange": "Custom range",
+        "custom": "Custom…",
+        "sheetTitle": "Report scope",
+        "sheetTrigger": "Filters ({count})",
+        "done": "Done",
+        "operators": {
+          "is": "is",
+          "is_not": "is not",
+          "contains": "contains",
+          "not_contains": "does not contain"
+        },
+        "isAnyOf": "is any of",
+        "isNoneOf": "is none of",
+        "added": "Filter added: {filter}. Report updating.",
+        "changed": "Filter changed: {filter}. Report updating.",
+        "removed": "Filter removed: {filter}. Report updating.",
+        "cleared": "All filters cleared. Report updating.",
+        "updating": "Report updating."
+      },
+      "description": "Built-in text. {count} is a number of filters, {filter} a filter as read (\"Country is any of United States, Germany\") and {site} the site's name. moreAccessibleOne names the more chip when one filter is folded; a translated moreAccessible may carry more plural forms separated by |. Keys you leave out keep their defaults; Livewire translates them through __()."
+    },
+    {
+      "name": "classes",
+      "type": "object",
+      "description": "Extra classes per part, such as { bar: '…', filterList: '…' }."
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "element": "div",
+      "description": "The bar and, while a mode is on, the strip under it. A size container: under 40rem of its own width the narrow layout applies."
+    },
+    {
+      "name": "bar",
+      "element": "section",
+      "description": "The card: a region named with label, holding row one (scope) and row two (filters)."
+    },
+    {
+      "name": "scope",
+      "element": "div",
+      "description": "Row one: the site picker, the date range, the comparison, extra scope controls, the time zone and Copy link. It wraps rather than truncating; the time zone moves to the next line first."
+    },
+    {
+      "name": "site",
+      "element": "div",
+      "description": "The site picker: a Combobox trigger (one site, search, or All sites), or ScopeSwitcher once it exists. Named \"Site: acme.com\"."
+    },
+    {
+      "name": "range",
+      "element": "div",
+      "description": "The date range: a DatePicker with presets, its trigger showing the preset and the dates it resolves to."
+    },
+    {
+      "name": "comparison",
+      "element": "div",
+      "description": "The comparison: a Select of Off, Previous period, Same period last year and Custom…, each with its dates; Custom picks a comparison range on the DatePicker (#174)."
+    },
+    {
+      "name": "extra",
+      "element": "div",
+      "description": "Extra scope controls from the scope slot, such as a segment picker."
+    },
+    {
+      "name": "triggerDates",
+      "element": "span",
+      "description": "The dates a range or comparison resolves to, muted, inside its trigger: \"17 Nov – 14 Dec 2026\". Isolated, so it keeps its order in RTL."
+    },
+    {
+      "name": "timeZone",
+      "element": "span",
+      "description": "The time zone with a clock icon, at the end of row one."
+    },
+    {
+      "name": "timeZoneText",
+      "element": "span",
+      "description": "The zone and its offset, always left to right."
+    },
+    {
+      "name": "copyLink",
+      "element": "button",
+      "description": "A ghost Button that copies the URL. data-copied while it reads Copied."
+    },
+    {
+      "name": "copyLabel",
+      "element": "span",
+      "description": "Copy link's text. Visually hidden on a narrow bar, where only the icon shows, so the button keeps its name."
+    },
+    {
+      "name": "linkPanel",
+      "element": "div",
+      "description": "Copy link's fallback when the clipboard can't be used: a panel under the button with the URL in a read-only field, selected. data-state is open or closed; rendered with hidden while closed, which the controller toggles with data-state."
+    },
+    {
+      "name": "linkInput",
+      "element": "input",
+      "description": "The URL, read-only and selected, named with linkLabel."
+    },
+    {
+      "name": "filters",
+      "element": "div",
+      "description": "Row two (role=group), named \"Filters, 2 active\": the label, the chips, Add filter and Clear all."
+    },
+    {
+      "name": "filtersLabel",
+      "element": "span",
+      "description": "The visible Filters label with its icon. Hidden from screen readers; the group's name says it."
+    },
+    {
+      "name": "filterList",
+      "element": "div",
+      "description": "The chips in reading order, then the more chip. One row once the controller folds the rest."
+    },
+    {
+      "name": "filter",
+      "element": "div",
+      "description": "One filter, with data-key: a FilterChip (always active) whose trigger reads dimension, operator and value and edits the filter, and whose clear button is named \"Remove filter: Country is United States\". data-overflow and hidden while it's folded into the more chip (the controller sets both); data-added for 2 seconds after it's added."
+    },
+    {
+      "name": "filterDimension",
+      "element": "span",
+      "description": "The dimension's name in a chip, such as Country."
+    },
+    {
+      "name": "filterOperator",
+      "element": "span",
+      "description": "The operator in a chip: is, is not, is any of, contains."
+    },
+    {
+      "name": "filterValue",
+      "element": "span",
+      "description": "The value in a chip, cut at 24 characters (truncateReportValue) with the full value in a Tooltip and in the chip's name. Isolated; URLs and domains carry dir=ltr."
+    },
+    {
+      "name": "more",
+      "element": "div",
+      "description": "The \"+N more\" chip, shown while chips are folded into it (data-count). Rendered with hidden; the controller removes it while data-count is set."
+    },
+    {
+      "name": "moreTrigger",
+      "element": "button",
+      "description": "Opens a Popover listing every folded chip; named \"Show 3 more filters\"."
+    },
+    {
+      "name": "moreLabel",
+      "element": "span",
+      "description": "The more chip's visible text, \"+3 more\"."
+    },
+    {
+      "name": "overflowList",
+      "element": "ul",
+      "description": "Inside the more chip's Popover: one overflowItem per filter, then Clear all with the total."
+    },
+    {
+      "name": "overflowItem",
+      "element": "li",
+      "description": "A filter's chip in the Popover, still removable, with the same data-key as its filter. Shown only while that filter is folded (data-overflow): rendered with hidden, which the controller removes while it's folded."
+    },
+    {
+      "name": "addFilter",
+      "element": "button",
+      "description": "A ghost Button opening Add filter: a DropdownMenu of the dimensions by group, then the condition and values (a Combobox), then the chip."
+    },
+    {
+      "name": "clearAll",
+      "element": "button",
+      "description": "A link Button that removes every filter. Only while a filter is active."
+    },
+    {
+      "name": "sheetTrigger",
+      "element": "button",
+      "description": "On a narrow bar, \"Filters (2)\": opens the bottom Drawer holding the sheet."
+    },
+    {
+      "name": "sheet",
+      "element": "div",
+      "description": "The Drawer's body: Report scope, then Site, Date range (with the time zone), Compare with and Filters (2), each a sheetSection. Changes apply as they're made; Done closes it."
+    },
+    {
+      "name": "sheetSection",
+      "element": "div",
+      "description": "One control in the sheet, under its heading."
+    },
+    {
+      "name": "sheetHeading",
+      "element": "h3",
+      "description": "A sheet section's heading."
+    },
+    {
+      "name": "mode",
+      "element": "div",
+      "description": "The report mode strip under the bar, in the warning colors, while value has a mode. It has no close button and no live region of its own: when it appears or changes, its text is announced once through the page's Announcer."
+    },
+    {
+      "name": "modeIcon",
+      "element": "span",
+      "description": "The mode's icon, such as bot. Hidden from screen readers."
+    },
+    {
+      "name": "modeText",
+      "element": "span",
+      "description": "The mode's label, bold, and its description with the count: \"Bots included. 9,870 bot sessions are counted in every number on this page.\""
+    },
+    {
+      "name": "modeAction",
+      "element": "a | button",
+      "description": "The way back, such as Exclude bots: a link with mode.href, else a button that fires mode-exit."
+    }
+  ],
+  "slots": [
+    {
+      "name": "site",
+      "description": "The site picker, in place of the default Combobox trigger."
+    },
+    {
+      "name": "scope",
+      "description": "Extra scope controls after the comparison, such as a segment picker."
+    },
+    {
+      "name": "mode",
+      "description": "The strip's content, in place of the mode prop's label, description and action."
+    }
+  ],
+  "events": [
+    {
+      "name": "value-change",
+      "description": "A committed change: a site, range or comparison picked, a filter added, changed or removed, all filters cleared. Typing in a search field or moving through a calendar commits nothing. The stacks push one history entry per change (pushReportState), so Back undoes it, and announce it once through the page's Announcer (reportChangeAnnouncement).",
+      "payload": "{ state: ReportState, reason: 'site' | 'range' | 'comparison' | 'filter-add' | 'filter-change' | 'filter-remove' | 'filters-clear' | 'mode' | 'view', filter?: ReportFilter }"
+    },
+    {
+      "name": "mode-exit",
+      "description": "The strip's action was pressed, when the mode has no href: turn the mode off."
+    },
+    {
+      "name": "link-copy",
+      "description": "Copy link copied the URL, or opened the panel when it couldn't. Bubbles from the root; named apart from the native copy event.",
+      "payload": "{ url: string, copied: boolean }"
+    }
+  ],
+  "a11y": {
+    "element": "div",
+    "keyboard": [
+      {
+        "keys": "Tab, Shift+Tab",
+        "action": "Through row one (site, range, comparison, extra controls, Copy link), then each chip's trigger and remove button, the more chip, Add filter and Clear all."
+      },
+      {
+        "keys": "Enter, Space",
+        "action": "On a picker or a chip, opens its listbox, calendar or panel; on a remove button, removes the filter and moves focus to the next chip, else the previous, else Add filter."
+      },
+      {
+        "keys": "Escape",
+        "action": "Closes the open panel (a picker, a chip's panel, the more chip's Popover or the link panel) and returns focus to its trigger."
+      }
+    ],
+    "requirements": [
+      "The bar is a region named \"Report scope and filters\"; the filters row is a group named \"Filters, 2 active\", so the count is heard before the chips.",
+      "Each chip's remove button is named \"Remove filter: Country is United States\"; the more chip is named \"Show 3 more filters\" and its Popover lists every folded chip, each still removable.",
+      "A value cut at 24 characters keeps its full text in the chip's name and shows it in a Tooltip.",
+      "After a removal focus moves to the next chip, the previous one, or Add filter; after Clear all, to Add filter. A chip added from Add filter takes focus and a ring for 2 seconds.",
+      "Changes are announced once, politely, through the page's Announcer (\"Filter added: Country is any of United States, Germany. Report updating.\"); the bar has no live region of its own.",
+      "Copy link announces \"Link to this view copied\"; without the clipboard its panel opens with the URL selected and Escape returns focus to the button.",
+      "The mode strip is in the warning colors with an icon and words, never color alone, and has no close button: its action is the way back. It isn't a live region; when it appears or its text changes, the text is announced once through the page's Announcer.",
+      "Chips fold before focus moves, so focus never lands on a chip that folds: a focused chip that folds (a resize, a chip added to a full row) hands focus to the more chip, and removing the last folded chip from the popover moves it to a chip in the row or Add filter.",
+      "The more chip's Popover may be teleported (Popover's portal, on by default): the controller finds its content through the more trigger's aria-controls.",
+      "Triggers size to their labels and the rows wrap, so a 30% longer translation never truncates a control; only chip values cut.",
+      "The bar mirrors in RTL; dates, domains, URLs and the time zone sit in isolated spans and stay left to right.",
+      "Narrow, the filters move into a bottom Drawer opened by \"Filters (2)\"; Copy link keeps its name when only its icon shows.",
+      "The state comes from the URL and the client, so the server treats it as untrusted: dimensions and operators are checked against the registered dimensions and mapped to columns through the registry, site is authorized against the user's sites, time zones must be known zones, and the number of filters and values is capped."
+    ],
+    "wcag": [
+      "1.3.1",
+      "1.3.2",
+      "1.4.1",
+      "1.4.3",
+      "1.4.10",
+      "1.4.11",
+      "2.1.1",
+      "2.4.3",
+      "2.4.6",
+      "2.4.7",
+      "2.5.8",
+      "3.2.2",
+      "4.1.2",
+      "4.1.3"
+    ]
+  },
+  "tokens": [
+    "--apui-card-radius",
+    "--apui-chip-radius",
+    "--apui-menu-radius",
+    "--apui-border-width",
+    "--apui-border-muted",
+    "--apui-border-default",
+    "--apui-border-strong",
+    "--apui-surface-default",
+    "--apui-surface-overlay",
+    "--apui-elevation-raised",
+    "--apui-elevation-overlay",
+    "--apui-z-dropdown",
+    "--apui-text-default",
+    "--apui-text-muted",
+    "--apui-state-hover",
+    "--apui-control-height-md",
+    "--apui-density",
+    "--apui-color-primary-border",
+    "--apui-color-success-text",
+    "--apui-color-warning-soft",
+    "--apui-color-warning-soft-foreground",
+    "--apui-color-warning-border",
+    "--apui-icon-size-sm",
+    "--apui-icon-size-md",
+    "--apui-space-1",
+    "--apui-space-2",
+    "--apui-space-3",
+    "--apui-space-4",
+    "--apui-font-family-sans",
+    "--apui-font-weight-regular",
+    "--apui-font-weight-medium",
+    "--apui-font-weight-semibold",
+    "--apui-type-body-sm-font-size",
+    "--apui-type-body-sm-line-height",
+    "--apui-type-caption-font-size",
+    "--apui-type-caption-line-height",
+    "--apui-motion-duration-moderate",
+    "--apui-motion-ease-standard",
+    "--apui-focus-ring-width",
+    "--apui-focus-ring-offset",
+    "--apui-focus-ring-color"
+  ],
+  "fixture": {
+    "props": {
+      "value": {
+        "site": "acme-com",
+        "range": { "preset": "28d" },
+        "timeZone": "America/Chicago",
+        "comparison": "previous",
+        "filters": [
+          { "dimension": "country", "operator": "is", "values": ["US"] },
+          { "dimension": "device", "operator": "is", "values": ["mobile"] }
+        ],
+        "view": {},
+        "params": []
+      },
+      "dimensions": [
+        {
+          "key": "country",
+          "label": "Country",
+          "group": "Audience",
+          "values": [{ "value": "US", "label": "United States" }]
+        },
+        {
+          "key": "device",
+          "label": "Device",
+          "group": "Audience",
+          "values": [{ "value": "mobile", "label": "Mobile" }]
+        }
+      ],
+      "today": "2026-12-14",
+      "locale": "en-US",
+      "timeZoneLabel": "America/Chicago · UTC−06:00"
+    },
+    "parts": {
+      "mode": {
+        "label": "Bots included.",
+        "description": "9,870 bot sessions are counted in every number on this page.",
+        "action": "Exclude bots",
+        "icon": "bot"
+      }
+    },
+    "states": []
+  }
+}

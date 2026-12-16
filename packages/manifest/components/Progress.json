@@ -73,7 +73,7 @@
     {
       "name": "valueText",
       "type": "string",
-      "description": "The value in words, such as 8 of 12: shown at the end of the head and read as aria-valuetext. Without it, a labelled bar shows the percentage."
+      "description": "The value in words, such as 8 of 12: shown at the end of the head and read as aria-valuetext. Without it, a labeled bar shows the percentage."
     },
     {
       "name": "classes",

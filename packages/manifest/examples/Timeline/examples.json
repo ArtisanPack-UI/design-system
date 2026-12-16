@@ -8,5 +8,10 @@
     "id": "dot",
     "title": "Dot markers, as data",
     "description": "variant=\"dot\" draws small dots for a compact status history. items renders the same children, before any composed ones."
+  },
+  {
+    "id": "sessions",
+    "title": "Sessions by day and device",
+    "description": "variant=\"sessions\" shows one person's sessions grouped by day, then device, newest first. groupTimelineSessions builds days from a flat list in the locale and time zone. A session from before sign-in that was linked to the person is dashed and labeled. Device labels give the class, browser family and OS only."
   }
 ]

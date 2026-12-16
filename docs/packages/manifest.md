@@ -1,17 +1,17 @@
 ---
 title: Manifest Package
-menu_order: 4
+menu_order: 40
 ---
 
-# @artisanpack-ui/manifest
+# Manifest Package
 
 One JSON file per component describing its API contract across Livewire, React and Vue: props (with types, values and defaults), variants, sizes, colors, parts, slots, events, accessibility requirements, the tokens it reads and the stacks it ships in.
 
 The manifest is the source of truth behind:
 
-- the props, parts, slots and events tables on each [component page](Components);
+- the props, parts, slots and events tables on each [component page](../components.md);
 - the parity tests that keep the three stacks in sync;
-- the [upgrade codemods](Packages-Codemods) and guides.
+- the [upgrade codemods](codemods.md) and guides.
 
 ```bash
 npm install --save-dev @artisanpack-ui/manifest
@@ -53,4 +53,6 @@ $button->shipsIn( 'livewire' ); // true
 npx apui-manifest validate
 ```
 
-Checks every manifest against the schema and the naming rules: the eight colors, the `xs` to `xl` sizes, standard part names, `start`/`end` instead of `left`/`right`, and a `root` part.
+Checks every manifest against the schema and the naming rules: the eight colors, the `xs` to `xl` sizes, standard part names, `start`/`end` instead of `left`/`right`, and a `root` part. Props can be `string`, `boolean`, `number`, `enum`, `object`, `array`, `node` (rendered content) or `function` (a callback, such as Table's `rowLabel`).
+
+A manifest marked `"external": true` describes a component outside the design system, such as a satellite package's `ec-price`. It may use its own root class and token prefix, ship in any stacks and name its props its own way; every other check still applies. See [Satellite packages](testing.md#satellite-packages).

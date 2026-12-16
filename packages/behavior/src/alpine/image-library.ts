@@ -26,6 +26,7 @@
  * Space selects, Ctrl/Cmd+A selects every option shown, Escape clears.
  */
 import { directionOf } from '../positioning';
+import { IMAGE_LIBRARY_STRINGS } from '../widgets/image-library';
 
 interface Wire {
   set(name: string, value: unknown): Promise<unknown> | void;
@@ -229,7 +230,9 @@ export function imageLibraryComponent(options: ImageLibraryAlpineOptions = {}) {
     get countText(): string {
       const self = this as unknown as State;
       const count = self.selected.length;
-      const template = (count === 1 ? texts.selectedOne : texts.selected) ?? '{count} selected';
+      const template =
+        (count === 1 ? texts.selectedOne : texts.selected) ??
+        (count === 1 ? IMAGE_LIBRARY_STRINGS.selectedOne : IMAGE_LIBRARY_STRINGS.selected);
       return template.replace(/\{count\}/g, String(count));
     },
 
@@ -360,7 +363,7 @@ export function imageLibraryComponent(options: ImageLibraryAlpineOptions = {}) {
     remove(this: Self) {
       const ids = this.selected.length ? [...this.selected] : this.active ? [this.active] : [];
       if (!ids.length || !options.model || !options.library) return;
-      if (!window.confirm(texts.confirmRemove ?? 'Remove the selected files?')) return;
+      if (!window.confirm(texts.confirmRemove ?? IMAGE_LIBRARY_STRINGS.confirmRemove)) return;
       const options_ = this.options();
       this.busy = true;
       const calls = ids.map((id) => {

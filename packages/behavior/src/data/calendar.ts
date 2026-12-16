@@ -14,6 +14,7 @@ import {
   today as todayIn,
 } from '@internationalized/date';
 
+import { normalizeLocale } from '../i18n';
 import { directionOf } from '../positioning';
 
 /** The four views. agenda is the accessible list alternative to the grid. */
@@ -247,12 +248,7 @@ export function calendarTimeZone(timeZone?: string | null): string {
 
 /** A valid BCP 47 locale, else en-US. */
 export function calendarLocale(locale?: string | null): string {
-  if (!locale) return 'en-US';
-  try {
-    return Intl.getCanonicalLocales(locale.replace(/_/g, '-'))[0] ?? 'en-US';
-  } catch {
-    return 'en-US';
-  }
+  return normalizeLocale(locale) ?? 'en-US';
 }
 
 /** Parses an ISO date or date-time; a `Z` or offset (or a Date) is converted to `timeZone`. */

@@ -52,6 +52,7 @@ import {
 import {
   createToaster,
   TOAST_ICONS,
+  TOAST_LABELS,
   toast,
   type ToastApi,
   type Toaster,
@@ -74,10 +75,23 @@ import { calendarComponent } from './calendar';
 import { carouselComponent, lightboxComponent } from './images';
 import { imageLibraryComponent } from './image-library';
 import { chartComponent } from './chart';
+import { statComponent } from './stat';
+import { geoMapComponent } from './geo-map';
 import { codeEditorComponent, richTextEditorComponent, signatureComponent } from './form';
 import { themeToggleComponent } from './theme';
 import { clipboardComponent, kbdComponent } from './clipboard';
 import { markdownComponent } from './markdown';
+import { saveStatusComponent } from './save-status';
+import { announcerComponent } from './announcer';
+import { liveIndicatorComponent } from './live-indicator';
+import { eventLogComponent } from './event-log';
+import { truncateMiddleComponent } from './truncate-middle';
+import { conditionBuilderComponent } from './condition-builder';
+import { settingsLayoutComponent } from './settings-layout';
+import { outlineComponent } from './outline';
+import { filterChipComponent } from './filter-chip';
+import { globalBarComponent } from './global-bar';
+import { dashboardGridComponent } from './dashboard-grid';
 import { directionOf, type PositionOptions, zagPositioning } from '../positioning';
 
 type Alpine = AlpineGlobal.Alpine;
@@ -350,7 +364,7 @@ function comboboxComponent(options: ComboboxOptions = {}) {
     inputValue: options.search ?? '',
     /** The typed text the items are filtered and marked by; empty after a choice. */
     query: options.search ?? '',
-    open: Boolean(options.open),
+    open: Boolean(options.open) && !options.readOnly,
     loading: Boolean(options.loading),
     /** The status region's text: the last removed chip. */
     status: '',
@@ -393,7 +407,8 @@ function comboboxComponent(options: ComboboxOptions = {}) {
         allowCustomValue: options.allowCustom || options.allowCreate,
         collection: createCollection([]),
         value: toArray(this.value),
-        defaultOpen: this.open,
+        // Read-only (#120): the listbox never opens, even when asked to at first.
+        defaultOpen: options.readOnly ? false : this.open,
         defaultInputValue: this.inputValue,
         inputBehavior: 'autohighlight',
         openOnClick: true,
@@ -922,7 +937,7 @@ function toasterComponent(Alpine: Alpine, options: ToasterAlpineOptions = {}) {
       if (!widget) return () => {};
       if (part !== 'group') throw new Error(`[apui] a toaster has no part "${part}"`);
       return widget.bind(el, (api) =>
-        api.getGroupProps({ label: options.label ?? 'Notifications', ...(args() ?? {}) }),
+        api.getGroupProps({ label: options.label ?? TOAST_LABELS.group, ...(args() ?? {}) }),
       ) as () => void;
     },
   };
@@ -1040,9 +1055,22 @@ export default function apuiBehavior(Alpine: Alpine): void {
   Alpine.data('apuiCodeEditor', codeEditorComponent as never);
   Alpine.data('apuiThemeToggle', themeToggleComponent as never);
   Alpine.data('apuiChart', chartComponent as never);
+  Alpine.data('apuiStat', statComponent as never);
+  Alpine.data('apuiGeoMap', geoMapComponent as never);
   Alpine.data('apuiClipboard', clipboardComponent as never);
   Alpine.data('apuiKbd', kbdComponent as never);
   Alpine.data('apuiMarkdown', markdownComponent as never);
+  Alpine.data('apuiSaveStatus', saveStatusComponent as never);
+  Alpine.data('apuiAnnouncer', announcerComponent as never);
+  Alpine.data('apuiLiveIndicator', liveIndicatorComponent as never);
+  Alpine.data('apuiEventLog', eventLogComponent as never);
+  Alpine.data('apuiTruncateMiddle', truncateMiddleComponent as never);
+  Alpine.data('apuiConditionBuilder', conditionBuilderComponent as never);
+  Alpine.data('apuiSettingsLayout', settingsLayoutComponent as never);
+  Alpine.data('apuiOutline', outlineComponent as never);
+  Alpine.data('apuiFilterChip', filterChipComponent as never);
+  Alpine.data('apuiGlobalBar', globalBarComponent as never);
+  Alpine.data('apuiDashboardGrid', dashboardGridComponent as never);
 
   Alpine.directive(
     'apui',

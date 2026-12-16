@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "component": "DashboardWidget",
+  "rootClass": "apui-dashboard-widget",
+  "stacks": [
+    "livewire",
+    "react",
+    "vue"
+  ],
+  "names": {
+    "livewire": "dashboard-widget",
+    "react": "DashboardWidget",
+    "vue": "DashboardWidget"
+  },
+  "cases": [
+    {
+      "id": "state=default",
+      "props": {
+        "widgetId": "revenue",
+        "title": "Revenue"
+      },
+      "state": "default",
+      "content": "$48,200"
+    },
+    {
+      "id": "state=loading",
+      "props": {
+        "widgetId": "revenue",
+        "title": "Revenue",
+        "loading": true
+      },
+      "state": "loading",
+      "content": "$48,200"
+    }
+  ],
+  "sheets": [
+    {
+      "id": "light",
+      "theme": "light",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "dark",
+      "theme": "dark",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "high-contrast",
+      "theme": "high-contrast",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "rtl",
+      "theme": "light",
+      "density": "default",
+      "dir": "rtl"
+    }
+  ]
+}

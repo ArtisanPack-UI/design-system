@@ -1,8 +1,12 @@
+import { loadManifest } from '@artisanpack-ui/manifest';
+import { defineComponent, h } from 'vue';
+
 import expectations from './reference/parity-expectations.json';
 import { checkParity, normalizeMarkup, ParityError, sampleValue } from '../src/parity';
 import { checkReactParity, expectReactParity } from '../src/react';
 import { checkVueParity, declaredVueApi, expectVueParity } from '../src/vue';
-import { manifestsDir, probe } from './helpers';
+import { manifestsDir, probe, reference } from './helpers';
+import { Price } from './reference/satellite/react/Price';
 import { BrokenProbe as ReactBroken, Probe as ReactProbe } from './reference/react/Probe';
 import { BrokenProbe as VueBroken, Probe as VueProbe } from './reference/vue/Probe';
 
@@ -17,6 +21,72 @@ describe('React', () => {
 
   it('reports every drift in BrokenProbe', async () => {
     expect(await checkReactParity(ReactBroken, probe())).toEqual(expectations.rendered);
+  });
+
+  it("looks for a prop's effect against a render with its own fixture", async () => {
+    const manifest = probe();
+    const withContext = (fixture: Record<string, unknown>) => ({
+      ...manifest,
+      props: manifest.props.map((prop) =>
+        prop.name === 'leadingIcon' ? { ...prop, fixture } : prop,
+      ),
+    });
+    expect(await checkReactParity(ReactProbe, withContext({ loading: true }))).toEqual([]);
+    // With the icon already set by its context, setting it again changes nothing.
+    expect(await checkReactParity(ReactProbe, withContext({ leadingIcon: 'star' }))).toEqual([
+      'prop leadingIcon: has no effect on the markup',
+    ]);
+  });
+
+  it("renders a part with its own fixture when the parts props don't render it", async () => {
+    const manifest = probe();
+    manifest.fixture = { ...manifest.fixture, parts: { leadingIcon: 'star' } };
+    expect(await checkReactParity(ReactProbe, manifest)).toEqual([
+      'part spinner: missing [data-scope="probe"][data-part="spinner"]',
+    ]);
+    manifest.parts = manifest.parts.map((part) =>
+      part.name === 'spinner' ? { ...part, fixture: { loading: true } } : part,
+    );
+    expect(await checkReactParity(ReactProbe, manifest)).toEqual([]);
+  });
+
+  it("judges each part by its own fixture, whatever another part's fixture renders", async () => {
+    const manifest = probe();
+    manifest.fixture = { ...manifest.fixture, parts: {} };
+    manifest.parts = manifest.parts.map((part) =>
+      part.name === 'icon'
+        ? { ...part, fixture: { leadingIcon: 'star', loading: true } }
+        : part.name === 'spinner'
+          ? { ...part, fixture: { loading: true } }
+          : part,
+    );
+    // Broken: the spinner needs the icon too.
+    const render = async (props: Record<string, unknown>) =>
+      `<button class="apui-probe"><span data-scope="probe" data-part="label">Probe</span>${
+        props.leadingIcon ? '<span data-scope="probe" data-part="icon"></span>' : ''
+      }${props.leadingIcon && props.loading ? '<span data-scope="probe" data-part="spinner"></span>' : ''}</button>`;
+    const parts = (await checkParity(manifest, 'react', render)).filter((p) =>
+      p.startsWith('part '),
+    );
+    expect(parts).toEqual(['part spinner: missing [data-scope="probe"][data-part="spinner"]']);
+  });
+
+  it('rejects a part fixture render that loses the root', async () => {
+    const manifest = probe();
+    manifest.fixture = { ...manifest.fixture, parts: { leadingIcon: 'star' } };
+    manifest.parts = manifest.parts.map((part) =>
+      part.name === 'spinner' ? { ...part, fixture: { loading: true } } : part,
+    );
+    const render = async (props: Record<string, unknown>) =>
+      props.loading
+        ? '<span data-scope="probe" data-part="spinner"></span>'
+        : `<button class="apui-probe"><span data-scope="probe" data-part="label">Probe</span>${
+            props.leadingIcon ? '<span data-scope="probe" data-part="icon"></span>' : ''
+          }</button>`;
+    const parts = (await checkParity(manifest, 'react', render)).filter((p) =>
+      p.startsWith('part '),
+    );
+    expect(parts).toEqual(['part spinner: missing [data-scope="probe"][data-part="spinner"]']);
   });
 
   it('checks declared props and events when given them', async () => {
@@ -114,6 +184,15 @@ describe('checkParity', () => {
       root: 'apui-parity-sample',
     });
   });
+
+  it('leaves a callback prop out of the effect check', async () => {
+    const m = probe();
+    const rowLabel = { name: 'rowLabel', type: 'function' as const, description: 'x' };
+    expect(sampleValue(rowLabel, m)).toBeUndefined();
+    m.props.push(rowLabel);
+    const problems = await checkReactParity(ReactBroken, m);
+    expect(problems).not.toContain('prop rowLabel: has no effect on the markup');
+  });
 });
 
 describe('review fixes', () => {
@@ -189,5 +268,67 @@ describe('normalizeMarkup', () => {
       normalizeMarkup('<b class="x" aria-controls="v-3" id="v-9">a b</b>'),
     );
     expect(normalizeMarkup('<b class="x"></b>')).not.toBe(normalizeMarkup('<b class="y"></b>'));
+  });
+});
+
+describe('a satellite component (#144)', () => {
+  const manifests = `${reference}/satellite/manifests`;
+
+  it('checks an external manifest by name with the external option', async () => {
+    expect(await checkReactParity(Price, 'Price', { manifests, external: true })).toEqual([]);
+    expect(() => checkReactParity(Price, 'Price', { manifests })).toThrow('/rootClass');
+  });
+
+  it("keeps a Vue component's own value prop instead of binding modelValue", async () => {
+    const price = loadManifest('Price', manifests, { external: true });
+    const manifest = {
+      ...price,
+      stacks: { ...price.stacks, vue: { name: 'Price' } },
+      props: price.props.map((prop) =>
+        prop.name === 'amount' ? { ...prop, name: 'value' } : prop,
+      ),
+      fixture: { ...price.fixture, props: { value: '$24.00' } },
+    };
+    const VuePrice = defineComponent({
+      props: { value: { type: String, required: true }, withTax: Boolean },
+      setup: (props) => () =>
+        h('span', { class: 'ec-price', 'data-scope': 'price', 'data-part': 'root' }, [
+          h('span', { 'data-scope': 'price', 'data-part': 'amount' }, props.value),
+          props.withTax
+            ? h('span', { 'data-scope': 'price', 'data-part': 'tax' }, 'incl. tax')
+            : null,
+        ]),
+    });
+    expect(await checkVueParity(VuePrice, manifest)).toEqual([]);
+    await expect(expectVueParity(VuePrice, manifest)).resolves.toBeUndefined();
+  });
+
+  it('binds value under the name options.declared gives when the component has no props option', async () => {
+    const price = loadManifest('Price', manifests, { external: true });
+    const manifest = {
+      ...price,
+      stacks: { ...price.stacks, vue: { name: 'Price' } },
+      props: price.props.map((prop) =>
+        prop.name === 'amount' ? { ...prop, name: 'value', required: false } : prop,
+      ),
+      // Left out of the base fixture, so the effect check renders a sample value.
+      fixture: { ...price.fixture, props: {} },
+    };
+    // A functional component: its props aren't readable from an options object,
+    // so the caller declares them, and everything bound arrives as attrs. It
+    // doesn't pass attrs through, so a `value` bound as `modelValue` is lost.
+    const VuePrice = (_props: unknown, { attrs }: { attrs: Record<string, unknown> }) =>
+      h('span', { class: 'ec-price', 'data-scope': 'price', 'data-part': 'root' }, [
+        h('span', { 'data-scope': 'price', 'data-part': 'amount' }, String(attrs.value ?? '')),
+        attrs.withTax
+          ? h('span', { 'data-scope': 'price', 'data-part': 'tax' }, 'incl. tax')
+          : null,
+      ]);
+    VuePrice.inheritAttrs = false;
+    const problems = await checkVueParity(VuePrice, manifest, {
+      declared: { props: ['value', 'withTax'], events: [] },
+    });
+    expect(problems.filter((problem) => problem.startsWith('prop value'))).toEqual([]);
+    expect(problems).toEqual([]);
   });
 });

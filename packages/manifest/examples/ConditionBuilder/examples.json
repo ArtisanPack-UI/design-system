@@ -1,0 +1,12 @@
+[
+  {
+    "id": "event-goal",
+    "title": "Conditions on an event goal",
+    "description": "An event goal counts signup_completed only when plan is pro. The properties come from the event registry, and only filterable ones are offered; the value control follows each property's type. Up to five conditions."
+  },
+  {
+    "id": "errors",
+    "title": "Errors from the server",
+    "description": "The server validates every row against the registry (conditions come from the browser) and returns messages keyed by row id; each shows under its row and marks its control invalid."
+  }
+]

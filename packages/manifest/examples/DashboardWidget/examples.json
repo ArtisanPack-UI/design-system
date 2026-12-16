@@ -1,0 +1,7 @@
+[
+  {
+    "id": "states",
+    "title": "Loading, empty and error",
+    "description": "A widget shows its own state while the rest of the dashboard works: loading (aria-busy on the frame), empty with a way to add data, and an error with a retry. Actions in the header and a footer line stay in place."
+  }
+]

@@ -164,6 +164,14 @@ export const COMBOBOX_LABELS = {
 export const combobox: WidgetDefinition<Schema, ComboboxApi> = {
   scope: 'combobox',
   machine: zag.machine as Machine<Schema>,
-  connect: (service, normalize) =>
-    zag.connect(service, repart(normalize, COMBOBOX_PARTS)) as ComboboxApi,
+  connect: (service, normalize) => {
+    const api = zag.connect(service, repart(normalize, COMBOBOX_PARTS)) as ComboboxApi;
+    if (!service.prop('readOnly')) return api;
+    // Read-only (#120): the value can't be cleared, so the clear button is
+    // hidden in every stack, as it is while there's no value.
+    return {
+      ...api,
+      getClearTriggerProps: () => ({ ...api.getClearTriggerProps(), hidden: true }),
+    };
+  },
 };

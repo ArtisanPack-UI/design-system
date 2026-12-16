@@ -16,6 +16,14 @@
       },
       "$description": "Backdrop blur for small glass elements: Toast, sticky table header."
     },
+    "glass-blur-lg": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      },
+      "$description": "Backdrop blur for --apui-surface-glass-strong: overlays blur harder than the glass they sit over."
+    },
     "glass-saturation": {
       "$type": "number",
       "$value": 1.4,
