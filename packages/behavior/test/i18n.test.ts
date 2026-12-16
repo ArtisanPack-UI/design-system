@@ -5,6 +5,7 @@ import {
   BEHAVIOR_STRINGS,
   COMBOBOX_LABELS,
   behaviorStringKeys,
+  normalizeLocale,
   translateStrings,
   translateText,
 } from '../src/index';
@@ -141,5 +142,20 @@ describe('translateStrings', () => {
     expect(translated.toast.close).toBe('[Dismiss notification]');
     expect(translated.conditions.operators.contains).toBe('[contains]');
     expect(translated.number.missing).toBe('—');
+  });
+});
+
+describe('normalizeLocale', () => {
+  it('turns Laravel locales into BCP 47 tags', () => {
+    expect(normalizeLocale('pt_BR')).toBe('pt-BR');
+    expect(normalizeLocale('zh_CN')).toBe('zh-CN');
+    expect(normalizeLocale(' de ')).toBe('de');
+  });
+
+  it('returns undefined for empty or invalid locales', () => {
+    expect(normalizeLocale(undefined)).toBeUndefined();
+    expect(normalizeLocale(null)).toBeUndefined();
+    expect(normalizeLocale('')).toBeUndefined();
+    expect(normalizeLocale('not a locale!')).toBeUndefined();
   });
 });

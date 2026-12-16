@@ -82,3 +82,21 @@ function translateValue(value: unknown, catalogue?: TranslationCatalogue | null)
   }
   return value;
 }
+
+/**
+ * A BCP 47 locale tag `Intl` accepts, or `undefined` when there is none.
+ * Laravel writes locales with an underscore (`pt_BR`, `zh_CN`), which `Intl`
+ * rejects with a RangeError, so every helper that takes a locale from the app
+ * passes it through here first.
+ *
+ * @param locale - The app's locale, in Laravel (`pt_BR`) or BCP 47 (`pt-BR`) form.
+ * @returns The canonical tag (`pt-BR`), or `undefined` for an empty or invalid locale.
+ */
+export function normalizeLocale(locale: string | null | undefined): string | undefined {
+  if (typeof locale !== 'string' || locale.trim() === '') return undefined;
+  try {
+    return Intl.getCanonicalLocales(locale.trim().replace(/_/g, '-'))[0];
+  } catch {
+    return undefined;
+  }
+}

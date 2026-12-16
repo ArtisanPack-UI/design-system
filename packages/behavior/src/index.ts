@@ -218,6 +218,7 @@ export {
   UnsafeIconError,
 } from './icons';
 export {
+  normalizeLocale,
   translateStrings,
   translateText,
   type Translated,
