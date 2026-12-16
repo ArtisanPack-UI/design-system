@@ -73,6 +73,7 @@ export function settingsLayoutComponent(options: SettingsLayoutAlpineOptions = {
     /** Leaves without saving. */
     discardAndLeave(this: AlpineContext) {
       this.leaving = false;
+      this.leaveHref = null;
       controller?.discardAndLeave();
     },
     /** Saves, then leaves if nothing is left to fix. */
