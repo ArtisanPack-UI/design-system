@@ -21,6 +21,7 @@ import {
   type TruncateMiddleController,
   type TruncateMiddleControllerOptions,
 } from '../widgets/truncate-middle';
+import { useRootEffect } from './root-effect';
 
 /** Options for `useTruncateMiddle`: the controller's. */
 export type UseTruncateMiddleOptions = Omit<
@@ -40,9 +41,7 @@ export function useTruncateMiddle(
   const latest = useRef(options);
   latest.current = options;
 
-  useEffect(() => {
-    const element = root.current;
-    if (!element) return;
+  useRootEffect(root, (element) => {
     const attached = attachTruncateMiddle(element, {
       ...latest.current,
       onTruncatedChange: (next) => {
@@ -54,9 +53,9 @@ export function useTruncateMiddle(
     setTruncated(attached.truncated);
     return () => {
       attached.destroy();
-      controller.current = null;
+      if (controller.current === attached) controller.current = null;
     };
-  }, [root]);
+  });
 
   const { delay, closeDelay, placement, disabled } = options;
   useEffect(() => {

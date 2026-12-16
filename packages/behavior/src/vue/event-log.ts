@@ -11,22 +11,14 @@
  * are skipped. Options are an object, a ref or a getter. Listen for
  * `paused-change` on the root (or use `onPausedChange`) to bind the pause.
  */
-import {
-  type MaybeRefOrGetter,
-  onBeforeUnmount,
-  onMounted,
-  type Ref,
-  shallowRef,
-  type ShallowRef,
-  toValue,
-  watch,
-} from 'vue';
+import { type MaybeRefOrGetter, type Ref, shallowRef, type ShallowRef, toValue, watch } from 'vue';
 
 import {
   attachEventLog,
   type EventLogController,
   type EventLogControllerOptions,
 } from '../widgets/event-log';
+import { watchRoot } from './root-effect';
 
 /** `useEventLog`'s options: the controller's, plus the pause callback. */
 export interface UseEventLogOptions extends EventLogControllerOptions {
@@ -40,16 +32,19 @@ export function useEventLog(
   options: MaybeRefOrGetter<UseEventLogOptions> = {},
 ): ShallowRef<EventLogController | null> {
   const controller = shallowRef<EventLogController | null>(null);
-  let element: HTMLElement | null = null;
   const onPaused = (event: Event) =>
     toValue(options).onPausedChange?.(Boolean((event as CustomEvent).detail));
 
-  onMounted(() => {
-    element = root.value ?? null;
-    if (!element) return;
+  watchRoot(root, (element) => {
     const { onPausedChange: _ignored, ...rest } = toValue(options);
-    controller.value = attachEventLog(element, rest);
+    const attached = attachEventLog(element, rest);
+    controller.value = attached;
     element.addEventListener('paused-change', onPaused);
+    return () => {
+      element.removeEventListener('paused-change', onPaused);
+      attached.destroy();
+      if (controller.value === attached) controller.value = null;
+    };
   });
 
   watch(
@@ -76,13 +71,6 @@ export function useEventLog(
     (next) => controller.value?.setOptions(next),
     { deep: true },
   );
-
-  onBeforeUnmount(() => {
-    element?.removeEventListener('paused-change', onPaused);
-    controller.value?.destroy();
-    controller.value = null;
-    element = null;
-  });
 
   return controller;
 }

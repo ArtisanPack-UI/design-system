@@ -20,6 +20,7 @@ import {
   type GlobalBarController,
   type GlobalBarOptions,
 } from '../widgets/global-bar';
+import { useRootEffect } from './root-effect';
 
 /** Options for `useGlobalBar`: the controller's. */
 export type UseGlobalBarOptions = GlobalBarOptions;
@@ -33,9 +34,7 @@ export function useGlobalBar(
   const latest = useRef(options);
   latest.current = options;
 
-  useEffect(() => {
-    const element = root.current;
-    if (!element) return;
+  useRootEffect(root, (element) => {
     const attached = attachGlobalBar(element, {
       ...latest.current,
       strings: () => {
@@ -47,9 +46,9 @@ export function useGlobalBar(
     controller.current = attached;
     return () => {
       attached.destroy();
-      controller.current = null;
+      if (controller.current === attached) controller.current = null;
     };
-  }, [root]);
+  });
 
   // Depend on the strings' content, not their identity: inline objects are new every render.
   const { strings } = options;
