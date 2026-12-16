@@ -1,0 +1,12 @@
+[
+  {
+    "id": "page",
+    "title": "A settings section with the save bar",
+    "description": "The navigation groups settings by task. Toggling a setting marks its section Changed and brings up the save bar, which counts the changes; Save and Discard act on the whole section. Leaving with unsaved changes asks first, listing them."
+  },
+  {
+    "id": "errors",
+    "title": "Errors to fix before saving",
+    "description": "A save the server rejects lists its errors at the top, each linked to its field and shown under it, and the save bar adds how many are left to fix. Values the config file fixes are LockedFields, which Save skips."
+  }
+]

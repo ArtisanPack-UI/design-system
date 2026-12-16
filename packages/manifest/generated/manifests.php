@@ -6653,6 +6653,250 @@ return [
 			'states' => [],
 		],
 	],
+	'Email'             => [
+		'name'        => 'Email',
+		'description' => 'A transactional or report email built from blocks (headline numbers, a summary, a notice, sections of rows, a button and a footer) and rendered twice from the same data: a table-based HTML part with inline, fixed colours from the tokens\' email palette that dark clients switch, and a plain-text part. It reads well with system fonts, is fluid down to 360px, follows the document\'s direction, and links only http, https and mailto addresses.',
+		'status'      => 'draft',
+		'issue'       => 185,
+		'rootClass'   => 'apui-email',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'email',
+				'capabilities' => [ 'A Blade mail view for Laravel mailables: the PHP port of renderEmailHtml and renderEmailText reads the palette from @artisanpack-ui/tokens/email/php, and the mailable sends both parts', 'The words the renderer adds go through __( \'up :value\' ) and the rest of EMAIL_STRINGS; emailUnsubscribeHeaders is ported for the mailable\'s headers' ],
+				'differences'  => [ 'Rendered on the server into a mail view, never as a Livewire component: there is nothing interactive in an email.' ],
+			],
+			'react'    => [
+				'name'         => 'Email',
+				'capabilities' => [ 'Calls renderEmailHtml and renderEmailText from @artisanpack-ui/behavior on the server; the HTML is never hydrated' ],
+			],
+			'vue'      => [
+				'name'         => 'Email',
+				'capabilities' => [ 'Calls renderEmailHtml and renderEmailText from @artisanpack-ui/behavior on the server; the HTML is never hydrated' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'title',
+				'type'        => 'string',
+				'required'    => true,
+				'description' => 'The heading at the top of the card, such as "Weekly digest · acme.com".',
+			],
+			[
+				'name'        => 'subject',
+				'type'        => 'string',
+				'description' => 'The document\'s title; use the subject line. Defaults to title.',
+			],
+			[
+				'name'        => 'preheader',
+				'type'        => 'string',
+				'description' => 'The hidden line mail apps show after the subject in the inbox. Keep it to one sentence that says what\'s inside.',
+			],
+			[
+				'name'        => 'brand',
+				'type'        => 'string',
+				'description' => 'The small line above the title, such as the product\'s name. Text, not a logo: an email never depends on an image.',
+			],
+			[
+				'name'        => 'subtitle',
+				'type'        => 'string',
+				'description' => 'The line under the title, such as the range and what it\'s compared with.',
+			],
+			[
+				'name'        => 'blocks',
+				'type'        => 'array',
+				'required'    => true,
+				'description' => 'The body, in order. Each block is { type, … }: stats ({ items: [{ label, value, href, change }], heading }), summary ({ text, heading, ai, note, link }), notice ({ tone: info | warning, title, text }), rows ({ heading, source, rows: [{ label, value, href, change }] }), paragraph ({ text, muted }) or button ({ label, href }). A change is { direction: up | down | flat, text, sentiment }. Blocks with nothing to show, and a button without a usable address, are left out.',
+			],
+			[
+				'name'        => 'footer',
+				'type'        => 'object',
+				'description' => '{ reason, links: [{ label, href }], sender }: why the recipient gets it, Manage and Unsubscribe links, and who sent it.',
+			],
+			[
+				'name'        => 'lang',
+				'type'        => 'string',
+				'default'     => 'en',
+				'description' => 'The document\'s language.',
+			],
+			[
+				'name'        => 'dir',
+				'type'        => 'enum',
+				'values'      => [ 'ltr', 'rtl' ],
+				'default'     => 'ltr',
+				'description' => 'The document\'s direction. Alignment and the notice\'s edge follow it; figures and changes stay isolated.',
+			],
+			[
+				'name'        => 'theme',
+				'type'        => 'enum',
+				'values'      => [ 'light', 'dark' ],
+				'default'     => 'light',
+				'description' => 'The palette written inline. Clients that report a dark preference switch to the dark palette either way; dark here is for previews.',
+			],
+			[
+				'name'        => 'palette',
+				'type'        => 'object',
+				'description' => 'Hex overrides for the light palette\'s roles, such as a brand preset\'s { button, link }. Anything that isn\'t a hex colour is ignored.',
+			],
+			[
+				'name'        => 'darkPalette',
+				'type'        => 'object',
+				'description' => 'Hex overrides for the dark palette\'s roles.',
+			],
+			[
+				'name'        => 'width',
+				'type'        => 'number',
+				'default'     => 600,
+				'description' => 'The widest the card gets, in px, from 320 to 800. It\'s fluid under that, and the headline numbers wrap from four across to two at 360px.',
+			],
+			[
+				'name'        => 'strings',
+				'type'        => 'object',
+				'description' => 'Overrides for EMAIL_STRINGS, the words the renderer adds: up, down and flat for changes in the plain-text part, the AI badge, the plain-text heading for headline numbers and the link line. Livewire defaults them through __().',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'table',
+				'description' => 'The card: a presentation table on the card colour with a muted edge, at most width px and fluid under it. Carries dir and lang.',
+			],
+			[
+				'name'        => 'preheader',
+				'element'     => 'div',
+				'description' => 'The preheader, hidden in every client and padded so body text doesn\'t follow it into the inbox.',
+			],
+			[
+				'name'        => 'header',
+				'element'     => 'td',
+				'description' => 'The brand line, the title (h1) and the subtitle.',
+			],
+			[
+				'name'        => 'stats',
+				'element'     => 'td',
+				'description' => 'The headline numbers: inline blocks that sit four across at 600px and two at 360px without media queries, with ghost tables for Outlook.',
+			],
+			[
+				'name'        => 'stat',
+				'element'     => 'div',
+				'description' => 'One number: its label, the value as a link, and its change as a hidden arrow and the signed figure in the sentiment\'s colour.',
+			],
+			[
+				'name'        => 'summary',
+				'element'     => 'td',
+				'description' => 'A paragraph, with the AI badge when AI wrote it and a muted note and link under it.',
+			],
+			[
+				'name'        => 'notice',
+				'element'     => 'td',
+				'description' => 'A tinted band with an edge on the start side, info or warning, such as "Bots included".',
+			],
+			[
+				'name'        => 'section',
+				'element'     => 'td',
+				'description' => 'A heading (h2) with an optional source note, and its rows.',
+			],
+			[
+				'name'        => 'row',
+				'element'     => 'tr',
+				'description' => 'A label, linked when it has an address, and its value and change at the end.',
+			],
+			[
+				'name'        => 'button',
+				'element'     => 'td',
+				'description' => 'The bulletproof call to action: a padded link in a coloured cell, with a VML round rectangle for Outlook for Windows.',
+			],
+			[
+				'name'        => 'footer',
+				'element'     => 'td',
+				'description' => 'Why the recipient gets it, the Manage and Unsubscribe links, and the sender, in muted caption text.',
+			],
+		],
+		'slots'       => [],
+		'events'      => [],
+		'a11y'        => [
+			'element'      => 'table',
+			'role'         => 'presentation',
+			'requirements' => [ 'Layout tables are role=presentation, so screen readers read the content, not a grid; the title is an h1 and each section heading an h2.', 'The document carries lang and dir, so it\'s read in the right voice and order.', 'Text keeps 4.5:1 on the card and the page in the light and dark palettes, checked by the tokens\' tests; the button\'s text keeps 4.5:1 on the button.', 'A change is never colour or an arrow alone: the arrow is aria-hidden beside the signed figure, and the plain-text part says "up" or "down" in words.', 'Links are underlined and say where they go; every number links to the report it comes from.', 'Nothing depends on an image or a web font: system fonts follow the brand face, and the brand is text.', 'The plain-text part has the same content, for clients that don\'t show HTML and readers who prefer it.', 'Every value is escaped, and only http, https and mailto addresses are linked; anything else shows as text.' ],
+			'wcag'         => [ '1.3.1', '1.3.2', '1.4.1', '1.4.3', '1.4.10', '2.4.4', '3.1.1' ],
+		],
+		'tokens'      => [ '--apui-surface-page', '--apui-surface-raised', '--apui-text-default', '--apui-text-muted', '--apui-border-muted', '--apui-color-primary', '--apui-color-primary-text', '--apui-color-primary-foreground', '--apui-color-success-text', '--apui-color-error-text', '--apui-color-secondary-soft', '--apui-color-secondary-soft-foreground', '--apui-color-info-soft', '--apui-color-info-soft-foreground', '--apui-color-info-border', '--apui-color-warning-soft', '--apui-color-warning-soft-foreground', '--apui-color-warning-border', '--apui-font-family-sans' ],
+		'fixture'     => [
+			'props'  => [
+				'title'  => 'Weekly digest · acme.com',
+				'blocks' => [
+					[
+						'type'  => 'stats',
+						'items' => [
+							[
+								'label'  => 'Sessions',
+								'value'  => '6,240',
+								'href'   => 'https://acme.com/analytics',
+								'change' => [
+									'direction' => 'up',
+									'text'      => '+12.4%',
+								],
+							],
+						],
+					],
+				],
+			],
+			'parts'  => [
+				'preheader' => 'Sessions up 12.4%.',
+				'subtitle'  => '7–13 Dec 2026',
+				'blocks'    => [
+					[
+						'type'  => 'stats',
+						'items' => [
+							[
+								'label'  => 'Sessions',
+								'value'  => '6,240',
+								'href'   => 'https://acme.com/analytics',
+								'change' => [
+									'direction' => 'up',
+									'text'      => '+12.4%',
+								],
+							],
+						],
+					],
+					[
+						'type' => 'summary',
+						'text' => 'Sessions rose 12.4%.',
+						'ai'   => true,
+					],
+					[
+						'type' => 'notice',
+						'tone' => 'info',
+						'text' => 'Bots included.',
+					],
+					[
+						'type'    => 'rows',
+						'heading' => 'Goals',
+						'rows'    => [
+							[
+								'label' => 'Signup',
+								'value' => '151',
+							],
+						],
+					],
+					[
+						'type'  => 'button',
+						'label' => 'Open Overview',
+						'href'  => 'https://acme.com/analytics',
+					],
+				],
+				'footer'    => [
+					'reason' => 'You get this because you subscribed.',
+					'links'  => [
+						[
+							'label' => 'Unsubscribe',
+							'href'  => 'https://acme.com/unsubscribe',
+						],
+					],
+				],
+			],
+			'states' => [],
+		],
+	],
 	'EmptyState'        => [
 		'name'        => 'EmptyState',
 		'description' => 'Explains why there\'s nothing here and what to do next: an icon tile, a title, a description and usually one primary action.',
@@ -15197,6 +15441,401 @@ Bring **photo ID** and proof of income.
 				'leadingIcon' => 'user',
 			],
 			'states' => [ 'hover', 'focus-visible', 'disabled', 'invalid' ],
+		],
+	],
+	'SettingsLayout'    => [
+		'name'        => 'SettingsLayout',
+		'description' => 'A settings page inside AppShell: navigation by task (a Menu), the current section\'s title and description, its SettingsSections, and a save bar that appears on the first change, sticks to the bottom, counts the changes and the errors to fix, and saves or discards them. While anything is unsaved, leaving the page asks first: Stay, Discard and leave, or Save and leave.',
+		'status'      => 'draft',
+		'issue'       => 184,
+		'rootClass'   => 'apui-settings-layout',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'settings-layout',
+				'capabilities' => [ 'The Livewire component passes changes and errors after each update; the save bar\'s attributes follow every morph', 'apuiSettingsLayout guards links, wire:navigate and unload while dirty, and its saveAndLeave() calls the save method through $wire before leaving', 'The default strings go through __() and trans_choice(), built with the PHP port of the settings-layout helpers' ],
+			],
+			'react'    => [
+				'name'         => 'SettingsLayout',
+				'capabilities' => [ 'useSettingsLayout from @artisanpack-ui/behavior guards navigation and drives the leave Dialog; navigate takes the router\'s navigate for client-side routes' ],
+			],
+			'vue'      => [
+				'name'         => 'SettingsLayout',
+				'capabilities' => [ 'useSettingsLayout from @artisanpack-ui/behavior guards navigation and drives the leave Dialog; navigate takes router.push for client-side routes' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'sections',
+				'type'        => 'array',
+				'required'    => true,
+				'description' => 'The settings groups, in order, as the navigation shows them: { id, label, href, icon? }. Group them by task ("Get tracking working", "Keep or delete data"), not by config key. The first is usually the settings home ("All settings").',
+			],
+			[
+				'name'        => 'current',
+				'type'        => 'string',
+				'description' => 'The id of the section this page shows; its navigation item gets aria-current="page".',
+			],
+			[
+				'name'        => 'title',
+				'type'        => 'node',
+				'required'    => true,
+				'description' => 'The section\'s heading, such as "What gets tracked".',
+			],
+			[
+				'name'        => 'description',
+				'type'        => 'node',
+				'description' => 'One line under the title: what the section covers and which site it applies to.',
+			],
+			[
+				'name'        => 'headingLevel',
+				'type'        => 'number',
+				'default'     => 1,
+				'description' => 'The title\'s heading level, 1 to 6. Use 2 when the page already has an h1, such as a ReportShell\'s PageHeader.',
+			],
+			[
+				'name'        => 'changes',
+				'type'        => 'array',
+				'default'     => [],
+				'description' => 'The unsaved changes: { id?, label, summary? }, such as { label: "Video tracking", summary: "off" }. Their count shows in the save bar; the list shows in the leave confirmation. A number also works where the list isn\'t kept.',
+			],
+			[
+				'name'        => 'errors',
+				'type'        => 'array',
+				'default'     => [],
+				'description' => 'The errors to fix before saving: { field, message, href? }, as ValidationSummary takes them. With any, the save bar adds "· 2 to fix" and a ValidationSummary shows them in the summary part, each linked to its field. A number also works when the summary is rendered elsewhere.',
+				'a11y'        => 'The summary is an alert ValidationSummary, so a failed save is read once; the bar\'s count isn\'t.',
+			],
+			[
+				'name'        => 'saving',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'A save is in flight: the bar says "Saving…" and the Save button shows its loading state.',
+			],
+			[
+				'name'        => 'guard',
+				'type'        => 'boolean',
+				'default'     => true,
+				'description' => 'Asks before leaving while anything is unsaved: a link that leaves the page (same tab, no modifier keys, not a download, not a jump within the page), Livewire\'s wire:navigate and a router\'s navigation open the leave confirmation; a reload or tab close gets the browser\'s own prompt. A link with data-settings-guard="off" is never held.',
+			],
+			[
+				'name'        => 'leaveSection',
+				'type'        => 'string',
+				'description' => 'The section the leave confirmation names, "2 unsaved changes in What gets tracked." Defaults to the current section\'s label.',
+			],
+			[
+				'name'        => 'navLabel',
+				'type'        => 'string',
+				'default'     => 'Settings',
+				'description' => 'The navigation landmark\'s name. Livewire defaults it through __( \'Settings\' ).',
+			],
+			[
+				'name'        => 'saveBarLabel',
+				'type'        => 'string',
+				'default'     => 'Unsaved changes',
+				'description' => 'The save bar region\'s name.',
+			],
+			[
+				'name'        => 'strings',
+				'type'        => 'object',
+				'description' => 'Replacement text, by name (SETTINGS_LAYOUT_STRINGS): changes, changesOne, errors, status, saving, discard, save, errorsTitle, errorsTitleOne, leaveTitle, leaveDescription, leaveDescriptionPlain, stay, discardAndLeave, saveAndLeave, announce, change. A plural name may add a category suffix (changesFew). Livewire defaults each through its catalogue.',
+			],
+			[
+				'name'        => 'locale',
+				'type'        => 'string',
+				'description' => 'BCP 47 locale for the counts\' digits and plural forms. Defaults to the app\'s.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { nav: \'…\', saveBar: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The page: navigation and body side by side from 48rem, stacked under it. Carries data-dirty while anything is unsaved.',
+			],
+			[
+				'name'        => 'nav',
+				'element'     => 'div',
+				'description' => 'Holds the section navigation, a Menu (its root is the nav landmark, named with navLabel). It sticks under the top of the page from 48rem; under 48rem it becomes a row of underline links that scrolls sideways.',
+			],
+			[
+				'name'        => 'body',
+				'element'     => 'div',
+				'description' => 'The header, the summary, the content and the save bar.',
+			],
+			[
+				'name'        => 'header',
+				'element'     => 'header',
+				'description' => 'The title and the description.',
+			],
+			[
+				'name'        => 'title',
+				'element'     => 'h1',
+				'description' => 'The section\'s heading, at headingLevel.',
+			],
+			[
+				'name'        => 'description',
+				'element'     => 'p',
+				'description' => 'One muted line under the title.',
+			],
+			[
+				'name'        => 'summary',
+				'element'     => 'div',
+				'description' => 'A ValidationSummary of errors, titled "2 things to fix before saving", each linked to its field. Hidden while empty.',
+			],
+			[
+				'name'        => 'content',
+				'element'     => 'div',
+				'description' => 'The default slot: the SettingsSections, usually in Cards, and LockedFields for values the config fixes.',
+			],
+			[
+				'name'        => 'saveBar',
+				'element'     => 'div',
+				'description' => 'The save bar: role=region named with saveBarLabel. data-state is clean (hidden), dirty, invalid or saving; data-changes and data-errors hold the counts the controller reads. It sticks 16px above the bottom of the viewport, or flush with it under 48rem.',
+			],
+			[
+				'name'        => 'saveBarIcon',
+				'element'     => 'span',
+				'description' => 'A pencil, or an alert while there are errors to fix; hidden from screen readers.',
+			],
+			[
+				'name'        => 'saveBarStatus',
+				'element'     => 'span',
+				'description' => '"2 unsaved changes", "2 unsaved changes · 2 to fix" or "Saving…" (settingsSaveBarStatus).',
+			],
+			[
+				'name'        => 'saveBarActions',
+				'element'     => 'span',
+				'description' => 'Discard (a ghost Button) and Save changes (a solid primary Button).',
+			],
+			[
+				'name'        => 'leaveDialog',
+				'element'     => 'div',
+				'description' => 'The leave confirmation, a Dialog with an alert icon: "Leave without saving?", "2 unsaved changes in What gets tracked.", the list of changes, and Stay, Discard and leave (an outline error Button) and Save and leave. Open only while a navigation is held.',
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'default',
+				'description' => 'The section\'s settings: SettingsSections, usually in Cards.',
+			],
+			[
+				'name'        => 'title',
+				'description' => 'Rich title content.',
+			],
+			[
+				'name'        => 'description',
+				'description' => 'Rich description content.',
+			],
+			[
+				'name'        => 'actions',
+				'description' => 'Extra buttons in the header, such as "Which setting do I need?".',
+			],
+		],
+		'events'      => [
+			[
+				'name'        => 'save',
+				'description' => 'Save changes was pressed in the bar, or Save and leave in the confirmation. Livewire calls the component\'s save method instead.',
+			],
+			[
+				'name'        => 'discard',
+				'description' => 'Discard was pressed in the bar. Livewire calls the component\'s discard method instead.',
+			],
+			[
+				'name'        => 'leave-request',
+				'description' => 'A navigation was held because something is unsaved; the confirmation opens. Dispatched on the root.',
+				'payload'     => '{ href }',
+			],
+			[
+				'name'        => 'leave',
+				'description' => 'The page is about to leave from the confirmation, by Discard and leave or Save and leave (after a save that left nothing unsaved). Cancelable: preventing it stays on the page.',
+				'payload'     => '{ href, action: \'discard\' | \'save\' }',
+			],
+		],
+		'a11y'        => [
+			'element'      => 'div',
+			'requirements' => [ 'The navigation is a nav landmark named "Settings", with the current section aria-current="page".', 'The save bar is a region named "Unsaved changes", after the content in reading order, so Tab reaches Discard and Save after the fields.', 'The first time the bar appears, the page\'s Announcer reads "2 unsaved changes. Save or discard them with the bar at the bottom of the page." once; later counts aren\'t read, and nothing is read on load.', 'Errors are listed at the top in an alert ValidationSummary linked to their fields, and shown under each field; the bar also counts them, in text, never by colour alone.', 'The leave confirmation is a modal alert Dialog: focus moves into it, Escape and Stay close it and put focus back on the link that opened it.', 'Values a config file fixes are LockedFields, which Save skips.', 'The guard is a courtesy: the server saves only what it\'s sent, and validates it.' ],
+			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '2.1.1', '2.4.1', '2.4.3', '2.4.7', '3.2.2', '3.3.1', '3.3.4', '4.1.3' ],
+		],
+		'tokens'      => [ '--apui-surface-raised', '--apui-surface-page', '--apui-border-width', '--apui-border-muted', '--apui-radius-lg', '--apui-radius-xs', '--apui-elevation-raised', '--apui-z-sticky', '--apui-text-default', '--apui-text-muted', '--apui-color-error-soft-foreground', '--apui-color-primary', '--apui-selected-indicator-width', '--apui-focus-ring-width', '--apui-focus-ring-color', '--apui-icon-size-sm', '--apui-type-heading-lg-font-size', '--apui-type-heading-lg-line-height', '--apui-type-body-md-font-size', '--apui-type-body-md-line-height', '--apui-font-weight-semibold', '--apui-font-weight-medium', '--apui-font-family-sans' ],
+		'fixture'     => [
+			'content' => 'Settings',
+			'props'   => [
+				'sections'     => [
+					[
+						'id'    => 'home',
+						'label' => 'All settings',
+						'href'  => '/analytics/settings',
+						'icon'  => 'settings',
+					],
+					[
+						'id'    => 'tracking',
+						'label' => 'Get tracking working',
+						'href'  => '/analytics/settings/tracking',
+						'icon'  => 'activity',
+					],
+					[
+						'id'    => 'tracked',
+						'label' => 'What gets tracked',
+						'href'  => '/analytics/settings/tracked',
+						'icon'  => 'mouse-pointer',
+					],
+					[
+						'id'    => 'retention',
+						'label' => 'Keep or delete data',
+						'href'  => '/analytics/settings/retention',
+						'icon'  => 'archive',
+					],
+				],
+				'current'      => 'tracked',
+				'title'        => 'What gets tracked',
+				'headingLevel' => 2,
+			],
+			'parts'   => [
+				'description' => 'Auto-events, query parameters, excluded paths, bots and your own traffic. Applies to acme.com.',
+				'changes'     => [
+					[
+						'id'      => 'video',
+						'label'   => 'Video tracking',
+						'summary' => 'off',
+					],
+					[
+						'id'      => 'params',
+						'label'   => 'Query parameters',
+						'summary' => 'added ref',
+					],
+				],
+				'errors'      => [
+					[
+						'field'   => 'excluded-path',
+						'message' => 'Already in the list.',
+					],
+				],
+			],
+			'states'  => [],
+		],
+	],
+	'SettingsSection'   => [
+		'name'        => 'SettingsSection',
+		'description' => 'One group of settings in a SettingsLayout: a description column (title, an optional badge, one or two lines of what it does) beside its fields, dropping under them when the section is narrow. Sections follow each other in a Card, divided by a muted line.',
+		'status'      => 'draft',
+		'issue'       => 184,
+		'rootClass'   => 'apui-settings-section',
+		'stacks'      => [
+			'livewire' => [
+				'name'         => 'settings-section',
+				'capabilities' => [ 'title and description are also named slots' ],
+			],
+			'react'    => [
+				'name' => 'SettingsSection',
+			],
+			'vue'      => [
+				'name'         => 'SettingsSection',
+				'capabilities' => [ '#title and #description slots' ],
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'title',
+				'type'        => 'node',
+				'required'    => true,
+				'description' => 'The group\'s name, such as "Built-in events". It names the section (aria-labelledby).',
+			],
+			[
+				'name'        => 'description',
+				'type'        => 'node',
+				'description' => 'What the group does, in a line or two, such as "On by default. Each can be turned off for this site."',
+			],
+			[
+				'name'        => 'changed',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'The group has unsaved changes: a soft info Badge, "Changed", follows the title. Emitted as data-changed.',
+			],
+			[
+				'name'        => 'changedLabel',
+				'type'        => 'string',
+				'default'     => 'Changed',
+				'description' => 'The badge\'s text. Livewire defaults it through __( \'Changed\' ).',
+			],
+			[
+				'name'        => 'headingLevel',
+				'type'        => 'number',
+				'default'     => 3,
+				'description' => 'The title\'s heading level, one below the SettingsLayout\'s title.',
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { header: \'…\', content: \'…\' }.',
+			],
+		],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'section',
+				'description' => 'The group, named by its title. Wraps its two columns with no query: the header keeps 12rem to 18rem and the content at least 20rem. Carries data-changed.',
+			],
+			[
+				'name'        => 'header',
+				'element'     => 'div',
+				'description' => 'The description column: title, badge and description.',
+			],
+			[
+				'name'        => 'title',
+				'element'     => 'h3',
+				'description' => 'The group\'s name, at headingLevel, followed by the badge.',
+			],
+			[
+				'name'        => 'badge',
+				'element'     => 'span',
+				'description' => '"Changed", a soft info Badge, while the group has unsaved changes.',
+			],
+			[
+				'name'        => 'description',
+				'element'     => 'p',
+				'description' => 'What the group does, in muted small text.',
+			],
+			[
+				'name'        => 'content',
+				'element'     => 'div',
+				'description' => 'The default slot: the group\'s fields, toggles and LockedFields.',
+			],
+		],
+		'slots'       => [
+			[
+				'name'        => 'default',
+				'description' => 'The group\'s fields.',
+			],
+			[
+				'name'        => 'title',
+				'description' => 'Rich title content.',
+			],
+			[
+				'name'        => 'description',
+				'description' => 'Rich description content, such as a line with a link to the docs.',
+			],
+		],
+		'events'      => [],
+		'a11y'        => [
+			'element'      => 'section',
+			'requirements' => [ 'The section is a region named by its title heading (aria-labelledby), at a level one below the page\'s title.', '"Changed" is text in a Badge, never colour alone.', 'The description comes before the fields in reading order, in LTR and RTL; in RTL the description column is at the right.' ],
+			'wcag'         => [ '1.3.1', '1.3.2', '1.4.1', '1.4.3', '1.4.10', '2.4.6' ],
+		],
+		'tokens'      => [ '--apui-border-width', '--apui-border-muted', '--apui-text-default', '--apui-text-muted', '--apui-type-body-md-font-size', '--apui-type-body-md-line-height', '--apui-type-body-sm-font-size', '--apui-type-body-sm-line-height', '--apui-font-weight-semibold', '--apui-font-family-sans' ],
+		'fixture'     => [
+			'content' => 'Fields',
+			'props'   => [
+				'title'       => 'Built-in events',
+				'description' => 'On by default. Each can be turned off for this site.',
+			],
+			'parts'   => [
+				'changed' => true,
+			],
+			'states'  => [],
 		],
 	],
 	'Signature'         => [

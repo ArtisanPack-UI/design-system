@@ -1,0 +1,7 @@
+[
+  {
+    "id": "group",
+    "title": "Groups of settings in a card",
+    "description": "Each group has its name and what it does in a column beside its fields, dropping under them on a narrow screen. A group with unsaved changes says Changed after its name."
+  }
+]

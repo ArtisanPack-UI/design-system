@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "component": "Email",
+  "rootClass": "apui-email",
+  "stacks": [
+    "livewire",
+    "react",
+    "vue"
+  ],
+  "names": {
+    "livewire": "email",
+    "react": "Email",
+    "vue": "Email"
+  },
+  "cases": [
+    {
+      "id": "state=default",
+      "props": {
+        "title": "Weekly digest · acme.com",
+        "blocks": [
+          {
+            "type": "stats",
+            "items": [
+              {
+                "label": "Sessions",
+                "value": "6,240",
+                "href": "https://acme.com/analytics",
+                "change": {
+                  "direction": "up",
+                  "text": "+12.4%"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "state": "default",
+      "content": null
+    }
+  ],
+  "sheets": [
+    {
+      "id": "light",
+      "theme": "light",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "dark",
+      "theme": "dark",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "high-contrast",
+      "theme": "high-contrast",
+      "density": "default",
+      "dir": "ltr"
+    },
+    {
+      "id": "rtl",
+      "theme": "light",
+      "density": "default",
+      "dir": "rtl"
+    }
+  ]
+}

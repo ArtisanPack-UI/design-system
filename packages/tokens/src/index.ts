@@ -12,6 +12,8 @@ import { presetAttribute, presets } from './generated/presets';
 import { axes, layer, prefix, tokens } from './generated/tokens';
 
 export { axes, layer, prefix, presetAttribute, presets, tokens };
+export { emailFontFamily, emailPalette, emailPalettes, emailRoles } from './email';
+export type { EmailPalette, EmailRole, EmailTheme } from './email';
 export type {
   PresetDefinition,
   PresetTokenDefinition,

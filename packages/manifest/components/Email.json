@@ -1,0 +1,255 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "name": "Email",
+  "description": "A transactional or report email built from blocks (headline numbers, a summary, a notice, sections of rows, a button and a footer) and rendered twice from the same data: a table-based HTML part with inline, fixed colours from the tokens' email palette that dark clients switch, and a plain-text part. It reads well with system fonts, is fluid down to 360px, follows the document's direction, and links only http, https and mailto addresses.",
+  "status": "draft",
+  "issue": 185,
+  "rootClass": "apui-email",
+  "stacks": {
+    "livewire": {
+      "name": "email",
+      "capabilities": [
+        "A Blade mail view for Laravel mailables: the PHP port of renderEmailHtml and renderEmailText reads the palette from @artisanpack-ui/tokens/email/php, and the mailable sends both parts",
+        "The words the renderer adds go through __( 'up :value' ) and the rest of EMAIL_STRINGS; emailUnsubscribeHeaders is ported for the mailable's headers"
+      ],
+      "differences": [
+        "Rendered on the server into a mail view, never as a Livewire component: there is nothing interactive in an email."
+      ]
+    },
+    "react": {
+      "name": "Email",
+      "capabilities": [
+        "Calls renderEmailHtml and renderEmailText from @artisanpack-ui/behavior on the server; the HTML is never hydrated"
+      ]
+    },
+    "vue": {
+      "name": "Email",
+      "capabilities": [
+        "Calls renderEmailHtml and renderEmailText from @artisanpack-ui/behavior on the server; the HTML is never hydrated"
+      ]
+    }
+  },
+  "props": [
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "description": "The heading at the top of the card, such as \"Weekly digest · acme.com\"."
+    },
+    {
+      "name": "subject",
+      "type": "string",
+      "description": "The document's title; use the subject line. Defaults to title."
+    },
+    {
+      "name": "preheader",
+      "type": "string",
+      "description": "The hidden line mail apps show after the subject in the inbox. Keep it to one sentence that says what's inside."
+    },
+    {
+      "name": "brand",
+      "type": "string",
+      "description": "The small line above the title, such as the product's name. Text, not a logo: an email never depends on an image."
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "description": "The line under the title, such as the range and what it's compared with."
+    },
+    {
+      "name": "blocks",
+      "type": "array",
+      "required": true,
+      "description": "The body, in order. Each block is { type, … }: stats ({ items: [{ label, value, href, change }], heading }), summary ({ text, heading, ai, note, link }), notice ({ tone: info | warning, title, text }), rows ({ heading, source, rows: [{ label, value, href, change }] }), paragraph ({ text, muted }) or button ({ label, href }). A change is { direction: up | down | flat, text, sentiment }. Blocks with nothing to show, and a button without a usable address, are left out."
+    },
+    {
+      "name": "footer",
+      "type": "object",
+      "description": "{ reason, links: [{ label, href }], sender }: why the recipient gets it, Manage and Unsubscribe links, and who sent it."
+    },
+    {
+      "name": "lang",
+      "type": "string",
+      "default": "en",
+      "description": "The document's language."
+    },
+    {
+      "name": "dir",
+      "type": "enum",
+      "values": ["ltr", "rtl"],
+      "default": "ltr",
+      "description": "The document's direction. Alignment and the notice's edge follow it; figures and changes stay isolated."
+    },
+    {
+      "name": "theme",
+      "type": "enum",
+      "values": ["light", "dark"],
+      "default": "light",
+      "description": "The palette written inline. Clients that report a dark preference switch to the dark palette either way; dark here is for previews."
+    },
+    {
+      "name": "palette",
+      "type": "object",
+      "description": "Hex overrides for the light palette's roles, such as a brand preset's { button, link }. Anything that isn't a hex colour is ignored."
+    },
+    {
+      "name": "darkPalette",
+      "type": "object",
+      "description": "Hex overrides for the dark palette's roles."
+    },
+    {
+      "name": "width",
+      "type": "number",
+      "default": 600,
+      "description": "The widest the card gets, in px, from 320 to 800. It's fluid under that, and the headline numbers wrap from four across to two at 360px."
+    },
+    {
+      "name": "strings",
+      "type": "object",
+      "description": "Overrides for EMAIL_STRINGS, the words the renderer adds: up, down and flat for changes in the plain-text part, the AI badge, the plain-text heading for headline numbers and the link line. Livewire defaults them through __()."
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "element": "table",
+      "description": "The card: a presentation table on the card colour with a muted edge, at most width px and fluid under it. Carries dir and lang."
+    },
+    {
+      "name": "preheader",
+      "element": "div",
+      "description": "The preheader, hidden in every client and padded so body text doesn't follow it into the inbox."
+    },
+    {
+      "name": "header",
+      "element": "td",
+      "description": "The brand line, the title (h1) and the subtitle."
+    },
+    {
+      "name": "stats",
+      "element": "td",
+      "description": "The headline numbers: inline blocks that sit four across at 600px and two at 360px without media queries, with ghost tables for Outlook."
+    },
+    {
+      "name": "stat",
+      "element": "div",
+      "description": "One number: its label, the value as a link, and its change as a hidden arrow and the signed figure in the sentiment's colour."
+    },
+    {
+      "name": "summary",
+      "element": "td",
+      "description": "A paragraph, with the AI badge when AI wrote it and a muted note and link under it."
+    },
+    {
+      "name": "notice",
+      "element": "td",
+      "description": "A tinted band with an edge on the start side, info or warning, such as \"Bots included\"."
+    },
+    {
+      "name": "section",
+      "element": "td",
+      "description": "A heading (h2) with an optional source note, and its rows."
+    },
+    {
+      "name": "row",
+      "element": "tr",
+      "description": "A label, linked when it has an address, and its value and change at the end."
+    },
+    {
+      "name": "button",
+      "element": "td",
+      "description": "The bulletproof call to action: a padded link in a coloured cell, with a VML round rectangle for Outlook for Windows."
+    },
+    {
+      "name": "footer",
+      "element": "td",
+      "description": "Why the recipient gets it, the Manage and Unsubscribe links, and the sender, in muted caption text."
+    }
+  ],
+  "slots": [],
+  "events": [],
+  "a11y": {
+    "element": "table",
+    "role": "presentation",
+    "requirements": [
+      "Layout tables are role=presentation, so screen readers read the content, not a grid; the title is an h1 and each section heading an h2.",
+      "The document carries lang and dir, so it's read in the right voice and order.",
+      "Text keeps 4.5:1 on the card and the page in the light and dark palettes, checked by the tokens' tests; the button's text keeps 4.5:1 on the button.",
+      "A change is never colour or an arrow alone: the arrow is aria-hidden beside the signed figure, and the plain-text part says \"up\" or \"down\" in words.",
+      "Links are underlined and say where they go; every number links to the report it comes from.",
+      "Nothing depends on an image or a web font: system fonts follow the brand face, and the brand is text.",
+      "The plain-text part has the same content, for clients that don't show HTML and readers who prefer it.",
+      "Every value is escaped, and only http, https and mailto addresses are linked; anything else shows as text."
+    ],
+    "wcag": ["1.3.1", "1.3.2", "1.4.1", "1.4.3", "1.4.10", "2.4.4", "3.1.1"]
+  },
+  "tokens": [
+    "--apui-surface-page",
+    "--apui-surface-raised",
+    "--apui-text-default",
+    "--apui-text-muted",
+    "--apui-border-muted",
+    "--apui-color-primary",
+    "--apui-color-primary-text",
+    "--apui-color-primary-foreground",
+    "--apui-color-success-text",
+    "--apui-color-error-text",
+    "--apui-color-secondary-soft",
+    "--apui-color-secondary-soft-foreground",
+    "--apui-color-info-soft",
+    "--apui-color-info-soft-foreground",
+    "--apui-color-info-border",
+    "--apui-color-warning-soft",
+    "--apui-color-warning-soft-foreground",
+    "--apui-color-warning-border",
+    "--apui-font-family-sans"
+  ],
+  "fixture": {
+    "props": {
+      "title": "Weekly digest · acme.com",
+      "blocks": [
+        {
+          "type": "stats",
+          "items": [
+            {
+              "label": "Sessions",
+              "value": "6,240",
+              "href": "https://acme.com/analytics",
+              "change": { "direction": "up", "text": "+12.4%" }
+            }
+          ]
+        }
+      ]
+    },
+    "parts": {
+      "preheader": "Sessions up 12.4%.",
+      "subtitle": "7–13 Dec 2026",
+      "blocks": [
+        {
+          "type": "stats",
+          "items": [
+            {
+              "label": "Sessions",
+              "value": "6,240",
+              "href": "https://acme.com/analytics",
+              "change": { "direction": "up", "text": "+12.4%" }
+            }
+          ]
+        },
+        { "type": "summary", "text": "Sessions rose 12.4%.", "ai": true },
+        { "type": "notice", "tone": "info", "text": "Bots included." },
+        {
+          "type": "rows",
+          "heading": "Goals",
+          "rows": [{ "label": "Signup", "value": "151" }]
+        },
+        { "type": "button", "label": "Open Overview", "href": "https://acme.com/analytics" }
+      ],
+      "footer": {
+        "reason": "You get this because you subscribed.",
+        "links": [{ "label": "Unsubscribe", "href": "https://acme.com/unsubscribe" }]
+      }
+    },
+    "states": []
+  }
+}

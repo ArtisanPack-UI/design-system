@@ -17,6 +17,7 @@ import {
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { formatEmailPhp, formatEmailTs } from './lib/email.mjs';
 import { formatFigmaJson, formatFigmaManifest, formatFigmaPlugin } from './lib/figma.mjs';
 import { formatCss, formatPhp, formatTs } from './lib/formats.mjs';
 import { loadTokens, TokenError } from './lib/model.mjs';
@@ -31,6 +32,8 @@ export const OUTPUTS = {
   'generated/tokens.css': formatCss,
   'generated/tokens.php': formatPhp,
   'src/generated/tokens.ts': formatTs,
+  'generated/email.php': formatEmailPhp,
+  'src/generated/email.ts': formatEmailTs,
 };
 
 /** Returns every output file and its contents. */

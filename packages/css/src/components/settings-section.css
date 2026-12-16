@@ -1,0 +1,71 @@
+/*
+ * SettingsSection (#184, G60, D-085). Root `.apui-settings-section` is one
+ * group of settings with a description column: header (title, badge and
+ * description) at the start, then content (the fields). Parts are scoped
+ * settings-section. Sections follow each other inside a Card, divided by a
+ * muted line.
+ *
+ * The two columns wrap with no media or container query: the header keeps
+ * 12rem to 18rem and the content at least 20rem, so when the section is too
+ * narrow for both the content drops under the header. data-changed marks a
+ * section with unsaved changes (its badge says "Changed").
+ * See design/components/SettingsSection.
+ */
+@layer apui.components {
+  .apui-settings-section {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px 32px;
+    min-inline-size: 0;
+    padding-block: 24px;
+    color: var(--apui-text-default);
+    font-family: var(--apui-font-family-sans);
+  }
+
+  .apui-settings-section + .apui-settings-section {
+    border-block-start: var(--apui-border-width) solid var(--apui-border-muted);
+  }
+
+  [data-scope='settings-section'][data-part='header'] {
+    display: grid;
+    flex: 1 1 12rem;
+    align-content: start;
+    gap: 4px;
+    min-inline-size: 0;
+    max-inline-size: 18rem;
+  }
+
+  [data-scope='settings-section'][data-part='title'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin: 0;
+    color: var(--apui-text-default);
+    font-size: var(--apui-type-body-md-font-size);
+    font-weight: var(--apui-font-weight-semibold);
+    line-height: var(--apui-type-body-md-line-height);
+  }
+
+  [data-scope='settings-section'][data-part='description'] {
+    margin: 0;
+    color: var(--apui-text-muted);
+    font-size: var(--apui-type-body-sm-font-size);
+    line-height: var(--apui-type-body-sm-line-height);
+  }
+
+  [data-scope='settings-section'][data-part='content'] {
+    display: grid;
+    flex: 999 1 20rem;
+    align-content: start;
+    gap: 16px;
+    min-inline-size: 0;
+  }
+
+  @media (forced-colors: active) {
+    .apui-settings-section + .apui-settings-section {
+      border-block-start-color: CanvasText;
+    }
+  }
+}
