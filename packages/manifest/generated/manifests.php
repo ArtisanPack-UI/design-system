@@ -217,9 +217,9 @@ return [
 			[
 				'name'        => 'surface',
 				'type'        => 'enum',
-				'values'      => [ 'default', 'glass' ],
+				'values'      => [ 'default', 'glass-subtle', 'glass', 'glass-strong' ],
 				'default'     => 'default',
-				'description' => 'The alert\'s surface. Emitted as data-surface. Glass keeps default text and tints only the icon; it falls back to the raised surface under reduced transparency and in high contrast.',
+				'description' => 'The alert\'s surface. Emitted as data-surface. Glass keeps default text and tints only the icon; it falls back to the raised surface under reduced transparency and in high contrast. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder.',
 			],
 			[
 				'name'        => 'icon',
@@ -1523,9 +1523,9 @@ return [
 			[
 				'name'        => 'surface',
 				'type'        => 'enum',
-				'values'      => [ 'default', 'raised', 'sunken', 'glass' ],
+				'values'      => [ 'default', 'raised', 'sunken', 'glass-subtle', 'glass', 'glass-strong' ],
 				'default'     => 'default',
-				'description' => 'The surface. Emitted as data-surface. Glass falls back to raised under reduced transparency and in high contrast.',
+				'description' => 'The surface. Emitted as data-surface. Glass falls back to raised under reduced transparency and in high contrast. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder.',
 			],
 			[
 				'name'        => 'interactive',
@@ -5704,9 +5704,9 @@ return [
 			[
 				'name'        => 'surface',
 				'type'        => 'enum',
-				'values'      => [ 'overlay', 'glass' ],
+				'values'      => [ 'overlay', 'glass-subtle', 'glass', 'glass-strong' ],
 				'default'     => 'overlay',
-				'description' => 'The panel\'s surface. Emitted as data-surface. Glass falls back to the overlay surface under reduced transparency and in high contrast.',
+				'description' => 'The panel\'s surface. Emitted as data-surface. Glass falls back to the overlay surface under reduced transparency and in high contrast. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder.',
 			],
 			[
 				'name'        => 'color',
@@ -6234,9 +6234,9 @@ return [
 			[
 				'name'        => 'surface',
 				'type'        => 'enum',
-				'values'      => [ 'overlay', 'glass' ],
+				'values'      => [ 'overlay', 'glass-subtle', 'glass', 'glass-strong' ],
 				'default'     => 'overlay',
-				'description' => 'The panel\'s surface. Emitted as data-surface. Glass falls back to the overlay surface under reduced transparency and in high contrast.',
+				'description' => 'The panel\'s surface. Emitted as data-surface. Glass falls back to the overlay surface under reduced transparency and in high contrast. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder.',
 			],
 			[
 				'name'        => 'title',
@@ -6472,9 +6472,9 @@ return [
 			[
 				'name'        => 'surface',
 				'type'        => 'enum',
-				'values'      => [ 'overlay', 'glass' ],
+				'values'      => [ 'overlay', 'glass-subtle', 'glass', 'glass-strong' ],
 				'default'     => 'overlay',
-				'description' => 'The menu\'s surface. Emitted as data-surface. Glass falls back to the overlay surface under reduced transparency and in high contrast.',
+				'description' => 'The menu\'s surface. Emitted as data-surface. Glass falls back to the overlay surface under reduced transparency and in high contrast. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder.',
 			],
 			[
 				'name'        => 'portal',
@@ -12066,9 +12066,9 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'surface',
 				'type'        => 'enum',
-				'values'      => [ 'default', 'glass' ],
+				'values'      => [ 'default', 'glass-subtle', 'glass', 'glass-strong' ],
 				'default'     => 'default',
-				'description' => 'The surface. Emitted as data-surface. Glass falls back to the raised surface under reduced transparency and without backdrop-filter, and is opaque in high contrast.',
+				'description' => 'The surface. Emitted as data-surface. Glass falls back to the raised surface under reduced transparency and without backdrop-filter, and is opaque in high contrast. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder.',
 			],
 			[
 				'name'        => 'sticky',
@@ -15249,6 +15249,241 @@ Bring **photo ID** and proof of income.
 			'states' => [],
 		],
 	],
+	'SegmentedControl'  => [
+		'name'        => 'SegmentedControl',
+		'description' => 'Chooses one setting from two to five short options, such as Pinned / Daily / None or a density, as joined segments on a track. A radio group with native radios, so it works as a form field. Use Tabs to switch panels and RadioGroup for options with descriptions.',
+		'status'      => 'draft',
+		'issue'       => 152,
+		'rootClass'   => 'apui-segmented-control',
+		'stacks'      => [
+			'livewire' => [
+				'name' => 'segmented-control',
+			],
+			'react'    => [
+				'name' => 'SegmentedControl',
+			],
+			'vue'      => [
+				'name' => 'SegmentedControl',
+			],
+		],
+		'props'       => [
+			[
+				'name'        => 'options',
+				'type'        => 'array',
+				'required'    => true,
+				'description' => 'The options: strings, or { value, label, icon, disabled } objects. An icon sits before the label; the label is always there, so every segment has a name.',
+			],
+			[
+				'name'        => 'value',
+				'type'        => 'string',
+				'description' => 'The selected value. Livewire binds it with wire:model, Vue with v-model.',
+			],
+			[
+				'name'        => 'defaultValue',
+				'type'        => 'string',
+				'description' => 'The initial value of an uncontrolled control.',
+				'stacks'      => [ 'react' ],
+			],
+			[
+				'name'        => 'label',
+				'type'        => 'node',
+				'required'    => true,
+				'description' => 'Names the group. Rendered above the track and referenced by aria-labelledby.',
+				'a11y'        => 'The radiogroup\'s accessible name.',
+			],
+			[
+				'name'        => 'hideLabel',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Hides the label visually, for a control whose setting row already says what it is. It still names the group.',
+			],
+			[
+				'name'        => 'hint',
+				'type'        => 'node',
+				'description' => 'Help text under the track, linked to the group with aria-describedby.',
+			],
+			[
+				'name'        => 'error',
+				'type'        => 'string',
+				'description' => 'Validation message. Marks the control invalid and is linked with aria-describedby.',
+			],
+			[
+				'name'        => 'invalid',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Marks the control invalid without a message. Emitted as data-invalid.',
+				'a11y'        => 'Sets aria-invalid on the radiogroup.',
+			],
+			[
+				'name'        => 'disabled',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Disables every segment. An option\'s own disabled disables only that one. Emitted as data-disabled.',
+			],
+			[
+				'name'        => 'required',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Marks the control required and shows the required mark after the label.',
+				'a11y'        => 'Sets aria-required on the radiogroup and required on the radios.',
+			],
+			[
+				'name'        => 'size',
+				'type'        => 'enum',
+				'values'      => [ 'sm', 'md', 'lg' ],
+				'default'     => 'md',
+				'description' => 'Follows the control heights. Comfortable density grows every size to at least 44px. Emitted as data-size.',
+			],
+			[
+				'name'        => 'fullWidth',
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => 'Stretches the track to its container and shares it equally between the segments. Emitted as data-full-width.',
+			],
+			[
+				'name'        => 'errorField',
+				'type'        => 'string',
+				'description' => 'The validation key to read from $errors. Defaults to the wire:model name.',
+				'stacks'      => [ 'livewire' ],
+			],
+			[
+				'name'        => 'classes',
+				'type'        => 'object',
+				'description' => 'Extra classes per part, such as { track: \'…\', item: \'…\' }.',
+			],
+		],
+		'sizes'       => [ 'sm', 'md', 'lg' ],
+		'parts'       => [
+			[
+				'name'        => 'root',
+				'element'     => 'div',
+				'description' => 'The control: label, track, hint and error.',
+			],
+			[
+				'name'        => 'label',
+				'element'     => 'span',
+				'description' => 'Names the group. Visually hidden with hideLabel.',
+			],
+			[
+				'name'        => 'required',
+				'element'     => 'span',
+				'description' => 'The required mark after the label. Hidden from screen readers; the group is aria-required.',
+			],
+			[
+				'name'        => 'track',
+				'element'     => 'div',
+				'description' => 'The radiogroup: the well the segments sit in. The sunken surface, and the glass inset on glass.',
+			],
+			[
+				'name'        => 'item',
+				'element'     => 'label',
+				'description' => 'One segment. The whole segment is its radio\'s label, so it\'s clickable anywhere.',
+			],
+			[
+				'name'        => 'control',
+				'element'     => 'input',
+				'description' => 'The native radio, invisible over its segment. Attributes other than class land on every radio.',
+			],
+			[
+				'name'        => 'icon',
+				'element'     => 'span',
+				'description' => 'An option\'s icon, before its text. Decorative: the text names the segment.',
+			],
+			[
+				'name'        => 'itemText',
+				'element'     => 'span',
+				'description' => 'The option\'s label text.',
+			],
+			[
+				'name'        => 'hint',
+				'element'     => 'p',
+				'description' => 'Help text.',
+			],
+			[
+				'name'        => 'error',
+				'element'     => 'p',
+				'description' => 'Validation message, with an icon.',
+			],
+		],
+		'events'      => [
+			[
+				'name'        => 'value-change',
+				'description' => 'The selected value changed. React and Vue pass the option\'s value as given; Livewire gives the string.',
+				'payload'     => 'string | number',
+			],
+		],
+		'a11y'        => [
+			'role'         => 'radiogroup',
+			'element'      => 'div',
+			'keyboard'     => [
+				[
+					'keys'   => 'Tab',
+					'action' => 'Moves focus into the control, to the checked segment or the first one. The control is one tab stop.',
+				],
+				[
+					'keys'   => 'ArrowRight, ArrowDown',
+					'action' => 'Moves to the next segment and checks it, following the text direction: under RTL, ArrowLeft moves to the next.',
+				],
+				[
+					'keys'   => 'ArrowLeft, ArrowUp',
+					'action' => 'Moves to the previous segment and checks it, following the text direction.',
+				],
+				[
+					'keys'   => 'Space',
+					'action' => 'Checks the focused segment.',
+				],
+			],
+			'requirements' => [ 'The track is role="radiogroup", named by the label with aria-labelledby; each segment\'s native input type=radio has the radio role, so it isn\'t a tablist and has no panels.', 'Native radios sharing one name: the given name, else the control id. The platform supplies the single tab stop, roving focus and arrow keys, and the value submits with a form.', 'Arrow keys follow the text direction under RTL; the segments\' order and the icons that point a direction mirror.', 'Hint and error are linked to the radiogroup with aria-describedby; invalid sets aria-invalid and required sets aria-required on it.', 'The checked segment is raised and carries a 3:1 control edge, so the choice never rests on its fill alone (WCAG 1.4.11).', 'Unchecked text is --apui-text-muted (4.5:1 on the sunken track, and --apui-text-muted-glass on the glass inset).', 'Visible focus ring on the segment while its radio has :focus-visible; its gap takes the track\'s color.', 'Each segment is at least 24px tall (WCAG 2.5.8) and at least 44px in comfortable density.', 'Disabled uses --apui-text-disabled and not-allowed, never opacity alone; a disabled segment is skipped by the arrow keys.', 'Under forced colors the track keeps an edge and the checked segment takes Highlight.', 'Use RadioGroup for more than about five options or options that need a description, and Tabs to switch between panels.' ],
+			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.1.1', '2.4.7', '2.5.8', '3.3.1', '3.3.2', '4.1.2' ],
+		],
+		'tokens'      => [ '--apui-segmented-control-radius', '--apui-control-height-sm', '--apui-control-height-md', '--apui-control-height-lg', '--apui-density', '--apui-target-size-min', '--apui-surface-sunken', '--apui-surface-raised', '--apui-surface-default', '--apui-surface-glass-inset', '--apui-border-default', '--apui-border-muted', '--apui-color-error-border', '--apui-color-error-text', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-focus-ring-color', '--apui-focus-ring-offset-color' ],
+		'fixture'     => [
+			'props'  => [
+				'label'   => 'Show on dashboard',
+				'value'   => 'daily',
+				'options' => [
+					[
+						'value' => 'pinned',
+						'label' => 'Pinned',
+					],
+					[
+						'value' => 'daily',
+						'label' => 'Daily',
+					],
+					[
+						'value' => 'none',
+						'label' => 'None',
+					],
+					[
+						'value'    => 'weekly',
+						'label'    => 'Weekly',
+						'disabled' => true,
+					],
+				],
+			],
+			'parts'  => [
+				'required' => true,
+				'hint'     => 'Pinned widgets stay at the top.',
+				'error'    => 'Choose when to show it.',
+				'options'  => [
+					[
+						'value' => 'pinned',
+						'label' => 'Pinned',
+						'icon'  => 'star',
+					],
+					[
+						'value' => 'daily',
+						'label' => 'Daily',
+					],
+					[
+						'value' => 'none',
+						'label' => 'None',
+					],
+				],
+			],
+			'states' => [ 'hover', 'focus-visible', 'disabled', 'invalid' ],
+		],
+	],
 	'Select'            => [
 		'name'        => 'Select',
 		'description' => 'Chooses one value from a short list with the native select element. It shares the Input field anatomy; searchable and rich options are the Combobox family (#54).',
@@ -17714,9 +17949,9 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'surface',
 				'type'        => 'enum',
-				'values'      => [ 'default', 'glass' ],
+				'values'      => [ 'default', 'glass-subtle', 'glass', 'glass-strong' ],
 				'default'     => 'default',
-				'description' => 'glass puts the table on a translucent surface; the header row turns transparent.',
+				'description' => 'glass puts the table on a translucent surface; the header row turns transparent. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder.',
 			],
 			[
 				'name'        => 'stickyHeader',
@@ -20982,9 +21217,9 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'surface',
 				'type'        => 'enum',
-				'values'      => [ 'overlay', 'glass' ],
+				'values'      => [ 'overlay', 'glass-subtle', 'glass', 'glass-strong' ],
 				'default'     => 'overlay',
-				'description' => 'The toast\'s surface. Emitted as data-surface. Glass falls back to the overlay surface under reduced transparency and in high contrast.',
+				'description' => 'The toast\'s surface. Emitted as data-surface. Glass falls back to the overlay surface under reduced transparency and in high contrast. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder.',
 			],
 			[
 				'name'        => 'icon',
@@ -21632,9 +21867,9 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'surface',
 				'type'        => 'enum',
-				'values'      => [ 'overlay', 'glass' ],
+				'values'      => [ 'overlay', 'glass-subtle', 'glass', 'glass-strong' ],
 				'default'     => 'overlay',
-				'description' => 'The menu\'s surface. Emitted as data-surface.',
+				'description' => 'The menu\'s surface. Emitted as data-surface. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder.',
 			],
 			[
 				'name'        => 'portal',

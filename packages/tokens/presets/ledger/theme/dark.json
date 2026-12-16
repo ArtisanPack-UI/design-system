@@ -24,6 +24,9 @@
         "alpha": 1,
         "hex": "#72a3fe"
       }
+    },
+    "primary-text-glass": {
+      "$value": "{color.primary-hover}"
     }
   },
   "focus-ring": {

@@ -29,6 +29,15 @@
     },
     "glass-border": {
       "$value": "{gray.1000}"
+    },
+    "glass-subtle": {
+      "$value": "{surface.glass}"
+    },
+    "glass-strong": {
+      "$value": "{surface.glass}"
+    },
+    "glass-inset": {
+      "$value": "{surface.sunken}"
     }
   },
   "text": {
@@ -62,6 +71,9 @@
     },
     "strong": {
       "$value": "{gray.1000}"
+    },
+    "default-glass": {
+      "$value": "{border.default}"
     },
     "soft-edge-width": {
       "$type": "dimension",
@@ -104,6 +116,14 @@
       "colorSpace": "oklch",
       "components": [0, 0, 0],
       "alpha": 0.7
+    }
+  },
+  "backdrop-scrim": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0, 0, 0],
+      "alpha": 0
     }
   },
   "selected": {
@@ -162,6 +182,39 @@
         "components": [0.4549, 0.7569, 0.3882],
         "alpha": 1,
         "hex": "#74c163"
+      }
+    },
+    "1-glass": {
+      "$value": "{chart.1}"
+    },
+    "2-glass": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0, 0.4667, 0.4196],
+        "alpha": 1,
+        "hex": "#00776b"
+      }
+    },
+    "3-glass": {
+      "$value": "{chart.3}"
+    },
+    "4-glass": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.5922, 0.3529, 0],
+        "alpha": 1,
+        "hex": "#975a00"
+      }
+    },
+    "5-glass": {
+      "$value": "{chart.5}"
+    },
+    "6-glass": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1686, 0.4706, 0.0824],
+        "alpha": 1,
+        "hex": "#2b7815"
       }
     },
     "$type": "color",
@@ -277,6 +330,9 @@
     "primary-text": {
       "$value": "{steel.800}"
     },
+    "primary-text-glass": {
+      "$value": "{color.primary-text}"
+    },
     "secondary": {
       "$value": "{slate.800}"
     },
@@ -297,6 +353,9 @@
     },
     "secondary-text": {
       "$value": "{slate.800}"
+    },
+    "secondary-text-glass": {
+      "$value": "{color.secondary-text}"
     },
     "accent": {
       "$value": "{marigold.800}"
@@ -319,6 +378,12 @@
     "accent-text": {
       "$value": "{marigold.800}"
     },
+    "accent-text-glass": {
+      "$value": "{color.accent-text}"
+    },
+    "accent-text-glass-subtle": {
+      "$value": "{color.accent-text}"
+    },
     "neutral": {
       "$value": "{gray.1000}"
     },
@@ -339,6 +404,9 @@
     },
     "neutral-text": {
       "$value": "{gray.1000}"
+    },
+    "neutral-text-glass": {
+      "$value": "{color.neutral-text}"
     },
     "success": {
       "$value": "{green.800}"
@@ -361,6 +429,12 @@
     "success-text": {
       "$value": "{green.800}"
     },
+    "success-text-glass": {
+      "$value": "{color.success-text}"
+    },
+    "success-text-glass-subtle": {
+      "$value": "{color.success-text}"
+    },
     "warning": {
       "$value": "{orange.800}"
     },
@@ -381,6 +455,12 @@
     },
     "warning-text": {
       "$value": "{orange.800}"
+    },
+    "warning-text-glass": {
+      "$value": "{color.warning-text}"
+    },
+    "warning-text-glass-subtle": {
+      "$value": "{color.warning-text}"
     },
     "error": {
       "$value": "{red.800}"
@@ -403,6 +483,12 @@
     "error-text": {
       "$value": "{red.800}"
     },
+    "error-text-glass": {
+      "$value": "{color.error-text}"
+    },
+    "error-text-glass-subtle": {
+      "$value": "{color.error-text}"
+    },
     "info": {
       "$value": "{cyan.800}"
     },
@@ -423,6 +509,12 @@
     },
     "info-text": {
       "$value": "{cyan.800}"
+    },
+    "info-text-glass": {
+      "$value": "{color.info-text}"
+    },
+    "info-text-glass-subtle": {
+      "$value": "{color.info-text}"
     }
   },
   "elevation": {

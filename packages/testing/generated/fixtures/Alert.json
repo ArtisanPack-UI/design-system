@@ -299,6 +299,18 @@
       "content": null
     },
     {
+      "id": "variant=soft surface=glass-subtle state=default",
+      "props": {
+        "title": "Listing published",
+        "description": "Lakeview Lofts is live and visible in search.",
+        "dismissible": true,
+        "variant": "soft",
+        "surface": "glass-subtle"
+      },
+      "state": "default",
+      "content": null
+    },
+    {
       "id": "variant=soft surface=glass state=default",
       "props": {
         "title": "Listing published",
@@ -306,6 +318,18 @@
         "dismissible": true,
         "variant": "soft",
         "surface": "glass"
+      },
+      "state": "default",
+      "content": null
+    },
+    {
+      "id": "variant=soft surface=glass-strong state=default",
+      "props": {
+        "title": "Listing published",
+        "description": "Lakeview Lofts is live and visible in search.",
+        "dismissible": true,
+        "variant": "soft",
+        "surface": "glass-strong"
       },
       "state": "default",
       "content": null

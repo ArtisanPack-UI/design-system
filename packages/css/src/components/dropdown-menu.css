@@ -46,25 +46,24 @@
   }
 
   /* Glass is a surface (D-006). */
-  .apui-dropdown-menu[data-surface='glass'] {
+  .apui-dropdown-menu[data-surface^='glass'] {
     --apui-text-muted: var(--apui-text-muted-glass);
 
     border-color: var(--apui-surface-glass-border);
-    background: var(--apui-surface-glass);
+    background: var(--apui-_glass);
     box-shadow: var(--apui-elevation-glass);
-    backdrop-filter: blur(var(--apui-surface-glass-blur))
-      saturate(var(--apui-surface-glass-saturation));
+    backdrop-filter: blur(var(--apui-_glass-blur)) saturate(var(--apui-surface-glass-saturation));
   }
 
   @supports not (backdrop-filter: blur(1px)) {
-    .apui-dropdown-menu[data-surface='glass'] {
+    .apui-dropdown-menu[data-surface^='glass'] {
       border-color: var(--apui-border-muted);
       background: var(--apui-surface-overlay);
     }
   }
 
   @media (prefers-reduced-transparency: reduce) {
-    .apui-dropdown-menu[data-surface='glass'] {
+    .apui-dropdown-menu[data-surface^='glass'] {
       border-color: var(--apui-border-muted);
       background: var(--apui-surface-overlay);
       backdrop-filter: none;
@@ -190,7 +189,7 @@
       outline: var(--apui-focus-ring-width) solid Highlight;
     }
 
-    .apui-dropdown-menu[data-surface='glass'] {
+    .apui-dropdown-menu[data-surface^='glass'] {
       background: Canvas;
       backdrop-filter: none;
     }

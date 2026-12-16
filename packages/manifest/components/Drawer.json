@@ -48,9 +48,9 @@
     {
       "name": "surface",
       "type": "enum",
-      "values": ["overlay", "glass"],
+      "values": ["overlay", "glass-subtle", "glass", "glass-strong"],
       "default": "overlay",
-      "description": "The panel's surface. Emitted as data-surface. Glass falls back to the overlay surface under reduced transparency and in high contrast."
+      "description": "The panel's surface. Emitted as data-surface. Glass falls back to the overlay surface under reduced transparency and in high contrast. Three glass levels: glass-subtle for chrome over imagery, glass for content and glass-strong for overlays, which blurs harder."
     },
     {
       "name": "title",

@@ -6,6 +6,27 @@
         "components": [0.99, 0.006, 151.88],
         "alpha": 0.8
       }
+    },
+    "glass-subtle": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.99, 0.006, 151.88],
+        "alpha": 0.72
+      }
+    },
+    "glass-strong": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.99, 0.006, 151.88],
+        "alpha": 0.88
+      }
+    },
+    "glass-inset": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.23, 0.01, 151.88],
+        "alpha": 0.05
+      }
     }
   },
   "state": {
@@ -29,6 +50,13 @@
       "colorSpace": "oklch",
       "components": [0.15, 0.01, 151.88],
       "alpha": 0.4
+    }
+  },
+  "backdrop-scrim": {
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.97, 0.006, 151.88],
+      "alpha": 0.45
     }
   }
 }

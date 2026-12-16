@@ -201,7 +201,7 @@ The outputs are committed. `npm run build` checks them first and fails if the so
 1. Edit the JSON in `packages/tokens/tokens/`.
 2. Run `npm run tokens` (from the root or `packages/tokens`) to validate and regenerate.
 3. Run `npm test --workspace @artisanpack-ui/tokens`. Besides the schema and output tests, it checks:
-   - **Contrast:** WCAG 2.2 AA for every semantic pair in every theme, for the source and every preset. Text roles need 4.5:1 on every surface; control edges and focus need 3:1; glass text is checked over black, white, red and blue backdrops.
+   - **Contrast:** WCAG 2.2 AA for every semantic pair in every theme, for the source and every preset. Text roles need 4.5:1 on every surface; control edges and focus need 3:1; glass text is checked over black, white, red and blue backdrops, and every glass level over white, black, yellow, cyan, red and green spots under `--apui-backdrop-scrim`, with the tokens the glass rule swaps in (D-089).
    - **Spec fidelity:** every token in `design/tokens/tokens.json` exists under its name with the same value. A deliberate change to a spec value also needs the spec updated, or a recorded decision.
    - **Phase 0 map:** every target in the token audit either exists or has a resolution in [`phase-0-map.json`](phase-0-map.json).
 4. Commit the source and the regenerated outputs together.

@@ -31,26 +31,25 @@
     box-shadow: none;
   }
 
-  .apui-card[data-surface='glass'] {
+  .apui-card[data-surface^='glass'] {
     --apui-text-muted: var(--apui-text-muted-glass);
     --apui-focus-ring-offset-color: transparent;
 
     border-color: var(--apui-surface-glass-border);
-    background: var(--apui-surface-glass);
+    background: var(--apui-_glass);
     box-shadow: var(--apui-elevation-glass);
-    backdrop-filter: blur(var(--apui-surface-glass-blur))
-      saturate(var(--apui-surface-glass-saturation));
+    backdrop-filter: blur(var(--apui-_glass-blur)) saturate(var(--apui-surface-glass-saturation));
   }
 
   @supports not (backdrop-filter: blur(1px)) {
-    .apui-card[data-surface='glass'] {
+    .apui-card[data-surface^='glass'] {
       border-color: var(--apui-border-muted);
       background: var(--apui-surface-raised);
     }
   }
 
   @media (prefers-reduced-transparency: reduce) {
-    .apui-card[data-surface='glass'] {
+    .apui-card[data-surface^='glass'] {
       border-color: var(--apui-border-muted);
       background: var(--apui-surface-raised);
       backdrop-filter: none;
@@ -166,7 +165,7 @@
     }
 
     /* Forced colors keeps alpha: drop the blur so glass is a plain surface. */
-    .apui-card[data-surface='glass'] {
+    .apui-card[data-surface^='glass'] {
       background: Canvas;
       backdrop-filter: none;
     }

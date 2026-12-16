@@ -148,7 +148,7 @@ describe('FilterChip', () => {
     await page.close();
   });
 
-  it('fills a resting chip on glass, and keeps the tint when active and the sunken fill when disabled', async () => {
+  it('fills a resting chip on glass, and keeps the tint when active and the glass inset when disabled', async () => {
     const page = await open(
       `<div data-surface="glass" class="apui-card">${chip('g')}${chip('ga', { active: true })}${chip('gd', { disabled: true })}</div>
        <div data-surface="glass-subtle">${chip('gs')}</div>`,
@@ -160,8 +160,9 @@ describe('FilterChip', () => {
     expect(await style(page, '#ga', 'background-color')).toBe(
       await resolved(page, '--apui-color-primary-soft'),
     );
+    // The glass rule swaps the sunken surface for the inset inside the pane (#145).
     expect(await style(page, '#gd', 'background-color')).toBe(
-      await resolved(page, '--apui-surface-sunken'),
+      await resolved(page, '--apui-surface-glass-inset'),
     );
     await page.close();
   });

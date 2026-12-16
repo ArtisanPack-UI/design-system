@@ -38,6 +38,31 @@
       "content": null
     },
     {
+      "id": "surface=glass-subtle state=default",
+      "props": {
+        "brand": "Horizon",
+        "links": [
+          {
+            "label": "Properties",
+            "href": "#properties",
+            "current": true
+          },
+          {
+            "label": "Analytics",
+            "href": "#analytics"
+          },
+          {
+            "label": "Tools",
+            "href": "#tools"
+          }
+        ],
+        "sticky": false,
+        "surface": "glass-subtle"
+      },
+      "state": "default",
+      "content": null
+    },
+    {
       "id": "surface=glass state=default",
       "props": {
         "brand": "Horizon",
@@ -58,6 +83,31 @@
         ],
         "sticky": false,
         "surface": "glass"
+      },
+      "state": "default",
+      "content": null
+    },
+    {
+      "id": "surface=glass-strong state=default",
+      "props": {
+        "brand": "Horizon",
+        "links": [
+          {
+            "label": "Properties",
+            "href": "#properties",
+            "current": true
+          },
+          {
+            "label": "Analytics",
+            "href": "#analytics"
+          },
+          {
+            "label": "Tools",
+            "href": "#tools"
+          }
+        ],
+        "sticky": false,
+        "surface": "glass-strong"
       },
       "state": "default",
       "content": null

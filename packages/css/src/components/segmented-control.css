@@ -1,0 +1,222 @@
+/*
+ * SegmentedControl (#152, D-090). Root `.apui-segmented-control`: chooses one
+ * setting from a few options, such as Pinned / Daily / None or a density.
+ * Not Tabs: there are no panels, so it is a radio group, not a tablist.
+ *
+ * Parts: label (names the group), track (role="radiogroup", the well the
+ * segments sit in), item (each segment, a label), control (the native radio,
+ * invisible over its segment), icon, itemText, hint and error. Native radios
+ * give the group one tab stop, arrow keys that follow the text direction, and
+ * a value that submits with a form.
+ *
+ * data-size (sm, md, lg) follows the control heights; comfortable density
+ * (data-density on an ancestor) grows each segment to at least 44px.
+ * data-full-width stretches the track and shares it equally. The track is the
+ * sunken surface, which the glass rule (#145) swaps for
+ * --apui-surface-glass-inset on any glass level.
+ */
+@layer apui.components {
+  .apui-segmented-control {
+    --apui-_h: var(--apui-control-height-md);
+    --apui-_px: 12px;
+    --apui-_fs: var(--apui-type-body-sm-font-size);
+    --apui-_lh: var(--apui-type-body-sm-line-height);
+    --apui-_ic: var(--apui-icon-size-sm);
+
+    display: inline-grid;
+    gap: 6px;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    color: var(--apui-text-default);
+    font-family: var(--apui-font-family-sans);
+  }
+
+  .apui-segmented-control[data-size='sm'] {
+    --apui-_h: var(--apui-control-height-sm);
+    --apui-_px: 10px;
+    --apui-_fs: var(--apui-type-caption-font-size);
+    --apui-_lh: var(--apui-type-caption-line-height);
+  }
+
+  .apui-segmented-control[data-size='lg'] {
+    --apui-_h: var(--apui-control-height-lg);
+    --apui-_px: 16px;
+    --apui-_fs: var(--apui-type-body-md-font-size);
+    --apui-_lh: var(--apui-type-body-md-line-height);
+    --apui-_ic: var(--apui-icon-size-md);
+  }
+
+  .apui-segmented-control[data-full-width] {
+    display: grid;
+  }
+
+  /*
+   * The track: segments on the sunken surface (the glass inset on glass),
+   * 2px in, so a segment is the control height less 4px: 24px at sm, the
+   * WCAG 2.5.8 minimum. The focus ring's gap takes the track's color and
+   * shrinks to 1px.
+   */
+  [data-scope='segmented-control'][data-part='track'] {
+    --apui-focus-ring-offset-color: var(--apui-surface-sunken);
+    --apui-focus-ring-offset: 1px;
+
+    display: inline-flex;
+    justify-self: start;
+    gap: 2px;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    padding: 2px;
+    border-radius: var(--apui-segmented-control-radius);
+    background: var(--apui-surface-sunken);
+  }
+
+  .apui-segmented-control[data-full-width] [data-scope='segmented-control'][data-part='track'] {
+    display: flex;
+    justify-self: stretch;
+  }
+
+  [data-scope='segmented-control'][data-part='item'] {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-sizing: border-box;
+    block-size: calc(var(--apui-_h) - 4px);
+
+    /*
+     * 44px in comfortable density: --apui-density is 1.2 there, 1 by default
+     * and 0.8 when compact, and it inherits from the nearest data-density. A
+     * literal, not --apui-control-height-lg, which presets shrink (Ledger: 38px).
+     * Never under the 24px target size, even where a preset's sm is shorter.
+     */
+    min-block-size: max(
+      var(--apui-target-size-min),
+      clamp(0px, (var(--apui-density, 1) - 1) * 220px, 44px)
+    );
+    min-inline-size: 0;
+    padding-block: 0;
+    padding-inline: var(--apui-_px);
+    border-radius: var(--apui-segmented-control-radius);
+    color: var(--apui-text-muted);
+    font-size: var(--apui-_fs);
+    font-weight: var(--apui-font-weight-medium);
+    line-height: var(--apui-_lh);
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color var(--apui-motion-duration-fast) var(--apui-motion-ease-standard),
+      background-color var(--apui-motion-duration-fast) var(--apui-motion-ease-standard);
+  }
+
+  .apui-segmented-control[data-full-width] [data-scope='segmented-control'][data-part='item'] {
+    flex: 1 1 0;
+  }
+
+  /* The native radio covers its segment, so the whole segment is the hit area. */
+  [data-scope='segmented-control'][data-part='control'] {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    border-radius: inherit;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  [data-scope='segmented-control'][data-part='icon'] {
+    display: inline-flex;
+    flex: none;
+  }
+
+  [data-scope='segmented-control'][data-part='icon'] > svg {
+    inline-size: var(--apui-_ic);
+    block-size: var(--apui-_ic);
+  }
+
+  [dir='rtl'] [data-scope='segmented-control'][data-part='icon'][data-mirror] > svg {
+    scale: -1 1;
+  }
+
+  [data-scope='segmented-control'][data-part='item-text'] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Hover */
+  [data-scope='segmented-control'][data-part='item']:hover {
+    color: var(--apui-text-default);
+  }
+
+  /*
+   * Checked: a raised segment with a control edge, so the choice doesn't rest
+   * on the fill alone (WCAG 1.4.11).
+   */
+  [data-scope='segmented-control'][data-part='item']:has(> [data-part='control']:checked) {
+    background: var(--apui-surface-raised);
+    box-shadow: inset 0 0 0 var(--apui-border-width) var(--apui-border-default);
+    color: var(--apui-text-default);
+  }
+
+  [data-scope='segmented-control'][data-part='item']:has(> [data-part='control']:focus-visible) {
+    outline: var(--apui-focus-ring-width) solid transparent;
+    box-shadow:
+      0 0 0 var(--apui-focus-ring-offset) var(--apui-focus-ring-offset-color),
+      0 0 0 calc(var(--apui-focus-ring-offset) + var(--apui-focus-ring-width))
+        var(--apui-focus-ring-color);
+  }
+
+  /* Invalid: the track takes the error edge. */
+  .apui-segmented-control[data-invalid] [data-scope='segmented-control'][data-part='track'] {
+    box-shadow: inset 0 0 0 var(--apui-border-width) var(--apui-color-error-border);
+  }
+
+  /* Disabled: disabled text, and a disabled segment can't be hovered. Never opacity alone. */
+  [data-scope='segmented-control'][data-part='item'][data-disabled],
+  .apui-segmented-control[data-disabled] [data-scope='segmented-control'][data-part='item'] {
+    color: var(--apui-text-disabled);
+    cursor: not-allowed;
+  }
+
+  [data-scope='segmented-control'][data-part='item'][data-disabled]:has(
+      > [data-part='control']:checked
+    ),
+  .apui-segmented-control[data-disabled]
+    [data-scope='segmented-control'][data-part='item']:has(> [data-part='control']:checked) {
+    background: var(--apui-surface-default);
+    box-shadow: inset 0 0 0 var(--apui-border-width) var(--apui-border-muted);
+  }
+
+  @media (forced-colors: active) {
+    [data-scope='segmented-control'][data-part='track'] {
+      outline: var(--apui-border-width) solid CanvasText;
+      outline-offset: calc(-1 * var(--apui-border-width));
+    }
+
+    [data-scope='segmented-control'][data-part='item']:has(> [data-part='control']:checked) {
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    [data-scope='segmented-control'][data-part='item']:has(> [data-part='control']:focus-visible) {
+      outline: var(--apui-focus-ring-width) solid Highlight;
+      outline-offset: 1px;
+    }
+
+    [data-scope='segmented-control'][data-part='item'][data-disabled],
+    .apui-segmented-control[data-disabled] [data-scope='segmented-control'][data-part='item'] {
+      color: GrayText;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-scope='segmented-control'][data-part='item'] {
+      transition: none;
+    }
+  }
+}

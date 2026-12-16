@@ -85,6 +85,7 @@
     --apui-color-primary-soft-foreground: var(--apui-color-neutral-soft-foreground);
     --apui-color-primary-border: var(--apui-color-neutral-border);
     --apui-color-primary-text: var(--apui-color-neutral-text);
+    --apui-color-primary-text-glass: var(--apui-color-neutral-text-glass);
     --apui-elevation-overlay: 0 12px 32px 0 rgb(16 20 24 / 0.1), 0 2px 6px 0 rgb(16 20 24 / 0.06);
     --apui-elevation-raised: 0 1px 2px 0 rgb(16 20 24 / 0.04), 0 2px 8px 0 rgb(16 20 24 / 0.04);
   }
@@ -107,6 +108,7 @@
     --apui-color-primary-soft-foreground: var(--apui-color-neutral-soft-foreground);
     --apui-color-primary-border: var(--apui-color-neutral-border);
     --apui-color-primary-text: var(--apui-color-neutral-text);
+    --apui-color-primary-text-glass: var(--apui-color-neutral-text-glass);
     --apui-elevation-overlay: 0 8px 24px 0 rgb(0 0 0 / 0.5), 0 1px 3px 0 rgb(0 0 0 / 0.4);
     --apui-elevation-raised: none;
   }
@@ -129,6 +131,7 @@
     --apui-color-primary-soft-foreground: var(--apui-color-neutral-soft-foreground);
     --apui-color-primary-border: var(--apui-color-neutral-border);
     --apui-color-primary-text: var(--apui-color-neutral-text);
+    --apui-color-primary-text-glass: var(--apui-color-neutral-text-glass);
     --apui-elevation-overlay: none;
     --apui-elevation-raised: none;
   }

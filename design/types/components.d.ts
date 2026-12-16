@@ -103,6 +103,30 @@ export interface RadioGroupProps {
   classes?: Partial<Record<string, string>>;
 }
 
+export interface SegmentedControlProps {
+  /** Strings, or { value, label, icon, disabled }. */
+  options: Array<string | { value: string; label: string; icon?: string; disabled?: boolean }>;
+  value?: string;
+  /** Names the group (the radiogroup's accessible name). */
+  label: string;
+  /** Default: false. Hides the label visually; it still names the group. */
+  hideLabel?: boolean;
+  hint?: string;
+  error?: string;
+  /** Default: false. */
+  invalid?: boolean;
+  /** Default: false. */
+  disabled?: boolean;
+  /** Default: false. */
+  required?: boolean;
+  /** Default: md. */
+  size?: 'sm' | 'md' | 'lg';
+  /** Default: false. */
+  fullWidth?: boolean;
+  /** Extra classes per part, e.g. { track: "...", item: "..." }. */
+  classes?: Partial<Record<string, string>>;
+}
+
 export interface ToggleProps {
   /** Default: false. */
   checked?: boolean;
@@ -142,7 +166,7 @@ export interface DatePickerProps {
 
 export interface CardProps {
   /** Default: default. */
-  surface?: 'default' | 'raised' | 'sunken' | 'glass';
+  surface?: 'default' | 'raised' | 'sunken' | 'glass-subtle' | 'glass' | 'glass-strong';
   /** Default: false. */
   interactive?: boolean;
   title?: string;
@@ -159,7 +183,7 @@ export interface DialogProps {
   /** Default: dialog. */
   role?: 'dialog' | 'alertdialog';
   /** Default: overlay. */
-  surface?: 'overlay' | 'glass';
+  surface?: 'overlay' | 'glass-subtle' | 'glass' | 'glass-strong';
   title?: string;
   description?: string;
   color?: 'primary' | 'secondary' | 'accent' | 'neutral' | 'success' | 'warning' | 'error' | 'info';
@@ -172,7 +196,7 @@ export interface DropdownMenuProps {
   /** Default: start. */
   align?: 'start' | 'center' | 'end';
   /** Default: overlay. */
-  surface?: 'overlay' | 'glass';
+  surface?: 'overlay' | 'glass-subtle' | 'glass' | 'glass-strong';
   /** Extra classes per part, e.g. { root: "...", label: "..." }. */
   classes?: Partial<Record<string, string>>;
 }
@@ -185,7 +209,7 @@ export interface ToastProps {
   /** Default: default. */
   variant?: 'default' | 'inverse';
   /** Default: overlay. */
-  surface?: 'overlay' | 'glass';
+  surface?: 'overlay' | 'glass-subtle' | 'glass' | 'glass-strong';
   /** Default: 5000. */
   duration?: number;
   /** Extra classes per part, e.g. { root: "...", label: "..." }. */
@@ -199,7 +223,7 @@ export interface AlertProps {
   color?: 'primary' | 'secondary' | 'accent' | 'neutral' | 'success' | 'warning' | 'error' | 'info';
   /** Default: soft. */
   variant?: 'soft' | 'outline' | 'solid';
-  surface?: 'glass';
+  surface?: 'glass-subtle' | 'glass' | 'glass-strong';
   /** Default: false. */
   dismissible?: boolean;
   /** Extra classes per part, e.g. { root: "...", label: "..." }. */
@@ -294,7 +318,7 @@ export interface TableProps {
   /** Default: true. */
   stickyHeader?: boolean;
   /** Default: default. */
-  surface?: 'default' | 'glass';
+  surface?: 'default' | 'glass-subtle' | 'glass' | 'glass-strong';
   /** Extra classes per part, e.g. { root: "...", label: "..." }. */
   classes?: Partial<Record<string, string>>;
 }
@@ -359,7 +383,7 @@ export interface NavbarProps {
   /** Default: bar. */
   layout?: 'bar' | 'island';
   /** Default: default. */
-  surface?: 'default' | 'glass';
+  surface?: 'default' | 'glass-subtle' | 'glass' | 'glass-strong';
   /** Default: true. */
   sticky?: boolean;
   /** Extra classes per part, e.g. { root: "...", label: "..." }. */

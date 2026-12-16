@@ -167,6 +167,9 @@
     "primary-text": {
       "$value": "{color.neutral-text}"
     },
+    "primary-text-glass": {
+      "$value": "{color.neutral-text-glass}"
+    },
     "primary-border": {
       "$value": "{color.neutral-border}"
     }

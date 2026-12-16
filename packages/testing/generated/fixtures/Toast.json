@@ -188,12 +188,34 @@
       "content": null
     },
     {
+      "id": "variant=default surface=glass-subtle state=default",
+      "props": {
+        "title": "Listing saved",
+        "description": "Cedarwood Estates is live now.",
+        "variant": "default",
+        "surface": "glass-subtle"
+      },
+      "state": "default",
+      "content": null
+    },
+    {
       "id": "variant=default surface=glass state=default",
       "props": {
         "title": "Listing saved",
         "description": "Cedarwood Estates is live now.",
         "variant": "default",
         "surface": "glass"
+      },
+      "state": "default",
+      "content": null
+    },
+    {
+      "id": "variant=default surface=glass-strong state=default",
+      "props": {
+        "title": "Listing saved",
+        "description": "Cedarwood Estates is live now.",
+        "variant": "default",
+        "surface": "glass-strong"
       },
       "state": "default",
       "content": null

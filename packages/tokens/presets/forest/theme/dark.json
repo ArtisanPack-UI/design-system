@@ -6,6 +6,27 @@
         "components": [0.23, 0.01, 151.88],
         "alpha": 0.8
       }
+    },
+    "glass-subtle": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.23, 0.01, 151.88],
+        "alpha": 0.62
+      }
+    },
+    "glass-strong": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.23, 0.01, 151.88],
+        "alpha": 0.88
+      }
+    }
+  },
+  "backdrop-scrim": {
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.12, 0.01, 151.88],
+      "alpha": 0.45
     }
   }
 }

@@ -40,6 +40,30 @@
         "alpha": 0.6
       },
       "$description": "Edge of a glass surface. A light rim in both themes so the pane reads over busy backdrops."
+    },
+    "glass-subtle": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.99, 0.006, 250],
+        "alpha": 0.72
+      },
+      "$description": "Glass for chrome over imagery: sidebar, header, tab bar. The most see-through level; pair it with --apui-backdrop-scrim over a photo. 72% in light, so muted text holds 4.5:1 on an inset over any spot under the scrim."
+    },
+    "glass-strong": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.99, 0.006, 250],
+        "alpha": 0.88
+      },
+      "$description": "Glass for overlays over imagery: menus, dialogs, sheets, Spotlight. Blurs with --apui-surface-glass-blur-lg."
+    },
+    "glass-inset": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.23, 0.01, 250],
+        "alpha": 0.05
+      },
+      "$description": "A well on any glass level (input, search, segmented track) in place of --apui-surface-sunken, which reads as a hole on glass. The glass rule swaps it in."
     }
   },
   "text": {
@@ -82,6 +106,10 @@
     "strong": {
       "$value": "{gray.700}",
       "$description": "Hover outline on controls, selected row edge, active tab underline."
+    },
+    "default-glass": {
+      "$value": "{gray.600}",
+      "$description": "Control edges on any glass level, swapped in for --apui-border-default by the glass rule. 3:1 or better over any spot under the scrim."
     },
     "soft-edge-width": {
       "$type": "dimension",
@@ -130,6 +158,15 @@
       "alpha": 0.4
     },
     "$description": "Behind Dialog and drawers."
+  },
+  "backdrop-scrim": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.97, 0.006, 250],
+      "alpha": 0.45
+    },
+    "$description": "Laid over a photo or other imagery behind glass, so the glass levels hold their contrast. 45% is the floor the contrast tests measure; go up to 58% for busier imagery. None in high-contrast."
   },
   "selected": {
     "$type": "color",
@@ -196,6 +233,45 @@
         "hex": "#74c163"
       },
       "$description": "Categorical series 6 (green)."
+    },
+    "1-glass": {
+      "$value": "{chart.1}",
+      "$description": "Series 1 on any glass level, swapped in for --apui-chart-1 by the glass rule. 3:1 or better over any spot under the scrim."
+    },
+    "2-glass": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0, 0.4667, 0.4196],
+        "alpha": 1,
+        "hex": "#00776b"
+      },
+      "$description": "Series 2 on any glass level, swapped in for --apui-chart-2 by the glass rule. 3:1 or better over any spot under the scrim."
+    },
+    "3-glass": {
+      "$value": "{chart.3}",
+      "$description": "Series 3 on any glass level, swapped in for --apui-chart-3 by the glass rule. 3:1 or better over any spot under the scrim."
+    },
+    "4-glass": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.5922, 0.3529, 0],
+        "alpha": 1,
+        "hex": "#975a00"
+      },
+      "$description": "Series 4 on any glass level, swapped in for --apui-chart-4 by the glass rule. 3:1 or better over any spot under the scrim."
+    },
+    "5-glass": {
+      "$value": "{chart.5}",
+      "$description": "Series 5 on any glass level, swapped in for --apui-chart-5 by the glass rule. 3:1 or better over any spot under the scrim."
+    },
+    "6-glass": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1686, 0.4706, 0.0824],
+        "alpha": 1,
+        "hex": "#2b7815"
+      },
+      "$description": "Series 6 on any glass level, swapped in for --apui-chart-6 by the glass rule. 3:1 or better over any spot under the scrim."
     },
     "$type": "color",
     "grid": {
@@ -344,6 +420,10 @@
       "$value": "{steel.700}",
       "$description": "Text in the outline, ghost and link variants, and colored values (deltas, status text). 4.5:1 or better on every surface."
     },
+    "primary-text-glass": {
+      "$value": "{steel.800}",
+      "$description": "Role text on any glass level, swapped in for --apui-color-primary-text by the glass rule. 4.5:1 or better over any spot under the scrim."
+    },
     "secondary": {
       "$value": "{slate.600}",
       "$description": "Secondary actions that still need weight. Slate by default so it never competes with primary. Fill of the solid variant (Button, Badge, Toggle on, Checkbox checked when primary)."
@@ -371,6 +451,10 @@
     "secondary-text": {
       "$value": "{slate.700}",
       "$description": "Text in the outline, ghost and link variants, and colored values (deltas, status text). 4.5:1 or better on every surface."
+    },
+    "secondary-text-glass": {
+      "$value": "{slate.800}",
+      "$description": "Role text on any glass level, swapped in for --apui-color-secondary-text by the glass rule. 4.5:1 or better over any spot under the scrim."
     },
     "accent": {
       "$value": "{marigold.300}",
@@ -400,6 +484,14 @@
       "$value": "{marigold.700}",
       "$description": "Text in the outline, ghost and link variants, and colored values (deltas, status text). 4.5:1 or better on every surface."
     },
+    "accent-text-glass": {
+      "$value": "{marigold.800}",
+      "$description": "Role text on any glass level, swapped in for --apui-color-accent-text by the glass rule. 4.5:1 or better over any spot under the scrim."
+    },
+    "accent-text-glass-subtle": {
+      "$value": "{color.accent-text-glass}",
+      "$description": "Status and accent text on --apui-surface-glass-subtle. The same as on the other levels in light."
+    },
     "neutral": {
       "$value": "{gray.900}",
       "$description": "Ink-colored actions and chrome. A solid neutral button is the quiet alternative to primary. Fill of the solid variant (Button, Badge, Toggle on, Checkbox checked when primary)."
@@ -427,6 +519,10 @@
     "neutral-text": {
       "$value": "{gray.700}",
       "$description": "Text in the outline, ghost and link variants, and colored values (deltas, status text). 4.5:1 or better on every surface."
+    },
+    "neutral-text-glass": {
+      "$value": "{gray.800}",
+      "$description": "Role text on any glass level, swapped in for --apui-color-neutral-text by the glass rule. 4.5:1 or better over any spot under the scrim."
     },
     "success": {
       "$value": "{green.600}",
@@ -456,6 +552,14 @@
       "$value": "{green.700}",
       "$description": "Text in the outline, ghost and link variants, and colored values (deltas, status text). 4.5:1 or better on every surface."
     },
+    "success-text-glass": {
+      "$value": "{green.800}",
+      "$description": "Role text on any glass level, swapped in for --apui-color-success-text by the glass rule. 4.5:1 or better over any spot under the scrim."
+    },
+    "success-text-glass-subtle": {
+      "$value": "{color.success-text-glass}",
+      "$description": "Status and accent text on --apui-surface-glass-subtle. The same as on the other levels in light."
+    },
     "warning": {
       "$value": "{orange.300}",
       "$description": "Needs attention, pending, low stock. Fill of the solid variant (Button, Badge, Toggle on, Checkbox checked when primary). Below 3:1 against canvas in light, so solid accent and warning carry a 1px edge in their -edge color."
@@ -483,6 +587,14 @@
     "warning-text": {
       "$value": "{orange.700}",
       "$description": "Text in the outline, ghost and link variants, and colored values (deltas, status text). 4.5:1 or better on every surface."
+    },
+    "warning-text-glass": {
+      "$value": "{orange.800}",
+      "$description": "Role text on any glass level, swapped in for --apui-color-warning-text by the glass rule. 4.5:1 or better over any spot under the scrim."
+    },
+    "warning-text-glass-subtle": {
+      "$value": "{color.warning-text-glass}",
+      "$description": "Status and accent text on --apui-surface-glass-subtle. The same as on the other levels in light."
     },
     "error": {
       "$value": "{red.600}",
@@ -512,6 +624,14 @@
       "$value": "{red.600}",
       "$description": "Text in the outline, ghost and link variants, and colored values (deltas, status text). 4.5:1 or better on every surface."
     },
+    "error-text-glass": {
+      "$value": "{red.800}",
+      "$description": "Role text on any glass level, swapped in for --apui-color-error-text by the glass rule. 4.5:1 or better over any spot under the scrim."
+    },
+    "error-text-glass-subtle": {
+      "$value": "{color.error-text-glass}",
+      "$description": "Status and accent text on --apui-surface-glass-subtle. The same as on the other levels in light."
+    },
     "info": {
       "$value": "{cyan.600}",
       "$description": "Neutral information, tips, new. Fill of the solid variant (Button, Badge, Toggle on, Checkbox checked when primary)."
@@ -539,6 +659,14 @@
     "info-text": {
       "$value": "{cyan.700}",
       "$description": "Text in the outline, ghost and link variants, and colored values (deltas, status text). 4.5:1 or better on every surface."
+    },
+    "info-text-glass": {
+      "$value": "{cyan.800}",
+      "$description": "Role text on any glass level, swapped in for --apui-color-info-text by the glass rule. 4.5:1 or better over any spot under the scrim."
+    },
+    "info-text-glass-subtle": {
+      "$value": "{color.info-text-glass}",
+      "$description": "Status and accent text on --apui-surface-glass-subtle. The same as on the other levels in light."
     }
   },
   "elevation": {

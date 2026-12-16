@@ -40,6 +40,9 @@
         "alpha": 1,
         "hex": "#1f53b8"
       }
+    },
+    "primary-text-glass": {
+      "$value": "{color.primary-text}"
     }
   },
   "focus-ring": {
