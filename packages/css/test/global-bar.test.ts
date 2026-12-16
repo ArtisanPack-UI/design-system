@@ -105,7 +105,7 @@ const BAR = `
         <div id="list" data-scope="global-bar" data-part="filterList">
           ${chip('country', 'Country', 'United States')}
           ${chip('device', 'Device', 'Mobile', 'data-added')}
-          ${chip('page', 'Page', '/docs', 'data-overflow')}
+          ${chip('page', 'Page', '/docs', 'data-overflow hidden')}
           <div id="more" data-scope="global-bar" data-part="more" data-count="1">
             <button id="more-trigger" type="button" data-scope="global-bar" data-part="moreTrigger" aria-label="Show 1 more filters"><span data-scope="global-bar" data-part="moreLabel">+1 more</span></button>
           </div>
@@ -119,7 +119,7 @@ const BAR = `
       <button id="mode-action" type="button" data-scope="global-bar" data-part="modeAction">Exclude bots</button>
     </div>
     <ul id="overflow" data-scope="global-bar" data-part="overflowList">
-      <li id="o-country" data-scope="global-bar" data-part="overflowItem" data-key="country">Country</li>
+      <li id="o-country" data-scope="global-bar" data-part="overflowItem" data-key="country" hidden>Country</li>
       <li id="o-page" data-scope="global-bar" data-part="overflowItem" data-key="page" data-overflow>Page</li>
     </ul>
   </div>`;
@@ -191,7 +191,7 @@ describe('GlobalBar', () => {
     await page.close();
   });
 
-  it('hides folded chips in the row, shows them in the overflow list, and rings a new chip', async () => {
+  it('hides folded chips in the row through `hidden`, shows them in the overflow list, and rings a new chip', async () => {
     const page = await open(BAR);
     expect(await style(page, '#f-page', 'display')).toBe('none');
     expect(await style(page, '#o-page', 'display')).not.toBe('none');
@@ -199,6 +199,11 @@ describe('GlobalBar', () => {
     expect(await style(page, '#more', 'display')).not.toBe('none');
     expect(await style(page, '#f-device', 'outline-style')).toBe('solid');
     expect(await style(page, '#f-country', 'outline-style')).toBe('none');
+    // Only `hidden` hides (D-012): data-overflow alone styles nothing away.
+    await page.$eval('#f-page', (el) => el.removeAttribute('hidden'));
+    expect(await style(page, '#f-page', 'display')).not.toBe('none');
+    await page.$eval('#more', (el) => el.setAttribute('hidden', ''));
+    expect(await style(page, '#more', 'display')).toBe('none');
     await page.close();
   });
 

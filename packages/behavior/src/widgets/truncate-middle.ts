@@ -2,16 +2,17 @@
  * TruncateMiddle's controller (#182, G38, D-083). The component renders
  *
  *   <span class="apui-truncate-middle" data-scope="truncate-middle" data-part="root" data-kind="path" dir="ltr">
- *     <span data-scope="truncate-middle" data-part="label">/blog/2026/11/how-we-measure-engaged-time-without-cookies</span>
+ *     <span class="apui-sr-only" data-scope="truncate-middle" data-part="label">/blog/2026/11/how-we-measure-engaged-time-without-cookies</span>
  *     <span data-scope="truncate-middle" data-part="start" aria-hidden="true">/blog/2026/11/how-we-measure-engaged-time</span><span
  *           data-scope="truncate-middle" data-part="end" aria-hidden="true">-without-cookies</span>
  *     <span class="apui-tooltip" data-scope="truncate-middle" data-part="tooltip" aria-hidden="true" hidden></span>
  *   </span>
  *
- * and the CSS ellipsizes `start`. The visually hidden `label` is the
- * accessible name, once: start and end are flex items, which a name computed
- * from content would read with a space between them. This controller
- * notices when the start is cut:
+ * and the CSS ellipsizes `start`. The `label` is visually hidden by the
+ * `apui-sr-only` utility in the markup, so it stays hidden in headless mode
+ * (D-012). It is the accessible name, once: start and end are flex items,
+ * which a name computed from content would read with a space between them.
+ * This controller notices when the start is cut:
  *
  * - it sets `data-truncated` on the root, and dispatches a bubbling
  *   `truncated-change` with `{ truncated }` when that changes;

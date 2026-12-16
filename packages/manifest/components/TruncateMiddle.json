@@ -79,7 +79,7 @@
     {
       "name": "label",
       "element": "span",
-      "description": "The whole value, visually hidden and left out of a selection: the accessible name, once."
+      "description": "The whole value, visually hidden and left out of a selection: the accessible name, once. Carries the apui-sr-only class, so it stays hidden in headless mode too (D-012)."
     },
     {
       "name": "start",

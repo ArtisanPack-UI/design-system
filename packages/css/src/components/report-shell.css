@@ -4,7 +4,7 @@
  * parts (skip-link, sidebar, brand, footer, main, content). ReportShell's
  * own parts, scoped report-shell: mobile-bar (the top bar under 48rem:
  * nav-trigger, title and its actions), global-bar (the GlobalBar's slot),
- * busy (inside global-bar: a Progress line while refreshing), notice (one page-level Alert,
+ * busy (inside global-bar: a Progress line, `hidden` unless refreshing), notice (one page-level Alert,
  * such as "Still processing"), page-header (the PageHeader's slot), credit
  * ("Provided by artisanpack-ui/forms"), nav (the embedded mode's underline
  * links, with utility at its end), state (the page's empty or error state)
@@ -78,7 +78,8 @@
     border-radius: var(--apui-radius-full);
   }
 
-  .apui-report-shell:not([data-state='refreshing']) [data-scope='report-shell'][data-part='busy'] {
+  /* The stacks render the busy line with `hidden` unless refreshing (D-012). */
+  [data-scope='report-shell'][data-part='busy'][hidden] {
     display: none;
   }
 

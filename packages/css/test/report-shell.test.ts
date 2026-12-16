@@ -13,8 +13,8 @@ import { chromium, type Browser, type Page } from 'playwright';
 
 import { bundle } from '../build.mjs';
 
-// Until index.css imports them, add the two stylesheets after the bundle.
-const own = ['announcer', 'report-shell']
+// Until index.css imports it, add the stylesheet after the bundle.
+const own = ['report-shell']
   .map((name) => join(__dirname, '../src/components', `${name}.css`))
   .map((file) => readFileSync(file, 'utf8'));
 const full = bundle();
@@ -64,7 +64,7 @@ const shell = (state = 'ready') => `
   </aside>
   <main data-scope="app-shell" data-part="main">
     <header id="mobile" data-scope="report-shell" data-part="mobile-bar"><button data-scope="report-shell" data-part="nav-trigger" aria-label="Open navigation">≡</button><span data-scope="report-shell" data-part="title">Overview</span></header>
-    <div id="bar" data-scope="report-shell" data-part="global-bar"><div style="block-size: 48px"></div><div id="busy" data-scope="report-shell" data-part="busy"><div class="apui-progress" data-indeterminate role="progressbar" aria-label="Report updating"><div data-scope="progress" data-part="track"><div data-scope="progress" data-part="bar"></div></div></div></div></div>
+    <div id="bar" data-scope="report-shell" data-part="global-bar"><div style="block-size: 48px"></div><div id="busy" data-scope="report-shell" data-part="busy"${state === 'refreshing' ? '' : ' hidden'}><div class="apui-progress" data-indeterminate role="progressbar" aria-label="Report updating"><div data-scope="progress" data-part="track"><div data-scope="progress" data-part="bar"></div></div></div></div></div>
     <div id="header" data-scope="report-shell" data-part="page-header" style="block-size: 40px"></div>
     <p id="credit" data-scope="report-shell" data-part="credit">Provided by artisanpack-ui/forms</p>
     <div id="content" data-scope="app-shell" data-part="content" style="block-size: 200px"></div>

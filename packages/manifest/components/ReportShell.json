@@ -237,7 +237,7 @@
     {
       "name": "busy",
       "element": "div",
-      "description": "While refreshing: an indeterminate Progress, 3px, named with busyLabel, inside the globalBar part after the bar. It hangs in the middle of the gap under the bar, so it takes no room and nothing moves when it shows.",
+      "description": "While refreshing: an indeterminate Progress, 3px, named with busyLabel, inside the globalBar part after the bar. Rendered with hidden in every other state (or left out), so headless mode drops it too. It hangs in the middle of the gap under the bar, so it takes no room and nothing moves when it shows.",
       "fixture": {
         "state": "refreshing"
       }

@@ -199,7 +199,7 @@
     {
       "name": "linkPanel",
       "element": "div",
-      "description": "Copy link's fallback when the clipboard can't be used: a panel under the button with the URL in a read-only field, selected. data-state is open or closed."
+      "description": "Copy link's fallback when the clipboard can't be used: a panel under the button with the URL in a read-only field, selected. data-state is open or closed; rendered with hidden while closed, which the controller toggles with data-state."
     },
     {
       "name": "linkInput",
@@ -224,7 +224,7 @@
     {
       "name": "filter",
       "element": "div",
-      "description": "One filter, with data-key: a FilterChip (always active) whose trigger reads dimension, operator and value and edits the filter, and whose clear button is named \"Remove filter: Country is United States\". data-overflow while it's folded into the more chip; data-added for 2 seconds after it's added."
+      "description": "One filter, with data-key: a FilterChip (always active) whose trigger reads dimension, operator and value and edits the filter, and whose clear button is named \"Remove filter: Country is United States\". data-overflow and hidden while it's folded into the more chip (the controller sets both); data-added for 2 seconds after it's added."
     },
     {
       "name": "filterDimension",
@@ -244,7 +244,7 @@
     {
       "name": "more",
       "element": "div",
-      "description": "The \"+N more\" chip, shown while chips are folded into it (data-count)."
+      "description": "The \"+N more\" chip, shown while chips are folded into it (data-count). Rendered with hidden; the controller removes it while data-count is set."
     },
     {
       "name": "moreTrigger",
@@ -264,7 +264,7 @@
     {
       "name": "overflowItem",
       "element": "li",
-      "description": "A filter's chip in the Popover, still removable, with the same data-key as its filter. Shown only while that filter is folded (data-overflow)."
+      "description": "A filter's chip in the Popover, still removable, with the same data-key as its filter. Shown only while that filter is folded (data-overflow): rendered with hidden, which the controller removes while it's folded."
     },
     {
       "name": "addFilter",

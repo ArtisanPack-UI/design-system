@@ -8,6 +8,10 @@
  *     …
  *   </div>
  *
+ * Render the link panel, the more chip and every overflow item with
+ * `hidden`: the controller toggles it (and on folded row chips), so the
+ * markup carries the state in headless mode too (D-012).
+ *
  * The controller folds the chips into "+N more" again after each morph,
  * copies the link, and moves focus after a chip is removed. `markAdded(key)`
  * rings and focuses a chip the user just added; `announce(message)`

@@ -8,7 +8,7 @@ Root `.apui-truncate-middle`: an inline flex box, never wider than its container
 
 | Part | What it is |
 |---|---|
-| label | The whole value, visually hidden and left out of a selection: the accessible name, once |
+| label | The whole value, visually hidden (with the `apui-sr-only` class, so headless mode keeps it hidden) and left out of a selection: the accessible name, once |
 | start | The value up to the kept end, cut with an ellipsis. `aria-hidden` |
 | end | The kept end: the last path segment with its slash, or the last characters, or the last words of a title. `aria-hidden`; empty and not shown for a short value |
 | tooltip | The whole value in Tooltip's look (`.apui-tooltip`), `aria-hidden`, hidden until shown |

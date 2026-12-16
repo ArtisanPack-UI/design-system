@@ -5,7 +5,7 @@
  *
  *   <span class="apui-truncate-middle" data-scope="truncate-middle" data-part="root"
  *         data-kind="path" dir="ltr" x-data="apuiTruncateMiddle()">
- *     <span data-scope="truncate-middle" data-part="label">{{ $value }}</span><span
+ *     <span class="apui-sr-only" data-scope="truncate-middle" data-part="label">{{ $value }}</span><span
  *           data-scope="truncate-middle" data-part="start" aria-hidden="true">{{ $start }}</span><span
  *           data-scope="truncate-middle" data-part="end" aria-hidden="true">{{ $end }}</span>
  *     <span class="apui-tooltip" data-scope="truncate-middle" data-part="tooltip" aria-hidden="true" hidden></span>

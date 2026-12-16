@@ -9,6 +9,10 @@
  *   // after Add filter commits:
  *   bar.current?.markAdded('country:is');
  *
+ * Render the link panel, the more chip and every overflow item with
+ * `hidden`: the controller toggles it (and on folded row chips), so the
+ * markup carries the state in headless mode too (D-012).
+ *
  * The controller folds the chips again after every render (it observes the
  * root). It reads the latest `strings` and `url` each time it uses them, and
  * folds again when `strings` change, so the "+N more" text follows them.

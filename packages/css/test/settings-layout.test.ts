@@ -59,7 +59,7 @@ const layout = (state = 'dirty') => `
       <div class="apui-card" style="padding: 0 24px">${section('s1', 'Built-in events')}${section('s2', 'Query parameters to keep')}</div>
       <div style="block-size: 1600px"></div>
     </div>
-    <div id="bar" data-scope="settings-layout" data-part="save-bar" role="region" aria-label="Unsaved changes" data-state="${state}" data-changes="2" data-errors="0">
+    <div id="bar" data-scope="settings-layout" data-part="save-bar" role="region" aria-label="Unsaved changes" data-state="${state}" data-changes="2" data-errors="0"${state === 'clean' ? ' hidden' : ''}>
       <span data-scope="settings-layout" data-part="save-bar-icon"><svg viewBox="0 0 24 24"></svg></span>
       <span id="status" data-scope="settings-layout" data-part="save-bar-status">2 unsaved changes</span>
       <span data-scope="settings-layout" data-part="save-bar-actions">
@@ -120,11 +120,45 @@ describe('SettingsLayout', () => {
     await page.close();
   });
 
-  it('hides the save bar while clean', async () => {
+  it('hides the save bar while clean, through the `hidden` the markup carries (D-012)', async () => {
     const page = await open(layout('clean'));
     expect(await style(page, '#bar', 'display')).toBe('none');
+    // The state alone doesn't hide it: headless mode has no component CSS.
+    await page.$eval('#bar', (el) => el.removeAttribute('hidden'));
+    expect(await style(page, '#bar', 'display')).toBe('flex');
     await page.close();
   });
+
+  for (const [width, height] of [
+    [400, 700],
+    [1200, 600],
+  ] as const) {
+    it(`keeps a focused field clear of the stuck save bar at ${width}×${height}, without JavaScript`, async () => {
+      const fields = Array.from(
+        { length: 40 },
+        (_, i) => `<label style="display: block">Field ${i + 1} <input id="f${i}"></label>`,
+      ).join('');
+      const page = await browser.newPage({ viewport: { width, height } });
+      await page.setContent(
+        `<!doctype html><html data-theme="light"><head><style>${apui}</style></head><body style="margin: 0">${layout('dirty').replace('<div style="block-size: 1600px"></div>', fields)}</body></html>`,
+      );
+      await page.focus('#f0');
+      for (let i = 1; i < 40; i += 1) {
+        await page.keyboard.press('Tab');
+        const { bottom, barTop, id } = await page.evaluate(() => {
+          const el = document.activeElement as HTMLElement;
+          return {
+            id: el.id,
+            bottom: el.getBoundingClientRect().bottom,
+            barTop: document.getElementById('bar')!.getBoundingClientRect().top,
+          };
+        });
+        expect(id).toBe(`f${i}`);
+        expect(bottom).toBeLessThanOrEqual(barTop + 0.5);
+      }
+      await page.close();
+    });
+  }
 
   it('keeps the save bar at the bottom of the viewport while dirty', async () => {
     const page = await open(layout('invalid'));
