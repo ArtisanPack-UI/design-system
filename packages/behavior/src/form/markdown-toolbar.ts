@@ -295,8 +295,11 @@ const WORD = /[\p{L}\p{N}_]/u;
 interface InlineWrap {
   /** The size of the markers just outside `start`…`end`, or 0. */
   around(value: string, start: number, end: number): number;
-  /** The size of the markers at both ends of `text`, or 0. */
-  inside(text: string): number;
+  /**
+   * The size of the markers at both ends of `text`, or 0. `before` and
+   * `after` are the characters just outside it ('' at a line's edge).
+   */
+  inside(text: string, before?: string, after?: string): number;
   /** The marker to add between the characters `before` and `after`. */
   marker(before: string, after: string): string;
 }
@@ -311,16 +314,33 @@ const BOLD: InlineWrap = {
 /**
  * Italic is `_text_`, except next to a letter or digit: CommonMark doesn't
  * let `_` open or close inside a word, so `foo*bar*` uses `*`. Either one
- * comes off again; an odd run of `*` is italic, an even one bold.
+ * comes off again; an odd run of `*` is italic, an even one bold. A `_`
+ * counts as a marker only when it isn't inside a word (`foo_bar_baz`,
+ * `__init__`), so unwrapping never deletes part of the text.
  */
 const ITALIC: InlineWrap = {
   around(value, start, end) {
-    if (value[start - 1] === '_' && value[end] === '_') return 1;
+    if (
+      value[start - 1] === '_' &&
+      value[end] === '_' &&
+      !WORD.test(value[start - 2] ?? '') &&
+      !WORD.test(value[end + 1] ?? '')
+    ) {
+      return 1;
+    }
     return runOf('*', value, start, -1) % 2 === 1 && runOf('*', value, end, 1) % 2 === 1 ? 1 : 0;
   },
-  inside(text) {
+  inside(text, before = '', after = '') {
     if (text.length < 2) return 0;
-    if (text.startsWith('_') && text.endsWith('_')) return 1;
+    if (text.startsWith('_') && text.endsWith('_')) {
+      return text.length > 2 &&
+        text[1] !== '_' &&
+        text[text.length - 2] !== '_' &&
+        !WORD.test(before) &&
+        !WORD.test(after)
+        ? 1
+        : 0;
+    }
     const lead = runOf('*', text, 0, 1);
     if (lead === text.length) return 0;
     return lead % 2 === 1 && runOf('*', text, text.length, -1) % 2 === 1 ? 1 : 0;
@@ -462,11 +482,11 @@ function multiLineInlineEdit(
   });
   const remove = segments
     .filter((segment) => segment.inner !== '')
-    .every(({ inner }) => wrap.inside(inner) > 0);
+    .every(({ inner, before, after }) => wrap.inside(inner, before, after) > 0);
   const text = segments
     .map(({ prefix, lead, trail, inner, before, after }) => {
       if (inner === '') return `${prefix}${lead}${trail}`;
-      const size = wrap.inside(inner);
+      const size = wrap.inside(inner, before, after);
       const marker = wrap.marker(before, after);
       const body = remove ? inner.slice(size, inner.length - size) : `${marker}${inner}${marker}`;
       return `${prefix}${lead}${body}${trail}`;
@@ -491,7 +511,7 @@ function inlineEdit(value: string, start: number, end: number, wrap: InlineWrap)
     };
   }
   // The selection holds the markers: |**bold**|.
-  const inside = wrap.inside(selected);
+  const inside = wrap.inside(selected, value[start - 1] ?? '', value[end] ?? '');
   if (inside > 0) {
     const text = selected.slice(inside, selected.length - inside);
     return { from: start, to: end, text, selectionStart: start, selectionEnd: start + text.length };
