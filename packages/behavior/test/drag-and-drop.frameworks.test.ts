@@ -85,7 +85,8 @@ describe.each(['react', 'vue'] as const)('drag-and-drop adapter (%s)', (stack) =
     const card = page.locator('[data-test="todo"] li').first();
     expect(await card.getAttribute('data-drag-item')).toBe('');
     expect(await card.getAttribute('data-drag-id')).toBe('1');
-    expect(await card.getAttribute('role')).toBe('button');
+    // A list item keeps its native role (decision 4 of the 1.1 review).
+    expect(await card.getAttribute('role')).toBeNull();
     expect(await card.getAttribute('tabindex')).toBe('0');
     expect(await card.getAttribute('aria-describedby')).toMatch(/^ldd-instructions-\d+$/);
     expect(await page.locator('[data-test="done"]').getAttribute('data-drag-group')).toBe('board');

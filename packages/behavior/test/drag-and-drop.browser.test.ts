@@ -131,7 +131,8 @@ describe('drag and drop: uncontrolled (the Livewire path)', () => {
     const { page, errors } = await open();
     expect(await page.getAttribute('#a', 'role')).toBe('group');
     expect(await page.getAttribute('#a', 'aria-label')).toBe('First');
-    expect(await page.getAttribute('#a li:first-child', 'role')).toBe('button');
+    // A list item keeps its native role, so the list keeps its items.
+    expect(await page.getAttribute('#a li:first-child', 'role')).toBeNull();
     expect(await page.getAttribute('#a li:first-child', 'tabindex')).toBe('0');
     const described = await page.getAttribute('#a li:first-child', 'aria-describedby');
     expect(described).toMatch(/^ldd-instructions-\d+$/);
@@ -245,6 +246,35 @@ describe('drag and drop: uncontrolled (the Livewire path)', () => {
       toContext: 'b',
     });
     expect(await announced(page)).toBe('One moved back to First, position 1 of 3.');
+  });
+});
+
+describe('the drag ghost', () => {
+  it("doesn't uncheck a form-less radio in the item it copies", async () => {
+    const radio = (id: number, checked: boolean) =>
+      `<li data-id="${id}" data-drag-label="Card ${id}" style="height:30px;margin:0;background:#ddd">
+        <input type="radio" name="priority-${id}" value="high" ${checked ? 'checked' : ''}>
+        <input type="radio" name="priority-${id}" value="low" ${checked ? '' : 'checked'}>
+      </li>`;
+    const { page } = await open({
+      body: `<ul id="a" data-label="First" style="list-style:none;margin:0;padding:8px;width:180px">${radio(1, true)}${radio(2, false)}${radio(3, true)}</ul><ul id="b" data-label="Second" style="list-style:none;margin:0;padding:8px;min-height:40px;width:180px"></ul>`,
+    });
+    const three = await center(page, '#a li:nth-child(3)');
+    await drag(page, '#a li:first-child', { x: three.x, y: three.box.y + three.box.height - 2 });
+    expect(await page.locator('[data-drag-ghost]').count()).toBe(1);
+    expect(
+      await page.$$eval('[data-drag-ghost] input', (els) =>
+        els.every((el) => !el.hasAttribute('name') && (el as HTMLInputElement).disabled),
+      ),
+    ).toBe(true);
+    await page.mouse.up();
+    await settle(page);
+    expect(
+      await page.$eval(
+        '#a [data-id="1"] input[value="high"]',
+        (el) => (el as HTMLInputElement).checked,
+      ),
+    ).toBe(true);
   });
 });
 
@@ -384,6 +414,22 @@ describe('drag and drop: right to left', () => {
     await focusAndPress(page, '#a li:first-child', 'Space', 'ArrowLeft');
     expect(await order(page, 'a')).toEqual([2, 1, 3]);
     await page.keyboard.press('ArrowRight');
+    await settle(page);
+    expect(await order(page, 'a')).toEqual([1, 2, 3]);
+    await page.keyboard.press('Escape');
+  });
+
+  it('follows a column-reverse list with the up and down arrows', async () => {
+    const { page } = await open();
+    await page.evaluate(() => {
+      const list = document.querySelector('#a') as HTMLElement;
+      list.style.display = 'flex';
+      list.style.flexDirection = 'column-reverse';
+    });
+    // Item 1 is drawn at the bottom; ArrowUp moves it up the screen, later in the DOM.
+    await focusAndPress(page, '#a li:first-child', 'Space', 'ArrowUp');
+    expect(await order(page, 'a')).toEqual([2, 1, 3]);
+    await page.keyboard.press('ArrowDown');
     await settle(page);
     expect(await order(page, 'a')).toEqual([1, 2, 3]);
     await page.keyboard.press('Escape');

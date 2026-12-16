@@ -21,9 +21,10 @@
  * `onDrop` (`drag:drop`) is where a drop can still be refused.
  *
  * The props carry the same data attributes the Alpine directives put on the
- * page (`data-drag-context`, `data-drag-item`, `data-drag-id`, …), a role and
- * a tab stop; the engine adds `aria-describedby` (the instructions) once the
- * element mounts.
+ * page (`data-drag-context`, `data-drag-item`, `data-drag-id`, …) and a tab
+ * stop; the engine adds `aria-describedby` (the instructions) once the
+ * element mounts, and `role="button"` to an item that isn't a list item (a
+ * `<li>` keeps its role, so the list keeps its items).
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, type RefCallback } from 'react';
 
@@ -77,7 +78,6 @@ export interface DragItemOptions {
 /** The props {@link useDragItem} returns; spread them on the item. */
 export interface DragItemProps<T extends HTMLElement = HTMLElement> {
   ref: RefCallback<T>;
-  role: 'button';
   tabIndex: 0;
   'data-drag-item': '';
   'data-drag-id': string;
@@ -184,7 +184,6 @@ function itemProps<T extends HTMLElement>(
 ): DragItemProps<T> {
   return {
     ref,
-    role: 'button',
     tabIndex: 0,
     'data-drag-item': '',
     'data-drag-id': String(id),
@@ -271,12 +270,21 @@ export function useDragItems<T extends HTMLElement = HTMLElement>(): (
         id,
         element: null,
         cleanup: null,
+        // React detaches a ref (null) before attaching it again in the same
+        // commit: a move between two lists sharing this hook, or Strict
+        // Mode's replay. Attaching puts the entry back, and detaching deletes
+        // only this entry, never a newer one for the same id, so the ref
+        // stays stable and the item isn't re-registered on every render.
         ref: (element: T | null) => {
-          created.cleanup?.({ removing: true });
+          created.cleanup?.({ removing: element === null });
           created.cleanup = null;
           created.element = element;
-          if (element) created.cleanup = registerDragItem(element, id);
-          else entries.current.delete(key);
+          if (element) {
+            entries.current.set(key, created);
+            created.cleanup = registerDragItem(element, id);
+          } else if (entries.current.get(key) === created) {
+            entries.current.delete(key);
+          }
         },
       };
       entry = created;

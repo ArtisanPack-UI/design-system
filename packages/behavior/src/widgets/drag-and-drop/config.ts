@@ -35,7 +35,10 @@ export type DragMessages = Record<DragMessageKey, string>;
  * The key bindings (`KeyboardEvent.key` values), as a left-to-right vertical
  * list sees them. A horizontal list swaps the within-list and
  * between-container bindings, and right-to-left swaps the meaning of the
- * left and right arrows (D-057), so the keys follow what's on screen.
+ * left and right arrows (D-057), so the keys follow what's on screen. A
+ * vertical `column-reverse` list swaps `previous` and `next` the same way
+ * (the up arrow moves an item up the screen); `first` and `last` stay the
+ * list's logical first and last.
  */
 export const DRAG_KEYS = {
   grab: [' ', 'Enter'],

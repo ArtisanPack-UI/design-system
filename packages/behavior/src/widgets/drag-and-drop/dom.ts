@@ -9,6 +9,7 @@
  * `x-drag-item`. Options and ids an adapter registers are kept in weak maps
  * keyed by element, never on the element itself.
  */
+import { announceFrom } from '../announcer';
 import { dragSettings, formatDragMessage, type DragMessages } from './config';
 
 /** Matches drag contexts. */
@@ -82,6 +83,11 @@ const registeredContexts = new Set<HTMLElement>();
 const instructionIds = new Map<string, string>();
 let liveRegion: HTMLElement | null = null;
 let lastAnnouncement = '';
+/** A write waiting for a fresh region to settle. */
+let pendingWrite: ReturnType<typeof setTimeout> | undefined;
+
+/** How long a freshly created live region waits before its first text, in ms. */
+const FRESH_REGION_DELAY = 100;
 
 /** Keeps a context's options (or a getter, read on every use). */
 export function setContextSource(context: Element, source: OptionsSource | null): void {
@@ -93,6 +99,11 @@ export function setContextSource(context: Element, source: OptionsSource | null)
 export function setItemId(item: Element, id: DragId | null | undefined): void {
   if (id === undefined) itemIds.delete(item);
   else itemIds.set(item, id);
+}
+
+/** Whether an adapter registered the item (with `registerDragItem`) and hasn't undone it. */
+export function isRegisteredItem(item: Element): boolean {
+  return itemIds.has(item);
 }
 
 /** The context an item belongs to: the nearest one above it, never itself. */
@@ -335,7 +346,14 @@ const visuallyHidden: Partial<CSSStyleDeclaration> = {
   borderWidth: '0',
 };
 
-function getLiveRegion(): HTMLElement {
+/**
+ * The drag-and-drop engine's fallback live region, created (empty) when it
+ * doesn't exist yet or a `wire:navigate` body swap removed it. Registering a
+ * context or item and starting a DashboardGrid call it, so the region is on
+ * the page before the first message: a live region added together with its
+ * text is often not read. Returns the region.
+ */
+export function ensureDragLiveRegion(): HTMLElement {
   if (!liveRegion || !liveRegion.isConnected) {
     liveRegion = document.createElement('div');
     liveRegion.setAttribute('aria-live', 'polite');
@@ -344,27 +362,43 @@ function getLiveRegion(): HTMLElement {
     liveRegion.className = 'sr-only';
     Object.assign(liveRegion.style, visuallyHidden);
     document.body.appendChild(liveRegion);
+    lastAnnouncement = '';
   }
   return liveRegion;
 }
 
 /**
- * Speaks a message through the shared live region. Repeating the last
- * message toggles a trailing no-break space so screen readers say it again.
+ * Speaks a message. It goes to the page's Announcer first (D-073): a
+ * bubbling `announce` event from `from` (default `document.body`). Only
+ * when no Announcer heard it does it go into the engine's own live region.
+ * There, repeating the last message toggles a trailing space so screen
+ * readers say it again, and a region created just now gets its text a
+ * moment later, so the first message is read.
  */
 export function announce(
   message: string | null | undefined,
   priority: 'polite' | 'assertive' = 'polite',
+  from?: EventTarget | null,
 ): void {
   if (!message) return;
-  const region = getLiveRegion();
+  if (typeof document === 'undefined') return;
+  if (announceFrom(from ?? document.body, String(message), priority)) return;
+  const fresh = !liveRegion || !liveRegion.isConnected;
+  const region = ensureDragLiveRegion();
   let text = String(message);
   if (text === lastAnnouncement.replace(/ $/, '')) {
     text = lastAnnouncement.endsWith(' ') ? text : `${text} `;
   }
-  region.setAttribute('aria-live', priority);
-  region.textContent = text;
   lastAnnouncement = text;
+  const write = () => {
+    pendingWrite = undefined;
+    region.setAttribute('aria-live', priority);
+    region.textContent = text;
+  };
+  if (pendingWrite !== undefined) clearTimeout(pendingWrite);
+  if (fresh) pendingWrite = setTimeout(write, FRESH_REGION_DELAY);
+  else if (pendingWrite !== undefined) pendingWrite = setTimeout(write, FRESH_REGION_DELAY);
+  else write();
 }
 
 /** Announces a template for an item, described by `values`. */
@@ -423,12 +457,43 @@ export function unregisterContext(context: HTMLElement): void {
   context.removeAttribute('data-drag-context');
 }
 
-/** Makes an item focusable and points `aria-describedby` at the instructions. */
+/** The attributes `decorateItem` added to an item, so undoing it removes only those. */
+const addedAttributes = new WeakMap<Element, Set<string>>();
+
+/** Whether an item is a list item, which keeps its native role. */
+function isListItem(item: HTMLElement): boolean {
+  if (item.tagName === 'LI') return true;
+  const role = item.getAttribute('role');
+  if (role === 'listitem' || role === 'option') return true;
+  const parent = item.parentElement;
+  return (
+    !!parent &&
+    (parent.tagName === 'UL' ||
+      parent.tagName === 'OL' ||
+      parent.getAttribute('role') === 'list' ||
+      parent.getAttribute('role') === 'listbox')
+  );
+}
+
+/**
+ * Makes an item focusable and points `aria-describedby` at the instructions.
+ * An item that isn't in a list gets `role="button"`; a list item keeps its
+ * native role, so the list still has its items. Items with links or buttons
+ * inside should give the drag its own handle instead of the whole item.
+ */
 export function decorateItem(item: HTMLElement): void {
   const context = ownerContext(item);
   if (!context) return;
-  if (!item.hasAttribute('tabindex')) item.tabIndex = 0;
-  if (!item.hasAttribute('role')) item.setAttribute('role', 'button');
+  const added = addedAttributes.get(item) ?? new Set<string>();
+  if (!item.hasAttribute('tabindex')) {
+    item.tabIndex = 0;
+    added.add('tabindex');
+  }
+  if (!item.hasAttribute('role') && !isListItem(item)) {
+    item.setAttribute('role', 'button');
+    added.add('role');
+  }
+  addedAttributes.set(item, added);
   item.removeAttribute('aria-grabbed');
 
   const id = instructionsId(messagesFor(context).instructions);
@@ -439,9 +504,28 @@ export function decorateItem(item: HTMLElement): void {
   item.setAttribute('aria-describedby', tokens.join(' '));
 }
 
+/**
+ * Undoes `decorateItem`: removes the `tabindex` and `role` it added and the
+ * instructions from `aria-describedby`, keeping what the author wrote.
+ */
+export function undecorateItem(item: HTMLElement): void {
+  const added = addedAttributes.get(item);
+  addedAttributes.delete(item);
+  added?.forEach((name) => item.removeAttribute(name));
+  const described = item.getAttribute('aria-describedby');
+  if (described === null) return;
+  const tokens = described
+    .split(/\s+/)
+    .filter((token) => token && !token.startsWith(INSTRUCTIONS_PREFIX));
+  if (tokens.length > 0) item.setAttribute('aria-describedby', tokens.join(' '));
+  else item.removeAttribute('aria-describedby');
+}
+
 /** Re-applies decoration in a subtree, after a Livewire morph strips attributes. */
 export function rehydrate(root: Element | null | undefined): void {
   if (!root || typeof root.querySelectorAll !== 'function') return;
+  // A `wire:navigate` body swap removes the region: put it back before anything is said.
+  if (typeof document !== 'undefined' && document.body) ensureDragLiveRegion();
   registeredContexts.forEach((context) => {
     if (context.isConnected && root.contains(context)) decorateContext(context);
   });
@@ -455,6 +539,8 @@ export function rehydrate(root: Element | null | undefined): void {
 
 export function resetDom(): void {
   registeredContexts.clear();
+  if (pendingWrite !== undefined) clearTimeout(pendingWrite);
+  pendingWrite = undefined;
   liveRegion = null;
   lastAnnouncement = '';
   instructionIds.clear();

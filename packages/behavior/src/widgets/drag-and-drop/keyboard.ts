@@ -143,11 +143,17 @@ function onKeyDown(event: KeyboardEvent): void {
   // hit-testing does; between vertical lists, the left and right arrows
   // follow the text direction.
   const horizontal = contextOptions(context).orientation === 'horizontal';
-  const action = resolveAction(
+  let action = resolveAction(
     event.key,
     horizontal,
     horizontal ? isFlowReversed(context) : isRtl(context),
   );
+  // A vertical `column-reverse` list shows its first item at the bottom:
+  // the up and down arrows follow the screen. Home and End stay the logical
+  // first and last.
+  if (!horizontal && (action === 'previous' || action === 'next') && isFlowReversed(context)) {
+    action = action === 'previous' ? 'next' : 'previous';
+  }
 
   if (!current || current.item !== item) {
     if (action === 'grab' && !current) {

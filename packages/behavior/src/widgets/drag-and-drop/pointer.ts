@@ -99,6 +99,13 @@ function createGhost(item: HTMLElement, x: number, y: number): NonNullable<DragS
       }
     });
   });
+  // A cloned checked radio with the same name would uncheck the real one, and
+  // cloned controls could join the item's form: the ghost's are inert copies.
+  ghost.querySelectorAll('input, select, textarea, button').forEach((control) => {
+    control.removeAttribute('name');
+    control.removeAttribute('form');
+    control.setAttribute('disabled', '');
+  });
   ghost.setAttribute('aria-hidden', 'true');
   ghost.setAttribute('data-drag-ghost', '');
   ghost.removeAttribute('tabindex');
