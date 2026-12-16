@@ -20,7 +20,7 @@ The widths are the grid's own (a container query), not the window's, so a dashbo
 
 ## Sizes
 
-Widgets snap to sizes the app defines, smallest first. The defaults are S 3×2, M 4×4, L 6×4 and XL 12×4 (columns × rows). Each widget lists the sizes it supports; Shift and the arrow keys step through them, the resize handle snaps to the nearest, and the size chip shows the current one ("Medium").
+Widgets snap to sizes the app defines, smallest first. The defaults are S 3×2, M 4×4, L 6×4 and XL 12×4 (columns × rows). Each widget lists the sizes it supports; Shift and the arrow keys step through them, the resize handle snaps to the nearest, and the size chip shows the current one ("Medium"). The size chip is a button: clicking it steps to the next size, wrapping to the smallest.
 
 ## One stored layout
 
@@ -43,7 +43,8 @@ The app stores `{ id, x, y, w, h, size }` per widget, for the widest grid, `x` f
 
 - The grid is a list named by `label` ("Dashboard"); each widget a listitem named by its title. Widgets render in reading order, so the tab order follows the screen in every grid width.
 - Everything works without dragging. The grip is a button, "Move Revenue", described by the instructions. Space or Enter picks up and drops; the arrow keys move one cell (one place in a narrow grid); Shift and the arrow keys step through the sizes; Escape cancels; Delete removes a removable widget (one that shows its remove button). ArrowLeft and ArrowRight follow the text direction.
-- Every step is announced through the shared polite live region: "Revenue picked up, row 1, column 1.", "Revenue, row 2, column 1.", "Revenue, Large, 6 by 4.", "Revenue dropped, row 2, column 1.", "Revenue can't go further.", "Revenue is back where it was.", "Revenue removed." A narrow grid says "position 3 of 8".
+- Everything works with single clicks or taps too (WCAG 2.5.7), so touch screen readers can move and resize widgets: clicking the grip picks the widget up and a second click drops it, a click on the grid puts a held widget there, and clicking the size chip ("Change size of Revenue, now Medium") steps its size.
+- Every step is announced through the page's Announcer (D-073), or the drag-and-drop engine's polite live region when the page has none: "Revenue picked up, row 1, column 1.", "Revenue, row 2, column 1.", "Revenue, Large, 6 by 4.", "Revenue dropped, row 2, column 1.", "Revenue can't go further.", "Revenue is back where it was.", "Revenue removed." A narrow grid says "position 3 of 8".
 - Focus stays on the grip of the widget that moved, and moves to the next widget's grip after a removal.
 - Touch: a long-press picks a widget up, so a swipe still scrolls; the page auto-scrolls near its edges while dragging.
 - The grip, remove button and resize handle are at least 24px, 44px in comfortable density.
