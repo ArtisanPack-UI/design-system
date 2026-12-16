@@ -338,6 +338,14 @@ describe('combobox', () => {
       await page.close();
     });
 
+    it('read-only (#120): stays closed when asked to open at first', async () => {
+      const { page } = await open(tags("{ readOnly: true, open: true, value: ['fr'] }"));
+      await settle(page);
+      expect(await isOpen(page)).toBe(false);
+      expect(await data(page, '#cb', 'open')).toBe(false);
+      await page.close();
+    });
+
     it('stops at max and disables the other options', async () => {
       const { page } = await open(tags("{ max: 2, value: ['fr'] }"));
       await page.click('#cb-input');

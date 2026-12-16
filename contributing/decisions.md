@@ -1212,7 +1212,7 @@ The package tests repeat these in Chromium with Alpine's morph plugin, plus RTL 
 
 - **The width decides by default (#188).** `chartGeometry` estimates the longest x-axis label at 6.6 viewBox units a character (the 11px axis type at about 0.6em) plus an 8-unit gap, and divides by the distance between two categories (the bar slot, or the step between line points). The result, rounded up, is how many categories apart two labels must be. When it's 1, every label is kept, so short axes and the shared vectors don't change.
 - **`labelEvery` overrides it.** A whole number above 0 labels every nth category, such as 7 for weekly labels on a daily axis. Anything else is ignored. Apps know their axis's rhythm (weeks, months) better than a width estimate does, and the width alone can't pick a calendar-friendly step.
-- **First and last always.** `categories` keeps the first label, every nth after it, and the last. A kept label closer to the last than the width allows (or than `labelEvery`, if that's smaller) is dropped, so the last label never collides with the one before it.
+- **First and last always.** `categories` keeps the first label, every nth after it, and the last. A kept label closer to the last than the width allows (or than `labelEvery`, if that's smaller) is dropped. Both ends stay even when the width can't fit them, such as two labels on a very narrow chart, so the ends can still overlap there; a Livewire port keeps the same rule.
 - **Only the axis thins.** Marks, points, tooltips and the table keep every category, so nothing is lost to a screen reader or a hover. The heatmap keeps its own column rule (every 6th of 24 hours).
 - **An estimate, not a measurement.** The geometry runs on the server too (Livewire's `ChartGeometry` port), where nothing can be measured, so it estimates from the character count. Livewire ports `chartLabelSpacing` and reads the new shared vectors.
 
@@ -1222,7 +1222,7 @@ The package tests repeat these in Chromium with Alpine's morph plugin, plus RTL 
 
 **Decision.**
 
-- **A named exception to "density never changes control sizes" (#147).** Navigation items are rows people scan and tap, more like table rows than controls. `--apui-nav-item-height` is `control-height.sm` (28px) compact, `control-height.md` (36px) by default and `control-height.lg` (44px) comfortable, so comfortable density meets the 44px touch size. `--apui-nav-group-height`, a sub-menu's items, is 28px compact and by default and 40px comfortable. Both are semantic density tokens with per-mode values a preset can change, like `row.height`.
+- **A named exception to "density never changes control sizes" (#147).** Navigation items are rows people scan and tap, more like table rows than controls. In comfortable density, top-level items are 44px and sub-menu items 40px. `--apui-nav-item-height` is `control-height.sm` (28px) compact, `control-height.md` (36px) by default and `control-height.lg` (44px) comfortable, so comfortable density meets the 44px touch size. `--apui-nav-group-height`, a sub-menu's items, is 28px compact and by default and 40px comfortable. Both are semantic density tokens with per-mode values a preset can change, like `row.height`.
 - **Menu reads them** for its items and its sub-menu items, in AppShell's sidebar and anywhere else, in every stack. Buttons, inputs and other controls keep their size in every density.
 - **`--apui-sidebar-width-collapsed` is a component token** (64px), beside `--apui-sidebar-width`. AppShell and ReportShell read it without a fallback.
 

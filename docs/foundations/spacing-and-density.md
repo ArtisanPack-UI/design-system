@@ -56,7 +56,7 @@ Anything smaller than `--apui-target-size-min` (24px) extends its hit area to re
 | `--apui-nav-item-height` | 28px | 36px | 44px |
 | `--apui-nav-group-height` | 28px | 28px | 40px |
 
-The navigation heights size Menu's items and a sub-menu's items, in AppShell's sidebar or anywhere else, so comfortable density meets the 44px touch size. The collapsed sidebar's width is `--apui-sidebar-width-collapsed` (64px).
+The navigation heights size Menu's items and a sub-menu's items, in AppShell's sidebar or anywhere else. In comfortable density, top-level items meet the 44px touch size and sub-menu items are 40px. The collapsed sidebar's width is `--apui-sidebar-width-collapsed` (64px).
 
 `--apui-density` is a multiplier for your own spacing:
 

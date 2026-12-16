@@ -942,7 +942,12 @@ function collectPatterns(geometry: ChartGeometry): void {
  * (the distance between two categories). 1 when every label fits.
  */
 export function chartLabelSpacing(labels: readonly string[], pitch: number): number {
-  const longest = Math.max(0, ...labels.map((label) => [...label].length));
+  // A loop, not a spread into Math.max: a long axis would overflow the call
+  // stack. forEach skips a sparse array's holes, as an empty label would be.
+  let longest = 0;
+  labels.forEach((label) => {
+    if (typeof label === 'string') longest = Math.max(longest, [...label].length);
+  });
   if (longest === 0 || !(pitch > 0)) return 1;
   const needed = longest * CHART_LABEL_CHAR_WIDTH + CHART_LABEL_GAP;
   return Math.max(1, Math.ceil(needed / pitch));
@@ -960,7 +965,7 @@ function thinCategories(
   labelEvery: unknown,
 ): ChartCategory[] {
   const last = categories.length - 1;
-  if (last < 1) return categories;
+  if (last < 1 || labelEvery === 1) return categories;
   const spacing = chartLabelSpacing(
     categories.map((category) => category.label),
     pitch,

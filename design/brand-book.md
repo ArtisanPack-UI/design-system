@@ -128,7 +128,7 @@ Rules:
 | `--apui-nav-item-height` | 28 | 36 | 44 |
 | `--apui-nav-group-height` | 28 | 28 | 40 |
 
-Navigation items (Menu, and the AppShell sidebar it fills) follow density too, so comfortable meets the 44px touch size (D-088). To make controls smaller in a dense screen, choose a smaller size. Density never shrinks the controls themselves.
+Navigation items (Menu, and the AppShell sidebar it fills) follow density too: in comfortable density, top-level items meet the 44px touch size and sub-menu items are 40px (D-088). To make controls smaller in a dense screen, choose a smaller size. Density never shrinks the controls themselves.
 
 ## Radius
 

@@ -207,6 +207,16 @@ describe('chart geometry', () => {
       }
     });
 
+    it('measures very long and sparse label lists without throwing', () => {
+      const many = Array.from({ length: 150_000 }, (_, index) => `${index}`);
+      expect(() => chartGeometry([1], { type: 'line', labels: many, labelEvery: 1 })).not.toThrow();
+      expect(chartLabelSpacing(many, 1)).toBeGreaterThan(1);
+      const sparse = Array<string>(3);
+      sparse[0] = 'A';
+      sparse[2] = 'B';
+      expect(chartLabelSpacing(sparse, 20)).toBe(1);
+    });
+
     it('leaves the marks, points, tooltips and table whole', () => {
       const geometry = chartGeometry([{ name: 'Visitors', data }], { type: 'bar', labels });
       expect(geometry.marks).toHaveLength(28);
