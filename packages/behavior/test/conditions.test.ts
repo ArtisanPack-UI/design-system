@@ -9,6 +9,7 @@ import {
   CONDITION_SELECT_LIMIT,
   conditionId,
   conditionLimitText,
+  conditionMin,
   conditionOperatorLabel,
   conditionOperators,
   conditionProperties,
@@ -18,7 +19,9 @@ import {
   conditionValueControl,
   createCondition,
   describeCondition,
+  padConditions,
   removeCondition,
+  repairConditions,
   sanitizeConditions,
   updateCondition,
   validateConditions,
@@ -140,6 +143,47 @@ describe('editing rows', () => {
   it('makes unique ids', () => {
     const ids = new Set(Array.from({ length: 50 }, () => conditionId()));
     expect(ids.size).toBe(50);
+  });
+});
+
+describe('padding to min', () => {
+  it('clamps min to a whole number from 0 to max', () => {
+    expect(conditionMin(3, 2)).toBe(2);
+    expect(conditionMin(Infinity, 2)).toBe(2);
+    expect(conditionMin(Infinity)).toBe(0);
+    expect(conditionMin(NaN, 5)).toBe(0);
+    expect(conditionMin(-1)).toBe(0);
+    expect(conditionMin(2.7)).toBe(2);
+    expect(conditionMin(undefined)).toBe(0);
+    expect(conditionMin(1, -3)).toBe(0);
+  });
+
+  it('pads up to min and never past max, so min over max, Infinity and NaN end', () => {
+    expect(padConditions([], PROPERTIES, { min: 3, max: 2 })).toHaveLength(2);
+    expect(padConditions([], PROPERTIES, { min: Infinity, max: 1 })).toHaveLength(1);
+    expect(padConditions([], PROPERTIES, { min: Infinity })).toHaveLength(0);
+    expect(padConditions([], PROPERTIES, { min: NaN })).toHaveLength(0);
+    expect(padConditions([], PROPERTIES, { min: -1 })).toHaveLength(0);
+    const rows = padConditions([], PROPERTIES, { min: 2 });
+    expect(rows[0]).toMatchObject({ property: 'plan', operator: 'is', value: '' });
+    expect(padConditions(rows, PROPERTIES, { min: 1 })).toEqual(rows);
+  });
+
+  it('repairs a bound value: ids for rows without one, padding, and the same array when fine', () => {
+    const fine = [{ id: 'a', property: 'plan', operator: 'is', value: 'pro' }];
+    expect(repairConditions(fine, PROPERTIES)).toBe(fine);
+    expect(repairConditions(fine, PROPERTIES, { min: 1 })).toBe(fine);
+    expect(repairConditions('nope', PROPERTIES)).toEqual([]);
+    const repaired = repairConditions(
+      [{ property: 'plan', operator: 'is', value: 'pro' }],
+      PROPERTIES,
+      {
+        min: 2,
+      },
+    );
+    expect(repaired).toHaveLength(2);
+    expect(repaired.every((row) => typeof row.id === 'string' && row.id !== '')).toBe(true);
+    expect(repaired[0]).toMatchObject({ property: 'plan', operator: 'is', value: 'pro' });
   });
 });
 

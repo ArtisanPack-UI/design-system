@@ -70,3 +70,31 @@ export function rovingKeydown(
   target.focus();
   return target;
 }
+
+/**
+ * Syncs the row now and keeps it one tab stop: a morph (Livewire's) drops the
+ * `tabindex` the client wrote, since the server's HTML has none, which would
+ * make every item a tab stop. The stop stays on the item that had it. Returns
+ * the function that stops watching.
+ */
+export function keepRovingTabIndex(container: Element, selector: string): () => void {
+  syncRovingTabIndex(container, selector);
+  const view = container.ownerDocument.defaultView;
+  if (!view?.MutationObserver) return () => undefined;
+  let stop = container.querySelector(`${selector}[tabindex="0"]`);
+  const repair = () => {
+    const all = Array.from(container.querySelectorAll<HTMLElement>(selector));
+    const marked = all.filter((item) => item.getAttribute('tabindex') === '0');
+    const settled = marked.length === 1 && all.every((item) => item.hasAttribute('tabindex'));
+    if (!settled) syncRovingTabIndex(container, selector, marked.length === 1 ? marked[0] : stop);
+    stop = container.querySelector(`${selector}[tabindex="0"]`);
+  };
+  const observer = new view.MutationObserver(repair);
+  observer.observe(container, {
+    attributes: true,
+    attributeFilter: ['tabindex'],
+    childList: true,
+    subtree: true,
+  });
+  return () => observer.disconnect();
+}

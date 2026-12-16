@@ -8,7 +8,9 @@
  * `target`, a selector for the container holding the document (such as a
  * Markdown preview), it builds the list from that container's headings in
  * the browser, gives headings without an id one from their text, and builds
- * it again when the content changes. The server then renders the content
+ * it again when the content changes. The selector is looked up again when
+ * the page changes, so a container that appears later (`@if`) or that a
+ * morph replaces is followed. The server then renders the content
  * part empty, with `wire:ignore`, and the root `hidden` until there is
  * something to list.
  *
@@ -116,7 +118,7 @@ export function outlineComponent(options: OutlineAlpineOptions = {}) {
       layout = outlineLayout(root.getAttribute('data-layout'));
       this.open = layout === 'panel' || root.getAttribute('data-state') === 'open';
       const content = root.querySelector<HTMLElement>(CONTENT) ?? root;
-      const container = find(doc, options.target);
+      let container = find(doc, options.target);
       let built: OutlineItem[] = [];
       let ids: string[] = [];
 
@@ -154,21 +156,50 @@ export function outlineComponent(options: OutlineAlpineOptions = {}) {
         spy?.refresh();
         if (root) outlineMarkCurrent(root, spy?.current ?? null);
       };
-      if (container) {
+      // Once per frame, however many mutations land in it.
+      const throttled = (run: () => void) => () => {
+        if (frame !== undefined || !view) return;
+        frame = view.requestAnimationFrame(() => {
+          frame = undefined;
+          run();
+        });
+      };
+      if (options.target !== undefined) {
         // The document changed (a Markdown preview re-rendered), a heading
         // was shown, hidden or re-pointed, or an ancestor revealed it.
-        unwatch = watchOutlineTarget(container, { onChange: rebuild, ignore: root });
+        let unwatchTarget = container
+          ? watchOutlineTarget(container, { onChange: rebuild, ignore: root })
+          : undefined;
+        // The selector names whichever element matches now: one that appears
+        // later (`@if`), or that a morph or `x-if` swapped in.
+        const page =
+          typeof MutationObserver !== 'undefined' && view
+            ? new MutationObserver(
+                throttled(() => {
+                  const next = find(doc, options.target);
+                  if (next === container && (!next || next.isConnected)) return;
+                  unwatchTarget?.();
+                  container = next;
+                  unwatchTarget = container
+                    ? watchOutlineTarget(container, { onChange: rebuild, ignore: root })
+                    : undefined;
+                  rebuild();
+                }),
+              )
+            : null;
+        page?.observe(doc.body ?? doc.documentElement, { childList: true, subtree: true });
+        unwatch = () => {
+          page?.disconnect();
+          unwatchTarget?.();
+          unwatchTarget = undefined;
+          if (frame !== undefined) view?.cancelAnimationFrame(frame);
+          frame = undefined;
+        };
         return;
       }
       if (typeof MutationObserver === 'undefined' || !view) return;
       // With server-rendered items, a morph replaced the list: follow it.
-      const observer = new MutationObserver(() => {
-        if (frame !== undefined) return;
-        frame = view.requestAnimationFrame(() => {
-          frame = undefined;
-          rebuild();
-        });
-      });
+      const observer = new MutationObserver(throttled(rebuild));
       observer.observe(content, { childList: true, subtree: true });
       unwatch = () => {
         observer.disconnect();

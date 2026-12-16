@@ -13,22 +13,14 @@
  * root). Options are an object, a ref or a getter; `strings` and the URL are
  * read each time they're used, and changed strings fold the chips again.
  */
-import {
-  type MaybeRefOrGetter,
-  onBeforeUnmount,
-  onMounted,
-  type Ref,
-  shallowRef,
-  type ShallowRef,
-  toValue,
-  watch,
-} from 'vue';
+import { type MaybeRefOrGetter, type Ref, shallowRef, type ShallowRef, toValue, watch } from 'vue';
 
 import {
   attachGlobalBar,
   type GlobalBarController,
   type GlobalBarOptions,
 } from '../widgets/global-bar';
+import { watchRoot } from './root-effect';
 
 /** Options for `useGlobalBar`: the controller's. */
 export type UseGlobalBarOptions = GlobalBarOptions;
@@ -40,9 +32,8 @@ export function useGlobalBar(
 ): ShallowRef<GlobalBarController | null> {
   const controller = shallowRef<GlobalBarController | null>(null);
 
-  onMounted(() => {
-    if (!root.value) return;
-    controller.value = attachGlobalBar(root.value, {
+  watchRoot(root, (element) => {
+    const attached = attachGlobalBar(element, {
       ...toValue(options),
       strings: () => {
         const strings = toValue(options).strings;
@@ -50,6 +41,11 @@ export function useGlobalBar(
       },
       url: () => toValue(options).url?.() ?? window.location.href,
     });
+    controller.value = attached;
+    return () => {
+      attached.destroy();
+      if (controller.value === attached) controller.value = null;
+    };
   });
 
   watch(
@@ -60,11 +56,6 @@ export function useGlobalBar(
     () => controller.value?.update(),
     { deep: true },
   );
-
-  onBeforeUnmount(() => {
-    controller.value?.destroy();
-    controller.value = null;
-  });
 
   return controller;
 }

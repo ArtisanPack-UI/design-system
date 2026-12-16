@@ -437,6 +437,25 @@ describe('apuiSettingsLayout (Alpine)', () => {
     expect(call).toHaveBeenCalledWith('save');
     data.destroy();
   });
+
+  it('clears leaveHref on discardAndLeave, even when a leave listener cancels it', () => {
+    const root = layout('dirty', 1);
+    const navigate = vi.fn();
+    const data = settingsLayoutComponent({ navigate } as never) as ReturnType<
+      typeof settingsLayoutComponent
+    > & { $el: HTMLElement };
+    Object.assign(data, { $el: root });
+    data.init.call(data as never);
+    root.addEventListener('leave', (event) => event.preventDefault());
+
+    click('away');
+    expect(data.leaveHref).not.toBeNull();
+    data.discardAndLeave.call(data as never);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(data.leaving).toBe(false);
+    expect(data.leaveHref).toBeNull();
+    data.destroy();
+  });
 });
 
 describe('React useSettingsLayout', () => {

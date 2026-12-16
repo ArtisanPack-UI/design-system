@@ -254,6 +254,50 @@ export function removeCondition(
 }
 
 /**
+ * The fewest rows to keep: `min` as a finite whole number, never under 0 and
+ * never over `max`, so `min > max`, `Infinity` or `NaN` can't make a pad loop
+ * run forever.
+ */
+export function conditionMin(min: number | undefined, max?: number): number {
+  const whole = Math.max(0, Math.floor(Number(min) || 0));
+  if (typeof max === 'number' && Number.isFinite(max))
+    return Math.min(whole, Math.max(0, Math.floor(max)));
+  return Number.isFinite(whole) ? whole : 0;
+}
+
+/** Pads `conditions` with new rows up to `min` (clamped by `conditionMin`, so never past `max`). */
+export function padConditions(
+  conditions: readonly Condition[],
+  properties: readonly ConditionProperty[],
+  options: { min?: number; max?: number } = {},
+): Condition[] {
+  const min = conditionMin(options.min, options.max);
+  const rows = [...conditions];
+  while (rows.length < min) rows.push(createCondition(properties));
+  return rows;
+}
+
+/**
+ * A bound value as rows the adapters can render: not an array gives `[]`,
+ * rows without a string id go through `sanitizeConditions`, and the result is
+ * padded to `min`. The same array comes back when nothing needed repair, so
+ * an adapter can tell whether to report the repaired value.
+ */
+export function repairConditions(
+  input: unknown,
+  properties: readonly ConditionProperty[],
+  options: { min?: number; max?: number } = {},
+): Condition[] {
+  let rows = Array.isArray(input) ? (input as Condition[]) : [];
+  if (rows.some((row) => !row || typeof row.id !== 'string' || !row.id)) {
+    rows = sanitizeConditions(rows, properties);
+  }
+  return rows.length < conditionMin(options.min, options.max)
+    ? padConditions(rows, properties, options)
+    : rows;
+}
+
+/**
  * The rows with `id` changed. A new property keeps the operator only if the
  * property takes it, else takes its first; it keeps the value only when the
  * type is the same and an enum still lists it.

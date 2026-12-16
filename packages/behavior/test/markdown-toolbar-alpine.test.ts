@@ -8,7 +8,7 @@
  */
 import type { Page } from 'playwright';
 
-import { close, open, settle } from './browser';
+import { close, morph, open, settle } from './browser';
 
 /** What the page under test adds to window. */
 type TestWindow = Window & {
@@ -99,6 +99,33 @@ describe('the Markdown toolbar in Alpine', () => {
     await settle(page);
     expect(await page.inputValue('#split-source')).toBe('- [ ] Measure the room');
     expect(await page.innerHTML('#preview')).toContain('data-part="task"');
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('stays one tab stop, on the same button, after a morph drops the client tabindex', async () => {
+    const { page, errors } = await open(markup());
+    await page.focus('#tb-heading2');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    expect(await tabIndexes(page)).toEqual([-1, -1, 0, -1, -1]);
+    // The server's toolbar has no tabindex: a Livewire morph removes the client's.
+    const server = await page.$eval('#toolbar', (toolbar) => {
+      const copy = toolbar.cloneNode(true) as HTMLElement;
+      copy.querySelectorAll('[tabindex]').forEach((el) => el.removeAttribute('tabindex'));
+      return copy.outerHTML;
+    });
+    await morph(page, '#toolbar', server);
+    await settle(page);
+    expect(await tabIndexes(page)).toEqual([-1, -1, 0, -1, -1]);
+    // A plain attribute reset, as a morph without Alpine's plugin would do.
+    await page.evaluate(() =>
+      document
+        .querySelectorAll('#toolbar [tabindex]')
+        .forEach((el) => el.removeAttribute('tabindex')),
+    );
+    await settle(page);
+    expect(await tabIndexes(page)).toEqual([-1, -1, 0, -1, -1]);
     expect(errors).toEqual([]);
     await page.close();
   });

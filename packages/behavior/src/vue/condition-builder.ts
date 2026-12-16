@@ -12,14 +12,15 @@
  *
  * Options are an object, a ref or a getter, read whenever they're used, so
  * changed properties, limits and strings apply at once. Without `value` the
- * rows are kept here, from `defaultValue`.
+ * rows are kept here, from `defaultValue`. Rows without ids are given ids and
+ * padded to `min`; a controlled value that needed that is reported once
+ * through `onValueChange`. Server `errors` show through `errorFor(id, field)`
+ * until that field is edited.
  */
 import {
   computed,
   type ComputedRef,
   type MaybeRefOrGetter,
-  onBeforeUnmount,
-  onMounted,
   type Ref,
   shallowRef,
   toValue,
@@ -31,6 +32,7 @@ import {
   type Condition,
   type ConditionErrors,
   conditionLimitText,
+  conditionMin,
   conditionOperatorLabel,
   conditionOperators,
   conditionProperties,
@@ -41,6 +43,7 @@ import {
   conditionValueControl,
   type ConditionValueControl,
   removeCondition,
+  repairConditions,
   updateCondition,
   validateConditions,
 } from '../data/conditions';
@@ -48,6 +51,7 @@ import {
   attachConditionBuilder,
   type ConditionBuilderController,
 } from '../widgets/condition-builder';
+import { watchRoot } from './root-effect';
 
 export interface UseConditionBuilderOptions {
   /** The rows, controlled. Pair with `onValueChange` (v-model). */
@@ -60,21 +64,30 @@ export interface UseConditionBuilderOptions {
   /** @defaultValue 0 */
   min?: number;
   max?: number;
+  /** Per-row errors from the server, keyed by row id; replaced whenever this changes. */
+  errors?: ConditionErrors;
   strings?: ConditionStrings;
   /** @defaultValue true */
   announce?: boolean;
 }
 
+type Field = 'property' | 'operator' | 'value';
+
 export interface ConditionBuilderApi {
   conditions: ComputedRef<Condition[]>;
   properties: ComputedRef<ConditionProperty[]>;
+  /** The errors shown: the server's, then `validate()`'s; a field's clears when it's edited. */
+  errors: Ref<ConditionErrors>;
   canAdd: ComputedRef<boolean>;
   canRemove: ComputedRef<boolean>;
   limitText: ComputedRef<string>;
   add(): void;
   remove(id: string): void;
-  set(id: string, field: 'property' | 'operator' | 'value', value: string): void;
+  set(id: string, field: Field, value: string): void;
+  /** Checks every row; shows and returns the errors (empty when valid). */
   validate(): ConditionErrors;
+  /** A row's error for one field, or `''`. */
+  errorFor(id: string, field: Field): string;
   operators(row: Condition): { value: string; label: string }[];
   control(row: Condition): ConditionValueControl;
   rowLabel(index: number): string;
@@ -88,23 +101,48 @@ export function useConditionBuilder(
 ): ConditionBuilderApi {
   const opts = () => toValue(options);
   const properties = computed(() => conditionProperties(opts().properties));
-  const start = () => {
-    let rows = opts().defaultValue ?? [];
-    while (rows.length < (opts().min ?? 0))
-      rows = addCondition(rows, properties.value, { max: opts().max });
-    return rows;
-  };
-  const own: Ref<Condition[]> = shallowRef(start());
-  const conditions = computed(() => opts().value ?? own.value);
+  const min = () => conditionMin(opts().min, opts().max);
+  const own: Ref<Condition[]> = shallowRef(
+    repairConditions(opts().defaultValue ?? [], properties.value, { min: min(), max: opts().max }),
+  );
+  // A controlled value missing ids or rows, repaired until the parent takes the repair.
+  const repaired = computed(() => {
+    const value = opts().value;
+    return value === undefined
+      ? undefined
+      : repairConditions(value, properties.value, { min: min(), max: opts().max });
+  });
+  const conditions = computed(() => repaired.value ?? own.value);
+  const errors: Ref<ConditionErrors> = shallowRef(opts().errors ?? {});
   let controller: ConditionBuilderController | null = null;
 
-  onMounted(() => {
-    if (!root.value) return;
-    controller = attachConditionBuilder(root.value, {
+  watchRoot(root, (element) => {
+    const attached = attachConditionBuilder(element, {
       announce: opts().announce,
       strings: opts().strings,
     });
+    controller = attached;
+    return () => {
+      attached.destroy();
+      if (controller === attached) controller = null;
+    };
   });
+  // Give the parent the ids (and padding) it renders keys from.
+  watch(
+    repaired,
+    (rows) => {
+      const value = opts().value;
+      if (rows !== undefined && value !== undefined && rows !== value) opts().onValueChange?.(rows);
+    },
+    { immediate: true },
+  );
+  // New errors from the server replace the shown ones.
+  watch(
+    () => opts().errors,
+    (next) => {
+      if (next !== undefined) errors.value = next;
+    },
+  );
   watch(
     () => [opts().announce, opts().strings?.added, opts().strings?.removed] as const,
     ([announce, added, removed]) =>
@@ -112,10 +150,6 @@ export function useConditionBuilder(
   );
   // A patch may land before the observer runs: settle a pending move after it.
   watch(conditions, () => controller?.update(), { flush: 'post' });
-  onBeforeUnmount(() => {
-    controller?.destroy();
-    controller = null;
-  });
 
   const commit = (next: Condition[]) => {
     if (opts().value === undefined) own.value = next;
@@ -127,19 +161,29 @@ export function useConditionBuilder(
   return {
     conditions,
     properties,
+    errors,
     canAdd: computed(() => opts().max === undefined || conditions.value.length < opts().max!),
-    canRemove: computed(() => conditions.value.length > (opts().min ?? 0)),
+    canRemove: computed(() => conditions.value.length > min()),
     limitText: computed(() => {
       const max = opts().max;
       return max === undefined ? '' : conditionLimitText(max, strings());
     }),
     add: () => commit(addCondition(conditions.value, properties.value, { max: opts().max })),
-    remove: (id) => commit(removeCondition(conditions.value, id, { min: opts().min })),
-    set: (id, field, value) =>
+    remove: (id) => commit(removeCondition(conditions.value, id, { min: min() })),
+    set: (id, field, value) => {
       commit(
         updateCondition(conditions.value, id, { [field]: String(value ?? '') }, properties.value),
-      ),
-    validate: () => validateConditions(conditions.value, properties.value, strings()),
+      );
+      if (errors.value[id]?.[field]) {
+        const { [field]: _cleared, ...rest } = errors.value[id]!;
+        errors.value = { ...errors.value, [id]: rest };
+      }
+    },
+    validate: () => {
+      errors.value = validateConditions(conditions.value, properties.value, strings());
+      return errors.value;
+    },
+    errorFor: (id, field) => errors.value[id]?.[field] ?? '',
     operators: (row) => {
       const property = find(row.property);
       return conditionOperators(property).map((operator) => ({

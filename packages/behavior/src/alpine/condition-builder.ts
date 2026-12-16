@@ -12,7 +12,8 @@
  *   </fieldset>
  *
  * Every change replaces `value` and dispatches a bubbling `value-change`
- * with the rows, so an entangled property follows it. Focus moves to a new
+ * from the root with `{ value }` (the rows), like every other Alpine
+ * `value-change`, so an entangled property follows it. Focus moves to a new
  * row, or after a removal to the next row, else Add, else the previous
  * row, and the change is
  * announced through the page's Announcer.
@@ -22,6 +23,7 @@ import {
   type Condition,
   type ConditionErrors,
   conditionLimitText,
+  conditionMin,
   conditionOperatorLabel,
   conditionOperators,
   conditionProperties,
@@ -32,7 +34,7 @@ import {
   conditionValueControl,
   type ConditionValueControl,
   removeCondition,
-  sanitizeConditions,
+  repairConditions,
   updateCondition,
   validateConditions,
 } from '../data/conditions';
@@ -69,8 +71,10 @@ type Self = {
 /** The Alpine data for ConditionBuilder's root. */
 export function conditionBuilderComponent(options: ConditionBuilderAlpineOptions = {}) {
   let controller: ConditionBuilderController | null = null;
-  const min = options.min ?? 0;
+  // The root, kept at init: a method run from a child's handler has that child as `$el`.
+  let root: HTMLElement | null = null;
   const max = options.max;
+  const min = conditionMin(options.min, max);
   const strings = options.strings ?? {};
   const find = (registry: ConditionProperty[], key: string) =>
     registry.find((property) => property.key === key);
@@ -82,11 +86,9 @@ export function conditionBuilderComponent(options: ConditionBuilderAlpineOptions
     registry: conditionProperties(options.properties),
 
     init(this: Self) {
-      if (!Array.isArray(this.value)) this.value = [];
-      else if (this.value.some((row) => !row || typeof row.id !== 'string' || !row.id)) {
-        this.value = sanitizeConditions(this.value, this.registry);
-      }
-      while (this.value.length < min) this.value = addCondition(this.value, this.registry, { max });
+      const repaired = repairConditions(this.value, this.registry, { min, max });
+      if (repaired !== this.value) this.value = repaired;
+      root = this.$el;
       controller = attachConditionBuilder(this.$el, {
         announce: options.announce,
         strings: { added: strings.added, removed: strings.removed },
@@ -95,6 +97,7 @@ export function conditionBuilderComponent(options: ConditionBuilderAlpineOptions
     destroy() {
       controller?.destroy();
       controller = null;
+      root = null;
     },
 
     get properties(): ConditionProperty[] {
@@ -116,7 +119,9 @@ export function conditionBuilderComponent(options: ConditionBuilderAlpineOptions
 
     commit(this: Self, next: Condition[]) {
       this.value = next;
-      this.$el.dispatchEvent(new CustomEvent('value-change', { bubbles: true, detail: next }));
+      (root ?? this.$el).dispatchEvent(
+        new CustomEvent('value-change', { bubbles: true, detail: { value: next } }),
+      );
     },
     add(this: Self & { commit(next: Condition[]): void }) {
       this.commit(addCondition(this.value, this.registry, { max }));

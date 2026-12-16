@@ -9,21 +9,14 @@
  * Options are an object, a ref or a getter; changed options apply without
  * attaching again.
  */
-import {
-  type MaybeRefOrGetter,
-  onBeforeUnmount,
-  onMounted,
-  type Ref,
-  ref,
-  toValue,
-  watch,
-} from 'vue';
+import { type MaybeRefOrGetter, type Ref, ref, toValue, watch } from 'vue';
 
 import {
   attachTruncateMiddle,
   type TruncateMiddleController,
   type TruncateMiddleControllerOptions,
 } from '../widgets/truncate-middle';
+import { watchRoot } from './root-effect';
 
 /** Options for `useTruncateMiddle`: the controller's. */
 export type UseTruncateMiddleOptions = TruncateMiddleControllerOptions;
@@ -36,16 +29,20 @@ export function useTruncateMiddle(
   const truncated = ref(false);
   let controller: TruncateMiddleController | null = null;
 
-  onMounted(() => {
-    if (!root.value) return;
-    controller = attachTruncateMiddle(root.value, {
+  watchRoot(root, (element) => {
+    const attached = attachTruncateMiddle(element, {
       ...toValue(options),
       onTruncatedChange: (next) => {
         truncated.value = next;
         toValue(options).onTruncatedChange?.(next);
       },
     });
-    truncated.value = controller.truncated;
+    controller = attached;
+    truncated.value = attached.truncated;
+    return () => {
+      attached.destroy();
+      if (controller === attached) controller = null;
+    };
   });
 
   watch(
@@ -56,11 +53,6 @@ export function useTruncateMiddle(
     (next) => controller?.setOptions(next),
     { deep: true },
   );
-
-  onBeforeUnmount(() => {
-    controller?.destroy();
-    controller = null;
-  });
 
   return truncated;
 }

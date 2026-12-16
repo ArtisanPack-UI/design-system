@@ -229,6 +229,48 @@ describe('apuiOutline (Alpine)', () => {
     await page.close();
   });
 
+  it('lists a target that appears after init, and follows it when it is replaced', async () => {
+    const { page, errors } = await open('<main id="main"></main>' + collapsible());
+    expect(await page.$eval('#toc', (el) => (el as HTMLElement).hidden)).toBe(true);
+    await page.evaluate(() => {
+      document.getElementById('main')!.innerHTML =
+        '<div id="doc"><h2>Overview</h2><h2>Details</h2></div>';
+    });
+    await settle(page);
+    await settle(page);
+    expect(await page.$eval('#toc', (el) => (el as HTMLElement).hidden)).toBe(false);
+    expect(await page.$$eval('#toc-content a', (links) => links.map((a) => a.textContent))).toEqual(
+      ['Overview', 'Details'],
+    );
+    // A morph swaps in a new container: the list follows it, and its changes.
+    await page.evaluate(() => {
+      const next = document.createElement('div');
+      next.id = 'doc';
+      next.innerHTML = '<h2>Summary</h2>';
+      document.getElementById('doc')!.replaceWith(next);
+    });
+    await settle(page);
+    await settle(page);
+    expect(await page.$$eval('#toc-content a', (links) => links.map((a) => a.textContent))).toEqual(
+      ['Summary'],
+    );
+    await page.evaluate(() =>
+      document.getElementById('doc')!.insertAdjacentHTML('beforeend', '<h2>Appendix</h2>'),
+    );
+    await settle(page);
+    await settle(page);
+    expect(await page.$$eval('#toc-content a', (links) => links.map((a) => a.textContent))).toEqual(
+      ['Summary', 'Appendix'],
+    );
+    // Gone again: nothing to list.
+    await page.evaluate(() => document.getElementById('doc')!.remove());
+    await settle(page);
+    await settle(page);
+    expect(await page.$eval('#toc', (el) => (el as HTMLElement).hidden)).toBe(true);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
   it('stays hidden with nothing to list, and follows a scrolling pane', async () => {
     const empty = await open('<article id="doc"><p>No headings</p></article>' + collapsible());
     expect(await empty.page.$eval('#toc', (el) => (el as HTMLElement).hidden)).toBe(true);

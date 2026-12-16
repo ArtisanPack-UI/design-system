@@ -177,6 +177,7 @@ Exported from `@artisanpack-ui/behavior`. ConditionBuilder's rows: `{ id, proper
 | `conditionOperatorLabel(operator, property, strings)` | The operator's label |
 | `conditionValueControl(property, strings)` | `{ control, inputType, dir, options }`: an Input (number, or url left to right), a Select, or a Combobox over 12 values |
 | `createCondition`, `addCondition`, `removeCondition`, `updateCondition` | New rows within `min` and `max`; a changed property keeps its operator and value only when they still fit |
+| `conditionMin(min, max)`, `padConditions(conditions, properties, { min, max })`, `repairConditions(input, properties, { min, max })` | `min` as a whole number from 0 to `max`; the rows padded with new ones up to it; a bound value with rows missing ids sanitized and padded (the same array when nothing changed) |
 | `sanitizeConditions(input, properties, { max, maxLength })` | Untrusted input as rows: at most `max` rows, values as strings cut to `maxLength` (1000), safe unique ids, unknown properties and operators emptied (not dropped) |
 | `validateConditions(conditions, properties, strings, { maxLength })` | Per-row messages keyed by id, in an object with no prototype; empty when every row is complete. A server rejects the request when it has any key |
 | `describeCondition`, `conditionRowLabel`, `conditionRemoveLabel`, `conditionLimitText` | "Plan is Pro", "Condition 2", "Remove condition 2: Plan is Pro", "Up to 5 conditions." |

@@ -17,6 +17,7 @@ import {
   type EventLogController,
   type EventLogControllerOptions,
 } from '../widgets/event-log';
+import { useRootEffect } from './root-effect';
 
 /** The options that apply without reattaching. */
 const SETTINGS = [
@@ -45,9 +46,7 @@ export function useEventLog(
   const latest = useRef(options);
   latest.current = options;
 
-  useEffect(() => {
-    const element = root.current;
-    if (!element) return undefined;
+  useRootEffect(root, (element) => {
     const { onPausedChange: _ignored, ...rest } = latest.current;
     const attached = attachEventLog(element, rest);
     controller.current = attached;
@@ -59,7 +58,7 @@ export function useEventLog(
       attached.destroy();
       if (controller.current === attached) controller.current = null;
     };
-  }, [root]);
+  });
 
   const {
     entries,

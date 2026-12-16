@@ -12,6 +12,9 @@
  *
  * Controlled with `value` and `onValueChange`, or uncontrolled from
  * `defaultValue`. Properties, limits and strings are read on every render.
+ * Rows without ids are given ids and padded to `min`; a controlled value that
+ * needed that is reported once through `onValueChange`. Server `errors` show
+ * through `errorFor(id, field)` until that field is edited.
  */
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -20,6 +23,7 @@ import {
   type Condition,
   type ConditionErrors,
   conditionLimitText,
+  conditionMin,
   conditionOperatorLabel,
   conditionOperators,
   conditionProperties,
@@ -30,6 +34,7 @@ import {
   conditionValueControl,
   type ConditionValueControl,
   removeCondition,
+  repairConditions,
   updateCondition,
   validateConditions,
 } from '../data/conditions';
@@ -37,6 +42,7 @@ import {
   attachConditionBuilder,
   type ConditionBuilderController,
 } from '../widgets/condition-builder';
+import { useRootEffect } from './root-effect';
 
 export interface UseConditionBuilderOptions {
   /** The rows, controlled. Pair with `onValueChange`. */
@@ -51,22 +57,30 @@ export interface UseConditionBuilderOptions {
   min?: number;
   /** Most rows. */
   max?: number;
+  /** Per-row errors from the server, keyed by row id; replaced whenever this changes. */
+  errors?: ConditionErrors;
   strings?: ConditionStrings;
   /** Announces adds and removals. @defaultValue true */
   announce?: boolean;
 }
 
+type Field = 'property' | 'operator' | 'value';
+
 export interface ConditionBuilderApi {
   conditions: Condition[];
   properties: ConditionProperty[];
+  /** The errors shown: the server's, then `validate()`'s; a field's clears when it's edited. */
+  errors: ConditionErrors;
   canAdd: boolean;
   canRemove: boolean;
   limitText: string;
   add(): void;
   remove(id: string): void;
-  set(id: string, field: 'property' | 'operator' | 'value', value: string): void;
-  /** Checks every row and returns the errors (empty when valid). */
+  set(id: string, field: Field, value: string): void;
+  /** Checks every row; shows and returns the errors (empty when valid). */
   validate(): ConditionErrors;
+  /** A row's error for one field, or `''`. */
+  errorFor(id: string, field: Field): string;
   operators(row: Condition): { value: string; label: string }[];
   control(row: Condition): ConditionValueControl;
   rowLabel(index: number): string;
@@ -78,21 +92,27 @@ export function useConditionBuilder(
   root: RefObject<HTMLElement | null>,
   options: UseConditionBuilderOptions = {},
 ): ConditionBuilderApi {
-  const { min = 0, max, strings = {} } = options;
+  const { max, strings = {} } = options;
+  const min = conditionMin(options.min, max);
   const properties = useMemo(() => conditionProperties(options.properties), [options.properties]);
-  const [own, setOwn] = useState<Condition[]>(() => {
-    let rows = options.defaultValue ?? [];
-    while (rows.length < min) rows = addCondition(rows, properties, { max });
-    return rows;
-  });
-  const conditions = options.value ?? own;
-  const latest = useRef({ conditions, options });
-  latest.current = { conditions, options };
+  const [own, setOwn] = useState<Condition[]>(() =>
+    repairConditions(options.defaultValue ?? [], properties, { min, max }),
+  );
+  // A controlled value missing ids or rows, repaired once per value the parent passes.
+  const controlled = options.value;
+  const repaired = useMemo(
+    () =>
+      controlled === undefined ? undefined : repairConditions(controlled, properties, { min, max }),
+    // Not on `properties`: an inline list is new every render, and new ids would never settle.
+    [controlled, min, max],
+  );
+  const conditions = repaired ?? own;
+  const [errors, setErrors] = useState<ConditionErrors>(() => options.errors ?? {});
+  const latest = useRef({ conditions, errors, options });
+  latest.current = { conditions, errors, options };
   const controller = useRef<ConditionBuilderController | null>(null);
 
-  useEffect(() => {
-    const element = root.current;
-    if (!element) return;
+  useRootEffect(root, (element) => {
     const attached = attachConditionBuilder(element, {
       announce: latest.current.options.announce,
       strings: latest.current.options.strings,
@@ -100,9 +120,9 @@ export function useConditionBuilder(
     controller.current = attached;
     return () => {
       attached.destroy();
-      controller.current = null;
+      if (controller.current === attached) controller.current = null;
     };
-  }, [root]);
+  });
 
   const { announce } = options;
   const added = strings.added;
@@ -110,6 +130,20 @@ export function useConditionBuilder(
   useEffect(() => {
     controller.current?.setOptions({ announce, strings: { added, removed } });
   }, [announce, added, removed]);
+
+  // Give the parent the ids (and padding) it renders keys from.
+  useEffect(() => {
+    if (repaired !== undefined && repaired !== controlled) {
+      latest.current.options.onValueChange?.(repaired);
+    }
+  }, [repaired, controlled]);
+
+  // New errors from the server replace the shown ones. Content, not identity: inline objects are new every render.
+  const serverErrors = options.errors === undefined ? undefined : JSON.stringify(options.errors);
+  useEffect(() => {
+    const next = latest.current.options.errors;
+    if (next !== undefined) setErrors(next);
+  }, [serverErrors]);
 
   // A render may commit before the observer runs: settle a pending move now.
   useEffect(() => {
@@ -125,12 +159,13 @@ export function useConditionBuilder(
   return {
     conditions,
     properties,
+    errors,
     canAdd: max === undefined || conditions.length < max,
     canRemove: conditions.length > min,
     limitText: max === undefined ? '' : conditionLimitText(max, strings),
     add: () => commit(addCondition(latest.current.conditions, properties, { max })),
     remove: (id) => commit(removeCondition(latest.current.conditions, id, { min })),
-    set: (id, field, value) =>
+    set: (id, field, value) => {
       commit(
         updateCondition(
           latest.current.conditions,
@@ -138,8 +173,22 @@ export function useConditionBuilder(
           { [field]: String(value ?? '') },
           properties,
         ),
-      ),
-    validate: () => validateConditions(latest.current.conditions, properties, strings),
+      );
+      const current = latest.current.errors;
+      if (current[id]?.[field]) {
+        const { [field]: _cleared, ...rest } = current[id]!;
+        const next = { ...current, [id]: rest };
+        latest.current.errors = next;
+        setErrors(next);
+      }
+    },
+    validate: () => {
+      const next = validateConditions(latest.current.conditions, properties, strings);
+      latest.current.errors = next;
+      setErrors(next);
+      return next;
+    },
+    errorFor: (id, field) => errors[id]?.[field] ?? '',
     operators: (row) => {
       const property = find(row.property);
       return conditionOperators(property).map((operator) => ({
