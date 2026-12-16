@@ -327,7 +327,7 @@ export function attachSettingsLayout(
   const scroller = (doc.scrollingElement ?? doc.documentElement) as HTMLElement | null;
   let padded = false;
   let watched: HTMLElement | null = null;
-  const ResizeObserverCtor = win?.ResizeObserver;
+  const ResizeObserverCtor = doc.defaultView?.ResizeObserver;
   const resizes = ResizeObserverCtor ? new ResizeObserverCtor(() => reserve()) : null;
 
   function unreserve(): void {
