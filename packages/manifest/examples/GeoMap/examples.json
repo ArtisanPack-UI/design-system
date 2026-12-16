@@ -12,6 +12,6 @@
   {
     "id": "states",
     "title": "No location data",
-    "description": "state=\"unknown\" greys the map with No location data; state=\"unavailable\" says Region not available, for sources that only give countries (G28); name the region view's layout so the grey map keeps it, since auto picks the world with no data."
+    "description": "state=\"unknown\" greys the map with No location data; state=\"unavailable\" says Region not available, for sources that only give countries (G28); name the region view's layout so the gray map keeps it, since auto picks the world with no data."
   }
 ]

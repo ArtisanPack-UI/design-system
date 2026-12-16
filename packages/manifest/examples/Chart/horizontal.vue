@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Chart } from '@artisanpack-ui/vue';
 
-// Largest first: past the limit, the rest are summed into a grey Other row.
+// Largest first: past the limit, the rest are summed into a gray Other row.
 const sources = [
   'google.com',
   'Direct',

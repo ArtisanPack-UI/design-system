@@ -64,6 +64,17 @@ describe('components/', () => {
     expect(chart.stacks.livewire.differences?.length).toBeGreaterThan(0);
   });
 
+  it('writes US spellings in the text that becomes the component pages', () => {
+    const british = /(?<![\w`-])(?:colours?|coloured|grey|labelled|centre)(?![\w`-])/i;
+    const sources = [
+      ...files.map((file) => join('components', file)),
+      ...readdirSync(join(root, 'examples')).map((name) => join('examples', name, 'examples.json')),
+    ];
+    expect(sources.filter((file) => british.test(readFileSync(join(root, file), 'utf8')))).toEqual(
+      [],
+    );
+  });
+
   it('keeps generated/manifests.php up to date', () => {
     expect(readFileSync(join(root, OUTPUT), 'utf8')).toBe(buildPhp());
   });

@@ -459,7 +459,7 @@
       "The month is role=grid; each day names its full localized date, and its cell carries aria-selected, aria-disabled and aria-current=date for today.",
       "Arrow keys follow the text direction, and the previous and next arrows mirror in RTL.",
       "Month and weekday names come from Intl in the locale; every built-in label is a translatable prop.",
-      "The calendar button is labelled and reports aria-expanded and aria-controls.",
+      "The calendar button is labeled and reports aria-expanded and aria-controls.",
       "The time list is a listbox of options with roving focus; the time zone is always visible when set.",
       "Unavailable days are struck through as well as muted, never color alone; the selected day is filled, today has a ring.",
       "The comparison range is a dashed edge over a hatch, never color alone, and each of its days is named \"{date}, comparison range\" (comparisonLabel). Where it overlaps the value, the value's fill shows inside the dashed edge.",

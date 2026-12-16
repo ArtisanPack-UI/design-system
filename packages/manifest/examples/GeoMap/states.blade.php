@@ -1,4 +1,4 @@
-{{-- No location source yet: a grey map that says so, and one Unknown row in the table. --}}
+{{-- No location source yet: a gray map that says so, and one Unknown row in the table. --}}
 <x-artisanpack-geo-map
 	:title="__( 'Visitors by country' )"
 	:data="[]"

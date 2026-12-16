@@ -1469,7 +1469,7 @@
     {
       "name": "metaItem",
       "element": "li",
-      "description": "One fact; a labelled value sits in a bdi.",
+      "description": "One fact; a labeled value sits in a bdi.",
       "fixture": {
         "variant": "sessions",
         "days": [
@@ -2022,7 +2022,7 @@
       "Markers are decorative and hidden: what happened is in the head, never only in an icon or color.",
       "Times and body text keep 4.5:1 (--apui-text-muted).",
       "With variant sessions: days are headings at headingLevel, so a screen reader can move day by day; devices, sessions and events are nested lists, so counts and positions are announced.",
-      "A linked session is labelled \"Before sign-in · linked\", never only dashed.",
+      "A linked session is labeled \"Before sign-in · linked\", never only dashed.",
       "Device and event icons are decorative and hidden; device labels name the class, browser family and OS, never a raw user agent.",
       "Paths and other values sit in bdi, so they stay left to right in RTL."
     ],

@@ -53,7 +53,7 @@
     {
       "name": "root",
       "element": "hr | div",
-      "description": "An hr for a plain horizontal rule; a div with role separator and aria-orientation for a vertical or labelled one, labelled by its label."
+      "description": "An hr for a plain horizontal rule; a div with role separator and aria-orientation for a vertical or labeled one, labeled by its label."
     },
     { "name": "label", "element": "span", "description": "The label, with a rule on each side." }
   ],
@@ -62,7 +62,7 @@
     "role": "separator",
     "requirements": [
       "role=separator (an hr's own role), with aria-orientation on a vertical one.",
-      "A labelled divider is named by its label (aria-labelledby), since a separator's children are presentational.",
+      "A labeled divider is named by its label (aria-labelledby), since a separator's children are presentational.",
       "A decorative divider is aria-hidden (role none on an hr).",
       "The rule meets 3:1 against its surface only with strength strong; subtle rules are decorative contrast, like edges."
     ],

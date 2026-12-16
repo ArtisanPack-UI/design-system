@@ -89,7 +89,7 @@
     {
       "name": "labelEvery",
       "type": "number",
-      "description": "Line, area and vertical bars: label every nth category on the x axis, such as 7 for weekly labels on a daily axis. The first and last are always labelled. Unset, the axis keeps every label that fits its width (D-087). Tooltips and the table keep every category either way."
+      "description": "Line, area and vertical bars: label every nth category on the x axis, such as 7 for weekly labels on a daily axis. The first and last are always labeled. Unset, the axis keeps every label that fits its width (D-087). Tooltips and the table keep every category either way."
     },
     {
       "name": "width",
@@ -130,7 +130,7 @@
       "name": "other",
       "type": "boolean",
       "default": false,
-      "description": "Horizontal bars: the last category is an Other bucket you grouped yourself, drawn grey and last.",
+      "description": "Horizontal bars: the last category is an Other bucket you grouped yourself, drawn gray and last.",
       "fixture": {
         "type": "bar",
         "orientation": "horizontal",
@@ -203,7 +203,7 @@
     {
       "name": "threshold",
       "type": "object",
-      "description": "Vertical bars: { at, label, below, above } (D-070). A line at the start of category at, labelled in a row above the plot. When above is given, bars from the line on are series 2 (patterned with patterns); below and above name the two sides in the legend and end the bars' names, such as \"Counted as bot\"."
+      "description": "Vertical bars: { at, label, below, above } (D-070). A line at the start of category at, labeled in a row above the plot. When above is given, bars from the line on are series 2 (patterned with patterns); below and above name the two sides in the legend and end the bars' names, such as \"Counted as bot\"."
     },
     {
       "name": "band",

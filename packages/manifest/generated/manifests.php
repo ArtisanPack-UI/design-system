@@ -112,7 +112,7 @@ return [
 			[
 				'name'        => 'content',
 				'element'     => 'div',
-				'description' => 'The item\'s panel: role region, labelled by its trigger and hidden while closed. The spec calls it panel; Zag\'s itemContent, named content as in Tabs (D-019).',
+				'description' => 'The item\'s panel: role region, labeled by its trigger and hidden while closed. The spec calls it panel; Zag\'s itemContent, named content as in Tabs (D-019).',
 			],
 		],
 		'events'      => [
@@ -142,7 +142,7 @@ return [
 					'action' => 'Moves to the first or last trigger.',
 				],
 			],
-			'requirements' => [ 'Each trigger is a button inside a heading (headingLevel), with aria-expanded and aria-controls pointing at its panel.', 'Each panel is role=region, labelled by its trigger, and hidden while its item is closed.', 'Disabled items set disabled on the trigger and are skipped by the arrow keys.', 'The chevron is aria-hidden; the open state is in aria-expanded, not in the icon alone.', 'Don\'t hide required form fields in collapsed items.', 'The focus ring shows on the focused trigger, inset so the container doesn\'t clip it.', 'Every part keeps a stable, server-rendered id in Livewire (D-015).' ],
+			'requirements' => [ 'Each trigger is a button inside a heading (headingLevel), with aria-expanded and aria-controls pointing at its panel.', 'Each panel is role=region, labeled by its trigger, and hidden while its item is closed.', 'Disabled items set disabled on the trigger and are skipped by the arrow keys.', 'The chevron is aria-hidden; the open state is in aria-expanded, not in the icon alone.', 'Don\'t hide required form fields in collapsed items.', 'The focus ring shows on the focused trigger, inset so the container doesn\'t clip it.', 'Every part keeps a stable, server-rendered id in Livewire (D-015).' ],
 			'wcag'         => [ '1.3.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.6', '2.4.7', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-radius-lg', '--apui-border-width', '--apui-border-muted', '--apui-surface-default', '--apui-panel-padding', '--apui-state-hover', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-motion-duration-fast', '--apui-motion-ease-standard', '--apui-focus-ring-color' ],
@@ -2011,7 +2011,7 @@ return [
 			[
 				'name'        => 'labelEvery',
 				'type'        => 'number',
-				'description' => 'Line, area and vertical bars: label every nth category on the x axis, such as 7 for weekly labels on a daily axis. The first and last are always labelled. Unset, the axis keeps every label that fits its width (D-087). Tooltips and the table keep every category either way.',
+				'description' => 'Line, area and vertical bars: label every nth category on the x axis, such as 7 for weekly labels on a daily axis. The first and last are always labeled. Unset, the axis keeps every label that fits its width (D-087). Tooltips and the table keep every category either way.',
 			],
 			[
 				'name'        => 'width',
@@ -2052,7 +2052,7 @@ return [
 				'name'        => 'other',
 				'type'        => 'boolean',
 				'default'     => false,
-				'description' => 'Horizontal bars: the last category is an Other bucket you grouped yourself, drawn grey and last.',
+				'description' => 'Horizontal bars: the last category is an Other bucket you grouped yourself, drawn gray and last.',
 				'fixture'     => [
 					'type'        => 'bar',
 					'orientation' => 'horizontal',
@@ -2125,7 +2125,7 @@ return [
 			[
 				'name'        => 'threshold',
 				'type'        => 'object',
-				'description' => 'Vertical bars: { at, label, below, above } (D-070). A line at the start of category at, labelled in a row above the plot. When above is given, bars from the line on are series 2 (patterned with patterns); below and above name the two sides in the legend and end the bars\' names, such as "Counted as bot".',
+				'description' => 'Vertical bars: { at, label, below, above } (D-070). A line at the start of category at, labeled in a row above the plot. When above is given, bars from the line on are series 2 (patterned with patterns); below and above name the two sides in the legend and end the bars\' names, such as "Counted as bot".',
 			],
 			[
 				'name'        => 'band',
@@ -4068,7 +4068,7 @@ return [
 					'action' => 'Closes the popover and returns focus to the trigger.',
 				],
 			],
-			'requirements' => [ 'The text value is always visible outside the popover and always available for typing, in any of the four formats.', 'The area and sliders are keyboard-operable role=slider elements with aria-valuetext ("72%, 75%", "208°", "80%").', 'The area and sliders mirror under RTL, and ArrowLeft and ArrowRight follow the text direction.', 'Swatches are buttons named by their value, with aria-pressed on the current one, in a named group.', 'The trigger is labelled and reports aria-expanded and aria-controls; the popover is a named dialog.', 'The eyedropper is hidden where the browser can\'t pick from the screen.', 'Every built-in label is a translatable prop.', 'Hint and error are linked to the text value with aria-describedby; invalid sets aria-invalid.', 'Every server-rendered part keeps a stable id in Livewire; the popover is wire:ignore (D-015).' ],
+			'requirements' => [ 'The text value is always visible outside the popover and always available for typing, in any of the four formats.', 'The area and sliders are keyboard-operable role=slider elements with aria-valuetext ("72%, 75%", "208°", "80%").', 'The area and sliders mirror under RTL, and ArrowLeft and ArrowRight follow the text direction.', 'Swatches are buttons named by their value, with aria-pressed on the current one, in a named group.', 'The trigger is labeled and reports aria-expanded and aria-controls; the popover is a named dialog.', 'The eyedropper is hidden where the browser can\'t pick from the screen.', 'Every built-in label is a translatable prop.', 'Hint and error are linked to the text value with aria-describedby; invalid sets aria-invalid.', 'Every server-rendered part keeps a stable id in Livewire; the popover is wire:ignore (D-015).' ],
 			'wcag'         => [ '1.3.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.7', '2.5.7', '2.5.8', '3.3.1', '3.3.2', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-input-radius', '--apui-popover-radius', '--apui-control-height-sm', '--apui-control-height-md', '--apui-control-height-lg', '--apui-radius-xs', '--apui-radius-md', '--apui-radius-full', '--apui-surface-default', '--apui-surface-sunken', '--apui-surface-overlay', '--apui-elevation-overlay', '--apui-z-dropdown', '--apui-border-default', '--apui-border-strong', '--apui-border-muted', '--apui-color-error-border', '--apui-color-error-text', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-font-family-mono', '--apui-focus-ring-color' ],
@@ -4350,7 +4350,7 @@ return [
 			[
 				'name'        => 'chipRemove',
 				'element'     => 'button',
-				'description' => 'A chip\'s remove button, labelled by removeLabel. Not rendered with readonly.',
+				'description' => 'A chip\'s remove button, labeled by removeLabel. Not rendered with readonly.',
 			],
 			[
 				'name'        => 'control',
@@ -4495,7 +4495,7 @@ return [
 					'action' => 'With multiple, in the empty input, removes the last chip and announces it.',
 				],
 			],
-			'requirements' => [ 'The input is role combobox with aria-expanded, aria-controls, aria-autocomplete=list and aria-activedescendant on the highlighted option.', 'The listbox is role listbox, labelled by the label; with multiple it sets aria-multiselectable, and chosen options set aria-selected.', 'Matches are shown with weight and an underline, not color.', 'The result count is announced as the list changes (translated); the empty state explains what to do next.', 'Each chip\'s remove button is labelled “Remove {label}”; removing a chip with Backspace is announced through the status region.', 'The label is always visible and linked with for/id; hint and error are linked with aria-describedby; invalid sets aria-invalid.', 'Visible focus ring on the box while the input (control) has :focus-visible; the highlighted option shows the hover tint and, from the keyboard, the ring.', 'The listbox opens under the control at its start edge and mirrors in RTL; it flips when there\'s no room.', 'Every part keeps a stable, server-rendered id in Livewire and options carry wire:key (D-015).', 'With name, the value is submitted through hidden inputs; the visible input\'s text (a label) is never submitted.' ],
+			'requirements' => [ 'The input is role combobox with aria-expanded, aria-controls, aria-autocomplete=list and aria-activedescendant on the highlighted option.', 'The listbox is role listbox, labeled by the label; with multiple it sets aria-multiselectable, and chosen options set aria-selected.', 'Matches are shown with weight and an underline, not color.', 'The result count is announced as the list changes (translated); the empty state explains what to do next.', 'Each chip\'s remove button is labeled “Remove {label}”; removing a chip with Backspace is announced through the status region.', 'The label is always visible and linked with for/id; hint and error are linked with aria-describedby; invalid sets aria-invalid.', 'Visible focus ring on the box while the input (control) has :focus-visible; the highlighted option shows the hover tint and, from the keyboard, the ring.', 'The listbox opens under the control at its start edge and mirrors in RTL; it flips when there\'s no room.', 'Every part keeps a stable, server-rendered id in Livewire and options carry wire:key (D-015).', 'With name, the value is submitted through hidden inputs; the visible input\'s text (a label) is never submitted.' ],
 			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.7', '2.5.8', '3.3.1', '3.3.2', '4.1.2', '4.1.3' ],
 		],
 		'tokens'      => [ '--apui-input-radius', '--apui-chip-radius', '--apui-control-height-sm', '--apui-control-height-md', '--apui-control-height-lg', '--apui-menu-radius', '--apui-menu-item-radius', '--apui-menu-item-height', '--apui-surface-default', '--apui-surface-sunken', '--apui-surface-overlay', '--apui-elevation-overlay', '--apui-z-dropdown', '--apui-border-default', '--apui-border-strong', '--apui-border-muted', '--apui-state-hover', '--apui-selected-bg', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-color-primary-text', '--apui-color-primary-border', '--apui-color-primary-soft-foreground', '--apui-color-neutral-soft', '--apui-color-neutral-soft-foreground', '--apui-color-error-border', '--apui-color-error-text', '--apui-focus-ring-color' ],
@@ -5161,7 +5161,7 @@ return [
 		'a11y'        => [
 			'role'         => 'listitem',
 			'element'      => 'div',
-			'requirements' => [ 'The root is a listitem in the grid\'s list, labelled by its title.', 'The grip and the remove button are buttons named after the title; the resize handle is aria-hidden, since Shift and the arrow keys resize from the grip.', 'In edit mode the body is inert, so a drag never clicks the content and the tab order is only the edit tools.', 'Loading sets aria-busy on the root; the empty and error states are text, never color alone, and the error keeps 4.5:1.', 'The grip, remove button and resize handle are at least 24px, and 44px in comfortable density.' ],
+			'requirements' => [ 'The root is a listitem in the grid\'s list, labeled by its title.', 'The grip and the remove button are buttons named after the title; the resize handle is aria-hidden, since Shift and the arrow keys resize from the grip.', 'In edit mode the body is inert, so a drag never clicks the content and the tab order is only the edit tools.', 'Loading sets aria-busy on the root; the empty and error states are text, never color alone, and the error keeps 4.5:1.', 'The grip, remove button and resize handle are at least 24px, and 44px in comfortable density.' ],
 			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '2.5.8', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-border-default', '--apui-border-muted', '--apui-border-width', '--apui-card-padding', '--apui-card-radius', '--apui-color-error-text', '--apui-color-primary-border', '--apui-color-primary-soft', '--apui-color-primary-soft-foreground', '--apui-density', '--apui-elevation-overlay', '--apui-elevation-raised', '--apui-focus-ring-color', '--apui-focus-ring-offset', '--apui-focus-ring-offset-color', '--apui-focus-ring-width', '--apui-font-family-sans', '--apui-font-weight-medium', '--apui-font-weight-semibold', '--apui-icon-size-md', '--apui-motion-duration-fast', '--apui-motion-ease-standard', '--apui-radius-control', '--apui-radius-full', '--apui-state-hover', '--apui-surface-default', '--apui-surface-sunken', '--apui-text-default', '--apui-text-muted', '--apui-type-body-md-font-size', '--apui-type-body-md-line-height', '--apui-type-body-sm-font-size', '--apui-type-body-sm-line-height', '--apui-type-caption-font-size', '--apui-type-caption-line-height', '--apui-type-heading-sm-font-size', '--apui-type-heading-sm-line-height' ],
@@ -5632,7 +5632,7 @@ return [
 					'action' => 'Closes the calendar and returns focus to the field.',
 				],
 			],
-			'requirements' => [ 'Typing a date always works; the calendar never replaces the input.', 'The month is role=grid; each day names its full localized date, and its cell carries aria-selected, aria-disabled and aria-current=date for today.', 'Arrow keys follow the text direction, and the previous and next arrows mirror in RTL.', 'Month and weekday names come from Intl in the locale; every built-in label is a translatable prop.', 'The calendar button is labelled and reports aria-expanded and aria-controls.', 'The time list is a listbox of options with roving focus; the time zone is always visible when set.', 'Unavailable days are struck through as well as muted, never color alone; the selected day is filled, today has a ring.', 'The comparison range is a dashed edge over a hatch, never color alone, and each of its days is named "{date}, comparison range" (comparisonLabel). Where it overlaps the value, the value\'s fill shows inside the dashed edge.', 'Hint and error are linked to the input with aria-describedby; invalid sets aria-invalid.', 'Every server-rendered part keeps a stable id in Livewire; the calendar is client-rendered inside wire:ignore (D-015).' ],
+			'requirements' => [ 'Typing a date always works; the calendar never replaces the input.', 'The month is role=grid; each day names its full localized date, and its cell carries aria-selected, aria-disabled and aria-current=date for today.', 'Arrow keys follow the text direction, and the previous and next arrows mirror in RTL.', 'Month and weekday names come from Intl in the locale; every built-in label is a translatable prop.', 'The calendar button is labeled and reports aria-expanded and aria-controls.', 'The time list is a listbox of options with roving focus; the time zone is always visible when set.', 'Unavailable days are struck through as well as muted, never color alone; the selected day is filled, today has a ring.', 'The comparison range is a dashed edge over a hatch, never color alone, and each of its days is named "{date}, comparison range" (comparisonLabel). Where it overlaps the value, the value\'s fill shows inside the dashed edge.', 'Hint and error are linked to the input with aria-describedby; invalid sets aria-invalid.', 'Every server-rendered part keeps a stable id in Livewire; the calendar is client-rendered inside wire:ignore (D-015).' ],
 			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.7', '2.5.8', '3.3.1', '3.3.2', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-input-radius', '--apui-menu-radius', '--apui-menu-item-radius', '--apui-radius-full', '--apui-control-height-sm', '--apui-control-height-md', '--apui-control-height-lg', '--apui-surface-default', '--apui-surface-sunken', '--apui-surface-overlay', '--apui-elevation-overlay', '--apui-z-dropdown', '--apui-border-default', '--apui-border-muted', '--apui-border-strong', '--apui-color-primary', '--apui-color-primary-foreground', '--apui-color-primary-soft', '--apui-color-primary-soft-foreground', '--apui-selected-bg', '--apui-state-hover', '--apui-color-error-border', '--apui-color-error-text', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-focus-ring-color', '--apui-chart-comparison' ],
@@ -6161,7 +6161,7 @@ return [
 			[
 				'name'        => 'root',
 				'element'     => 'hr | div',
-				'description' => 'An hr for a plain horizontal rule; a div with role separator and aria-orientation for a vertical or labelled one, labelled by its label.',
+				'description' => 'An hr for a plain horizontal rule; a div with role separator and aria-orientation for a vertical or labeled one, labeled by its label.',
 			],
 			[
 				'name'        => 'label',
@@ -6172,7 +6172,7 @@ return [
 		'a11y'        => [
 			'element'      => 'hr',
 			'role'         => 'separator',
-			'requirements' => [ 'role=separator (an hr\'s own role), with aria-orientation on a vertical one.', 'A labelled divider is named by its label (aria-labelledby), since a separator\'s children are presentational.', 'A decorative divider is aria-hidden (role none on an hr).', 'The rule meets 3:1 against its surface only with strength strong; subtle rules are decorative contrast, like edges.' ],
+			'requirements' => [ 'role=separator (an hr\'s own role), with aria-orientation on a vertical one.', 'A labeled divider is named by its label (aria-labelledby), since a separator\'s children are presentational.', 'A decorative divider is aria-hidden (role none on an hr).', 'The rule meets 3:1 against its surface only with strength strong; subtle rules are decorative contrast, like edges.' ],
 			'wcag'         => [ '1.3.1', '1.4.3', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-border-width', '--apui-border-muted', '--apui-border-default', '--apui-text-muted', '--apui-type-caption-font-size', '--apui-type-caption-line-height' ],
@@ -6513,7 +6513,7 @@ return [
 			[
 				'name'        => 'itemGroup',
 				'element'     => 'div',
-				'description' => 'A group of items, labelled by its label.',
+				'description' => 'A group of items, labeled by its label.',
 			],
 			[
 				'name'        => 'itemGroupLabel',
@@ -6611,7 +6611,7 @@ return [
 					'action' => 'Closes the menu and moves on.',
 				],
 			],
-			'requirements' => [ 'role=menu with menuitem, menuitemcheckbox and menuitemradio items; checked items set aria-checked.', 'The trigger sets aria-haspopup=menu, aria-expanded and aria-controls.', 'Focus moves into the menu on open and returns to the trigger when it closes.', 'Disabled items set aria-disabled and are skipped by the arrow keys.', 'Groups are labelled by their label with aria-labelledby.', 'The highlighted item shows the hover tint and the focus ring.', 'Danger items (color error) use --apui-color-error-text, 4.5:1 on the overlay surface; put them last, after a separator.', 'The panel opens below the trigger at its start edge and mirrors in RTL; it flips when there\'s no room.', 'Every part keeps a stable, server-rendered id in Livewire and items carry wire:key (D-015).' ],
+			'requirements' => [ 'role=menu with menuitem, menuitemcheckbox and menuitemradio items; checked items set aria-checked.', 'The trigger sets aria-haspopup=menu, aria-expanded and aria-controls.', 'Focus moves into the menu on open and returns to the trigger when it closes.', 'Disabled items set aria-disabled and are skipped by the arrow keys.', 'Groups are labeled by their label with aria-labelledby.', 'The highlighted item shows the hover tint and the focus ring.', 'Danger items (color error) use --apui-color-error-text, 4.5:1 on the overlay surface; put them last, after a separator.', 'The panel opens below the trigger at its start edge and mirrors in RTL; it flips when there\'s no room.', 'Every part keeps a stable, server-rendered id in Livewire and items carry wire:key (D-015).' ],
 			'wcag'         => [ '1.3.1', '1.4.3', '1.4.11', '2.1.1', '2.1.2', '2.4.3', '2.4.7', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-menu-radius', '--apui-menu-item-radius', '--apui-menu-item-height', '--apui-surface-overlay', '--apui-surface-glass', '--apui-surface-glass-border', '--apui-surface-glass-blur', '--apui-surface-glass-saturation', '--apui-elevation-overlay', '--apui-elevation-glass', '--apui-z-dropdown', '--apui-border-muted', '--apui-state-hover', '--apui-selected-bg', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-color-primary-text', '--apui-color-primary-soft-foreground', '--apui-color-error-text', '--apui-focus-ring-color' ],
@@ -6668,7 +6668,7 @@ return [
 	],
 	'Email'             => [
 		'name'        => 'Email',
-		'description' => 'A transactional or report email built from blocks (headline numbers, a summary, a notice, sections of rows, a button and a footer) and rendered twice from the same data: a table-based HTML part with inline, fixed colours from the tokens\' email palette that dark clients switch, and a plain-text part. It reads well with system fonts, is fluid down to 360px, follows the document\'s direction, and links only http, https and mailto addresses.',
+		'description' => 'A transactional or report email built from blocks (headline numbers, a summary, a notice, sections of rows, a button and a footer) and rendered twice from the same data: a table-based HTML part with inline, fixed colors from the tokens\' email palette that dark clients switch, and a plain-text part. It reads well with system fonts, is fluid down to 360px, follows the document\'s direction, and links only http, https and mailto addresses.',
 		'status'      => 'draft',
 		'issue'       => 185,
 		'rootClass'   => 'apui-email',
@@ -6748,7 +6748,7 @@ return [
 			[
 				'name'        => 'palette',
 				'type'        => 'object',
-				'description' => 'Hex overrides for the light palette\'s roles, such as a brand preset\'s { button, link }. Anything that isn\'t a hex colour is ignored.',
+				'description' => 'Hex overrides for the light palette\'s roles, such as a brand preset\'s { button, link }. Anything that isn\'t a hex color is ignored.',
 			],
 			[
 				'name'        => 'darkPalette',
@@ -6771,7 +6771,7 @@ return [
 			[
 				'name'        => 'root',
 				'element'     => 'table',
-				'description' => 'The card: a presentation table on the card colour with a muted edge, at most width px and fluid under it. Carries dir and lang.',
+				'description' => 'The card: a presentation table on the card color with a muted edge, at most width px and fluid under it. Carries dir and lang.',
 			],
 			[
 				'name'        => 'preheader',
@@ -6791,7 +6791,7 @@ return [
 			[
 				'name'        => 'stat',
 				'element'     => 'div',
-				'description' => 'One number: its label, the value as a link, and its change as a hidden arrow and the signed figure in the sentiment\'s colour.',
+				'description' => 'One number: its label, the value as a link, and its change as a hidden arrow and the signed figure in the sentiment\'s color.',
 			],
 			[
 				'name'        => 'summary',
@@ -6816,7 +6816,7 @@ return [
 			[
 				'name'        => 'button',
 				'element'     => 'td',
-				'description' => 'The bulletproof call to action: a padded link in a coloured cell, with a VML round rectangle for Outlook for Windows.',
+				'description' => 'The bulletproof call to action: a padded link in a colored cell, with a VML round rectangle for Outlook for Windows.',
 			],
 			[
 				'name'        => 'footer',
@@ -6829,7 +6829,7 @@ return [
 		'a11y'        => [
 			'element'      => 'table',
 			'role'         => 'presentation',
-			'requirements' => [ 'Layout tables are role=presentation, so screen readers read the content, not a grid; the title is an h1 and each section heading an h2.', 'The document carries lang and dir, so it\'s read in the right voice and order.', 'Text keeps 4.5:1 on the card and the page in the light and dark palettes, checked by the tokens\' tests; the button\'s text keeps 4.5:1 on the button.', 'A change is never colour or an arrow alone: the arrow is aria-hidden beside the signed figure, and the plain-text part says "up" or "down" in words.', 'Links are underlined and say where they go; every number links to the report it comes from.', 'Nothing depends on an image or a web font: system fonts follow the brand face, and the brand is text.', 'The plain-text part has the same content, for clients that don\'t show HTML and readers who prefer it.', 'Every value is escaped, and only http, https and mailto addresses are linked; anything else shows as text.' ],
+			'requirements' => [ 'Layout tables are role=presentation, so screen readers read the content, not a grid; the title is an h1 and each section heading an h2.', 'The document carries lang and dir, so it\'s read in the right voice and order.', 'Text keeps 4.5:1 on the card and the page in the light and dark palettes, checked by the tokens\' tests; the button\'s text keeps 4.5:1 on the button.', 'A change is never color or an arrow alone: the arrow is aria-hidden beside the signed figure, and the plain-text part says "up" or "down" in words.', 'Links are underlined and say where they go; every number links to the report it comes from.', 'Nothing depends on an image or a web font: system fonts follow the brand face, and the brand is text.', 'The plain-text part has the same content, for clients that don\'t show HTML and readers who prefer it.', 'Every value is escaped, and only http, https and mailto addresses are linked; anything else shows as text.' ],
 			'wcag'         => [ '1.3.1', '1.3.2', '1.4.1', '1.4.3', '1.4.10', '2.4.4', '3.1.1' ],
 		],
 		'tokens'      => [ '--apui-surface-page', '--apui-surface-raised', '--apui-text-default', '--apui-text-muted', '--apui-border-muted', '--apui-color-primary', '--apui-color-primary-text', '--apui-color-primary-foreground', '--apui-color-success-text', '--apui-color-error-text', '--apui-color-secondary-soft', '--apui-color-secondary-soft-foreground', '--apui-color-info-soft', '--apui-color-info-soft-foreground', '--apui-color-info-border', '--apui-color-warning-soft', '--apui-color-warning-soft-foreground', '--apui-color-warning-border', '--apui-font-family-sans' ],
@@ -7745,7 +7745,7 @@ return [
 			[
 				'name'        => 'actions',
 				'element'     => 'span',
-				'description' => 'The remove button, labelled with the file name.',
+				'description' => 'The remove button, labeled with the file name.',
 			],
 			[
 				'name'        => 'error',
@@ -7776,7 +7776,7 @@ return [
 					'action' => 'Opens the file dialog, or removes a file.',
 				],
 			],
-			'requirements' => [ 'The native input type=file stays in the DOM, transparent over the drop zone, so it is keyboard and screen-reader operable; drag and drop is an enhancement the platform supplies.', 'The label, title and hint name and describe the input; error is linked with aria-describedby.', 'Each remove button is labelled with its file\'s name.', 'Progress is a native progress element; a file\'s error shows in its meta text, not by color alone.', 'Visible focus ring on the drop zone while the input has :focus-visible.', 'State the limits (types, size, count) before upload, and never reject a whole batch for one bad file.' ],
+			'requirements' => [ 'The native input type=file stays in the DOM, transparent over the drop zone, so it is keyboard and screen-reader operable; drag and drop is an enhancement the platform supplies.', 'The label, title and hint name and describe the input; error is linked with aria-describedby.', 'Each remove button is labeled with its file\'s name.', 'Progress is a native progress element; a file\'s error shows in its meta text, not by color alone.', 'Visible focus ring on the drop zone while the input has :focus-visible.', 'State the limits (types, size, count) before upload, and never reject a whole batch for one bad file.' ],
 			'wcag'         => [ '1.3.1', '1.4.3', '1.4.11', '2.1.1', '2.4.7', '2.5.8', '3.3.1', '3.3.2', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-radius-lg', '--apui-radius-md', '--apui-radius-sm', '--apui-selected-bg', '--apui-selected-border', '--apui-border-default', '--apui-border-strong', '--apui-border-muted', '--apui-color-primary', '--apui-color-primary-soft', '--apui-color-primary-soft-foreground', '--apui-color-error-border', '--apui-color-error-text', '--apui-surface-default', '--apui-surface-sunken', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-progress-height', '--apui-focus-ring-color' ],
@@ -7835,7 +7835,7 @@ return [
 				'type'        => 'string',
 				'required'    => true,
 				'description' => 'The filter\'s name, such as Label or Milestone. Always shown; it names the trigger (with the value) and the panel.',
-				'a11y'        => 'The panel is labelled by it, and the clear button is named after it.',
+				'a11y'        => 'The panel is labeled by it, and the clear button is named after it.',
 			],
 			[
 				'name'        => 'value',
@@ -7973,7 +7973,7 @@ return [
 		'slots'       => [
 			[
 				'name'        => 'default',
-				'description' => 'The panel\'s content: the control that sets the filter. It renders in a Popover panel (Popover\'s parts and scope), labelled by the chip\'s label.',
+				'description' => 'The panel\'s content: the control that sets the filter. It renders in a Popover panel (Popover\'s parts and scope), labeled by the chip\'s label.',
 			],
 		],
 		'events'      => [
@@ -8003,7 +8003,7 @@ return [
 					'action' => 'Closes the panel and returns focus to the trigger.',
 				],
 			],
-			'requirements' => [ 'The trigger is a button with aria-haspopup=dialog, aria-expanded and aria-controls; its name is its text, the label and the value ("Label: Bug, Docs and 1 more").', 'Active isn\'t carried by color alone: an active chip shows its value, and its tint, edge and clear button reinforce it.', 'The clear button is a separate button beside the trigger, named after the filter ("Clear Label filter"). After clearing, focus moves to the trigger.', 'The panel is Popover\'s non-modal role=dialog, labelled by the chip\'s label unless it has a title.', 'The trigger and the clear button are at least 24px (WCAG 2.5.8), and the chip is at least 44px in comfortable density.', 'Text keeps 4.5:1 and the edge 3:1 against the chip\'s fill in every theme. On glass a resting chip has an opaque fill, so neither depends on the picture behind.', 'The visible focus ring follows each button\'s shape; in forced colors an active chip\'s edge is Highlight.' ],
+			'requirements' => [ 'The trigger is a button with aria-haspopup=dialog, aria-expanded and aria-controls; its name is its text, the label and the value ("Label: Bug, Docs and 1 more").', 'Active isn\'t carried by color alone: an active chip shows its value, and its tint, edge and clear button reinforce it.', 'The clear button is a separate button beside the trigger, named after the filter ("Clear Label filter"). After clearing, focus moves to the trigger.', 'The panel is Popover\'s non-modal role=dialog, labeled by the chip\'s label unless it has a title.', 'The trigger and the clear button are at least 24px (WCAG 2.5.8), and the chip is at least 44px in comfortable density.', 'Text keeps 4.5:1 and the edge 3:1 against the chip\'s fill in every theme. On glass a resting chip has an opaque fill, so neither depends on the picture behind.', 'The visible focus ring follows each button\'s shape; in forced colors an active chip\'s edge is Highlight.' ],
 			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.7', '2.5.8', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-chip-radius', '--apui-control-height-sm', '--apui-control-height-md', '--apui-density', '--apui-border-default', '--apui-border-strong', '--apui-text-default', '--apui-text-muted', '--apui-color-primary-soft', '--apui-color-primary-soft-foreground', '--apui-color-primary-border', '--apui-surface-default', '--apui-surface-sunken', '--apui-text-disabled', '--apui-state-hover', '--apui-icon-size-sm', '--apui-icon-size-md', '--apui-state-pressed', '--apui-border-muted', '--apui-border-width', '--apui-type-body-sm-font-size', '--apui-type-body-sm-line-height', '--apui-type-caption-font-size', '--apui-type-caption-line-height', '--apui-font-family-sans', '--apui-font-weight-medium', '--apui-radius-full', '--apui-motion-duration-fast', '--apui-motion-ease-standard', '--apui-focus-ring-width', '--apui-focus-ring-offset', '--apui-focus-ring-offset-color', '--apui-focus-ring-color' ],
@@ -8484,7 +8484,7 @@ return [
 	],
 	'GeoMap'            => [
 		'name'        => 'GeoMap',
-		'description' => 'Where the numbers are (#171): a tile map of countries or regions, each an equal tile coloured in five steps of the sequential ramp, with a Fewer to More scale (G6). It is the picture beside a Table that lists the same values, which stays primary. With a dimension its tiles are buttons that filter the page (D-069); unknown and unavailable states grey the map (G28). Drawn as HTML from geoMapGeometry in every stack, in a Card. The grid never mirrors; the scale and messages do (D-071).',
+		'description' => 'Where the numbers are (#171): a tile map of countries or regions, each an equal tile colored in five steps of the sequential ramp, with a Fewer to More scale (G6). It is the picture beside a Table that lists the same values, which stays primary. With a dimension its tiles are buttons that filter the page (D-069); unknown and unavailable states gray the map (G28). Drawn as HTML from geoMapGeometry in every stack, in a Card. The grid never mirrors; the scale and messages do (D-071).',
 		'status'      => 'draft',
 		'issue'       => 171,
 		'rootClass'   => 'apui-geo-map',
@@ -8642,7 +8642,7 @@ return [
 			[
 				'name'        => 'message',
 				'element'     => 'p',
-				'description' => 'The grey map\'s message: No location data, or Region not available.',
+				'description' => 'The gray map\'s message: No location data, or Region not available.',
 				'fixture'     => [
 					'state' => 'unknown',
 				],
@@ -8708,7 +8708,7 @@ return [
 					'action' => 'Hides the tooltip.',
 				],
 			],
-			'requirements' => [ 'The map is the picture beside a Table (or the tabular view) that lists every value: colour and position are never the only way to read one.', 'Without a dimension the grid is one image named "{title}, tile map"; with one, each tile with a value is a button named by its name, value and "Press Enter to filter by {dimension}", and filtered tiles are aria-pressed.', 'Only one tile is in the tab order. The grid doesn\'t mirror in RTL, because a map isn\'t a reading order, so the arrow keys follow the map\'s compass in every text direction; the scale and messages mirror.', 'A tile\'s code is text in its step\'s foreground at 4.5:1 on the fill; the strongest step is 3:1 against the surface, and focus and pressed tiles have a ring.', 'The unknown and unavailable states say so in text, never only by greying.' ],
+			'requirements' => [ 'The map is the picture beside a Table (or the tabular view) that lists every value: color and position are never the only way to read one.', 'Without a dimension the grid is one image named "{title}, tile map"; with one, each tile with a value is a button named by its name, value and "Press Enter to filter by {dimension}", and filtered tiles are aria-pressed.', 'Only one tile is in the tab order. The grid doesn\'t mirror in RTL, because a map isn\'t a reading order, so the arrow keys follow the map\'s compass in every text direction; the scale and messages mirror.', 'A tile\'s code is text in its step\'s foreground at 4.5:1 on the fill; the strongest step is 3:1 against the surface, and focus and pressed tiles have a ring.', 'The unknown and unavailable states say so in text, never only by greying.' ],
 			'wcag'         => [ '1.1.1', '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.7', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-chart-sequential-1', '--apui-chart-sequential-2', '--apui-chart-sequential-3', '--apui-chart-sequential-4', '--apui-chart-sequential-5', '--apui-chart-sequential-1-foreground', '--apui-chart-sequential-2-foreground', '--apui-chart-sequential-3-foreground', '--apui-chart-sequential-4-foreground', '--apui-chart-sequential-5-foreground', '--apui-surface-sunken', '--apui-surface-overlay', '--apui-border-muted', '--apui-card-padding', '--apui-text-default', '--apui-text-muted', '--apui-focus-ring-color' ],
@@ -10007,7 +10007,7 @@ return [
 					'action' => 'Clears the selection.',
 				],
 			],
-			'requirements' => [ 'The grid is a listbox with aria-multiselectable; each asset is an option with aria-selected, named by its file name.', 'Only the active asset is in the Tab order (roving tabindex); the focus ring shows on its thumbnail.', 'The selection bar\'s count is a polite live region, so changes are announced.', 'Alt text is editable in the details panel and labelled; images without it are flagged there.', 'Removing assets asks for confirmation first.', 'Every icon-only button has a translatable accessible name.', 'Selection is shown by a ring and a checked box, not by color alone.', 'Arrow keys follow the text direction: in RTL ArrowLeft moves to the next asset.' ],
+			'requirements' => [ 'The grid is a listbox with aria-multiselectable; each asset is an option with aria-selected, named by its file name.', 'Only the active asset is in the Tab order (roving tabindex); the focus ring shows on its thumbnail.', 'The selection bar\'s count is a polite live region, so changes are announced.', 'Alt text is editable in the details panel and labeled; images without it are flagged there.', 'Removing assets asks for confirmation first.', 'Every icon-only button has a translatable accessible name.', 'Selection is shown by a ring and a checked box, not by color alone.', 'Arrow keys follow the text direction: in RTL ArrowLeft moves to the next asset.' ],
 			'wcag'         => [ '1.1.1', '1.3.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.7', '3.3.2', '4.1.2', '4.1.3' ],
 		],
 		'tokens'      => [ '--apui-radius-lg', '--apui-radius-md', '--apui-radius-sm', '--apui-border-muted', '--apui-border-default', '--apui-surface-default', '--apui-surface-sunken', '--apui-surface-raised', '--apui-selected-bg', '--apui-color-primary', '--apui-color-primary-soft-foreground', '--apui-checkbox-radius', '--apui-text-default', '--apui-text-muted', '--apui-focus-ring-color' ],
@@ -13327,7 +13327,7 @@ Bring **photo ID** and proof of income.
 					'action' => 'Closes the popover and returns focus to the trigger.',
 				],
 			],
-			'requirements' => [ 'The panel is role=dialog, labelled by its title (or an aria-label), and isn\'t modal: the page stays usable.', 'The trigger has aria-haspopup=dialog, aria-expanded and aria-controls.', 'Focus moves into the panel when it opens and returns to the trigger on Escape.', 'start and end follow the reading direction, and the panel flips to stay in the viewport.', 'Text keeps 4.5:1 and the panel\'s edge 3:1 on the overlay surface in every theme.', 'Every part keeps a stable, server-rendered id in Livewire, so morphs never replace the panel (D-015).', 'Keep it to a short task: don\'t put a long form in a popover.' ],
+			'requirements' => [ 'The panel is role=dialog, labeled by its title (or an aria-label), and isn\'t modal: the page stays usable.', 'The trigger has aria-haspopup=dialog, aria-expanded and aria-controls.', 'Focus moves into the panel when it opens and returns to the trigger on Escape.', 'start and end follow the reading direction, and the panel flips to stay in the viewport.', 'Text keeps 4.5:1 and the panel\'s edge 3:1 on the overlay surface in every theme.', 'Every part keeps a stable, server-rendered id in Livewire, so morphs never replace the panel (D-015).', 'Keep it to a short task: don\'t put a long form in a popover.' ],
 			'wcag'         => [ '1.3.1', '1.4.3', '1.4.11', '1.4.13', '2.1.1', '2.4.3', '2.4.7', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-popover-radius', '--apui-surface-overlay', '--apui-elevation-overlay', '--apui-z-overlay', '--apui-border-muted', '--apui-text-default' ],
@@ -13410,7 +13410,7 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'valueText',
 				'type'        => 'string',
-				'description' => 'The value in words, such as 8 of 12: shown at the end of the head and read as aria-valuetext. Without it, a labelled bar shows the percentage.',
+				'description' => 'The value in words, such as 8 of 12: shown at the end of the head and read as aria-valuetext. Without it, a labeled bar shows the percentage.',
 			],
 			[
 				'name'        => 'classes',
@@ -14223,7 +14223,7 @@ Bring **photo ID** and proof of income.
 					'action' => 'Chooses the focused star.',
 				],
 			],
-			'requirements' => [ 'Read-only: role=img with the value label, such as "4.2 out of 5"; the stars are decorative.', 'Input: native radios sharing one name, so the platform supplies roving focus and arrow keys. Each radio is labelled with the value label, such as "3 out of 5".', 'The stars run in the inline direction and mirror under RTL; the half star fills from the start side, and arrow keys follow the text direction.', 'The filled stars follow the native :checked state, so they update before a deferred wire:model round trip.', 'Visible focus ring on the star whose radio has :focus-visible.', 'Show the numeric value next to the stars; color is never the only cue.', 'Every label is translatable.' ],
+			'requirements' => [ 'Read-only: role=img with the value label, such as "4.2 out of 5"; the stars are decorative.', 'Input: native radios sharing one name, so the platform supplies roving focus and arrow keys. Each radio is labeled with the value label, such as "3 out of 5".', 'The stars run in the inline direction and mirror under RTL; the half star fills from the start side, and arrow keys follow the text direction.', 'The filled stars follow the native :checked state, so they update before a deferred wire:model round trip.', 'Visible focus ring on the star whose radio has :focus-visible.', 'Show the numeric value next to the stars; color is never the only cue.', 'Every label is translatable.' ],
 			'wcag'         => [ '1.1.1', '1.3.1', '1.4.3', '1.4.11', '2.1.1', '2.4.7', '2.5.8', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-color-accent', '--apui-color-accent-border', '--apui-color-accent-soft', '--apui-border-default', '--apui-icon-size-sm', '--apui-icon-size-lg', '--apui-radius-xs', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-focus-ring-color' ],
@@ -15900,7 +15900,7 @@ Bring **photo ID** and proof of income.
 		],
 		'a11y'        => [
 			'element'      => 'div',
-			'requirements' => [ 'The navigation is a nav landmark named "Settings", with the current section aria-current="page".', 'The save bar is a region named "Unsaved changes", after the content in reading order, so Tab reaches Discard and Save after the fields.', 'The first time the bar appears, the page\'s Announcer reads "2 unsaved changes. Save or discard them with the bar at the bottom of the page." once; later counts aren\'t read, and nothing is read on load.', 'Errors are listed at the top in an alert ValidationSummary linked to their fields, and shown under each field; the bar also counts them, in text, never by colour alone.', 'The leave confirmation is a modal alert Dialog: focus moves into it, Escape and Stay close it and put focus back on the link that opened it.', 'Values a config file fixes are LockedFields, which Save skips.', 'The guard is a courtesy: the server saves only what it\'s sent, and validates it.' ],
+			'requirements' => [ 'The navigation is a nav landmark named "Settings", with the current section aria-current="page".', 'The save bar is a region named "Unsaved changes", after the content in reading order, so Tab reaches Discard and Save after the fields.', 'The first time the bar appears, the page\'s Announcer reads "2 unsaved changes. Save or discard them with the bar at the bottom of the page." once; later counts aren\'t read, and nothing is read on load.', 'Errors are listed at the top in an alert ValidationSummary linked to their fields, and shown under each field; the bar also counts them, in text, never by color alone.', 'The leave confirmation is a modal alert Dialog: focus moves into it, Escape and Stay close it and put focus back on the link that opened it.', 'Values a config file fixes are LockedFields, which Save skips.', 'The guard is a courtesy: the server saves only what it\'s sent, and validates it.' ],
 			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '2.1.1', '2.4.1', '2.4.3', '2.4.7', '3.2.2', '3.3.1', '3.3.4', '4.1.3' ],
 		],
 		'tokens'      => [ '--apui-surface-raised', '--apui-surface-page', '--apui-border-width', '--apui-border-muted', '--apui-radius-lg', '--apui-radius-xs', '--apui-elevation-raised', '--apui-z-sticky', '--apui-text-default', '--apui-text-muted', '--apui-color-error-soft-foreground', '--apui-color-primary', '--apui-selected-indicator-width', '--apui-focus-ring-width', '--apui-focus-ring-color', '--apui-icon-size-sm', '--apui-type-heading-lg-font-size', '--apui-type-heading-lg-line-height', '--apui-type-body-md-font-size', '--apui-type-body-md-line-height', '--apui-font-weight-semibold', '--apui-font-weight-medium', '--apui-font-family-sans' ],
@@ -16065,7 +16065,7 @@ Bring **photo ID** and proof of income.
 		'events'      => [],
 		'a11y'        => [
 			'element'      => 'section',
-			'requirements' => [ 'The section is a region named by its title heading (aria-labelledby), at a level one below the page\'s title.', '"Changed" is text in a Badge, never colour alone.', 'The description comes before the fields in reading order, in LTR and RTL; in RTL the description column is at the right.' ],
+			'requirements' => [ 'The section is a region named by its title heading (aria-labelledby), at a level one below the page\'s title.', '"Changed" is text in a Badge, never color alone.', 'The description comes before the fields in reading order, in LTR and RTL; in RTL the description column is at the right.' ],
 			'wcag'         => [ '1.3.1', '1.3.2', '1.4.1', '1.4.3', '1.4.10', '2.4.6' ],
 		],
 		'tokens'      => [ '--apui-border-width', '--apui-border-muted', '--apui-text-default', '--apui-text-muted', '--apui-type-body-md-font-size', '--apui-type-body-md-line-height', '--apui-type-body-sm-font-size', '--apui-type-body-sm-line-height', '--apui-font-weight-semibold', '--apui-font-family-sans' ],
@@ -16765,7 +16765,7 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'itemGroup',
 				'element'     => 'div',
-				'description' => 'A group of results, labelled by its label.',
+				'description' => 'A group of results, labeled by its label.',
 			],
 			[
 				'name'        => 'itemGroupLabel',
@@ -16878,7 +16878,7 @@ Bring **photo ID** and proof of income.
 					'action' => 'Move between the query and the Esc button; focus stays in the palette.',
 				],
 			],
-			'requirements' => [ 'A dialog named by label, holding a combobox (the query) that controls an always-open listbox; the active result is aria-activedescendant and aria-selected.', 'Focus moves to the query on open and returns to where it was on close.', 'A modal palette sets aria-modal, hides the rest of the page from assistive technology and locks scroll.', 'Groups are role group, labelled by their label with aria-labelledby.', 'The results count ("3 results", "No results") is announced politely after typing, inside the panel; the strings are translatable.', 'The listbox sets aria-busy while loading.', 'The shortcut is exposed with aria-keyshortcuts, and a single-key shortcut never fires while typing in a field.', 'The Esc button\'s accessible name contains its visible text: "Esc, Close", with "Close" translatable.', 'Text keeps 4.5:1 and the panel\'s edge 3:1 on the overlay surface in every theme.', 'Arrow keys keep their vertical meaning in RTL; the layout mirrors with logical properties.', 'Every part keeps a stable, server-rendered id in Livewire and items carry wire:key (D-015).', 'Matches are marked with <mark>, whose text stays in the option\'s accessible name; the Enter glyph is aria-hidden.' ],
+			'requirements' => [ 'A dialog named by label, holding a combobox (the query) that controls an always-open listbox; the active result is aria-activedescendant and aria-selected.', 'Focus moves to the query on open and returns to where it was on close.', 'A modal palette sets aria-modal, hides the rest of the page from assistive technology and locks scroll.', 'Groups are role group, labeled by their label with aria-labelledby.', 'The results count ("3 results", "No results") is announced politely after typing, inside the panel; the strings are translatable.', 'The listbox sets aria-busy while loading.', 'The shortcut is exposed with aria-keyshortcuts, and a single-key shortcut never fires while typing in a field.', 'The Esc button\'s accessible name contains its visible text: "Esc, Close", with "Close" translatable.', 'Text keeps 4.5:1 and the panel\'s edge 3:1 on the overlay surface in every theme.', 'Arrow keys keep their vertical meaning in RTL; the layout mirrors with logical properties.', 'Every part keeps a stable, server-rendered id in Livewire and items carry wire:key (D-015).', 'Matches are marked with <mark>, whose text stays in the option\'s accessible name; the Enter glyph is aria-hidden.' ],
 			'wcag'         => [ '1.3.1', '1.4.3', '1.4.11', '2.1.1', '2.1.2', '2.1.4', '2.4.3', '2.4.7', '4.1.2', '4.1.3' ],
 		],
 		'tokens'      => [ '--apui-spotlight-width', '--apui-radius-overlay', '--apui-menu-item-radius', '--apui-kbd-radius', '--apui-surface-overlay', '--apui-surface-default', '--apui-surface-raised', '--apui-elevation-overlay', '--apui-backdrop', '--apui-z-modal', '--apui-border-muted', '--apui-border-default', '--apui-state-hover', '--apui-selected-bg', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-color-primary-border' ],
@@ -17649,7 +17649,7 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'text',
 				'element'     => 'p',
-				'description' => 'The sentence, at body-lg: the default slot. Wrap each figure or name it turns on, such as "10%" or "organic search", in a mark: it\'s semibold on a primary soft tint, so emphasis is never colour alone. AI output is untrusted: never render it as HTML. Have the AI return the sentence as text segments, escape each, and add the marks yourself.',
+				'description' => 'The sentence, at body-lg: the default slot. Wrap each figure or name it turns on, such as "10%" or "organic search", in a mark: it\'s semibold on a primary soft tint, so emphasis is never color alone. AI output is untrusted: never render it as HTML. Have the AI return the sentence as text segments, escape each, and add the marks yourself.',
 			],
 			[
 				'name'        => 'placeholder',
@@ -17721,7 +17721,7 @@ Bring **photo ID** and proof of income.
 					'action' => 'Closes the popover and returns focus to the Explain button.',
 				],
 			],
-			'requirements' => [ 'The AI label is text ("AI") with hidden aiDescription, never an icon alone; AI and plain sentences are never mixed in one callout.', 'Emphasis is semibold as well as tinted, so it never relies on colour; in forced colors it is Mark and MarkText.', 'While writing the root is aria-busy, the skeleton is hidden from screen readers and the status is visible text. The callout never announces itself: the page\'s Announcer reads the new sentence.', 'The Explain button is a Button with aria-haspopup=dialog, aria-expanded and aria-controls; the popover is Popover\'s non-modal dialog named by explainTitle, focus moves in when it opens and back on Escape.', 'Explain lists every figure the sentence uses, so each claim can be checked.', 'Text keeps 4.5:1: the sentence on the surface, the emphasis\'s primary soft foreground on its tint, the caption in muted text.' ],
+			'requirements' => [ 'The AI label is text ("AI") with hidden aiDescription, never an icon alone; AI and plain sentences are never mixed in one callout.', 'Emphasis is semibold as well as tinted, so it never relies on color; in forced colors it is Mark and MarkText.', 'While writing the root is aria-busy, the skeleton is hidden from screen readers and the status is visible text. The callout never announces itself: the page\'s Announcer reads the new sentence.', 'The Explain button is a Button with aria-haspopup=dialog, aria-expanded and aria-controls; the popover is Popover\'s non-modal dialog named by explainTitle, focus moves in when it opens and back on Escape.', 'Explain lists every figure the sentence uses, so each claim can be checked.', 'Text keeps 4.5:1: the sentence on the surface, the emphasis\'s primary soft foreground on its tint, the caption in muted text.' ],
 			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '2.1.1', '2.4.3', '2.4.7', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-color-primary-soft', '--apui-color-primary-soft-foreground', '--apui-font-family-sans', '--apui-font-weight-semibold', '--apui-radius-sm', '--apui-text-default', '--apui-text-muted', '--apui-type-body-lg-font-size', '--apui-type-body-lg-line-height', '--apui-type-body-sm-font-size', '--apui-type-body-sm-line-height', '--apui-type-caption-font-size', '--apui-type-caption-line-height' ],
@@ -18424,7 +18424,7 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'content',
 				'element'     => 'div',
-				'description' => 'A tab\'s panel: role tabpanel, labelled by its trigger and hidden while another tab is selected. The spec calls it panel; it keeps Zag\'s name (D-019).',
+				'description' => 'A tab\'s panel: role tabpanel, labeled by its trigger and hidden while another tab is selected. The spec calls it panel; it keeps Zag\'s name (D-019).',
 			],
 		],
 		'events'      => [
@@ -18458,7 +18458,7 @@ Bring **photo ID** and proof of income.
 					'action' => 'From the selected tab, moves into its panel; the other tabs are out of the Tab order.',
 				],
 			],
-			'requirements' => [ 'role=tablist with role=tab triggers and role=tabpanel panels; the selected trigger sets aria-selected=true and aria-controls its panel.', 'Each panel is labelled by its trigger with aria-labelledby and is hidden while another tab is selected.', 'Only the selected tab is in the Tab order (roving tabindex); the panel takes focus next.', 'Disabled tabs set disabled and aria-disabled and are skipped by the arrow keys.', 'The tablist sets aria-orientation; the arrow keys follow it, and follow the text direction in RTL.', 'A tablist on a page with several sets of tabs is named with label.', 'A count in a trigger is part of its name, so screen readers announce it.', 'The focus ring shows on the focused trigger; the selected trigger is shown by surface and edge, not by color alone.', 'Every part keeps a stable, server-rendered id in Livewire (D-015).' ],
+			'requirements' => [ 'role=tablist with role=tab triggers and role=tabpanel panels; the selected trigger sets aria-selected=true and aria-controls its panel.', 'Each panel is labeled by its trigger with aria-labelledby and is hidden while another tab is selected.', 'Only the selected tab is in the Tab order (roving tabindex); the panel takes focus next.', 'Disabled tabs set disabled and aria-disabled and are skipped by the arrow keys.', 'The tablist sets aria-orientation; the arrow keys follow it, and follow the text direction in RTL.', 'A tablist on a page with several sets of tabs is named with label.', 'A count in a trigger is part of its name, so screen readers announce it.', 'The focus ring shows on the focused trigger; the selected trigger is shown by surface and edge, not by color alone.', 'Every part keeps a stable, server-rendered id in Livewire (D-015).' ],
 			'wcag'         => [ '1.3.1', '1.4.3', '1.4.11', '2.1.1', '2.4.3', '2.4.7', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-tabs-radius', '--apui-surface-sunken', '--apui-surface-raised', '--apui-border-muted', '--apui-selected-indicator-width', '--apui-color-primary', '--apui-color-primary-soft', '--apui-color-primary-soft-foreground', '--apui-color-neutral-soft', '--apui-color-neutral-soft-foreground', '--apui-control-height-sm', '--apui-control-height-md', '--apui-text-default', '--apui-text-muted', '--apui-text-disabled', '--apui-focus-ring-color' ],
@@ -20578,7 +20578,7 @@ Bring **photo ID** and proof of income.
 			[
 				'name'        => 'metaItem',
 				'element'     => 'li',
-				'description' => 'One fact; a labelled value sits in a bdi.',
+				'description' => 'One fact; a labeled value sits in a bdi.',
 				'fixture'     => [
 					'variant' => 'sessions',
 					'days'    => [
@@ -21125,7 +21125,7 @@ Bring **photo ID** and proof of income.
 		'events'      => [],
 		'a11y'        => [
 			'element'      => 'ol',
-			'requirements' => [ 'An ordered list, so the count and position are announced.', 'Times use time elements, with datetime for the machine-readable value.', 'Markers are decorative and hidden: what happened is in the head, never only in an icon or color.', 'Times and body text keep 4.5:1 (--apui-text-muted).', 'With variant sessions: days are headings at headingLevel, so a screen reader can move day by day; devices, sessions and events are nested lists, so counts and positions are announced.', 'A linked session is labelled "Before sign-in · linked", never only dashed.', 'Device and event icons are decorative and hidden; device labels name the class, browser family and OS, never a raw user agent.', 'Paths and other values sit in bdi, so they stay left to right in RTL.' ],
+			'requirements' => [ 'An ordered list, so the count and position are announced.', 'Times use time elements, with datetime for the machine-readable value.', 'Markers are decorative and hidden: what happened is in the head, never only in an icon or color.', 'Times and body text keep 4.5:1 (--apui-text-muted).', 'With variant sessions: days are headings at headingLevel, so a screen reader can move day by day; devices, sessions and events are nested lists, so counts and positions are announced.', 'A linked session is labeled "Before sign-in · linked", never only dashed.', 'Device and event icons are decorative and hidden; device labels name the class, browser family and OS, never a raw user agent.', 'Paths and other values sit in bdi, so they stay left to right in RTL.' ],
 			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3' ],
 		],
 		'tokens'      => [ '--apui-text-default', '--apui-text-muted', '--apui-border-muted', '--apui-border-default', '--apui-surface-sunken', '--apui-color-neutral-soft', '--apui-color-neutral-soft-foreground', '--apui-focus-ring-offset-color', '--apui-radius-full', '--apui-radius-md', '--apui-type-body-md-font-size', '--apui-type-body-sm-font-size', '--apui-type-caption-font-size', '--apui-icon-size-md', '--apui-surface-default', '--apui-font-family-mono', '--apui-font-weight-medium', '--apui-font-weight-semibold', '--apui-icon-size-sm' ],
@@ -21323,7 +21323,7 @@ Bring **photo ID** and proof of income.
 					'action' => 'On a toast in a toaster, dismisses it.',
 				],
 			],
-			'requirements' => [ 'The toaster\'s region is a labelled landmark (role=region, translatable "Notifications") with aria-live=polite; an error toast is role=alert, announced at once.', 'A toast times out after its duration (default 5000ms), paused while the region is hovered or focused; duration 0 keeps it.', 'Toasts with actions don\'t dismiss themselves (WCAG 2.2.1).', 'Never the only place an error is reported: blocking errors use Alert.', 'The close button has an accessible name (translatable, "Dismiss notification").', 'Text keeps 4.5:1 on the overlay, inverse and glass surfaces; the icon tint is --apui-color-<c>-text.', 'The region sits at the bottom end of the viewport and mirrors in RTL.' ],
+			'requirements' => [ 'The toaster\'s region is a labeled landmark (role=region, translatable "Notifications") with aria-live=polite; an error toast is role=alert, announced at once.', 'A toast times out after its duration (default 5000ms), paused while the region is hovered or focused; duration 0 keeps it.', 'Toasts with actions don\'t dismiss themselves (WCAG 2.2.1).', 'Never the only place an error is reported: blocking errors use Alert.', 'The close button has an accessible name (translatable, "Dismiss notification").', 'Text keeps 4.5:1 on the overlay, inverse and glass surfaces; the icon tint is --apui-color-<c>-text.', 'The region sits at the bottom end of the viewport and mirrors in RTL.' ],
 			'wcag'         => [ '1.3.1', '1.4.3', '1.4.11', '2.1.1', '2.2.1', '2.4.7', '4.1.2', '4.1.3' ],
 		],
 		'tokens'      => [ '--apui-toast-radius', '--apui-surface-overlay', '--apui-surface-inverse', '--apui-surface-glass', '--apui-surface-glass-border', '--apui-surface-glass-blur', '--apui-surface-glass-saturation', '--apui-elevation-overlay', '--apui-elevation-glass', '--apui-z-toast', '--apui-border-muted', '--apui-text-default', '--apui-text-muted', '--apui-text-muted-glass', '--apui-text-inverse', '--apui-color-success-text', '--apui-color-warning-text', '--apui-color-error-text', '--apui-color-info-text' ],
@@ -22019,7 +22019,7 @@ Bring **photo ID** and proof of income.
 					'action' => 'Closes the menu and returns focus to the trigger.',
 				],
 			],
-			'requirements' => [ 'The trigger is a button with aria-haspopup=menu, aria-expanded and the person\'s name as its accessible name, also when compact.', 'Workspace and theme options are menuitemradio in labelled groups, with aria-checked.', 'The theme options show icons; their names stay in the accessibility tree.', 'Log out is always the last item, after a separator.', 'The avatars inside are decorative: the trigger and the header already say the name.', 'Everything DropdownMenu requires: focus moves in on open and back to the trigger on close, stable ids in Livewire.' ],
+			'requirements' => [ 'The trigger is a button with aria-haspopup=menu, aria-expanded and the person\'s name as its accessible name, also when compact.', 'Workspace and theme options are menuitemradio in labeled groups, with aria-checked.', 'The theme options show icons; their names stay in the accessibility tree.', 'Log out is always the last item, after a separator.', 'The avatars inside are decorative: the trigger and the header already say the name.', 'Everything DropdownMenu requires: focus moves in on open and back to the trigger on close, stable ids in Livewire.' ],
 			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '2.1.1', '2.4.3', '2.4.7', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-button-radius', '--apui-state-hover', '--apui-text-default', '--apui-text-muted', '--apui-tabs-radius', '--apui-surface-sunken', '--apui-surface-raised', '--apui-border-muted', '--apui-focus-ring-color', '--apui-focus-ring-offset-color' ],
@@ -22448,7 +22448,7 @@ Bring **photo ID** and proof of income.
 		'events'      => [],
 		'a11y'        => [
 			'element'      => 'div',
-			'requirements' => [ 'The title is a real heading at headingLevel, and it names the root (aria-labelledby).', 'loading and refreshing set aria-busy on the root. The frame never announces: the page\'s Announcer says when new numbers land.', 'The loading skeleton is hidden from screen readers; loadingLabel is the state\'s hidden text.', 'Refreshing keeps the old content in place, dimmed, until the new content replaces it in one paint, so nothing moves; the dimmed values are a passing state, marked busy, and the status reads refreshingLabel.', 'The filter line is a list named with filtersLabel; its separators are never read. The scope and filters are text, never colour alone.', 'Empty and error are text; the error keeps 4.5:1 in --apui-color-error-text.', 'The progress line is hidden from screen readers, stops under reduced motion, and is Highlight in forced colors.' ],
+			'requirements' => [ 'The title is a real heading at headingLevel, and it names the root (aria-labelledby).', 'loading and refreshing set aria-busy on the root. The frame never announces: the page\'s Announcer says when new numbers land.', 'The loading skeleton is hidden from screen readers; loadingLabel is the state\'s hidden text.', 'Refreshing keeps the old content in place, dimmed, until the new content replaces it in one paint, so nothing moves; the dimmed values are a passing state, marked busy, and the status reads refreshingLabel.', 'The filter line is a list named with filtersLabel; its separators are never read. The scope and filters are text, never color alone.', 'Empty and error are text; the error keeps 4.5:1 in --apui-color-error-text.', 'The progress line is hidden from screen readers, stops under reduced motion, and is Highlight in forced colors.' ],
 			'wcag'         => [ '1.3.1', '1.4.1', '1.4.3', '1.4.11', '2.2.2', '2.4.6', '4.1.2' ],
 		],
 		'tokens'      => [ '--apui-border-muted', '--apui-border-width', '--apui-card-padding', '--apui-card-radius', '--apui-color-error-text', '--apui-color-primary', '--apui-color-primary-soft', '--apui-elevation-raised', '--apui-font-family-sans', '--apui-font-weight-semibold', '--apui-icon-size-md', '--apui-icon-size-sm', '--apui-motion-duration-fast', '--apui-motion-ease-standard', '--apui-radius-full', '--apui-surface-default', '--apui-text-default', '--apui-text-muted', '--apui-type-body-md-font-size', '--apui-type-body-md-line-height', '--apui-type-body-sm-font-size', '--apui-type-body-sm-line-height', '--apui-type-caption-font-size', '--apui-type-caption-line-height', '--apui-type-heading-sm-font-size', '--apui-type-heading-sm-line-height' ],

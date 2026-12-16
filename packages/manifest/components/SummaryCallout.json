@@ -107,7 +107,7 @@
     {
       "name": "text",
       "element": "p",
-      "description": "The sentence, at body-lg: the default slot. Wrap each figure or name it turns on, such as \"10%\" or \"organic search\", in a mark: it's semibold on a primary soft tint, so emphasis is never colour alone. AI output is untrusted: never render it as HTML. Have the AI return the sentence as text segments, escape each, and add the marks yourself."
+      "description": "The sentence, at body-lg: the default slot. Wrap each figure or name it turns on, such as \"10%\" or \"organic search\", in a mark: it's semibold on a primary soft tint, so emphasis is never color alone. AI output is untrusted: never render it as HTML. Have the AI return the sentence as text segments, escape each, and add the marks yourself."
     },
     {
       "name": "placeholder",
@@ -181,7 +181,7 @@
     ],
     "requirements": [
       "The AI label is text (\"AI\") with hidden aiDescription, never an icon alone; AI and plain sentences are never mixed in one callout.",
-      "Emphasis is semibold as well as tinted, so it never relies on colour; in forced colors it is Mark and MarkText.",
+      "Emphasis is semibold as well as tinted, so it never relies on color; in forced colors it is Mark and MarkText.",
       "While writing the root is aria-busy, the skeleton is hidden from screen readers and the status is visible text. The callout never announces itself: the page's Announcer reads the new sentence.",
       "The Explain button is a Button with aria-haspopup=dialog, aria-expanded and aria-controls; the popover is Popover's non-modal dialog named by explainTitle, focus moves in when it opens and back on Escape.",
       "Explain lists every figure the sentence uses, so each claim can be checked.",

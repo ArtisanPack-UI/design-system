@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/component.schema.json",
   "name": "Email",
-  "description": "A transactional or report email built from blocks (headline numbers, a summary, a notice, sections of rows, a button and a footer) and rendered twice from the same data: a table-based HTML part with inline, fixed colours from the tokens' email palette that dark clients switch, and a plain-text part. It reads well with system fonts, is fluid down to 360px, follows the document's direction, and links only http, https and mailto addresses.",
+  "description": "A transactional or report email built from blocks (headline numbers, a summary, a notice, sections of rows, a button and a footer) and rendered twice from the same data: a table-based HTML part with inline, fixed colors from the tokens' email palette that dark clients switch, and a plain-text part. It reads well with system fonts, is fluid down to 360px, follows the document's direction, and links only http, https and mailto addresses.",
   "status": "draft",
   "issue": 185,
   "rootClass": "apui-email",
@@ -90,7 +90,7 @@
     {
       "name": "palette",
       "type": "object",
-      "description": "Hex overrides for the light palette's roles, such as a brand preset's { button, link }. Anything that isn't a hex colour is ignored."
+      "description": "Hex overrides for the light palette's roles, such as a brand preset's { button, link }. Anything that isn't a hex color is ignored."
     },
     {
       "name": "darkPalette",
@@ -113,7 +113,7 @@
     {
       "name": "root",
       "element": "table",
-      "description": "The card: a presentation table on the card colour with a muted edge, at most width px and fluid under it. Carries dir and lang."
+      "description": "The card: a presentation table on the card color with a muted edge, at most width px and fluid under it. Carries dir and lang."
     },
     {
       "name": "preheader",
@@ -133,7 +133,7 @@
     {
       "name": "stat",
       "element": "div",
-      "description": "One number: its label, the value as a link, and its change as a hidden arrow and the signed figure in the sentiment's colour."
+      "description": "One number: its label, the value as a link, and its change as a hidden arrow and the signed figure in the sentiment's color."
     },
     {
       "name": "summary",
@@ -158,7 +158,7 @@
     {
       "name": "button",
       "element": "td",
-      "description": "The bulletproof call to action: a padded link in a coloured cell, with a VML round rectangle for Outlook for Windows."
+      "description": "The bulletproof call to action: a padded link in a colored cell, with a VML round rectangle for Outlook for Windows."
     },
     {
       "name": "footer",
@@ -175,7 +175,7 @@
       "Layout tables are role=presentation, so screen readers read the content, not a grid; the title is an h1 and each section heading an h2.",
       "The document carries lang and dir, so it's read in the right voice and order.",
       "Text keeps 4.5:1 on the card and the page in the light and dark palettes, checked by the tokens' tests; the button's text keeps 4.5:1 on the button.",
-      "A change is never colour or an arrow alone: the arrow is aria-hidden beside the signed figure, and the plain-text part says \"up\" or \"down\" in words.",
+      "A change is never color or an arrow alone: the arrow is aria-hidden beside the signed figure, and the plain-text part says \"up\" or \"down\" in words.",
       "Links are underlined and say where they go; every number links to the report it comes from.",
       "Nothing depends on an image or a web font: system fonts follow the brand face, and the brand is text.",
       "The plain-text part has the same content, for clients that don't show HTML and readers who prefer it.",
