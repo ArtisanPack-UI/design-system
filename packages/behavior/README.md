@@ -430,6 +430,8 @@ Every string the package writes itself (names, hints, announcements, errors) is 
 
 `lang/en.json` is the catalogue, in Laravel's JSON shape: the English text is the key. It's generated from `BEHAVIOR_STRINGS`, so run `npm run i18n:extract --workspace @artisanpack-ui/behavior` after adding or changing a string, and add a new table to the registry. Locale files sit beside it (`lang/es.json`) and ship as `@artisanpack-ui/behavior/lang/<locale>.json`; a translation keeps the string's placeholders (`{count}`, or `:count` in the form editors). `npm run i18n:check` (run in CI) fails when `en.json` is stale or a locale file is missing keys, has extra or empty ones, or changes placeholders.
 
+The package ships `es`, `fr`, `de`, `pt_BR`, `ja`, `zh_CN`, `it` and `ar` (#129–#136). They're machine translated and waiting on review by fluent speakers, so check the strings your app shows and override any that read wrong.
+
 To load a catalogue and override some of it, spread your strings over it and translate the tables you pass:
 
 ```ts
@@ -440,7 +442,7 @@ import {
   translateText,
 } from '@artisanpack-ui/behavior';
 import { useDatePicker } from '@artisanpack-ui/behavior/react';
-import es from '@artisanpack-ui/behavior/lang/es.json'; // once the language issues add it
+import es from '@artisanpack-ui/behavior/lang/es.json';
 
 const catalogue = { ...es, Clear: 'Vaciar' };
 const strings = translateStrings(BEHAVIOR_STRINGS, catalogue);
