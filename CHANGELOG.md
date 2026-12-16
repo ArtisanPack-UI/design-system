@@ -11,8 +11,52 @@ The design system ships as six npm packages and one Composer package. This chang
 
 ## Unreleased
 
+## [1.1.0] - December 16, 2026
+
+The analytics and workspace release: new components for reports, dashboards, settings pages and editors, a shared drag-and-drop engine, and every built-in string translatable in nine languages. All six packages take a minor bump; nothing is removed.
+
+| Package | Version |
+|---|---|
+| `@artisanpack-ui/tokens` | 2.1.0 |
+| `@artisanpack-ui/css` | 1.1.0 |
+| `@artisanpack-ui/behavior` | 1.1.0 |
+| `@artisanpack-ui/manifest` | 1.1.0 |
+| `@artisanpack-ui/testing` | 1.1.0 |
+| `@artisanpack-ui/codemods` | 1.1.0 |
+
 ### Added
-- This changelog, summarizing releases across every design system package.
+- **Analytics charts**: a comparison series, annotations and unusual days, horizontal bars, the heatmap and FunnelChart; a histogram threshold and band, series patterns, direct labels, and click to filter with keyboard support
+- **Analytics widgets**: GeoMap; Stat and KpiCard sentiment and live values; `formatNumber`, `formatDelta` and `formatShare` for counts, percentages, durations, currency and deltas in the reader's locale
+- **Report frame**: a comparison range on DatePicker, the page Announcer, GlobalBar and its report mode strip, ReportShell, WidgetFrame and SummaryCallout
+- **Report parts**: LiveIndicator, EventLog and Timeline's grouped sessions, RestrictedValue and LockedField, TruncateMiddle and ConditionBuilder
+- **New components**: DashboardGrid and DashboardWidget, FilterChip, Outline, SaveStatus, SegmentedControl, and SettingsLayout and SettingsSection
+- **Email templates**, built on the design tokens
+- **Component additions**: an editing toolbar in Markdown's write and split modes, a `media` part on PageHeader, a read-only state on Combobox, and `rowLabel` on the Table manifest
+- **Drag-and-drop engine** in `@artisanpack-ui/behavior`, ported from Livewire Drag and Drop 2.1, so Livewire, React and Vue drag, reorder and announce moves the same way
+- **Tokens**: glass levels, a scrim and photo-safe swaps so glass over any photo passes WCAG AA by default; navigation sizes that follow density; a chart pattern tone
+- **Translations**: every built-in string goes through one catalogue, with Spanish, French, German, Brazilian Portuguese, Japanese, Simplified Chinese, Italian and Arabic shipped; plural forms for every locale, and Laravel locales such as `pt_BR` work everywhere
+- **Quality gates** for components outside the design system, such as a satellite package's `ec-*` components
+
+### Changed
+- DashboardGrid, FilterChip, FunnelChart, GlobalBar, LiveIndicator and SaveStatus take their translatable strings through `strings` (`*_STRINGS`, `*Strings`), not `labels`
+- SaveStatus, DashboardGrid and the drag-and-drop engine announce through the page Announcer, falling back to their own live region when there isn't one
+- GlobalBar, SettingsLayout and ReportShell keep their state in `hidden`, so they work in headless mode
+- Chart thins x-axis labels on long category axes, always keeping the first and last
+- Alpine ConditionBuilder's `value-change` detail is now `{ value }`, sent from the root
+
+### Fixed
+- DashboardGrid can be moved and resized without dragging (WCAG 2.5.7), and the SettingsLayout save bar no longer covers the focused field
+- Chart and GeoMap targets are at least 24px, and their tooltips stay open under the pointer
+- Table body row headers get the body cell's padding, height, divider and hover styles
+- AppShell content stays in its column, so wide code blocks scroll on their own
+- ConditionBuilder no longer hangs when `min` is above `max`, and long chart series, unknown condition types and value-less funnel groups no longer throw
+- React `useDragItems` no longer drops a drag in progress, and React and Vue hooks attach to roots that render late or are replaced
+
+### Security
+- Report state parsing has size limits and ignores prototype keys, and report page links reject protocol-relative hrefs
+
+### Documentation
+- This changelog, summarizing releases across every design system package
 
 ## [1.0.0] - November 13, 2026
 
