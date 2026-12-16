@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ReportPage } from '@artisanpack-ui/behavior';
+import type { ReportDimension, ReportPage, ReportState } from '@artisanpack-ui/behavior';
 import { Button, GlobalBar, PageHeader, ReportShell } from '@artisanpack-ui/vue';
 
 const pages: ReportPage[] = [
@@ -29,6 +29,14 @@ const pages: ReportPage[] = [
     utility: true,
   },
 ];
+
+// The report state comes from the URL: see the GlobalBar report example.
+defineProps<{
+  state: 'ready' | 'loading' | 'refreshing' | 'stale' | 'empty' | 'error';
+  dimensions: ReportDimension[];
+  report: ReportState;
+}>();
+const emit = defineEmits<{ 'update:report': [report: ReportState] }>();
 </script>
 
 <template>
@@ -37,10 +45,17 @@ const pages: ReportPage[] = [
     :groups="[{ id: 'reports', label: 'Reports' }]"
     current="/analytics"
     label="Analytics"
+    :state="state"
     collapsible
   >
     <template #brand>Analytics</template>
-    <template #global-bar><GlobalBar /></template>
+    <template #global-bar>
+      <GlobalBar
+        :value="report"
+        :dimensions="dimensions"
+        @value-change="emit('update:report', $event.state)"
+      />
+    </template>
     <template #page-header>
       <PageHeader
         title="Overview"

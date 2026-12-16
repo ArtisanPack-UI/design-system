@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ReportPage } from '@artisanpack-ui/behavior';
+import type { ReportDimension, ReportPage, ReportState } from '@artisanpack-ui/behavior';
 import {
   Alert,
   EmptyState,
@@ -12,12 +12,21 @@ import {
 defineProps<{
   pages: ReportPage[];
   state: 'ready' | 'loading' | 'refreshing' | 'stale' | 'empty' | 'error';
+  dimensions: ReportDimension[];
+  report: ReportState;
 }>();
+const emit = defineEmits<{ 'update:report': [report: ReportState] }>();
 </script>
 
 <template>
   <ReportShell :pages="pages" :state="state" label="Analytics">
-    <template #global-bar><GlobalBar /></template>
+    <template #global-bar>
+      <GlobalBar
+        :value="report"
+        :dimensions="dimensions"
+        @value-change="emit('update:report', $event.state)"
+      />
+    </template>
     <template #page-header><PageHeader title="Overview" /></template>
     <template v-if="state === 'stale'" #notice>
       <Alert color="info" title="Still processing the last hour">

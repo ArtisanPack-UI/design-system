@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { ReportPage } from '@artisanpack-ui/behavior';
+import type { ReportDimension, ReportPage, ReportState } from '@artisanpack-ui/behavior';
 import {
   Alert,
   EmptyState,
@@ -14,10 +14,16 @@ type State = 'ready' | 'loading' | 'refreshing' | 'stale' | 'empty' | 'error';
 export default function StatesExample({
   pages,
   state,
+  dimensions,
+  report,
+  onReportChange,
   children,
 }: {
   pages: ReportPage[];
   state: State;
+  dimensions: ReportDimension[];
+  report: ReportState;
+  onReportChange: (report: ReportState) => void;
   children: ReactNode;
 }) {
   return (
@@ -25,7 +31,13 @@ export default function StatesExample({
       pages={pages}
       state={state}
       label="Analytics"
-      globalBar={<GlobalBar />}
+      globalBar={
+        <GlobalBar
+          value={report}
+          dimensions={dimensions}
+          onValueChange={({ state }) => onReportChange(state)}
+        />
+      }
       pageHeader={<PageHeader title="Overview" />}
       notice={
         state === 'stale' ? (

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import type { ReportPage } from '@artisanpack-ui/behavior';
+import type { ReportDimension, ReportPage, ReportState } from '@artisanpack-ui/behavior';
 import { GlobalBar, PageHeader, ReportShell } from '@artisanpack-ui/vue';
 
-defineProps<{ pages: ReportPage[] }>();
+defineProps<{ pages: ReportPage[]; dimensions: ReportDimension[]; report: ReportState }>();
+const emit = defineEmits<{ 'update:report': [report: ReportState] }>();
 </script>
 
 <template>
@@ -10,7 +11,13 @@ defineProps<{ pages: ReportPage[] }>();
     <template #page-header>
       <PageHeader title="Analytics" description="Overview of acme.com for the selected period." />
     </template>
-    <template #global-bar><GlobalBar /></template>
+    <template #global-bar>
+      <GlobalBar
+        :value="report"
+        :dimensions="dimensions"
+        @value-change="emit('update:report', $event.state)"
+      />
+    </template>
 
     <slot />
   </ReportShell>
