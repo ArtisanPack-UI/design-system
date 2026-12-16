@@ -8,10 +8,13 @@
  * - A tile with a value (`[data-scope="geo-map"][data-part="tile"]` with
  *   `data-tooltip-title`) shows the tooltip on hover and focus, placed above
  *   it, and is marked `data-state="active"`. Escape, blur and pointer leave
- *   hide it. The tooltip is `aria-hidden`: the tile's name says the same.
+ *   hide it, but the pointer may move onto the tooltip and it stays (SC
+ *   1.4.13, hoverable). The tooltip is `aria-hidden`: the tile's name says
+ *   the same.
  * - An interactive tile is a button: a click (and so Enter or Space)
  *   dispatches a bubbling `tile-select` from the root with
- *   `{ dimension, code, value, index }`, for the app's filter.
+ *   `{ dimension, code, value, index }`, for the app's filter. A held
+ *   (repeating) Enter dispatches it once.
  * - Only one tile is in the tab order. The arrow keys move it across the
  *   grid by `data-row` and `data-column` to the nearest tile with a value,
  *   Home and End to the first and last in reading order. The grid never
@@ -121,8 +124,16 @@ export function attachGeoMap(root: HTMLElement): () => void {
     });
     // Flipped below: under the tile, not over it.
     if (position.placement === 'bottom') position.top += own.height;
-    tooltip.style.left = `${position.left}px`;
-    tooltip.style.top = `${position.top}px`;
+    // An interactive map wider than its card scrolls (target size, D-071):
+    // the tooltip moves with it and stays inside it.
+    if (
+      getComputedStyle(container).overflowY !== 'visible' &&
+      position.top + tip.height > container.clientHeight
+    ) {
+      position.top = Math.max(0, container.clientHeight - tip.height);
+    }
+    tooltip.style.left = `${position.left + container.scrollLeft}px`;
+    tooltip.style.top = `${position.top + container.scrollTop}px`;
     tooltip.setAttribute('data-placement', position.placement);
   };
 
@@ -133,10 +144,25 @@ export function attachGeoMap(root: HTMLElement): () => void {
     if (event.type === 'focusin' && tile?.matches(BUTTON)) setStop(tile);
   };
 
+  /** Whether `node` is in the tooltip: the pointer may move onto it (SC 1.4.13). */
+  const inTooltip = (node: EventTarget | null): boolean => {
+    const tooltip = root.querySelector<HTMLElement>(TOOLTIP);
+    return tooltip !== null && !tooltip.hidden && node instanceof Node && tooltip.contains(node);
+  };
+
   const onOut = (event: Event) => {
+    const related = (event as MouseEvent | FocusEvent).relatedTarget;
+    // Moving onto the tooltip keeps it: it's hoverable.
+    if (event.type === 'mouseout' && inTooltip(related)) return;
     const tile = tileOf(event.target);
-    const next = tileOf((event as MouseEvent | FocusEvent).relatedTarget);
+    const next = tileOf(related);
     if (tile && tile === active && next !== tile) {
+      if (next) show(next);
+      else hide();
+      return;
+    }
+    // Leaving the tooltip: back to its tile keeps it, another tile takes it, else it hides.
+    if (!tile && active && event.type === 'mouseout' && inTooltip(event.target)) {
       if (next) show(next);
       else hide();
     }
@@ -169,9 +195,14 @@ export function attachGeoMap(root: HTMLElement): () => void {
       if (active) hide();
       return;
     }
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const tile = event.target instanceof Element ? event.target.closest(BUTTON) : null;
     if (!tile || !root.contains(tile)) return;
+    // A held key isn't a choice: one tile-select per press, as mark-select.
+    if ((event.key === 'Enter' || event.key === ' ') && event.repeat) {
+      event.preventDefault();
+      return;
+    }
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const buttons = Array.from(root.querySelectorAll<HTMLElement>(BUTTON));
     const placed = buttons.map((element) => ({ element, ...place(element) }));
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {

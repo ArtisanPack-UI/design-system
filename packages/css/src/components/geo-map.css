@@ -71,6 +71,19 @@
     direction: ltr;
   }
 
+  /*
+   * Target size (D-071): an interactive map's tile buttons are at least 24px
+   * with 2px gaps, so a narrow card scrolls the map instead of shrinking them.
+   */
+  .apui-geo-map[data-dimension] [data-scope='geo-map'][data-part='grid'] {
+    grid-template-columns: repeat(var(--apui-_columns, 1), minmax(24px, 1fr));
+    min-inline-size: calc(var(--apui-_columns, 1) * 26px - 2px);
+  }
+
+  .apui-geo-map[data-dimension] [data-scope='geo-map'][data-part='body'] {
+    overflow-x: auto;
+  }
+
   [data-scope='geo-map'][data-part='tile'] {
     --apui-_tile-fill: var(--apui-surface-sunken);
     --apui-_tile-ink: var(--apui-text-default);
@@ -177,8 +190,24 @@
     font-size: var(--apui-type-caption-font-size);
     line-height: var(--apui-type-caption-line-height);
     white-space: nowrap;
-    pointer-events: none;
     font-variant-numeric: tabular-nums;
+  }
+
+  /*
+   * Hoverable (SC 1.4.13): the tooltip takes the pointer, and a bridge over
+   * the gap to its anchor keeps it up while the pointer moves onto it.
+   */
+  [data-scope='geo-map'][data-part='tooltip']::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline: 0;
+    /* The gap chartTooltipPosition leaves: exactly, so it never covers the anchor. */
+    block-size: 8px;
+  }
+
+  [data-scope='geo-map'][data-part='tooltip'][data-placement='bottom']::before {
+    inset-block: auto 100%;
   }
 
   [data-scope='geo-map'][data-part='tooltip'] > strong {
