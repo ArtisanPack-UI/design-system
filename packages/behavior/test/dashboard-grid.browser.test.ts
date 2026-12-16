@@ -682,8 +682,7 @@ async function recordChanges(page: Page) {
 
 const changes = (page: Page) =>
   page.evaluate(
-    () =>
-      (window as unknown as { changes: { change: Record<string, string> }[] }).changes ?? [],
+    () => (window as unknown as { changes: { change: Record<string, string> }[] }).changes ?? [],
   );
 
 describe('single clicks instead of dragging (WCAG 2.5.7)', () => {
@@ -730,7 +729,7 @@ describe('single clicks instead of dragging (WCAG 2.5.7)', () => {
     await page.close();
   });
 
-  it("toggles once for Space and the click a keyup can follow it with", async () => {
+  it('toggles once for Space and the click a keyup can follow it with', async () => {
     const { page } = await open(dashboard());
     await page.focus('[data-widget-id="visitors"] [data-part="grip"]');
     await page.keyboard.press('Space');
