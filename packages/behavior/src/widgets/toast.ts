@@ -88,6 +88,12 @@ export type ToastGroupProps = zag.GroupProps;
 export type ToastGroupApi = zag.GroupApi<PropTypes>;
 
 /** The status icon each color shows when a toast names none (registry names, D-017). */
+/** The toaster's built-in strings: the region's name and the close button's. */
+export const TOAST_LABELS = {
+  group: 'Notifications',
+  close: 'Dismiss notification',
+} as const;
+
 export const TOAST_ICONS: Readonly<Record<ToastColor, string>> = {
   primary: 'info',
   secondary: 'info',
@@ -338,7 +344,7 @@ export function staticToastParts(
       'data-scope': 'toast',
       'data-part': 'close-trigger',
       type: 'button',
-      'aria-label': translations.closeTriggerLabel ?? 'Dismiss notification',
+      'aria-label': translations.closeTriggerLabel ?? TOAST_LABELS.close,
     } as Attrs,
   };
 }

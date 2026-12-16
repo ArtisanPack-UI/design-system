@@ -28,7 +28,11 @@
  */
 import { createWidget, type Widget } from '../core/widget';
 import type { Attrs } from '../core/props';
-import { type DatePickerOptions, toDatePickerProps } from '../core/date-picker-options';
+import {
+  DATE_PICKER_LABELS,
+  type DatePickerOptions,
+  toDatePickerProps,
+} from '../core/date-picker-options';
 import { directionOf } from '../positioning';
 import {
   datePicker,
@@ -304,7 +308,7 @@ function partProps(
   part: string,
   args: PartArgs,
   step: number,
-  timeLabel = 'Time',
+  timeLabel: string = DATE_PICKER_LABELS.time,
 ): Attrs {
   if (part === 'table-cell' || part === 'table-cell-trigger') {
     const value = parseIso(args?.value);

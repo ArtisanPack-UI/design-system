@@ -23,6 +23,16 @@ import {
 } from '../widgets/date-picker';
 
 /** The accessible names the machine writes. Every stack passes them translated. */
+/** The date picker's built-in strings (`time` is the time list's name). Translate them through `labels`. */
+export const DATE_PICKER_LABELS = {
+  trigger: 'Choose date',
+  previous: 'Previous month',
+  next: 'Next month',
+  calendar: 'Calendar',
+  comparison: 'comparison range',
+  time: 'Time',
+} as const;
+
 export interface DatePickerLabels {
   /** The calendar button. Default `Choose date`. */
   trigger?: string;
@@ -142,10 +152,10 @@ export function toDatePickerProps(
     format: (date: DateValue) => formatDate(date, pattern, time),
     parse: (text: string) => parseDate(text, pattern, time),
     translations: {
-      trigger: () => labels.trigger ?? 'Choose date',
-      prevTrigger: () => labels.previous ?? 'Previous month',
-      nextTrigger: () => labels.next ?? 'Next month',
-      content: labels.calendar ?? 'Calendar',
+      trigger: () => labels.trigger ?? DATE_PICKER_LABELS.trigger,
+      prevTrigger: () => labels.previous ?? DATE_PICKER_LABELS.previous,
+      nextTrigger: () => labels.next ?? DATE_PICKER_LABELS.next,
+      content: labels.calendar ?? DATE_PICKER_LABELS.calendar,
       // The grid cell carries the state (aria-selected, aria-disabled,
       // aria-current), so the name is just the localized date: no English.
       dayCell: (state) => state.valueText,
@@ -173,7 +183,7 @@ function comparisonProps(options: DatePickerOptions): DatePickerComparisonProps 
       options.onComparisonChange?.({ value: value.map((date) => toIsoDay(date)) });
   }
   if (options.comparison?.length || options.selecting === 'comparison') {
-    props.apuiComparisonLabel = options.labels?.comparison ?? 'comparison range';
+    props.apuiComparisonLabel = options.labels?.comparison ?? DATE_PICKER_LABELS.comparison;
   }
   return props;
 }

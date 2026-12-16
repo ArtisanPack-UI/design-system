@@ -104,6 +104,7 @@ export {
   createToaster,
   staticToastParts,
   TOAST_ICONS,
+  TOAST_LABELS,
   toast,
   toastGroup,
   toastMeta,
@@ -122,6 +123,7 @@ export {
   type ToastProps,
   type ToastStore,
 } from './widgets/toast';
+export { IMAGE_LIBRARY_STRINGS } from './widgets/image-library';
 export {
   combobox,
   COMBOBOX_LABELS,
@@ -168,6 +170,7 @@ export {
   type WeekdayLabel,
 } from './widgets/date-picker';
 export {
+  DATE_PICKER_LABELS,
   resolvePattern,
   toDatePickerProps,
   type DatePickerLabels,
@@ -214,6 +217,13 @@ export {
   type IconSet,
   UnsafeIconError,
 } from './icons';
+export {
+  translateStrings,
+  translateText,
+  type Translated,
+  type TranslationCatalogue,
+} from './i18n';
+export { BEHAVIOR_STRINGS, behaviorStringKeys } from './strings';
 export * from './form/index';
 export * from './data/index';
 export {

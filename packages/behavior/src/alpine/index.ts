@@ -52,6 +52,7 @@ import {
 import {
   createToaster,
   TOAST_ICONS,
+  TOAST_LABELS,
   toast,
   type ToastApi,
   type Toaster,
@@ -936,7 +937,7 @@ function toasterComponent(Alpine: Alpine, options: ToasterAlpineOptions = {}) {
       if (!widget) return () => {};
       if (part !== 'group') throw new Error(`[apui] a toaster has no part "${part}"`);
       return widget.bind(el, (api) =>
-        api.getGroupProps({ label: options.label ?? 'Notifications', ...(args() ?? {}) }),
+        api.getGroupProps({ label: options.label ?? TOAST_LABELS.group, ...(args() ?? {}) }),
       ) as () => void;
     },
   };

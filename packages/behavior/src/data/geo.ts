@@ -182,7 +182,8 @@ export const GEO_WORLD_TILES: readonly GeoTileInput[] = parseTiles(
   ].join('|'),
 );
 
-const US_NAMES: Record<string, string> = {
+/** The US states' names, by ISO 3166-2 code: the `us` layout's tile names. Translate them through each datum's `label`. */
+export const GEO_US_NAMES: Readonly<Record<string, string>> = {
   'US-AK': 'Alaska',
   'US-AL': 'Alabama',
   'US-AR': 'Arkansas',
@@ -248,7 +249,7 @@ export const GEO_US_TILES: readonly GeoTileInput[] = parseTiles(
     '6:US-OK3 US-LA4 US-MS5 US-AL6 US-GA7',
     '7:US-HI0 US-TX3 US-FL8',
   ].join('|'),
-  US_NAMES,
+  GEO_US_NAMES,
 );
 
 /** A country code (ISO 3166-1 alpha-2). */
@@ -287,7 +288,7 @@ function regionName(code: string, locale?: string): string | null {
 
 /** The layout `auto` picks for these codes. */
 function autoLayout(codes: string[]): 'world' | 'us' | 'rank' {
-  if (codes.length > 0 && codes.every((code) => code in US_NAMES)) return 'us';
+  if (codes.length > 0 && codes.every((code) => code in GEO_US_NAMES)) return 'us';
   if (codes.every((code) => GEO_COUNTRY_CODE.test(code))) return 'world';
   return 'rank';
 }

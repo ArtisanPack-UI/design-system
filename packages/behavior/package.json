@@ -73,18 +73,22 @@
     },
     "./icons.json": "./icons/lucide.json",
     "./alpine.global.js": "./dist/alpine.global.js",
+    "./lang/*.json": "./lang/*.json",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "icons",
+    "lang",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
     "build": "tsup",
     "test": "vitest run",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "i18n:extract": "I18N_EXTRACT=1 vitest run test/i18n.test.ts",
+    "i18n:check": "vitest run test/i18n.test.ts"
   },
   "publishConfig": {
     "access": "public"

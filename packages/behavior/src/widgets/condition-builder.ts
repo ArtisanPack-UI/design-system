@@ -14,6 +14,7 @@
  *
  * Nothing is announced or focused on load, or for rows the app adds itself.
  */
+import { CONDITION_STRINGS } from '../data/conditions';
 import { announceFrom } from './announcer';
 
 /** The `data-scope` ConditionBuilder's parts carry. */
@@ -95,7 +96,7 @@ export function attachConditionBuilder(
       pending = null;
       clearTimeout(pendingTimer);
       firstControl(added)?.focus();
-      say(options.strings?.added ?? 'Condition added.');
+      say(options.strings?.added ?? CONDITION_STRINGS.added);
       return;
     }
     const { id, index } = pending;
@@ -106,7 +107,7 @@ export function attachConditionBuilder(
     const target =
       (next && firstControl(next)) ?? add() ?? (list[index - 1] && firstControl(list[index - 1]!));
     target?.focus();
-    say(options.strings?.removed ?? 'Condition removed.');
+    say(options.strings?.removed ?? CONDITION_STRINGS.removed);
   }
 
   function onClick(event: Event): void {
