@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 import { contrast, toRgba } from '../scripts/lib/contrast.mjs';
 import { EMAIL_ROLES, emailPalettes as build } from '../scripts/lib/email.mjs';
-import { loadTokens } from '../scripts/lib/model.mjs';
+import { loadTokens, TokenError } from '../scripts/lib/model.mjs';
 import { emailFontFamily, emailPalette, emailPalettes } from '../src/email';
 
 const root = join(__dirname, '..');
@@ -80,12 +80,39 @@ describe('the PHP output', () => {
 });
 
 describe('emailPalette overrides', () => {
-  it('takes only CSS hex lengths: 3, 4, 6 or 8 digits', () => {
-    for (const value of ['#abc', '#abcd', '#aabbcc', '#aabbccdd']) {
-      expect(emailPalette('light', { button: value }).button).toBe(value);
-    }
-    for (const value of ['#12345', '#1234567', '#12', '#123456789', 'red']) {
+  it('takes only the hex forms bgcolor and VML read: 3 or 6 digits, as 6', () => {
+    expect(emailPalette('light', { button: '#abc' }).button).toBe('#aabbcc');
+    expect(emailPalette('light', { button: '#AABBCC' }).button).toBe('#aabbcc');
+    for (const value of ['#abcd', '#aabbccdd', '#12345', '#1234567', '#12', '#123456789', 'red']) {
       expect(emailPalette('light', { button: value }).button).toBe(emailPalettes.light.button);
     }
+  });
+
+  it('never adds a key the palette inherits, such as toString', () => {
+    const palette = emailPalette(
+      'light',
+      JSON.parse('{"toString":"#ffffff","constructor":"#000000","__proto__":"#111111"}') as Record<
+        string,
+        string
+      >,
+    );
+    expect(Object.keys(palette)).toEqual(Object.keys(emailPalettes.light));
+    expect(() => String(palette)).not.toThrow();
+  });
+});
+
+describe('the email palette build', () => {
+  it('throws a TokenError when a role resolves to something other than hex', () => {
+    const tokens = new Map(model.tokens);
+    const raised = tokens.get('surface.raised')!;
+    tokens.set('surface.raised', {
+      ...raised,
+      axis: null,
+      values: undefined,
+      references: [],
+      value: { colorSpace: 'srgb', components: [1, 1, 1], alpha: 0.5, hex: '#ffffff' },
+    });
+    expect(() => build({ ...model, tokens })).toThrow(TokenError);
+    expect(() => build({ ...model, tokens })).toThrow(/Email role card \(surface\.raised\)/);
   });
 });
