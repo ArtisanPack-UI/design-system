@@ -79,12 +79,29 @@
     line-height: var(--apui-type-body-sm-line-height);
   }
 
-  /* The scope and filter lines stay on one line in a compact widget. */
+  /*
+   * The scope and filter lines stay on one line in a compact widget. Only
+   * the scope's text (scopeText) is cut: the report link after it keeps its
+   * whole label and its focus ring, so a keyboard user never tabs to a link
+   * they can't see.
+   */
+  .apui-widget-frame[data-size='compact'] [data-scope='widget-frame'][data-part='scope'] {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    min-inline-size: 0;
+  }
+
   .apui-widget-frame[data-size='compact']
-    [data-scope='widget-frame']:is([data-part='scope'], [data-part='filterList']) {
+    [data-scope='widget-frame']:is([data-part='scopeText'], [data-part='filterList']) {
+    min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .apui-widget-frame[data-size='compact'] [data-scope='widget-frame'][data-part='reportLink'] {
+    flex: none;
   }
 
   /* The report link is a Link (.apui-link); it never wraps mid-label. */

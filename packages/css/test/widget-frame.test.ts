@@ -83,6 +83,7 @@ interface FrameOptions {
   size?: 'compact' | 'full';
   state?: string;
   scope?: boolean;
+  scopeText?: string;
   filters?: string[];
   status?: string;
   body?: string;
@@ -94,6 +95,7 @@ function frame({
   size = 'full',
   state = 'ready',
   scope = true,
+  scopeText = 'acme.com · Last 28 days vs previous 28 ·',
   filters = ['Country is United States', 'Device is Mobile'],
   status = '',
   body = '<p style="margin: 0">10,584 sessions</p>',
@@ -109,7 +111,7 @@ function frame({
         (scope
           ? part(
               'scope',
-              'acme.com · Last 28 days vs previous 28 · <a class="apui-link" data-scope="widget-frame" data-part="reportLink" href="#">Open in Analytics</a>',
+              `<span data-scope="widget-frame" data-part="scopeText">${scopeText}</span> <a class="apui-link" data-scope="widget-frame" data-part="reportLink" href="#">Open in Analytics</a>`,
               'p',
             )
           : '') +
@@ -183,6 +185,35 @@ describe('WidgetFrame', () => {
       lineHeight + 1,
     );
     expect((await box(page, '#f [data-part="filterList"]')).height).toBeGreaterThan(lineHeight * 2);
+    await page.close();
+  });
+
+  it('cuts only the scope text when compact, so the report link stays whole and its focus ring shows', async () => {
+    const page = await open(
+      wrap(
+        frame({
+          id: 'c',
+          size: 'compact',
+          scopeText:
+            'acme.com · Last 28 days vs previous 28 days · Organic search only · Mobile and tablet ·',
+        }),
+        280,
+      ),
+    );
+    const scope = '#c [data-part="scope"]';
+    const link = '#c [data-part="reportLink"]';
+    expect(await style(page, scope, 'overflow-x')).toBe('visible');
+    expect(await style(page, '#c [data-part="scopeText"]', 'text-overflow')).toBe('ellipsis');
+    await page.focus(link);
+    const [s, l, frameBox] = [await box(page, scope), await box(page, link), await box(page, '#c')];
+    // The whole link sits inside the scope line and the frame, uncut.
+    expect(l.left).toBeGreaterThanOrEqual(s.left - 0.5);
+    expect(l.right).toBeLessThanOrEqual(s.right + 0.5);
+    expect(l.right).toBeLessThanOrEqual(frameBox.right);
+    expect(
+      await page.$eval(link, (el) => el.scrollWidth <= Math.ceil(el.getBoundingClientRect().width)),
+    ).toBe(true);
+    expect(await style(page, '#c [data-part="scopeText"]', 'white-space')).toBe('nowrap');
     await page.close();
   });
 
