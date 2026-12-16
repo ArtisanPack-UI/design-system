@@ -36,7 +36,7 @@
  * rows are never announced (analytics#163).
  */
 import { formatNumber } from './number';
-import { normalizeLocale } from '../i18n';
+import { normalizeLocale, pluralForm } from '../i18n';
 
 /** One event as the app passes it in. Only what's shown: no visitor ids, IPs or user agents. */
 export interface EventLogEntry {
@@ -237,7 +237,10 @@ export function eventLogPlural(
       : typeof strings?.[name] === 'string' && strings[name] !== ''
         ? (strings[name] as string)
         : (builtIn ?? eventLogString(strings, name));
-  return fill(text, { ...values, count: new Intl.NumberFormat(loc).format(count) });
+  return fill(pluralForm(text, count, loc), {
+    ...values,
+    count: new Intl.NumberFormat(loc).format(count),
+  });
 }
 
 /** An entry's time as epoch ms, or `null`. */

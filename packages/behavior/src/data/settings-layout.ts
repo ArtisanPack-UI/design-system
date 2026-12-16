@@ -9,7 +9,7 @@
  * category suffix for other plural forms (`changesFew`); `{count}` is the
  * number in the locale's digits.
  */
-import { normalizeLocale } from '../i18n';
+import { normalizeLocale, pluralForm } from '../i18n';
 
 /** The text SettingsLayout shows. Translate it: each stack defaults these through its own catalogue. */
 export const SETTINGS_LAYOUT_STRINGS = {
@@ -153,7 +153,7 @@ export function settingsLayoutPlural(
       : typeof strings?.[name] === 'string' && strings[name] !== ''
         ? (strings[name] as string)
         : (builtIn ?? settingsLayoutString(strings, name));
-  return fill(text, { count: new Intl.NumberFormat(loc).format(count) });
+  return fill(pluralForm(text, count, loc), { count: new Intl.NumberFormat(loc).format(count) });
 }
 
 /**

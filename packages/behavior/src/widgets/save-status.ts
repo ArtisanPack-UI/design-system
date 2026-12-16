@@ -31,7 +31,7 @@
  *
  * The Alpine component is `apuiSaveStatus`; React and Vue have `useSaveStatus`.
  */
-import { normalizeLocale } from '../i18n';
+import { normalizeLocale, pluralForm } from '../i18n';
 
 /** The `data-scope` SaveStatus's parts carry. */
 export const SAVE_STATUS_SCOPE = 'save-status';
@@ -172,7 +172,9 @@ function queuedLabel(
       : name in SAVE_STATUS_LABELS
         ? label(labels, name as keyof typeof SAVE_STATUS_LABELS)
         : label(labels, 'queued');
-  return fill(text, { count: new Intl.NumberFormat(locale).format(count) });
+  return fill(pluralForm(text, count, locale), {
+    count: new Intl.NumberFormat(locale).format(count),
+  });
 }
 
 /** Fills `{name}` placeholders. */
