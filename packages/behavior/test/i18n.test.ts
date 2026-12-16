@@ -105,6 +105,18 @@ describe('translateStrings', () => {
     expect(translated.at).toBeInstanceOf(Date);
   });
 
+  it('keeps the types of functions and dates, and widens strings', () => {
+    const translated = translateStrings(
+      { label: 'Clear', at: new Date(0), format: (count: number) => `${count}` } as const,
+      {},
+    );
+    expectTypeOf(translated.label).toEqualTypeOf<string>();
+    expectTypeOf(translated.at).toEqualTypeOf<Date>();
+    expectTypeOf(translated.format).toEqualTypeOf<(count: number) => string>();
+    expect(translated.at.getTime()).toBe(0);
+    expect(translated.format(2)).toBe('2');
+  });
+
   it('keeps a `__proto__` key as a key, without touching the prototype', () => {
     const translated = translateStrings(JSON.parse('{"__proto__": {"x": "is"}}'), {
       is: 'es',

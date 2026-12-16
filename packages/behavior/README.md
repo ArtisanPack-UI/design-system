@@ -433,13 +433,19 @@ Every string the package writes itself (names, hints, announcements, errors) is 
 To load a catalogue and override some of it, spread your strings over it and translate the tables you pass:
 
 ```ts
-import { BEHAVIOR_STRINGS, translateStrings, translateText } from '@artisanpack-ui/behavior';
+import {
+  BEHAVIOR_STRINGS,
+  configureDragAndDrop,
+  translateStrings,
+  translateText,
+} from '@artisanpack-ui/behavior';
+import { useDatePicker } from '@artisanpack-ui/behavior/react';
 import es from '@artisanpack-ui/behavior/lang/es.json'; // once the language issues add it
 
 const catalogue = { ...es, Clear: 'Vaciar' };
 const strings = translateStrings(BEHAVIOR_STRINGS, catalogue);
 
-useCombobox({ labels: strings.combobox /* … */ });
+useDatePicker({ labels: strings.datePicker /* … */ });
 configureDragAndDrop({ messages: strings.dragAndDrop });
 translateText('No changes', catalogue);
 ```

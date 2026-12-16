@@ -11,14 +11,28 @@
 /** English text → translated text. */
 export type TranslationCatalogue = Readonly<Record<string, string>>;
 
-/** `T` with every string widened, for a translated copy of an `as const` table. */
+/** Values `translateStrings` keeps as they are: functions and objects that aren't plain. */
+type KeptAsIs =
+  | ((...args: never[]) => unknown)
+  | Date
+  | RegExp
+  | Map<unknown, unknown>
+  | Set<unknown>
+  | Promise<unknown>;
+
+/**
+ * `T` with every string widened, for a translated copy of an `as const` table.
+ * Functions, dates and other kept values keep their own types.
+ */
 export type Translated<T> = T extends string
   ? string
-  : T extends readonly (infer Item)[]
-    ? Translated<Item>[]
-    : T extends object
-      ? { -readonly [Key in keyof T]: Translated<T[Key]> }
-      : T;
+  : T extends KeptAsIs
+    ? T
+    : T extends readonly (infer Item)[]
+      ? Translated<Item>[]
+      : T extends object
+        ? { -readonly [Key in keyof T]: Translated<T[Key]> }
+        : T;
 
 const own = (catalogue: object, key: string): boolean =>
   Object.prototype.hasOwnProperty.call(catalogue, key);
