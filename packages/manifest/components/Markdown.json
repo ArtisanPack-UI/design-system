@@ -11,7 +11,8 @@
       "capabilities": [
         "Rendered on the server with league/commonmark (GFM, html_input escape, allow_unsafe_links off), with no script in preview mode",
         "wire:model on the component binds the source in write and split modes: it goes to the Textarea, and source defaults to the bound property. Use wire:model.live.debounce for a preview that follows typing; with a deferred wire:model, switching to Preview or Split sends the change first",
-        "2.x EasyMDE options (config, disk, folder, label, hint and the error props) are removed"
+        "2.x EasyMDE options (config, disk, folder, label, hint and the error props) are removed",
+        "The toolbar slot shadows the toolbar prop's variable in the view, so the component reads the command list from its class property ($component->toolbar), never from $toolbar; a page can pass both the prop and the slot"
       ]
     },
     "react": {

@@ -1,7 +1,7 @@
 /*
  * ConditionBuilder (#183, G50, D-084). Root `.apui-condition-builder`, a
  * fieldset, with data-size (sm, md) and data-disabled. Parts, scoped
- * condition-builder: legend, hint, list, row (a group with data-id),
+ * condition-builder: label (the legend), hint, list, row (a group with data-id),
  * property, operator, value (each a field holding a Select, Combobox or
  * Input), fieldLabel, rowError, remove, add, limit and error. The controls
  * are the stacks' own components; this lays them out.
@@ -24,7 +24,7 @@
     font-family: var(--apui-font-family-sans);
   }
 
-  [data-scope='condition-builder'][data-part='legend'] {
+  [data-scope='condition-builder'][data-part='label'] {
     margin-block-end: 4px;
     padding: 0;
     color: var(--apui-text-default);
@@ -120,7 +120,7 @@
     justify-self: start;
   }
 
-  .apui-condition-builder[data-disabled] :is([data-part='legend'], [data-part='fieldLabel']) {
+  .apui-condition-builder[data-disabled] :is([data-part='label'], [data-part='fieldLabel']) {
     color: var(--apui-text-disabled);
   }
 

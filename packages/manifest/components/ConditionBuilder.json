@@ -119,9 +119,9 @@
       "description": "The builder: a fieldset named by its legend, described by the hint and the error. A size container: under 36rem the fields stack."
     },
     {
-      "name": "legend",
+      "name": "label",
       "element": "legend",
-      "description": "The label."
+      "description": "The label: the fieldset's legend."
     },
     {
       "name": "list",
