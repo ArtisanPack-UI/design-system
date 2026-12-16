@@ -9528,25 +9528,25 @@
               "r": 0.099753,
               "g": 0.115093,
               "b": 0.131469,
-              "a": 0.05
+              "a": 0.03
             },
             "Forest": {
               "r": 0.100235,
               "g": 0.118858,
               "b": 0.104251,
-              "a": 0.05
+              "a": 0.03
             },
             "Harbor": {
               "r": 0.099753,
               "g": 0.115093,
               "b": 0.131469,
-              "a": 0.05
+              "a": 0.03
             },
             "Ledger": {
               "r": 0.099753,
               "g": 0.115093,
               "b": 0.131469,
-              "a": 0.05
+              "a": 0.03
             }
           }
         },
@@ -9598,26 +9598,26 @@
           "values": {
             "Strata": {
               "alias": {
-                "collection": "Theme",
-                "name": "surface/sunken"
+                "collection": "Tokens",
+                "name": "primitive/gray/50"
               }
             },
             "Forest": {
               "alias": {
-                "collection": "Theme",
-                "name": "surface/sunken"
+                "collection": "Tokens",
+                "name": "primitive/gray/50"
               }
             },
             "Harbor": {
               "alias": {
-                "collection": "Theme",
-                "name": "surface/sunken"
+                "collection": "Tokens",
+                "name": "primitive/gray/50"
               }
             },
             "Ledger": {
               "alias": {
-                "collection": "Theme",
-                "name": "surface/sunken"
+                "collection": "Tokens",
+                "name": "primitive/gray/50"
               }
             }
           }
@@ -11055,10 +11055,10 @@
               }
             },
             "Ledger": {
-              "alias": {
-                "collection": "Theme",
-                "name": "color/primary-text"
-              }
+              "r": 0.121569,
+              "g": 0.32549,
+              "b": 0.721569,
+              "a": 1
             }
           }
         },
@@ -11110,14 +11110,14 @@
           "values": {
             "Strata": {
               "alias": {
-                "collection": "Theme",
-                "name": "color/primary-text"
+                "collection": "Tokens",
+                "name": "primitive/steel/800"
               }
             },
             "Forest": {
               "alias": {
-                "collection": "Theme",
-                "name": "color/primary-text"
+                "collection": "Tokens",
+                "name": "primitive/steel/800"
               }
             },
             "Harbor": {
@@ -11128,8 +11128,8 @@
             },
             "Ledger": {
               "alias": {
-                "collection": "Theme",
-                "name": "color/primary-text"
+                "collection": "Tokens",
+                "name": "primitive/steel/800"
               }
             }
           }
@@ -11895,8 +11895,8 @@
             },
             "High contrast": {
               "alias": {
-                "collection": "Theme",
-                "name": "border/default"
+                "collection": "Tokens",
+                "name": "primitive/gray/1000"
               }
             }
           }
@@ -12391,10 +12391,10 @@
           },
           "values": {
             "Light": {
-              "alias": {
-                "collection": "Theme",
-                "name": "chart/1"
-              }
+              "r": 0,
+              "g": 0.352941,
+              "b": 0.615686,
+              "a": 1
             },
             "Dark": {
               "r": 0.27451,
@@ -12403,10 +12403,10 @@
               "a": 1
             },
             "High contrast": {
-              "alias": {
-                "collection": "Theme",
-                "name": "chart/1"
-              }
+              "r": 0,
+              "g": 0.352941,
+              "b": 0.615686,
+              "a": 1
             }
           }
         },
@@ -12430,10 +12430,10 @@
               "a": 1
             },
             "Dark": {
-              "alias": {
-                "collection": "Theme",
-                "name": "chart/2"
-              }
+              "r": 0.007843,
+              "g": 0.662745,
+              "b": 0.607843,
+              "a": 1
             },
             "High contrast": {
               "r": 0,
@@ -12457,10 +12457,10 @@
           },
           "values": {
             "Light": {
-              "alias": {
-                "collection": "Theme",
-                "name": "chart/3"
-              }
+              "r": 0.615686,
+              "g": 0.14902,
+              "b": 0.007843,
+              "a": 1
             },
             "Dark": {
               "r": 0.945098,
@@ -12469,10 +12469,10 @@
               "a": 1
             },
             "High contrast": {
-              "alias": {
-                "collection": "Theme",
-                "name": "chart/3"
-              }
+              "r": 0.615686,
+              "g": 0.14902,
+              "b": 0.007843,
+              "a": 1
             }
           }
         },
@@ -12523,10 +12523,10 @@
           },
           "values": {
             "Light": {
-              "alias": {
-                "collection": "Theme",
-                "name": "chart/5"
-              }
+              "r": 0.568627,
+              "g": 0.145098,
+              "b": 0.423529,
+              "a": 1
             },
             "Dark": {
               "r": 0.890196,
@@ -12535,10 +12535,10 @@
               "a": 1
             },
             "High contrast": {
-              "alias": {
-                "collection": "Theme",
-                "name": "chart/5"
-              }
+              "r": 0.568627,
+              "g": 0.145098,
+              "b": 0.423529,
+              "a": 1
             }
           }
         },
@@ -12562,16 +12562,82 @@
               "a": 1
             },
             "Dark": {
-              "alias": {
-                "collection": "Theme",
-                "name": "chart/6"
-              }
+              "r": 0.356863,
+              "g": 0.658824,
+              "b": 0.290196,
+              "a": 1
             },
             "High contrast": {
               "r": 0.168627,
               "g": 0.470588,
               "b": 0.082353,
               "a": 1
+            }
+          }
+        },
+        {
+          "name": "chart/other-glass",
+          "type": "COLOR",
+          "description": "The other mark on any glass level, swapped in for --apui-chart-other by the glass rule. 3:1 or better over any spot under the scrim.\nCSS: --apui-chart-other-glass",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-other-glass)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/600"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/400"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/600"
+              }
+            }
+          }
+        },
+        {
+          "name": "chart/hatch-glass",
+          "type": "COLOR",
+          "description": "The hatch mark on any glass level, swapped in for --apui-chart-hatch by the glass rule. 3:1 or better over any spot under the scrim.\nCSS: --apui-chart-hatch-glass",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--apui-chart-hatch-glass)"
+          },
+          "values": {
+            "Light": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/600"
+              }
+            },
+            "Dark": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/400"
+              }
+            },
+            "High contrast": {
+              "alias": {
+                "collection": "Tokens",
+                "name": "primitive/gray/700"
+              }
             }
           }
         },
@@ -13962,8 +14028,8 @@
             },
             "High contrast": {
               "alias": {
-                "collection": "Theme",
-                "name": "color/secondary-text"
+                "collection": "Tokens",
+                "name": "primitive/slate/800"
               }
             }
           }
@@ -14218,8 +14284,8 @@
             },
             "High contrast": {
               "alias": {
-                "collection": "Theme",
-                "name": "color/accent-text"
+                "collection": "Tokens",
+                "name": "primitive/marigold/800"
               }
             }
           }
@@ -14239,8 +14305,8 @@
           "values": {
             "Light": {
               "alias": {
-                "collection": "Theme",
-                "name": "color/accent-text-glass"
+                "collection": "Tokens",
+                "name": "primitive/marigold/800"
               }
             },
             "Dark": {
@@ -14251,8 +14317,8 @@
             },
             "High contrast": {
               "alias": {
-                "collection": "Theme",
-                "name": "color/accent-text"
+                "collection": "Tokens",
+                "name": "primitive/marigold/800"
               }
             }
           }
@@ -14507,8 +14573,8 @@
             },
             "High contrast": {
               "alias": {
-                "collection": "Theme",
-                "name": "color/neutral-text"
+                "collection": "Tokens",
+                "name": "primitive/gray/1000"
               }
             }
           }
@@ -14763,8 +14829,8 @@
             },
             "High contrast": {
               "alias": {
-                "collection": "Theme",
-                "name": "color/success-text"
+                "collection": "Tokens",
+                "name": "primitive/green/800"
               }
             }
           }
@@ -14784,8 +14850,8 @@
           "values": {
             "Light": {
               "alias": {
-                "collection": "Theme",
-                "name": "color/success-text-glass"
+                "collection": "Tokens",
+                "name": "primitive/green/800"
               }
             },
             "Dark": {
@@ -14796,8 +14862,8 @@
             },
             "High contrast": {
               "alias": {
-                "collection": "Theme",
-                "name": "color/success-text"
+                "collection": "Tokens",
+                "name": "primitive/green/800"
               }
             }
           }
@@ -15052,8 +15118,8 @@
             },
             "High contrast": {
               "alias": {
-                "collection": "Theme",
-                "name": "color/warning-text"
+                "collection": "Tokens",
+                "name": "primitive/orange/800"
               }
             }
           }
@@ -15073,8 +15139,8 @@
           "values": {
             "Light": {
               "alias": {
-                "collection": "Theme",
-                "name": "color/warning-text-glass"
+                "collection": "Tokens",
+                "name": "primitive/orange/800"
               }
             },
             "Dark": {
@@ -15085,8 +15151,8 @@
             },
             "High contrast": {
               "alias": {
-                "collection": "Theme",
-                "name": "color/warning-text"
+                "collection": "Tokens",
+                "name": "primitive/orange/800"
               }
             }
           }
@@ -15341,8 +15407,8 @@
             },
             "High contrast": {
               "alias": {
-                "collection": "Theme",
-                "name": "color/error-text"
+                "collection": "Tokens",
+                "name": "primitive/red/800"
               }
             }
           }
@@ -15362,8 +15428,8 @@
           "values": {
             "Light": {
               "alias": {
-                "collection": "Theme",
-                "name": "color/error-text-glass"
+                "collection": "Tokens",
+                "name": "primitive/red/800"
               }
             },
             "Dark": {
@@ -15374,8 +15440,8 @@
             },
             "High contrast": {
               "alias": {
-                "collection": "Theme",
-                "name": "color/error-text"
+                "collection": "Tokens",
+                "name": "primitive/red/800"
               }
             }
           }
@@ -15630,8 +15696,8 @@
             },
             "High contrast": {
               "alias": {
-                "collection": "Theme",
-                "name": "color/info-text"
+                "collection": "Tokens",
+                "name": "primitive/cyan/800"
               }
             }
           }
@@ -15651,8 +15717,8 @@
           "values": {
             "Light": {
               "alias": {
-                "collection": "Theme",
-                "name": "color/info-text-glass"
+                "collection": "Tokens",
+                "name": "primitive/cyan/800"
               }
             },
             "Dark": {
@@ -15663,8 +15729,8 @@
             },
             "High contrast": {
               "alias": {
-                "collection": "Theme",
-                "name": "color/info-text"
+                "collection": "Tokens",
+                "name": "primitive/cyan/800"
               }
             }
           }

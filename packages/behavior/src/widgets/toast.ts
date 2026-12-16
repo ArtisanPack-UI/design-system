@@ -39,7 +39,7 @@ export interface ToastOptions {
   /** `inverse` is the dark-on-light (or light-on-dark) treatment. Default `default`. */
   variant?: 'default' | 'inverse';
   /** Default `overlay`. */
-  surface?: 'overlay' | 'glass';
+  surface?: 'overlay' | 'glass-subtle' | 'glass' | 'glass-strong';
   /** An icon name from the registry. Defaults to the color's status icon. */
   icon?: string;
   /** Milliseconds before it dismisses itself, paused on hover and focus. 0 keeps it. Default 5000. */
@@ -54,7 +54,7 @@ export interface ToastOptions {
 export interface ToastMeta {
   color: ToastColor;
   variant: 'default' | 'inverse';
-  surface: 'overlay' | 'glass';
+  surface: 'overlay' | 'glass-subtle' | 'glass' | 'glass-strong';
   icon?: string;
 }
 

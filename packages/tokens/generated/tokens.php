@@ -3204,12 +3204,12 @@ return [
 			'axis'     => 'theme',
 			'varies'   => 'theme',
 			'value'    => [
-				'light'         => 'oklch(23% 0.01 250 / 0.05)',
+				'light'         => 'oklch(23% 0.01 250 / 0.03)',
 				'dark'          => 'oklch(0% 0 0 / 0.22)',
-				'high-contrast' => 'var(--apui-surface-sunken)',
+				'high-contrast' => 'var(--apui-gray-50)',
 			],
 			'resolved' => [
-				'light'         => 'oklch(23% 0.01 250 / 0.05)',
+				'light'         => 'oklch(23% 0.01 250 / 0.03)',
 				'dark'          => 'oklch(0% 0 0 / 0.22)',
 				'high-contrast' => '#f4f7fb',
 			],
@@ -3376,7 +3376,7 @@ return [
 			'value'    => [
 				'light'         => 'var(--apui-gray-600)',
 				'dark'          => 'var(--apui-gray-400)',
-				'high-contrast' => 'var(--apui-border-default)',
+				'high-contrast' => 'var(--apui-gray-1000)',
 			],
 			'resolved' => [
 				'light'         => '#636669',
@@ -3646,9 +3646,9 @@ return [
 			'axis'     => 'theme',
 			'varies'   => 'theme',
 			'value'    => [
-				'light'         => 'var(--apui-chart-1)',
+				'light'         => '#005a9d',
 				'dark'          => '#469ef2',
-				'high-contrast' => 'var(--apui-chart-1)',
+				'high-contrast' => '#005a9d',
 			],
 			'resolved' => [
 				'light'         => '#005a9d',
@@ -3664,7 +3664,7 @@ return [
 			'varies'   => 'theme',
 			'value'    => [
 				'light'         => '#00776b',
-				'dark'          => 'var(--apui-chart-2)',
+				'dark'          => '#02a99b',
 				'high-contrast' => '#00776b',
 			],
 			'resolved' => [
@@ -3680,9 +3680,9 @@ return [
 			'axis'     => 'theme',
 			'varies'   => 'theme',
 			'value'    => [
-				'light'         => 'var(--apui-chart-3)',
+				'light'         => '#9d2602',
 				'dark'          => '#f17556',
-				'high-contrast' => 'var(--apui-chart-3)',
+				'high-contrast' => '#9d2602',
 			],
 			'resolved' => [
 				'light'         => '#9d2602',
@@ -3714,9 +3714,9 @@ return [
 			'axis'     => 'theme',
 			'varies'   => 'theme',
 			'value'    => [
-				'light'         => 'var(--apui-chart-5)',
+				'light'         => '#91256c',
 				'dark'          => '#e372b7',
-				'high-contrast' => 'var(--apui-chart-5)',
+				'high-contrast' => '#91256c',
 			],
 			'resolved' => [
 				'light'         => '#91256c',
@@ -3732,13 +3732,47 @@ return [
 			'varies'   => 'theme',
 			'value'    => [
 				'light'         => '#2b7815',
-				'dark'          => 'var(--apui-chart-6)',
+				'dark'          => '#5ba84a',
 				'high-contrast' => '#2b7815',
 			],
 			'resolved' => [
 				'light'         => '#2b7815',
 				'dark'          => '#5ba84a',
 				'high-contrast' => '#2b7815',
+			],
+		],
+		'chart.other-glass'               => [
+			'cssVar'   => '--apui-chart-other-glass',
+			'type'     => 'color',
+			'tier'     => 'semantic',
+			'axis'     => 'theme',
+			'varies'   => 'theme',
+			'value'    => [
+				'light'         => 'var(--apui-gray-600)',
+				'dark'          => 'var(--apui-gray-400)',
+				'high-contrast' => 'var(--apui-gray-600)',
+			],
+			'resolved' => [
+				'light'         => '#636669',
+				'dark'          => '#9c9fa2',
+				'high-contrast' => '#636669',
+			],
+		],
+		'chart.hatch-glass'               => [
+			'cssVar'   => '--apui-chart-hatch-glass',
+			'type'     => 'color',
+			'tier'     => 'semantic',
+			'axis'     => 'theme',
+			'varies'   => 'theme',
+			'value'    => [
+				'light'         => 'var(--apui-gray-600)',
+				'dark'          => 'var(--apui-gray-400)',
+				'high-contrast' => 'var(--apui-gray-700)',
+			],
+			'resolved' => [
+				'light'         => '#636669',
+				'dark'          => '#9c9fa2',
+				'high-contrast' => '#4c5055',
 			],
 		],
 		'chart.grid'                      => [
@@ -4328,7 +4362,7 @@ return [
 			'value'    => [
 				'light'         => 'var(--apui-steel-800)',
 				'dark'          => 'var(--apui-steel-300)',
-				'high-contrast' => 'var(--apui-color-primary-text)',
+				'high-contrast' => 'var(--apui-steel-800)',
 			],
 			'resolved' => [
 				'light'         => '#01477d',
@@ -4464,7 +4498,7 @@ return [
 			'value'    => [
 				'light'         => 'var(--apui-slate-800)',
 				'dark'          => 'var(--apui-slate-300)',
-				'high-contrast' => 'var(--apui-color-secondary-text)',
+				'high-contrast' => 'var(--apui-slate-800)',
 			],
 			'resolved' => [
 				'light'         => '#384658',
@@ -4600,7 +4634,7 @@ return [
 			'value'    => [
 				'light'         => 'var(--apui-marigold-800)',
 				'dark'          => 'var(--apui-marigold-300)',
-				'high-contrast' => 'var(--apui-color-accent-text)',
+				'high-contrast' => 'var(--apui-marigold-800)',
 			],
 			'resolved' => [
 				'light'         => '#594100',
@@ -4615,9 +4649,9 @@ return [
 			'axis'     => 'theme',
 			'varies'   => 'theme',
 			'value'    => [
-				'light'         => 'var(--apui-color-accent-text-glass)',
+				'light'         => 'var(--apui-marigold-800)',
 				'dark'          => 'var(--apui-marigold-200)',
-				'high-contrast' => 'var(--apui-color-accent-text)',
+				'high-contrast' => 'var(--apui-marigold-800)',
 			],
 			'resolved' => [
 				'light'         => '#594100',
@@ -4753,7 +4787,7 @@ return [
 			'value'    => [
 				'light'         => 'var(--apui-gray-800)',
 				'dark'          => 'var(--apui-gray-200)',
-				'high-contrast' => 'var(--apui-color-neutral-text)',
+				'high-contrast' => 'var(--apui-gray-1000)',
 			],
 			'resolved' => [
 				'light'         => '#3c4045',
@@ -4889,7 +4923,7 @@ return [
 			'value'    => [
 				'light'         => 'var(--apui-green-800)',
 				'dark'          => 'var(--apui-green-300)',
-				'high-contrast' => 'var(--apui-color-success-text)',
+				'high-contrast' => 'var(--apui-green-800)',
 			],
 			'resolved' => [
 				'light'         => '#025424',
@@ -4904,9 +4938,9 @@ return [
 			'axis'     => 'theme',
 			'varies'   => 'theme',
 			'value'    => [
-				'light'         => 'var(--apui-color-success-text-glass)',
+				'light'         => 'var(--apui-green-800)',
 				'dark'          => 'var(--apui-green-200)',
-				'high-contrast' => 'var(--apui-color-success-text)',
+				'high-contrast' => 'var(--apui-green-800)',
 			],
 			'resolved' => [
 				'light'         => '#025424',
@@ -5042,7 +5076,7 @@ return [
 			'value'    => [
 				'light'         => 'var(--apui-orange-800)',
 				'dark'          => 'var(--apui-orange-300)',
-				'high-contrast' => 'var(--apui-color-warning-text)',
+				'high-contrast' => 'var(--apui-orange-800)',
 			],
 			'resolved' => [
 				'light'         => '#673702',
@@ -5057,9 +5091,9 @@ return [
 			'axis'     => 'theme',
 			'varies'   => 'theme',
 			'value'    => [
-				'light'         => 'var(--apui-color-warning-text-glass)',
+				'light'         => 'var(--apui-orange-800)',
 				'dark'          => 'var(--apui-orange-200)',
-				'high-contrast' => 'var(--apui-color-warning-text)',
+				'high-contrast' => 'var(--apui-orange-800)',
 			],
 			'resolved' => [
 				'light'         => '#673702',
@@ -5195,7 +5229,7 @@ return [
 			'value'    => [
 				'light'         => 'var(--apui-red-800)',
 				'dark'          => 'var(--apui-red-300)',
-				'high-contrast' => 'var(--apui-color-error-text)',
+				'high-contrast' => 'var(--apui-red-800)',
 			],
 			'resolved' => [
 				'light'         => '#860012',
@@ -5210,9 +5244,9 @@ return [
 			'axis'     => 'theme',
 			'varies'   => 'theme',
 			'value'    => [
-				'light'         => 'var(--apui-color-error-text-glass)',
+				'light'         => 'var(--apui-red-800)',
 				'dark'          => 'var(--apui-red-200)',
-				'high-contrast' => 'var(--apui-color-error-text)',
+				'high-contrast' => 'var(--apui-red-800)',
 			],
 			'resolved' => [
 				'light'         => '#860012',
@@ -5348,7 +5382,7 @@ return [
 			'value'    => [
 				'light'         => 'var(--apui-cyan-800)',
 				'dark'          => 'var(--apui-cyan-300)',
-				'high-contrast' => 'var(--apui-color-info-text)',
+				'high-contrast' => 'var(--apui-cyan-800)',
 			],
 			'resolved' => [
 				'light'         => '#034d5f',
@@ -5363,9 +5397,9 @@ return [
 			'axis'     => 'theme',
 			'varies'   => 'theme',
 			'value'    => [
-				'light'         => 'var(--apui-color-info-text-glass)',
+				'light'         => 'var(--apui-cyan-800)',
 				'dark'          => 'var(--apui-cyan-200)',
-				'high-contrast' => 'var(--apui-color-info-text)',
+				'high-contrast' => 'var(--apui-cyan-800)',
 			],
 			'resolved' => [
 				'light'         => '#034d5f',

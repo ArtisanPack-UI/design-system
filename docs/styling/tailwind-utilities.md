@@ -23,7 +23,7 @@ It only adds utilities. None of Tailwind's own utilities change, so the componen
 | `color.*` | `bg-primary`, `text-primary-text`, `border-primary-border`, `bg-error-soft`, … |
 | `surface.*` | `bg-surface-page`, `bg-surface-raised`, … |
 | `text.*`, `border.*` | `text-default`, `text-muted`, `border-muted`, `border-default`, … |
-| `focus-ring.*`, `state.*`, `selected.*`, `chart.*`, `syntax.*`, `backdrop` | `ring-focus-ring`, `bg-state-hover`, `bg-selected-bg`, `fill-chart-1`, `text-syntax-keyword`, `bg-backdrop` |
+| `focus-ring.*`, `state.*`, `selected.*`, `chart.*`, `syntax.*`, `backdrop`, `backdrop-scrim` | `ring-focus-ring`, `bg-state-hover`, `bg-selected-bg`, `fill-chart-1`, `text-syntax-keyword`, `bg-backdrop`, `bg-backdrop-scrim` |
 | Radius roles | `rounded-control`, `rounded-field`, `rounded-surface`, `rounded-overlay` |
 | `elevation.*` | `shadow-raised`, `shadow-overlay`, `shadow-glass` |
 | `font-family.*` | `font-ui`, `font-code`, `font-display` |

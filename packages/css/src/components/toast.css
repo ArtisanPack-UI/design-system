@@ -68,8 +68,11 @@
     --apui-_toast-tone: var(--apui-color-info-text);
   }
 
-  /* Inverse: light text on the inverse surface; the icon follows the text. */
-  .apui-toast[data-variant='inverse'] {
+  /*
+   * Inverse: light text on the inverse surface; the icon follows the text.
+   * A glass surface takes over the pane, so it keeps the glass text instead.
+   */
+  .apui-toast[data-variant='inverse']:not([data-surface^='glass']) {
     --apui-text-default: var(--apui-text-inverse);
     --apui-text-muted: var(--apui-text-inverse);
     --apui-_toast-tone: var(--apui-text-inverse);

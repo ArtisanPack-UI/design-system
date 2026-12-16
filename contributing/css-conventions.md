@@ -123,7 +123,7 @@ The preset only adds utilities, all generated from the semantic tokens and all f
 | `color.*` | `bg-primary`, `text-primary-text`, `border-primary-border`, `bg-error-soft`, … |
 | `surface.*` | `bg-surface-page`, `bg-surface-raised`, … |
 | `text.*`, `border.*` | `text-default`, `text-muted`, `border-muted`, `border-default`, … |
-| `focus-ring.*`, `state.*`, `selected.*`, `chart.*`, `syntax.*`, `backdrop` | `ring-focus-ring`, `bg-state-hover`, `bg-selected-bg`, `fill-chart-1`, `text-syntax-keyword`, `bg-backdrop` |
+| `focus-ring.*`, `state.*`, `selected.*`, `chart.*`, `syntax.*`, `backdrop`, `backdrop-scrim` | `ring-focus-ring`, `bg-state-hover`, `bg-selected-bg`, `fill-chart-1`, `text-syntax-keyword`, `bg-backdrop`, `bg-backdrop-scrim` |
 | `radius.control` … `overlay` | `rounded-control`, `rounded-field`, `rounded-surface`, `rounded-overlay` |
 | `elevation.*` | `shadow-raised`, `shadow-overlay`, `shadow-glass` |
 | `font-family.*` | `font-ui`, `font-code`, `font-display` |

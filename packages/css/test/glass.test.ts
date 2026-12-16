@@ -185,6 +185,44 @@ describe('the glass rule', () => {
   });
 });
 
+describe('a theme or preset on the glass element itself', () => {
+  /** A custom property caught in a var() cycle computes to the empty string. */
+  const computed = (page: Page, name: string) =>
+    page.$eval('#pane', (el, n) => getComputedStyle(el).getPropertyValue(n).trim(), name);
+
+  it.each(['light', 'dark', 'high-contrast'])(
+    'resolves every swapped token in %s, without a cycle',
+    async (theme) => {
+      const page = await open(
+        `<div class="apui-card" id="pane" data-theme="${theme}" data-surface="glass-subtle"><p>Content</p></div>`,
+      );
+      const swapped = [
+        '--apui-border-default',
+        '--apui-surface-sunken',
+        '--apui-text-muted',
+        '--apui-text-subtle',
+        ...['primary', 'secondary', 'accent', 'neutral', 'success', 'warning', 'error', 'info'].map(
+          (role) => `--apui-color-${role}-text`,
+        ),
+        ...['1', '2', '3', '4', '5', '6', 'other', 'hatch'].map((mark) => `--apui-chart-${mark}`),
+      ];
+      for (const name of swapped) {
+        expect(await computed(page, name), name).not.toBe('');
+      }
+      await page.close();
+    },
+  );
+
+  it("keeps Ledger's primary text on glass with the preset on the same element", async () => {
+    const page = await open(
+      `<div class="apui-card" id="pane" data-preset="ledger" data-surface="glass"><p>Content</p></div>`,
+      'light',
+    );
+    expect(await resolved(page, '--apui-color-primary-text', '#pane')).toBe('rgb(31, 83, 184)');
+    await page.close();
+  });
+});
+
 describe('high-contrast', () => {
   it.each(LEVELS)('%s is opaque', async (level) => {
     const page = await open(panes, 'high-contrast');

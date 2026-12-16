@@ -189,6 +189,7 @@
     [data-scope='segmented-control'][data-part='item']:has(> [data-part='control']:checked) {
     background: var(--apui-surface-default);
     box-shadow: inset 0 0 0 var(--apui-border-width) var(--apui-border-muted);
+    color: var(--apui-text-disabled);
   }
 
   @media (forced-colors: active) {
@@ -210,6 +211,17 @@
 
     [data-scope='segmented-control'][data-part='item'][data-disabled],
     .apui-segmented-control[data-disabled] [data-scope='segmented-control'][data-part='item'] {
+      color: GrayText;
+    }
+
+    [data-scope='segmented-control'][data-part='item'][data-disabled]:has(
+        > [data-part='control']:checked
+      ),
+    .apui-segmented-control[data-disabled]
+      [data-scope='segmented-control'][data-part='item']:has(> [data-part='control']:checked) {
+      outline: var(--apui-border-width) solid GrayText;
+      outline-offset: calc(-1 * var(--apui-border-width));
+      background: Canvas;
       color: GrayText;
     }
   }

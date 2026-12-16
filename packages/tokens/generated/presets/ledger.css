@@ -95,7 +95,7 @@
     --apui-surface-raised: var(--apui-gray-0);
     --apui-surface-overlay: var(--apui-gray-0);
     --apui-surface-inverse: var(--apui-gray-900);
-    --apui-surface-glass-inset: oklch(23% 0.01 250 / 0.05);
+    --apui-surface-glass-inset: oklch(23% 0.01 250 / 0.03);
     --apui-text-default: var(--apui-gray-900);
     --apui-text-muted: var(--apui-gray-600);
     --apui-text-subtle: var(--apui-gray-500);
@@ -109,6 +109,8 @@
     --apui-focus-ring-color: #366bd3;
     --apui-focus-ring-offset-color: var(--apui-surface-default);
     --apui-selected-bg: var(--apui-color-primary-soft);
+    --apui-chart-other-glass: var(--apui-gray-600);
+    --apui-chart-hatch-glass: var(--apui-gray-600);
     --apui-chart-grid: var(--apui-border-muted);
     --apui-chart-axis: var(--apui-text-muted);
     --apui-chart-comparison: var(--apui-gray-600);
@@ -128,7 +130,7 @@
     --apui-color-primary-soft: #dfeafe;
     --apui-color-primary-soft-foreground: #1f53b8;
     --apui-color-primary-text: #1f53b8;
-    --apui-color-primary-text-glass: var(--apui-color-primary-text);
+    --apui-color-primary-text-glass: #1f53b8;
     --apui-color-secondary-foreground: var(--apui-gray-0);
     --apui-color-accent-foreground: var(--apui-marigold-950);
     --apui-color-neutral: var(--apui-gray-900);
@@ -168,6 +170,8 @@
     --apui-focus-ring-color: #a0c1fe;
     --apui-focus-ring-offset-color: var(--apui-surface-default);
     --apui-selected-bg: var(--apui-color-primary-soft);
+    --apui-chart-other-glass: var(--apui-gray-400);
+    --apui-chart-hatch-glass: var(--apui-gray-400);
     --apui-chart-grid: var(--apui-border-muted);
     --apui-chart-axis: var(--apui-text-muted);
     --apui-chart-comparison: var(--apui-gray-400);
@@ -213,7 +217,7 @@
     --apui-surface-raised: var(--apui-gray-0);
     --apui-surface-overlay: var(--apui-gray-0);
     --apui-surface-inverse: var(--apui-gray-1000);
-    --apui-surface-glass-inset: var(--apui-surface-sunken);
+    --apui-surface-glass-inset: var(--apui-gray-50);
     --apui-text-default: var(--apui-gray-1000);
     --apui-text-muted: var(--apui-gray-800);
     --apui-text-subtle: var(--apui-gray-700);
@@ -223,10 +227,12 @@
     --apui-border-muted: var(--apui-gray-700);
     --apui-border-default: var(--apui-gray-1000);
     --apui-border-strong: var(--apui-gray-1000);
-    --apui-border-default-glass: var(--apui-border-default);
+    --apui-border-default-glass: var(--apui-gray-1000);
     --apui-focus-ring-color: var(--apui-steel-800);
     --apui-focus-ring-offset-color: var(--apui-surface-default);
     --apui-selected-bg: var(--apui-color-primary-soft);
+    --apui-chart-other-glass: var(--apui-gray-600);
+    --apui-chart-hatch-glass: var(--apui-gray-700);
     --apui-chart-grid: var(--apui-border-muted);
     --apui-chart-axis: var(--apui-text-muted);
     --apui-chart-comparison: var(--apui-gray-700);
@@ -246,7 +252,7 @@
     --apui-color-primary-soft: var(--apui-steel-50);
     --apui-color-primary-soft-foreground: var(--apui-steel-900);
     --apui-color-primary-text: var(--apui-steel-800);
-    --apui-color-primary-text-glass: var(--apui-color-primary-text);
+    --apui-color-primary-text-glass: var(--apui-steel-800);
     --apui-color-secondary-foreground: var(--apui-gray-0);
     --apui-color-accent-foreground: var(--apui-gray-0);
     --apui-color-neutral: var(--apui-gray-1000);
@@ -256,7 +262,7 @@
     --apui-color-neutral-soft-foreground: var(--apui-gray-1000);
     --apui-color-neutral-border: var(--apui-gray-1000);
     --apui-color-neutral-text: var(--apui-gray-1000);
-    --apui-color-neutral-text-glass: var(--apui-color-neutral-text);
+    --apui-color-neutral-text-glass: var(--apui-gray-1000);
     --apui-color-success-foreground: var(--apui-gray-0);
     --apui-color-warning-foreground: var(--apui-gray-0);
     --apui-color-error-foreground: var(--apui-gray-0);

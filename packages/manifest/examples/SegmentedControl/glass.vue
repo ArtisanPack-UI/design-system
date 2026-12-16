@@ -15,9 +15,10 @@ const ranges = [
 <template>
   <div :style="{ position: 'relative', backgroundImage: `url(${photo})`, backgroundSize: 'cover' }">
     <div style="position: absolute; inset: 0; background: var(--apui-backdrop-scrim)" />
-    <Navbar surface="glass-subtle" style="position: relative">
-      <span>Reports</span>
-      <SegmentedControl v-model="range" hide-label label="Range" :options="ranges" />
+    <Navbar surface="glass-subtle" style="position: relative" brand="Reports">
+      <template #actions>
+        <SegmentedControl v-model="range" hide-label label="Range" :options="ranges" />
+      </template>
     </Navbar>
   </div>
 </template>

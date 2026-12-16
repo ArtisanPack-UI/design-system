@@ -15413,7 +15413,6 @@ Bring **photo ID** and proof of income.
 			],
 		],
 		'a11y'        => [
-			'role'         => 'radiogroup',
 			'element'      => 'div',
 			'keyboard'     => [
 				[

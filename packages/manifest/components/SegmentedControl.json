@@ -145,7 +145,6 @@
     }
   ],
   "a11y": {
-    "role": "radiogroup",
     "element": "div",
     "keyboard": [
       {

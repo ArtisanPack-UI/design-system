@@ -51,9 +51,10 @@ Glass comes in three levels, from the most see-through to the least:
 Lay `--apui-backdrop-scrim` over the photo, under the glass. It dims the picture just enough that every level holds WCAG AA over any spot in it, white, black or a saturated color. 45% is the floor; for very busy imagery you can go up to about 58%.
 
 ```html
-<div class="hero" style="background-image: url(…)">
+<div class="hero" style="position: relative; background-image: url(…)">
   <div style="position: absolute; inset: 0; background: var(--apui-backdrop-scrim)"></div>
-  <!-- glass panes here -->
+  <!-- glass panes here, above the scrim -->
+  <div style="position: relative">…</div>
 </div>
 ```
 
@@ -66,7 +67,7 @@ Inside any glass level, these tokens are swapped in for you:
 | `--apui-surface-sunken` (inputs' wells, search, segmented tracks) | `--apui-surface-glass-inset` |
 | `--apui-color-{color}-text` | `--apui-color-{color}-text-glass` |
 | Status and accent text on `glass-subtle` | `--apui-color-{color}-text-glass-subtle` |
-| `--apui-chart-1` to `--apui-chart-6` | `--apui-chart-{n}-glass` |
+| `--apui-chart-1` to `--apui-chart-6`, `--apui-chart-other`, `--apui-chart-hatch` | `--apui-chart-{mark}-glass` |
 
 Each comes from the theme, so light, dark and high contrast keep their own values.
 

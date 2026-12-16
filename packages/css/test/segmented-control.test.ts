@@ -189,6 +189,24 @@ describe('SegmentedControl', () => {
     await page.close();
   });
 
+  it('shows a checked segment that is disabled on its own with disabled text', async () => {
+    const page = await open(control('cd', { value: 'daily', disabledOption: 'daily' }));
+    expect(await style(page, '#cd-daily', 'color')).toBe(
+      await resolved(page, '--apui-text-disabled'),
+    );
+    expect(await style(page, '#cd-daily', 'background-color')).toBe(
+      await resolved(page, '--apui-surface-default'),
+    );
+    await page.close();
+  });
+
+  it('keeps a checked disabled segment apart from the checked one in forced colors', async () => {
+    const page = await open(control('fc', { value: 'daily', disabledOption: 'daily' }));
+    await page.emulateMedia({ forcedColors: 'active' });
+    expect(await style(page, '#fc-daily', 'outline-style')).toBe('solid');
+    await page.close();
+  });
+
   it('is one tab stop, and the arrow keys move and check the choice', async () => {
     const page = await open(
       `<button id="before">Before</button>${control('k')}<button id="after">After</button>`,

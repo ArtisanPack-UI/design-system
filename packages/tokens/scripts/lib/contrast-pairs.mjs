@@ -107,6 +107,9 @@ export const SPOTS = {
 /** The glass levels, from the most see-through (chrome) to overlays (#145). */
 export const GLASS_LEVELS = ['surface.glass-subtle', 'surface.glass', 'surface.glass-strong'];
 
+/** Chart marks besides the series that the glass rule swaps for a -glass step. */
+export const GLASS_CHART_MARKS = ['other', 'hatch'];
+
 /** Status and accent roles, which step up again on the subtle level. */
 export const GLASS_SUBTLE_ROLES = ['accent', 'success', 'warning', 'error', 'info'];
 
@@ -126,12 +129,19 @@ export function glassLevelPairs(level) {
     ['text.default', 4.5, true],
     ['text.muted-glass', 4.5, true],
     ['border.default-glass', 3, true],
+    ['focus-ring.color', 3, true],
   ];
   for (const color of COLORS) {
     const subtle = level === 'surface.glass-subtle' && GLASS_SUBTLE_ROLES.includes(color);
     list.push([`color.${color}-text-glass${subtle ? '-subtle' : ''}`, 4.5, false]);
   }
   for (let series = 1; series <= 6; series += 1) list.push([`chart.${series}-glass`, 3, false]);
+  // The other chart marks: the glass rule swaps Other and the hatching, which
+  // need a step up; the rest hold as they are.
+  for (const token of CHART_MARKS) {
+    const swapped = GLASS_CHART_MARKS.includes(token);
+    list.push([`chart.${token}${swapped ? '-glass' : ''}`, 3, false]);
+  }
   return list;
 }
 

@@ -33,6 +33,8 @@ const RULES = [
   ['color', /^focus-ring\.offset-color$/, () => '--color-focus-ring-offset'],
   ['color', /^(state|selected|chart|syntax)\.(.+)$/, (m) => `--color-${m[1]}-${m[2]}`],
   ['color', /^backdrop$/, () => '--color-backdrop'],
+  // bg-backdrop-scrim, laid over a photo behind glass (#145)
+  ['color', /^backdrop-scrim$/, () => '--color-backdrop-scrim'],
   // rounded-control, rounded-field, rounded-surface, rounded-overlay
   ['dimension', /^radius\.(control|field|surface|overlay)$/, (m) => `--radius-${m[1]}`],
   // shadow-raised, shadow-overlay, shadow-glass

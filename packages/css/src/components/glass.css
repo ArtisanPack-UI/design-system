@@ -17,7 +17,7 @@
  *     instead of the sunken surface, which looks like a hole on glass;
  *   - role text takes its -text-glass step, and status and accent text step
  *     up again on the subtle level;
- *   - chart series take their -glass step.
+ *   - chart series, the Other bar and hatching take their -glass step.
  *
  * The values come from the theme, so light, dark and high-contrast each keep
  * their own: in high-contrast every level is opaque and the swaps match the
@@ -45,6 +45,8 @@
     --apui-chart-4: var(--apui-chart-4-glass);
     --apui-chart-5: var(--apui-chart-5-glass);
     --apui-chart-6: var(--apui-chart-6-glass);
+    --apui-chart-other: var(--apui-chart-other-glass);
+    --apui-chart-hatch: var(--apui-chart-hatch-glass);
   }
 
   [data-surface='glass-subtle'] {

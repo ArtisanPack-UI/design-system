@@ -37,7 +37,7 @@
       "$value": "{surface.glass}"
     },
     "glass-inset": {
-      "$value": "{surface.sunken}"
+      "$value": "{gray.50}"
     }
   },
   "text": {
@@ -73,7 +73,7 @@
       "$value": "{gray.1000}"
     },
     "default-glass": {
-      "$value": "{border.default}"
+      "$value": "{gray.1000}"
     },
     "soft-edge-width": {
       "$type": "dimension",
@@ -185,7 +185,12 @@
       }
     },
     "1-glass": {
-      "$value": "{chart.1}"
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0, 0.3529, 0.6157],
+        "alpha": 1,
+        "hex": "#005a9d"
+      }
     },
     "2-glass": {
       "$value": {
@@ -196,7 +201,12 @@
       }
     },
     "3-glass": {
-      "$value": "{chart.3}"
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.6157, 0.149, 0.0078],
+        "alpha": 1,
+        "hex": "#9d2602"
+      }
     },
     "4-glass": {
       "$value": {
@@ -207,7 +217,12 @@
       }
     },
     "5-glass": {
-      "$value": "{chart.5}"
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.5686, 0.1451, 0.4235],
+        "alpha": 1,
+        "hex": "#91256c"
+      }
     },
     "6-glass": {
       "$value": {
@@ -216,6 +231,12 @@
         "alpha": 1,
         "hex": "#2b7815"
       }
+    },
+    "other-glass": {
+      "$value": "{gray.600}"
+    },
+    "hatch-glass": {
+      "$value": "{gray.700}"
     },
     "$type": "color",
     "grid": {
@@ -331,7 +352,7 @@
       "$value": "{steel.800}"
     },
     "primary-text-glass": {
-      "$value": "{color.primary-text}"
+      "$value": "{steel.800}"
     },
     "secondary": {
       "$value": "{slate.800}"
@@ -355,7 +376,7 @@
       "$value": "{slate.800}"
     },
     "secondary-text-glass": {
-      "$value": "{color.secondary-text}"
+      "$value": "{slate.800}"
     },
     "accent": {
       "$value": "{marigold.800}"
@@ -379,10 +400,10 @@
       "$value": "{marigold.800}"
     },
     "accent-text-glass": {
-      "$value": "{color.accent-text}"
+      "$value": "{marigold.800}"
     },
     "accent-text-glass-subtle": {
-      "$value": "{color.accent-text}"
+      "$value": "{marigold.800}"
     },
     "neutral": {
       "$value": "{gray.1000}"
@@ -406,7 +427,7 @@
       "$value": "{gray.1000}"
     },
     "neutral-text-glass": {
-      "$value": "{color.neutral-text}"
+      "$value": "{gray.1000}"
     },
     "success": {
       "$value": "{green.800}"
@@ -430,10 +451,10 @@
       "$value": "{green.800}"
     },
     "success-text-glass": {
-      "$value": "{color.success-text}"
+      "$value": "{green.800}"
     },
     "success-text-glass-subtle": {
-      "$value": "{color.success-text}"
+      "$value": "{green.800}"
     },
     "warning": {
       "$value": "{orange.800}"
@@ -457,10 +478,10 @@
       "$value": "{orange.800}"
     },
     "warning-text-glass": {
-      "$value": "{color.warning-text}"
+      "$value": "{orange.800}"
     },
     "warning-text-glass-subtle": {
-      "$value": "{color.warning-text}"
+      "$value": "{orange.800}"
     },
     "error": {
       "$value": "{red.800}"
@@ -484,10 +505,10 @@
       "$value": "{red.800}"
     },
     "error-text-glass": {
-      "$value": "{color.error-text}"
+      "$value": "{red.800}"
     },
     "error-text-glass-subtle": {
-      "$value": "{color.error-text}"
+      "$value": "{red.800}"
     },
     "info": {
       "$value": "{cyan.800}"
@@ -511,10 +532,10 @@
       "$value": "{cyan.800}"
     },
     "info-text-glass": {
-      "$value": "{color.info-text}"
+      "$value": "{cyan.800}"
     },
     "info-text-glass-subtle": {
-      "$value": "{color.info-text}"
+      "$value": "{cyan.800}"
     }
   },
   "elevation": {

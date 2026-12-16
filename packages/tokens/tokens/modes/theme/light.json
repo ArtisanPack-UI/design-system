@@ -61,7 +61,7 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [0.23, 0.01, 250],
-        "alpha": 0.05
+        "alpha": 0.03
       },
       "$description": "A well on any glass level (input, search, segmented track) in place of --apui-surface-sunken, which reads as a hole on glass. The glass rule swaps it in."
     }
@@ -235,7 +235,12 @@
       "$description": "Categorical series 6 (green)."
     },
     "1-glass": {
-      "$value": "{chart.1}",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0, 0.3529, 0.6157],
+        "alpha": 1,
+        "hex": "#005a9d"
+      },
       "$description": "Series 1 on any glass level, swapped in for --apui-chart-1 by the glass rule. 3:1 or better over any spot under the scrim."
     },
     "2-glass": {
@@ -248,7 +253,12 @@
       "$description": "Series 2 on any glass level, swapped in for --apui-chart-2 by the glass rule. 3:1 or better over any spot under the scrim."
     },
     "3-glass": {
-      "$value": "{chart.3}",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.6157, 0.149, 0.0078],
+        "alpha": 1,
+        "hex": "#9d2602"
+      },
       "$description": "Series 3 on any glass level, swapped in for --apui-chart-3 by the glass rule. 3:1 or better over any spot under the scrim."
     },
     "4-glass": {
@@ -261,7 +271,12 @@
       "$description": "Series 4 on any glass level, swapped in for --apui-chart-4 by the glass rule. 3:1 or better over any spot under the scrim."
     },
     "5-glass": {
-      "$value": "{chart.5}",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.5686, 0.1451, 0.4235],
+        "alpha": 1,
+        "hex": "#91256c"
+      },
       "$description": "Series 5 on any glass level, swapped in for --apui-chart-5 by the glass rule. 3:1 or better over any spot under the scrim."
     },
     "6-glass": {
@@ -272,6 +287,14 @@
         "hex": "#2b7815"
       },
       "$description": "Series 6 on any glass level, swapped in for --apui-chart-6 by the glass rule. 3:1 or better over any spot under the scrim."
+    },
+    "other-glass": {
+      "$value": "{gray.600}",
+      "$description": "The other mark on any glass level, swapped in for --apui-chart-other by the glass rule. 3:1 or better over any spot under the scrim."
+    },
+    "hatch-glass": {
+      "$value": "{gray.600}",
+      "$description": "The hatch mark on any glass level, swapped in for --apui-chart-hatch by the glass rule. 3:1 or better over any spot under the scrim."
     },
     "$type": "color",
     "grid": {
@@ -489,7 +512,7 @@
       "$description": "Role text on any glass level, swapped in for --apui-color-accent-text by the glass rule. 4.5:1 or better over any spot under the scrim."
     },
     "accent-text-glass-subtle": {
-      "$value": "{color.accent-text-glass}",
+      "$value": "{marigold.800}",
       "$description": "Status and accent text on --apui-surface-glass-subtle. The same as on the other levels in light."
     },
     "neutral": {
@@ -557,7 +580,7 @@
       "$description": "Role text on any glass level, swapped in for --apui-color-success-text by the glass rule. 4.5:1 or better over any spot under the scrim."
     },
     "success-text-glass-subtle": {
-      "$value": "{color.success-text-glass}",
+      "$value": "{green.800}",
       "$description": "Status and accent text on --apui-surface-glass-subtle. The same as on the other levels in light."
     },
     "warning": {
@@ -593,7 +616,7 @@
       "$description": "Role text on any glass level, swapped in for --apui-color-warning-text by the glass rule. 4.5:1 or better over any spot under the scrim."
     },
     "warning-text-glass-subtle": {
-      "$value": "{color.warning-text-glass}",
+      "$value": "{orange.800}",
       "$description": "Status and accent text on --apui-surface-glass-subtle. The same as on the other levels in light."
     },
     "error": {
@@ -629,7 +652,7 @@
       "$description": "Role text on any glass level, swapped in for --apui-color-error-text by the glass rule. 4.5:1 or better over any spot under the scrim."
     },
     "error-text-glass-subtle": {
-      "$value": "{color.error-text-glass}",
+      "$value": "{red.800}",
       "$description": "Status and accent text on --apui-surface-glass-subtle. The same as on the other levels in light."
     },
     "info": {
@@ -665,7 +688,7 @@
       "$description": "Role text on any glass level, swapped in for --apui-color-info-text by the glass rule. 4.5:1 or better over any spot under the scrim."
     },
     "info-text-glass-subtle": {
-      "$value": "{color.info-text-glass}",
+      "$value": "{cyan.800}",
       "$description": "Status and accent text on --apui-surface-glass-subtle. The same as on the other levels in light."
     }
   },
