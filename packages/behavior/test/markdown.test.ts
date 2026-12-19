@@ -165,3 +165,32 @@ describe('Markdown URLs', () => {
     expect(markdownImageUrl('data:text/html,x')).toBeNull();
   });
 });
+
+describe('renderMarkdown on long runs of whitespace', () => {
+  // Each shape used to take tens of seconds at 100k characters (quadratic
+  // backtracking in `/ +\n/g`, `/[ \t]+(<\/label>)?$/` and `/\n+$/`).
+  const size = 100_000;
+
+  it('keeps the commonmark output for the spaces before a soft break', () => {
+    expect(renderMarkdown('a  \nb')).toBe('<p>a<br />\nb</p>\n');
+    expect(renderMarkdown('a \t \nb')).toBe('<p>a \t\nb</p>\n');
+  });
+
+  it('renders long space runs before a line break in linear time', () => {
+    const start = performance.now();
+    renderMarkdown(`a${' '.repeat(size)}\nb`);
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
+
+  it('renders a long space run at a paragraph end in linear time', () => {
+    const start = performance.now();
+    renderMarkdown(`${' '.repeat(size)}x`);
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
+
+  it('renders a long newline run inside an HTML block in linear time', () => {
+    const start = performance.now();
+    renderMarkdown(`<!--${'\n'.repeat(size)}x`);
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
+});
