@@ -167,30 +167,27 @@ describe('Markdown URLs', () => {
 });
 
 describe('renderMarkdown on long runs of whitespace', () => {
-  // Each shape used to take tens of seconds at 100k characters (quadratic
-  // backtracking in `/ +\n/g`, `/[ \t]+(<\/label>)?$/` and `/\n+$/`).
+  // These shapes took 15 s or more at 100k characters (quadratic backtracking
+  // in the whitespace regexes that were replaced).
   const size = 100_000;
+  const shapes: Array<[string, string]> = [
+    ['spaces before a letter', `a${' '.repeat(size)}b`],
+    ['tabs before a letter', `a${'\t'.repeat(size)}b`],
+    ['spaces before a soft break', `a${' '.repeat(size)}\nb`],
+    ['spaces at a paragraph end', `${' '.repeat(size)}x`],
+    ['spaces in a heading', `# a${' '.repeat(size)}#x`],
+    ['spaces in a task item', `- [ ]${' '.repeat(size)}x`],
+    ['newlines in an HTML block', `<!--${'\n'.repeat(size)}x`],
+  ];
+
+  it.each(shapes)('renders %s in under 200 ms', (_name, source) => {
+    const start = performance.now();
+    renderMarkdown(source);
+    expect(performance.now() - start).toBeLessThan(200);
+  });
 
   it('keeps the commonmark output for the spaces before a soft break', () => {
     expect(renderMarkdown('a  \nb')).toBe('<p>a<br />\nb</p>\n');
     expect(renderMarkdown('a \t \nb')).toBe('<p>a \t\nb</p>\n');
-  });
-
-  it('renders long space runs before a line break in linear time', () => {
-    const start = performance.now();
-    renderMarkdown(`a${' '.repeat(size)}\nb`);
-    expect(performance.now() - start).toBeLessThan(2000);
-  });
-
-  it('renders a long space run at a paragraph end in linear time', () => {
-    const start = performance.now();
-    renderMarkdown(`${' '.repeat(size)}x`);
-    expect(performance.now() - start).toBeLessThan(2000);
-  });
-
-  it('renders a long newline run inside an HTML block in linear time', () => {
-    const start = performance.now();
-    renderMarkdown(`<!--${'\n'.repeat(size)}x`);
-    expect(performance.now() - start).toBeLessThan(2000);
   });
 });
