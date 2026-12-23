@@ -22,6 +22,7 @@
  */
 import { chartTooltipPosition } from './chart-tooltip';
 
+const ROOT = '.apui-geo-map';
 const TILE = '[data-scope="geo-map"][data-part="tile"]';
 const BUTTON = `button${TILE}`;
 const TOOLTIP = '[data-scope="geo-map"][data-part="tooltip"]';
@@ -72,16 +73,20 @@ export function geoMapNeighbor<T extends { row: number; column: number }>(
 /** Attaches the GeoMap controller to a map's root. Returns the cleanup. */
 export function attachGeoMap(root: HTMLElement): () => void {
   let active: Element | null = null;
+  const owns = (element: Element): boolean => element.closest(ROOT) === root;
+  const ownTooltip = () =>
+    Array.from(root.querySelectorAll<HTMLElement>(TOOLTIP)).find(owns) ?? null;
+  const ownButtons = () => Array.from(root.querySelectorAll<HTMLElement>(BUTTON)).filter(owns);
 
   const tileOf = (target: EventTarget | null): Element | null => {
     const found = target instanceof Element ? target.closest(TILE) : null;
-    return found && root.contains(found) && found.hasAttribute('data-tooltip-title') ? found : null;
+    return found && owns(found) && found.hasAttribute('data-tooltip-title') ? found : null;
   };
 
   const hide = () => {
     active?.removeAttribute('data-state');
     active = null;
-    const tooltip = root.querySelector<HTMLElement>(TOOLTIP);
+    const tooltip = ownTooltip();
     if (tooltip) {
       tooltip.hidden = true;
       tooltip.removeAttribute('data-placement');
@@ -89,7 +94,7 @@ export function attachGeoMap(root: HTMLElement): () => void {
   };
 
   const show = (tile: Element) => {
-    const tooltip = root.querySelector<HTMLElement>(TOOLTIP);
+    const tooltip = ownTooltip();
     // Skip only while the tile's tooltip is still up: a morph (a poll) can
     // keep the tile but reset its state and hide the tooltip.
     if (
@@ -146,7 +151,7 @@ export function attachGeoMap(root: HTMLElement): () => void {
 
   /** Whether `node` is in the tooltip: the pointer may move onto it (SC 1.4.13). */
   const inTooltip = (node: EventTarget | null): boolean => {
-    const tooltip = root.querySelector<HTMLElement>(TOOLTIP);
+    const tooltip = ownTooltip();
     return tooltip !== null && !tooltip.hidden && node instanceof Node && tooltip.contains(node);
   };
 
@@ -169,14 +174,14 @@ export function attachGeoMap(root: HTMLElement): () => void {
   };
 
   const setStop = (target: Element) => {
-    for (const each of Array.from(root.querySelectorAll(BUTTON))) {
+    for (const each of ownButtons()) {
       each.setAttribute('tabindex', each === target ? '0' : '-1');
     }
   };
 
   const onClick = (event: MouseEvent) => {
     const tile = event.target instanceof Element ? event.target.closest(BUTTON) : null;
-    if (!tile || !root.contains(tile)) return;
+    if (!tile || !owns(tile)) return;
     root.dispatchEvent(
       new CustomEvent('tile-select', {
         bubbles: true,
@@ -191,19 +196,20 @@ export function attachGeoMap(root: HTMLElement): () => void {
   };
 
   const onKey = (event: KeyboardEvent) => {
+    if (!(event.target instanceof Element) || !owns(event.target)) return;
     if (event.key === 'Escape') {
       if (active) hide();
       return;
     }
     const tile = event.target instanceof Element ? event.target.closest(BUTTON) : null;
-    if (!tile || !root.contains(tile)) return;
+    if (!tile || !owns(tile)) return;
     // A held key isn't a choice: one tile-select per press, as mark-select.
     if ((event.key === 'Enter' || event.key === ' ') && event.repeat) {
       event.preventDefault();
       return;
     }
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    const buttons = Array.from(root.querySelectorAll<HTMLElement>(BUTTON));
+    const buttons = ownButtons();
     const placed = buttons.map((element) => ({ element, ...place(element) }));
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
       return;
