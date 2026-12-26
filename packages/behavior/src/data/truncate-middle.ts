@@ -12,6 +12,8 @@
  * Both cut on whole graphemes (an emoji or a combining pair is never split).
  */
 
+import { collectGraphemes } from 'unicode-segmenter/grapheme';
+
 /** How a value reads: a path or URL (left to right, cut toward its last segment) or text. */
 export type TruncateMiddleKind = 'path' | 'text';
 
@@ -42,7 +44,7 @@ export function graphemes(value: string): string[] {
     ).Segmenter;
     segmenter = Segmenter ? new Segmenter(undefined, { granularity: 'grapheme' }) : null;
   }
-  if (!segmenter) return Array.from(value);
+  if (!segmenter) return collectGraphemes(value);
   return Array.from(segmenter.segment(value), (part) => part.segment);
 }
 
