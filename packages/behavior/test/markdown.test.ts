@@ -165,3 +165,29 @@ describe('Markdown URLs', () => {
     expect(markdownImageUrl('data:text/html,x')).toBeNull();
   });
 });
+
+describe('renderMarkdown on long runs of whitespace', () => {
+  // These shapes took 15 s or more at 100k characters (quadratic backtracking
+  // in the whitespace regexes that were replaced).
+  const size = 100_000;
+  const shapes: Array<[string, string]> = [
+    ['spaces before a letter', `a${' '.repeat(size)}b`],
+    ['tabs before a letter', `a${'\t'.repeat(size)}b`],
+    ['spaces before a soft break', `a${' '.repeat(size)}\nb`],
+    ['spaces at a paragraph end', `${' '.repeat(size)}x`],
+    ['spaces in a heading', `# a${' '.repeat(size)}#x`],
+    ['spaces in a task item', `- [ ]${' '.repeat(size)}x`],
+    ['newlines in an HTML block', `<!--${'\n'.repeat(size)}x`],
+  ];
+
+  it.each(shapes)('renders %s in under 200 ms', (_name, source) => {
+    const start = performance.now();
+    renderMarkdown(source);
+    expect(performance.now() - start).toBeLessThan(200);
+  });
+
+  it('keeps the commonmark output for the spaces before a soft break', () => {
+    expect(renderMarkdown('a  \nb')).toBe('<p>a<br />\nb</p>\n');
+    expect(renderMarkdown('a \t \nb')).toBe('<p>a \t\nb</p>\n');
+  });
+});

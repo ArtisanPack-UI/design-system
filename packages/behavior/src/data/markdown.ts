@@ -573,7 +573,7 @@ function renderInlineToken(token: Token, context: RenderContext): string {
       // Commonmark drops the spaces before a soft line break.
       return text.tokens
         ? renderInline(text.tokens, context)
-        : textHtml(text.text.replace(/ +\n/g, '\n'));
+        : textHtml(dropSpacesBeforeNewlines(text.text));
     }
     case 'escape':
       return escapeText(token.text);
@@ -632,6 +632,29 @@ function taskGap(item: Tokens.ListItem): string {
   return /^\s*(?:[-+*]|\d{1,9}[.)])[ \t]+\[[ xX]\]([ \t]+)/.exec(item.raw)?.[1] ?? ' ';
 }
 
+/** Removes the spaces before each line break, like `/ +\n/g`, in linear time. */
+function dropSpacesBeforeNewlines(text: string): string {
+  if (!text.includes('\n')) return text;
+  return text
+    .split('\n')
+    .map((line, index, lines) => (index < lines.length - 1 ? trimEnd(line, ' ') : line))
+    .join('\n');
+}
+
+/** Removes trailing characters from `chars`, scanning once from the end. */
+function trimEnd(text: string, chars: string): string {
+  let end = text.length;
+  while (end > 0 && chars.includes(text[end - 1]!)) end--;
+  return text.slice(0, end);
+}
+
+/** Trims the paragraph's end, keeping a task label's closing tag, like `/[ \t]+(<\/label>)?$/`. */
+function trimParagraphEnd(html: string): string {
+  const label = '</label>';
+  if (html.endsWith(label)) return trimEnd(html.slice(0, -label.length), ' \t') + label;
+  return trimEnd(html, ' \t');
+}
+
 function renderParagraph(
   token: Tokens.Paragraph | Tokens.Text,
   tight: boolean,
@@ -640,9 +663,8 @@ function renderParagraph(
 ): string {
   const tokens = token.tokens ?? [{ type: 'text', raw: token.text, text: token.text } as Token];
   // Commonmark trims the paragraph's last line.
-  const inner = (
-    gap !== null ? taskLabel(tokens, context, gap) : renderInline(tokens, context)
-  ).replace(/[ \t]+(<\/label>)?$/, '$1');
+  const rendered = gap !== null ? taskLabel(tokens, context, gap) : renderInline(tokens, context);
+  const inner = trimParagraphEnd(rendered);
   return tight ? inner : `<p>${inner}</p>`;
 }
 
@@ -735,7 +757,7 @@ function renderBlock(token: Token, context: RenderContext): string {
     }
     case 'html': {
       // Commonmark's literal ends at the block's last line, without its newline.
-      const literal = token.text.replace(/\n+$/, '');
+      const literal = trimEnd(token.text, '\n');
       return context.sanitize ? escapeHtml(literal) : filterMarkdownHtml(literal);
     }
     case 'table':
