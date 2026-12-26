@@ -203,6 +203,81 @@ describe('keyboard', () => {
   });
 });
 
+describe('nested maps', () => {
+  const outer = '#outer > [data-part="body"]';
+  const inner = '#inner > [data-part="body"]';
+  const body = geoMapMarkup(
+    [
+      { code: 'US', value: 8240 },
+      { code: 'DE', value: 2592 },
+    ],
+    { id: 'outer', title: 'Outer', dimension: 'Country', locale: 'en' },
+  ).replace(
+    '</h3>',
+    `</h3>${geoMapMarkup(
+      [
+        { code: 'CA', value: 1509 },
+        { code: 'FR', value: 864 },
+      ],
+      { id: 'inner', title: 'Inner', dimension: 'Region', locale: 'en' },
+    )}`,
+  );
+  const ownTile = (map: string, code: string) => `${map} ${tile(code)}`;
+  const ownStops = (page: Page, map: string) =>
+    page.$$eval(`${map} button[data-part="tile"][tabindex="0"]`, (els) =>
+      els.map((el) => el.getAttribute('data-code')),
+    );
+
+  it('shows a tooltip only in the map that owns the tile', async () => {
+    const { page, errors } = await open(body);
+    await page.hover(ownTile(outer, 'DE'));
+    expect(await page.locator(`${outer} > [data-part="tooltip"]`).textContent()).toBe(
+      'Germany2,592',
+    );
+    expect(await page.locator(`${outer} > [data-part="tooltip"]`).isVisible()).toBe(true);
+    expect(await page.locator(`${inner} > [data-part="tooltip"]`).isHidden()).toBe(true);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('keeps keyboard navigation and tab stops inside each map', async () => {
+    const { page, errors } = await open(body);
+    const outerBefore = await ownStops(page, outer);
+    await page.focus(ownTile(inner, 'FR'));
+    expect(await ownStops(page, inner)).toEqual(['FR']);
+    expect(await ownStops(page, outer)).toEqual(outerBefore);
+    await page.focus(ownTile(outer, 'DE'));
+    await page.keyboard.press('Home');
+    expect(await focused(page)).toBe('US');
+    expect(await ownStops(page, inner)).toEqual(['FR']);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('dismisses only the focused map tooltip with Escape', async () => {
+    const { page, errors } = await open(body);
+    const outerTip = page.locator(`${outer} > [data-part="tooltip"]`);
+    const innerTip = page.locator(`${inner} > [data-part="tooltip"]`);
+    await page.focus(ownTile(inner, 'FR'));
+    await page.hover(ownTile(outer, 'DE'));
+    expect(await outerTip.isVisible()).toBe(true);
+    expect(await innerTip.isVisible()).toBe(true);
+    await page.keyboard.press('Escape');
+    expect(await outerTip.isVisible()).toBe(true);
+    expect(await innerTip.isHidden()).toBe(true);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('dispatches one selection from the owning map', async () => {
+    const { page, errors } = await open(body);
+    await page.click(ownTile(inner, 'FR'));
+    expect(await events(page)).toEqual([{ dimension: 'Region', code: 'FR', value: 864, index: 1 }]);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+});
+
 describe('1.1 release review fixes', () => {
   it('keeps interactive tiles at least 24px on a narrow card, scrolling the map (CHART-2)', async () => {
     const world = [
