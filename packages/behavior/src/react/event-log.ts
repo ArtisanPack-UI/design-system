@@ -23,6 +23,7 @@ import { useRootEffect } from './root-effect';
 const SETTINGS = [
   'strings',
   'locale',
+  'pluralLocale',
   'timeZone',
   'cap',
   'interval',
@@ -65,6 +66,7 @@ export function useEventLog(
     paused,
     strings,
     locale,
+    pluralLocale,
     timeZone,
     cap,
     interval,
@@ -75,7 +77,7 @@ export function useEventLog(
   // Content, not identity: inline objects are new every render. Unset keys stay in it (as
   // null), so going back to unset resets an option instead of keeping the old value.
   const settings = JSON.stringify(
-    { strings, locale, timeZone, cap, interval, groupAbove, groupWindow, highlight },
+    { strings, locale, pluralLocale, timeZone, cap, interval, groupAbove, groupWindow, highlight },
     (_key, value: unknown) => (value === undefined ? null : value),
   );
 

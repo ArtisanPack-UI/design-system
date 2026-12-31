@@ -136,20 +136,19 @@ function fill(text: string, values: Record<string, string | number>): string {
  * own forms win, and the English `announceErrorOne` never shadows a
  * translated `announceError`.
  */
-function retryText(
-  strings: LiveIndicatorStrings | null | undefined,
-  seconds: number,
-  locale: string | undefined,
-): string {
+function retryText(seconds: number, options: LiveIndicatorOptions): string {
+  const { strings } = options;
+  const locale = safeLocale(options.locale);
+  const language = safeLocale(options.pluralLocale) ?? locale;
   const own = (name: 'announceError' | 'announceErrorOne') => {
     const value = strings?.[name];
     return typeof value === 'string' && value !== '' ? value : undefined;
   };
   const text =
-    new Intl.PluralRules(locale).select(seconds) === 'one'
+    new Intl.PluralRules(language).select(seconds) === 'one'
       ? (own('announceErrorOne') ?? own('announceError') ?? LIVE_INDICATOR_STRINGS.announceErrorOne)
       : (own('announceError') ?? LIVE_INDICATOR_STRINGS.announceError);
-  return fill(pluralForm(text, seconds, locale), {
+  return fill(pluralForm(text, seconds, language), {
     seconds: new Intl.NumberFormat(locale).format(seconds),
   });
 }
@@ -260,6 +259,7 @@ export interface LiveIndicatorAnnouncer {
       retryIn?: number | null;
       strings?: LiveIndicatorStrings | null;
       locale?: string | null;
+      pluralLocale?: string | null;
     },
   ): string;
 }
@@ -281,7 +281,7 @@ export function createLiveIndicatorAnnouncer(): LiveIndicatorAnnouncer {
         const seconds = liveIndicatorRetryIn(options.retryIn);
         return seconds === null
           ? label(options.strings, 'announceErrorNow')
-          : retryText(options.strings, seconds, safeLocale(options.locale));
+          : retryText(seconds, options);
       }
       // Running again: only worth saying after a pause or a failure.
       return previous === 'paused' || previous === 'error'
@@ -295,6 +295,8 @@ export function createLiveIndicatorAnnouncer(): LiveIndicatorAnnouncer {
 export interface LiveIndicatorOptions {
   /** BCP 47 locale for the relative time. */
   locale?: string | null;
+  /** Catalogue language for plural forms. Defaults to `locale`. */
+  pluralLocale?: string | null;
   /** Replacement strings. */
   strings?: LiveIndicatorStrings | null;
   /** Sends state changes to the page's Announcer. @defaultValue true */
@@ -376,6 +378,7 @@ export function attachLiveIndicator(
       retryIn: liveIndicatorRetryIn(root.getAttribute('data-retry-in')),
       strings: settings.strings,
       locale: settings.locale,
+      pluralLocale: settings.pluralLocale,
     });
     if (message && settings.announce !== false) announceFrom(root, message);
   }

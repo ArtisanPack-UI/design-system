@@ -85,8 +85,10 @@ export interface SettingsCounts {
 export interface SettingsTextOptions extends SettingsCounts {
   /** Overrides for `SETTINGS_LAYOUT_STRINGS`. */
   strings?: SettingsLayoutStrings;
-  /** BCP 47 locale for the numbers and plural forms. */
+  /** BCP 47 locale for numbers. */
   locale?: string;
+  /** Catalogue language for plural forms. Defaults to `locale`. */
+  pluralLocale?: string;
 }
 
 const PLURAL_SUFFIX: Record<Intl.LDMLPluralRule, string> = {
@@ -139,9 +141,11 @@ export function settingsLayoutPlural(
   name: string,
   count: number,
   locale?: string,
+  pluralLocale?: string,
 ): string {
   const loc = safeLocale(locale);
-  const suffix = PLURAL_SUFFIX[new Intl.PluralRules(loc).select(count)];
+  const language = safeLocale(pluralLocale) ?? loc;
+  const suffix = PLURAL_SUFFIX[new Intl.PluralRules(language).select(count)];
   const own = suffix ? strings?.[name + suffix] : undefined;
   const builtIn = suffix
     ? (SETTINGS_LAYOUT_STRINGS as Record<string, string>)[name + suffix]
@@ -153,7 +157,9 @@ export function settingsLayoutPlural(
       : typeof strings?.[name] === 'string' && strings[name] !== ''
         ? (strings[name] as string)
         : (builtIn ?? settingsLayoutString(strings, name));
-  return fill(pluralForm(text, count, loc), { count: new Intl.NumberFormat(loc).format(count) });
+  return fill(pluralForm(text, count, language), {
+    count: new Intl.NumberFormat(loc).format(count),
+  });
 }
 
 /**
@@ -171,7 +177,15 @@ export function settingsSaveBarState(counts: SettingsCounts = {}): SettingsSaveB
 /** "2 unsaved changes", or '' with none. */
 export function settingsChangesText(options: SettingsTextOptions = {}): string {
   const changes = settingsCount(options.changes);
-  return changes ? settingsLayoutPlural(options.strings, 'changes', changes, options.locale) : '';
+  return changes
+    ? settingsLayoutPlural(
+        options.strings,
+        'changes',
+        changes,
+        options.locale,
+        options.pluralLocale,
+      )
+    : '';
 }
 
 /**
@@ -189,6 +203,7 @@ export function settingsSaveBarStatus(options: SettingsTextOptions = {}): string
     'errors',
     settingsCount(options.errors),
     options.locale,
+    options.pluralLocale,
   );
   return fill(settingsLayoutString(options.strings, 'status'), { changes, errors });
 }
@@ -196,7 +211,15 @@ export function settingsSaveBarStatus(options: SettingsTextOptions = {}): string
 /** The error summary's title, "2 things to fix before saving", or '' with none. */
 export function settingsErrorsTitle(options: SettingsTextOptions = {}): string {
   const errors = settingsCount(options.errors);
-  return errors ? settingsLayoutPlural(options.strings, 'errorsTitle', errors, options.locale) : '';
+  return errors
+    ? settingsLayoutPlural(
+        options.strings,
+        'errorsTitle',
+        errors,
+        options.locale,
+        options.pluralLocale,
+      )
+    : '';
 }
 
 /**

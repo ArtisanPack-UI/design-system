@@ -96,6 +96,8 @@ export interface SettingsLayoutOptions {
   strings?: SettingsLayoutStrings;
   /** BCP 47 locale for the announcement's count. */
   locale?: string;
+  /** Catalogue language for plural forms. Defaults to `locale`. */
+  pluralLocale?: string;
   /** Called when a navigation is held, to open the confirmation. */
   onLeaveRequest?: (href: string) => void;
   /**
@@ -250,6 +252,7 @@ export function attachSettingsLayout(
         changes: next.changes || 1,
         strings: options.strings,
         locale: options.locale,
+        pluralLocale: options.pluralLocale,
       });
       if (message) announceFrom(root, message);
     }

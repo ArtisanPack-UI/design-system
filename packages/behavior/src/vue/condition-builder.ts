@@ -67,6 +67,8 @@ export interface UseConditionBuilderOptions {
   /** Per-row errors from the server, keyed by row id; replaced whenever this changes. */
   errors?: ConditionErrors;
   strings?: ConditionStrings;
+  /** Catalogue language for the condition limit. */
+  pluralLocale?: string;
   /** @defaultValue true */
   announce?: boolean;
 }
@@ -166,7 +168,9 @@ export function useConditionBuilder(
     canRemove: computed(() => conditions.value.length > min()),
     limitText: computed(() => {
       const max = opts().max;
-      return max === undefined ? '' : conditionLimitText(max, strings());
+      return max === undefined
+        ? ''
+        : conditionLimitText(max, strings(), undefined, opts().pluralLocale);
     }),
     add: () => commit(addCondition(conditions.value, properties.value, { max: opts().max })),
     remove: (id) => commit(removeCondition(conditions.value, id, { min: min() })),

@@ -54,6 +54,8 @@ export interface UseSaveStatusOptions {
   message?: string | null;
   /** BCP 47 locale for the relative time. */
   locale?: string;
+  /** Catalogue language for plural forms. Defaults to `locale`. */
+  pluralLocale?: string;
   /** Replacement strings. */
   strings?: SaveStatusStrings;
   /** The minimum time between two announcements, in ms. @defaultValue 2000 */
@@ -93,8 +95,8 @@ export function useSaveStatus(
 
   const status = computed(() => saveStatusState(toValue(options).status));
   const text = computed(() => {
-    const { savedAt, queued, message, locale, strings } = toValue(options);
-    return { savedAt, queued, message, locale, strings };
+    const { savedAt, queued, message, locale, pluralLocale, strings } = toValue(options);
+    return { savedAt, queued, message, locale, pluralLocale, strings };
   });
   const message = computed(() => saveStatusMessage(status.value, text.value));
   const ticks = computed(() => saveStatusTicks(status.value, text.value));

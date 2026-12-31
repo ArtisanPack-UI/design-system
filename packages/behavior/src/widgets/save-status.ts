@@ -143,6 +143,8 @@ export interface SaveStatusTextOptions {
   message?: string | null;
   /** BCP 47 locale for the relative time. Defaults to the browser's. */
   locale?: string | null;
+  /** Catalogue language for plural forms. Defaults to `locale`. */
+  pluralLocale?: string | null;
   /** Replacement strings. */
   strings?: SaveStatusStrings | null;
   /** The current time in ms, for tests and server renders. Defaults to now. */
@@ -166,20 +168,22 @@ function label(
 }
 
 /** The queued count's text in the locale's plural form, falling back to `queued`. */
-function queuedLabel(
-  count: number,
-  locale: string | undefined,
-  strings: SaveStatusStrings | null | undefined,
-): string {
-  const name = QUEUED_BY_CATEGORY[new Intl.PluralRules(locale).select(count)];
+function queuedLabel(count: number, options: SaveStatusTextOptions): string {
+  const { strings } = options;
+  const locale = safeLocale(options.locale);
+  const language = safeLocale(options.pluralLocale) ?? locale;
+  const name = QUEUED_BY_CATEGORY[new Intl.PluralRules(language).select(count)];
   const own = strings?.[name];
+  const base = strings?.queued;
   const text =
     typeof own === 'string' && own !== ''
       ? own
-      : name in SAVE_STATUS_STRINGS
-        ? label(strings, name as keyof typeof SAVE_STATUS_STRINGS)
-        : label(strings, 'queued');
-  return fill(pluralForm(text, count, locale), {
+      : typeof base === 'string' && base !== ''
+        ? base
+        : name === 'queuedOne'
+          ? SAVE_STATUS_STRINGS.queuedOne
+          : SAVE_STATUS_STRINGS.queued;
+  return fill(pluralForm(text, count, language), {
     count: new Intl.NumberFormat(locale).format(count),
   });
 }
@@ -281,7 +285,7 @@ export function saveStatusLabel(state: unknown, options: SaveStatusTextOptions =
   if (status === 'offline') {
     const count = saveStatusQueued(options.queued);
     if (count === 0) return label(strings, 'offline');
-    return queuedLabel(count, safeLocale(options.locale), strings);
+    return queuedLabel(count, options);
   }
   return label(strings, status);
 }

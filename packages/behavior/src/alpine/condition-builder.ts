@@ -55,6 +55,8 @@ export interface ConditionBuilderAlpineOptions {
   /** Per-row errors from the server, keyed by row id. */
   errors?: ConditionErrors;
   strings?: ConditionStrings;
+  /** Catalogue language for the condition limit. */
+  pluralLocale?: string;
   /** Announces adds and removals. @defaultValue true */
   announce?: boolean;
 }
@@ -114,7 +116,9 @@ export function conditionBuilderComponent(options: ConditionBuilderAlpineOptions
       return (this as unknown as Self).value.length > min;
     },
     get limitText(): string {
-      return max === undefined ? '' : conditionLimitText(max, strings);
+      return max === undefined
+        ? ''
+        : conditionLimitText(max, strings, undefined, options.pluralLocale);
     },
 
     commit(this: Self, next: Condition[]) {

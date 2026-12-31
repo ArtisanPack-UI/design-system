@@ -75,6 +75,9 @@ export function useSettingsLayout(
       get locale() {
         return toValue(options).locale;
       },
+      get pluralLocale() {
+        return toValue(options).pluralLocale;
+      },
       onLeaveRequest: (href) => {
         leaveHref.value = href;
       },
