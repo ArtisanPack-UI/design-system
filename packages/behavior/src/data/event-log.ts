@@ -139,8 +139,10 @@ export interface EventLogOptions {
   groupWindow?: number;
   /** How long a new row is marked new, in ms. @defaultValue 1000 */
   highlight?: number;
-  /** BCP 47 locale for numbers, plurals and times. */
+  /** BCP 47 locale for numbers and times. */
   locale?: string;
+  /** Catalogue language for plural forms. Defaults to `locale`. */
+  pluralLocale?: string;
   /** Replacement strings. */
   strings?: EventLogStrings;
   /** The clock, for tests. */
@@ -225,9 +227,11 @@ export function eventLogPlural(
   count: number,
   locale?: string,
   values: Record<string, string> = {},
+  pluralLocale?: string,
 ): string {
   const loc = safeLocale(locale);
-  const suffix = PLURAL_SUFFIX[new Intl.PluralRules(loc).select(count)];
+  const language = safeLocale(pluralLocale) ?? loc;
+  const suffix = PLURAL_SUFFIX[new Intl.PluralRules(language).select(count)];
   const own = suffix ? strings?.[name + suffix] : undefined;
   const builtIn = suffix ? (EVENT_LOG_STRINGS as Record<string, string>)[name + suffix] : undefined;
   // The caller's own forms win over the built-in English ones; an English `One` never shadows a translated base.
@@ -237,7 +241,7 @@ export function eventLogPlural(
       : typeof strings?.[name] === 'string' && strings[name] !== ''
         ? (strings[name] as string)
         : (builtIn ?? eventLogString(strings, name));
-  return fill(pluralForm(text, count, loc), {
+  return fill(pluralForm(text, count, language), {
     ...values,
     count: new Intl.NumberFormat(loc).format(count),
   });
@@ -287,16 +291,24 @@ export function eventLogStatus(
   state: Pick<EventLogState, 'paused' | 'pausedBy' | 'pending' | 'rate' | 'grouping'>,
   strings?: EventLogStrings,
   locale?: string,
+  pluralLocale?: string,
 ): string {
   if (state.paused) {
     const byUser = state.pausedBy.includes('user');
     if (state.pending > 0) {
-      return eventLogPlural(strings, byUser ? 'pausedNew' : 'readingNew', state.pending, locale);
+      return eventLogPlural(
+        strings,
+        byUser ? 'pausedNew' : 'readingNew',
+        state.pending,
+        locale,
+        {},
+        pluralLocale,
+      );
     }
     return eventLogString(strings, byUser ? 'paused' : 'reading');
   }
   if (state.rate <= 0) return eventLogString(strings, 'waiting');
-  const rate = eventLogPlural(strings, 'rate', state.rate, locale);
+  const rate = eventLogPlural(strings, 'rate', state.rate, locale, {}, pluralLocale);
   return state.grouping ? fill(eventLogString(strings, 'grouping'), { status: rate }) : rate;
 }
 
@@ -313,15 +325,17 @@ const textOf = (value: unknown): string | undefined =>
 
 /** A group's label in the count's plural form. */
 function groupLabel(entry: EventLogEntry, count: number, options: EventLogOptions): string {
-  const locale = safeLocale(options.locale);
+  const { locale, pluralLocale } = options;
   const plural = entry.pluralLabel;
   let word = textOf(entry.label) ?? '';
   if (typeof plural === 'string' && plural !== '') word = plural;
   else if (plural && typeof plural === 'object') {
-    const category = new Intl.PluralRules(locale).select(count);
+    const category = new Intl.PluralRules(safeLocale(pluralLocale) ?? safeLocale(locale)).select(
+      count,
+    );
     word = textOf(plural[category]) ?? textOf(plural.other) ?? word;
   }
-  return eventLogPlural(options.strings, 'group', count, locale, { label: word });
+  return eventLogPlural(options.strings, 'group', count, locale, { label: word }, pluralLocale);
 }
 
 /** Creates a log store. */
@@ -655,7 +669,7 @@ export function createEventLog(initial: EventLogOptions = {}): EventLogStore {
  */
 export function eventLogRows(
   entries: ReadonlyArray<EventLogEntry>,
-  options: Pick<EventLogOptions, 'cap' | 'locale' | 'strings'> = {},
+  options: Pick<EventLogOptions, 'cap' | 'locale' | 'pluralLocale' | 'strings'> = {},
 ): EventLogRow[] {
   const store = createEventLog({
     ...options,

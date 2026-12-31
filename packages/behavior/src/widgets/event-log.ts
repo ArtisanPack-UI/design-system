@@ -198,7 +198,10 @@ export function attachEventLog(
   function render(state: EventLogState): void {
     const byUser = state.pausedBy.includes('user');
     root.toggleAttribute('data-paused', state.paused);
-    setText(part(root, 'status'), eventLogStatus(state, options.strings, options.locale));
+    setText(
+      part(root, 'status'),
+      eventLogStatus(state, options.strings, options.locale, options.pluralLocale),
+    );
     const button = pauseTrigger();
     button?.toggleAttribute('data-paused', byUser);
     setText(part(root, 'pauseLabel'), eventLogString(options.strings, byUser ? 'resume' : 'pause'));
@@ -209,7 +212,16 @@ export function attachEventLog(
       show.hidden = hide;
       setText(
         part(root, 'newLabel'),
-        hide ? '' : eventLogPlural(options.strings, 'showNew', state.pending, options.locale),
+        hide
+          ? ''
+          : eventLogPlural(
+              options.strings,
+              'showNew',
+              state.pending,
+              options.locale,
+              {},
+              options.pluralLocale,
+            ),
       );
     }
     const ol = list();

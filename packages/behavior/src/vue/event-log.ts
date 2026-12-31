@@ -64,9 +64,28 @@ export function useEventLog(
 
   watch(
     () => {
-      const { strings, locale, timeZone, cap, interval, groupAbove, groupWindow, highlight } =
-        toValue(options);
-      return { strings, locale, timeZone, cap, interval, groupAbove, groupWindow, highlight };
+      const {
+        strings,
+        locale,
+        pluralLocale,
+        timeZone,
+        cap,
+        interval,
+        groupAbove,
+        groupWindow,
+        highlight,
+      } = toValue(options);
+      return {
+        strings,
+        locale,
+        pluralLocale,
+        timeZone,
+        cap,
+        interval,
+        groupAbove,
+        groupWindow,
+        highlight,
+      };
     },
     (next) => controller.value?.setOptions(next),
     { deep: true },

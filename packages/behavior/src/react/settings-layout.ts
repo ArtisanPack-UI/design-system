@@ -85,6 +85,9 @@ export function useSettingsLayout(
       get locale() {
         return latest.current.locale;
       },
+      get pluralLocale() {
+        return latest.current.pluralLocale;
+      },
       onLeaveRequest: (href) => setLeaveHref(href),
       onSave: async () => {
         const result = await latest.current.onSave?.();

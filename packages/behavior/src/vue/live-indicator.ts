@@ -51,6 +51,8 @@ export interface UseLiveIndicatorOptions {
   retryIn?: number | null;
   /** BCP 47 locale for the relative time. */
   locale?: string;
+  /** Catalogue language for plural forms. Defaults to `locale`. */
+  pluralLocale?: string;
   /** Replacement strings. */
   strings?: LiveIndicatorStrings;
   /** Sends state changes to the page's Announcer. @defaultValue true */
@@ -77,8 +79,8 @@ export function useLiveIndicator(
 
   announcer.assume(state.value);
   watch(state, (next) => {
-    const { retryIn, strings, locale, announce } = toValue(options);
-    const message = announcer.update(next, { retryIn, strings, locale });
+    const { retryIn, strings, locale, pluralLocale, announce } = toValue(options);
+    const message = announcer.update(next, { retryIn, strings, locale, pluralLocale });
     if (message && announce !== false && root.value) announceFrom(root.value, message);
   });
 

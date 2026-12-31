@@ -42,6 +42,8 @@ import {
 export interface SaveStatusAlpineOptions {
   /** BCP 47 locale for the relative time. */
   locale?: string;
+  /** Catalogue language for plural forms. Defaults to `locale`. */
+  pluralLocale?: string;
   /** Replacement strings. */
   strings?: SaveStatusStrings;
   /** The minimum time between two announcements, in ms. @defaultValue 2000 */
@@ -99,6 +101,7 @@ export function saveStatusComponent(options: SaveStatusAlpineOptions = {}) {
     queued: data.queued,
     message: data.message,
     locale: options.locale,
+    pluralLocale: options.pluralLocale,
     strings: options.strings,
     now: data.now,
   });

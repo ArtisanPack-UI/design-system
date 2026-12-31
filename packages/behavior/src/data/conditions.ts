@@ -507,15 +507,16 @@ export function conditionRemoveLabel(
 
 /**
  * The text shown in place of Add once `max` is reached: "Up to 1 condition."
- * or "Up to 5 conditions.", by the locale's plural rules. A translated
+ * or "Up to 5 conditions.", by the catalogue's plural rules. A translated
  * `limit` may carry more forms separated by `|` (D-093).
  */
 export function conditionLimitText(
   max: number,
   overrides: ConditionStrings = {},
   locale?: string | null,
+  pluralLocale?: string | null,
 ): string {
-  const loc = normalizeLocale(locale);
+  const loc = normalizeLocale(pluralLocale) ?? normalizeLocale(locale);
   let category: Intl.LDMLPluralRule;
   try {
     category = new Intl.PluralRules(loc).select(max);
