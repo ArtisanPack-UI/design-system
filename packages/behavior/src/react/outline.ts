@@ -127,8 +127,10 @@ export function useOutline(options: UseOutlineOptions = {}): UseOutlineResult {
   const setOpen = useCallback((next: boolean) => {
     const { layout: now, open: was, options: current } = latest.current;
     if (now !== 'collapsible' || next === was) return;
-    if (current.open === undefined) setOwnOpen(next);
-    latest.current = { ...latest.current, open: next };
+    if (current.open === undefined) {
+      setOwnOpen(next);
+      latest.current = { ...latest.current, open: next };
+    }
     current.onOpenChange?.(next);
   }, []);
 

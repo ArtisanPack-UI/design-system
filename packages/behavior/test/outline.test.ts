@@ -433,6 +433,48 @@ describe('useOutline', () => {
     await act(() => root.unmount());
   });
 
+  it('React: a controlled outline asks again when the parent turns a request down', async () => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    document.body.innerHTML = '<article id="doc"><h2 id="intro">Intro</h2></article>';
+    const changes: boolean[] = [];
+    let closed: ReturnType<typeof useReactOutline> | undefined;
+    const Closed = () => {
+      closed = useReactOutline({
+        items: ITEMS,
+        layout: 'collapsible',
+        open: false,
+        onOpenChange: (open) => changes.push(open),
+      });
+      return null;
+    };
+    const el = document.createElement('div');
+    document.body.append(el);
+    const root = createRoot(el);
+    await act(() => root.render(createElement(Closed)));
+    await act(async () => closed!.toggle());
+    await act(async () => closed!.toggle());
+    expect(closed!.open).toBe(false);
+    expect(changes).toEqual([true, true]);
+
+    const closes: boolean[] = [];
+    let opened: ReturnType<typeof useReactOutline> | undefined;
+    const Opened = () => {
+      opened = useReactOutline({
+        items: ITEMS,
+        layout: 'collapsible',
+        open: true,
+        onOpenChange: (open) => closes.push(open),
+      });
+      return null;
+    };
+    await act(() => root.render(createElement(Opened)));
+    await act(async () => void opened!.jump('intro'));
+    await act(async () => void opened!.jump('intro'));
+    expect(opened!.open).toBe(true);
+    expect(closes).toEqual([false, false]);
+    await act(() => root.unmount());
+  });
+
   it('Vue: a collapsible outline opens, toggles and closes after a jump that lands', async () => {
     document.body.innerHTML = '<article id="doc"><h2 id="intro">Intro</h2></article>';
     const changes: boolean[] = [];
